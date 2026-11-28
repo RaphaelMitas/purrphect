@@ -100,7 +100,7 @@ export const de = {
     oneEighty: "One hundred and eighty!",
     finishes: (name: string, place: number) => `${name} belegt Platz ${place}!`,
     gameShot: (name: string) => `Game shot, ${name}!`,
-    roundLimit: (name: string, left: number) => `Rundenlimit. Leg an ${name}, ${left} Rest`,
+    roundLimit: "Rundenlimit. Niemand gewinnt das Leg",
     throwing: "AM WURF",
     avg: "Avg.",
     visit: "Aufnahme",

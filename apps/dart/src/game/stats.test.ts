@@ -44,9 +44,9 @@ describe("player stats", () => {
     expect(s).toMatchObject({ matches: 1, darts: 3, legsPlayed: 0, legsWon: 0 });
   });
 
-  it("keeps a leg won on the round limit out of the best leg", () => {
+  it("counts a leg cut off by the round limit as played but won by nobody", () => {
     const capped = { ...match, rules: { ...match.rules, maxRounds: 1 }, segments: segments.slice(0, 6) };
-    expect(playerStats([capped], "ruffy")).toMatchObject({ legsWon: 1, bestLegDarts: null });
+    expect(playerStats([capped], "ruffy")).toMatchObject({ legsPlayed: 1, legsWon: 0, bestLegDarts: null });
   });
 
   it("ignores players who did not play", () => {
