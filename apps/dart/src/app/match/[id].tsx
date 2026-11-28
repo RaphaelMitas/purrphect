@@ -44,11 +44,12 @@ import { rulesSummary } from "@/lib/format";
 
 function eventMessage(t: Messages, e: MatchEvent | null, players: Player[]): string | null {
   if (!e) return null;
+  if (e.kind === "roundLimit") return t.match.roundLimit;
   const name = players[e.player]?.name ?? "";
   if (e.kind === "bust") return t.match.bust(name);
   if (e.kind === "180") return t.match.oneEighty;
   if (e.kind === "checkout") return t.match.finishes(name, e.place);
-  if (e.kind === "leg") return e.left > 0 ? t.match.roundLimit(name, e.left) : t.match.gameShot(name);
+  if (e.kind === "leg") return t.match.gameShot(name);
   return null;
 }
 

@@ -106,7 +106,7 @@ export const en = {
     oneEighty: "One hundred and eighty!",
     finishes: (name: string, place: number) => `${name} finishes ${ordinal(place)}!`,
     gameShot: (name: string) => `Game shot, ${name}!`,
-    roundLimit: (name: string, left: number) => `Round limit. Leg to ${name}, ${left} left`,
+    roundLimit: "Round limit. Nobody wins the leg",
     throwing: "THROWING",
     avg: "avg",
     visit: "visit",

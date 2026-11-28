@@ -47,7 +47,7 @@ describe("x01 engine", () => {
   it("wins the leg and the match on a double", () => {
     const s = replay(rules(), 2, nineDarter);
     expect(s.winner).toBe(0);
-    expect(s.legs).toEqual([{ order: [0, 1], starter: 0 }]);
+    expect(s.legs).toEqual([{ winner: 0 }]);
     expect(s.visits.at(-1)).toMatchObject({ checkout: true, scored: 141 });
   });
 
@@ -68,28 +68,25 @@ describe("x01 engine", () => {
     expect(upNext(s1)).toEqual([2]);
     const s2 = replay(r, 3, ["D20", ...miss3, "D20"]);
     expect(s2.winner).toBe(0);
-    expect(s2.legs[0]?.order).toEqual([0, 2, 1]);
   });
 
-  it("gives a leg at the round limit to the lowest remaining", () => {
-    const r = rules({ firstTo: 2, maxRounds: 1 });
+  it("gives nobody the leg when the round limit hits before anyone checks out", () => {
+    const r = rules({ firstTo: 1, maxRounds: 1 });
     expect(replay(r, 2, ["S20", "Miss", "Miss"]).legs).toHaveLength(0);
     const s = replay(r, 2, ["S20", "Miss", "Miss", "S20", "S20", "S20"]);
-    expect(s.lastEvent).toEqual({ kind: "leg", player: 1, left: 441 });
+    expect(s.lastEvent).toEqual({ kind: "roundLimit" });
+    expect(s.legs).toEqual([{ winner: null }]);
+    expect(s.legsWon).toEqual([0, 0]);
+    expect(s.winner).toBeNull();
     expect(s.remaining).toEqual([501, 501]);
     expect(s.current).toBe(1);
   });
 
-  it("breaks a tie at the round limit by match average", () => {
-    const r = rules({ firstTo: 2, maxRounds: 1 });
-    const s = replay(r, 2, ["S20", "Miss", "Miss", "S20", "S20", "S20", ...miss3, ...miss3]);
-    expect(s.winner).toBe(1);
-  });
-
-  it("ranks players still in after the ones who checked out at the round limit", () => {
+  it("gives a places leg cut off by the round limit to the first player out", () => {
     const r = rules({ start: 40, finish: "places", maxRounds: 1 });
     const s = replay(r, 3, ["D20", ...miss3, "S20", "Miss", "Miss"]);
-    expect(s.legs[0]?.order).toEqual([0, 2, 1]);
+    expect(s.legs).toEqual([{ winner: 0 }]);
+    expect(s.lastEvent).toEqual({ kind: "match", player: 0 });
   });
 
   it("ignores darts after the match is won", () => {
