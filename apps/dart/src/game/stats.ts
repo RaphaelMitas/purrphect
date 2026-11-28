@@ -162,7 +162,7 @@ export function playerStats(matches: readonly PlayedMatch[], playerId: string): 
 
     st.legsPlayed += state.legs.length;
     for (const [i, leg] of state.legs.entries()) {
-      if (leg.order[0] !== p) continue;
+      if (leg.winner !== p) continue;
       st.legsWon++;
       const darts = dartsPerLeg.get(i) ?? 0;
       if (m.rules.start < 501) continue;

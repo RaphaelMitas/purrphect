@@ -21,8 +21,7 @@ export interface VisitRecord {
 }
 
 export interface LegResult {
-  order: number[];
-  starter: number;
+  winner: number | null;
 }
 
 export type MatchEvent =
@@ -100,21 +99,15 @@ function closeVisit(s: MatchState, scored: number, bust: boolean, checkout: bool
   s.visitsThisLeg[s.current] = (s.visitsThisLeg[s.current] ?? 0) + 1;
 }
 
-function finishingOrder(s: MatchState): number[] {
-  const unplaced = Array.from({ length: s.playerCount }, (_, p) => p)
-    .filter((p) => !s.finishedThisLeg.includes(p))
-    .sort((a, b) => (s.remaining[a] ?? 0) - (s.remaining[b] ?? 0) || matchAverage(s, b) - matchAverage(s, a));
-  return [...s.finishedThisLeg, ...unplaced];
-}
-
 function endLeg(s: MatchState) {
-  const winner = s.finishedThisLeg[0];
-  s.legs.push({ order: winner === undefined ? [] : finishingOrder(s), starter: s.legStarter });
-  if (winner === undefined) {
+  const winner = s.finishedThisLeg[0] ?? null;
+  s.legs.push({ winner });
+  if (winner === null) {
     s.lastEvent = { kind: "roundLimit" };
   } else {
-    s.legsWon[winner] = (s.legsWon[winner] ?? 0) + 1;
-    if ((s.legsWon[winner] ?? 0) >= s.rules.firstTo) {
+    const won = (s.legsWon[winner] ?? 0) + 1;
+    s.legsWon[winner] = won;
+    if (won >= s.rules.firstTo) {
       s.winner = winner;
       s.lastEvent = { kind: "match", player: winner };
       s.visit = [];
