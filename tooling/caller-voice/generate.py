@@ -1,9 +1,9 @@
-"""Render the dart app's score caller clips with Qwen3-TTS in one cloned London voice.
+"""Render the dart app's score caller clips with Qwen3-TTS in cloned London voices.
 
 uv run generate.py   (Apple Silicon; downloads ~8 GB of model weights on first run)
 
-refs/ are Qwen3-TTS VoiceDesign takes: voice.wav is the voice and its calm delivery,
-lift.wav the 100+ delivery, spoken in voice.wav's voice.
+refs/ are Qwen3-TTS VoiceDesign takes: voice.wav is the calm caller for scores under 100,
+lift.wav the excited announcer for 100+.
 """
 
 import argparse
@@ -32,6 +32,7 @@ DARTS = {0, 25, 50, *range(1, 21), *range(2, 41, 2), *range(3, 61, 3)}
 SCORES = sorted({a + b + c for a in DARTS for b in DARTS for c in DARTS} - {0})
 PHRASES = {"noScore": "No score."}
 VOICE_TEXT = "Twenty-six. Forty-one. Nine score. Sixty."
+LIFT_TEXT = "One hundred and eighty! One hundred and forty!"
 
 
 def words(n: int) -> str:
@@ -133,14 +134,9 @@ def main():
         "Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map=args.device, dtype=torch.bfloat16, attn_implementation="sdpa"
     )
     voice = model.create_voice_clone_prompt(ref_audio=str(REFS / "voice.wav"), ref_text=VOICE_TEXT)
-    lift = model.create_voice_clone_prompt(ref_audio=str(REFS / "lift.wav"), ref_text="One hundred and forty!")
+    lift = model.create_voice_clone_prompt(ref_audio=str(REFS / "lift.wav"), ref_text=LIFT_TEXT)
     calm = Delivery(prompt=voice, seed=2, temperature=0.5, lufs=-25.5)
-    loud = Delivery(
-        prompt=[dataclasses.replace(lift[0], ref_spk_embedding=voice[0].ref_spk_embedding)],
-        seed=1,
-        temperature=None,
-        lufs=None,
-    )
+    loud = Delivery(prompt=lift, seed=1, temperature=None, lufs=None)
 
     lines = {str(n): (script(n), calm if n < 100 else loud) for n in SCORES}
     lines |= {key: (text, calm) for key, text in PHRASES.items()}
