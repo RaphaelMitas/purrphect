@@ -59,8 +59,10 @@ def norm(text: str) -> str:
 def heard_ok(key: str, heard: str) -> bool:
     if key in PHRASES:
         return norm(heard) == norm(PHRASES[key])
-    spoken = norm(script(int(key)))
-    return norm(heard) in {key, f"{key} score", spoken, spoken.replace(" and ", " ")}
+    n = int(key)
+    spoken = norm(script(n))
+    digits = f"{key} score" if n < 10 else key
+    return norm(heard) in {digits, spoken, spoken.replace(" and ", " ")}
 
 
 def longest_pause(audio: np.ndarray, sr: int) -> float:
@@ -75,7 +77,6 @@ def longest_pause(audio: np.ndarray, sr: int) -> float:
 
 
 LOUD = "dynaudnorm=p=0.9:m=8,volume=-1dB"
-QUIET = "loudnorm=I=-25.5:TP=-2:LRA=7"
 
 
 @dataclasses.dataclass
@@ -83,7 +84,15 @@ class Delivery:
     prompt: list
     seed: int
     temperature: float | None
-    level: str
+    lufs: float | None
+
+
+def loudness(wav: Path) -> float:
+    log = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-stream_loop", "9", "-i", str(wav), "-af", "ebur128", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    ).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
 
 
 def encode(src: Path, dst: Path, level: str):
@@ -125,12 +134,12 @@ def main():
     )
     voice = model.create_voice_clone_prompt(ref_audio=str(REFS / "voice.wav"), ref_text=VOICE_TEXT)
     lift = model.create_voice_clone_prompt(ref_audio=str(REFS / "lift.wav"), ref_text="One hundred and forty!")
-    calm = Delivery(prompt=voice, seed=2, temperature=0.5, level=QUIET)
+    calm = Delivery(prompt=voice, seed=2, temperature=0.5, lufs=-25.5)
     loud = Delivery(
         prompt=[dataclasses.replace(lift[0], ref_spk_embedding=voice[0].ref_spk_embedding)],
         seed=1,
         temperature=None,
-        level=LOUD,
+        lufs=None,
     )
 
     lines = {str(n): (script(n), calm if n < 100 else loud) for n in SCORES}
@@ -151,7 +160,9 @@ def main():
                 sf.write(tmp.name, audio, sr)
                 heard = mlx_whisper.transcribe(tmp.name, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
                 if heard_ok(key, heard) and longest_pause(audio, sr) <= 0.2 and len(audio) / sr < 5:
-                    encode(Path(tmp.name), dst, delivery.level)
+                    wav = Path(tmp.name)
+                    level = LOUD if delivery.lufs is None else f"volume={delivery.lufs - loudness(wav):.2f}dB"
+                    encode(wav, dst, level)
                     print(f"{key}: {text} -> {heard.strip()} (attempt {attempt + 1})", flush=True)
                     break
         else:
