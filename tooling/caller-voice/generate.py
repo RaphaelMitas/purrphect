@@ -96,14 +96,21 @@ def loudness(wav: Path) -> float:
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
 
 
-def encode(audio: np.ndarray, sr: int, dst: Path, delivery: Delivery):
+def encode(audio: np.ndarray, sr: int, dst: Path, delivery: Delivery) -> bool:
     trim = "silenceremove=start_periods=1:start_threshold=-45dB"
     with tempfile.TemporaryDirectory() as tmp:
         raw, shaped = Path(tmp) / "raw.wav", Path(tmp) / "shaped.wav"
         sf.write(raw, audio, sr)
         ffmpeg("-i", raw, "-af", f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,{delivery.shape}", shaped)
+        if not sf.info(shaped).frames:
+            return False
         gain = delivery.lufs - loudness(shaped)
         ffmpeg("-i", shaped, "-af", f"volume={gain:.2f}dB", "-ar", "24000", "-ac", "1", "-b:a", "48k", dst)
+    return True
+
+
+def whisper(clip: Path) -> str:
+    return mlx_whisper.transcribe(str(clip), path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
 
 
 def write_clips_ts(keys: list[str]):
@@ -149,8 +156,7 @@ def main():
                     text=text, language="English", voice_clone_prompt=delivery.prompt, temperature=delivery.temperature
                 )
                 audio = wavs[0]
-                encode(audio, sr, partial, delivery)
-                heard = mlx_whisper.transcribe(str(partial), path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
+                heard = whisper(partial) if encode(audio, sr, partial, delivery) else ""
                 if heard_ok(key, heard) and longest_pause(audio, sr) <= 0.2 and len(audio) / sr < 5:
                     partial.replace(dst)
                     print(f"{key}: {text} -> {heard.strip()} (attempt {attempt + 1})", flush=True)
