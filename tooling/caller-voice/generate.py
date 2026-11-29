@@ -43,10 +43,8 @@ def words(n: int) -> str:
 
 
 def script(n: int) -> str:
-    if n < 10:
-        return f"{words(n).capitalize()} score."
     if n < 100:
-        return words(n).capitalize() + "."
+        return words(n).capitalize() + (" score." if n < 10 else ".")
     if n == 100:
         return "One HUNDRED!"
     head, _, last = words(n - 100).rpartition("-")
@@ -86,21 +84,26 @@ class Delivery:
     shape: str = "anull"
 
 
-def ffmpeg(*args) -> subprocess.CompletedProcess:
-    return subprocess.run(["ffmpeg", "-hide_banner", "-y", *map(str, args)], check=True, capture_output=True, text=True)
+def ffmpeg(*args) -> str:
+    run = subprocess.run(["ffmpeg", "-hide_banner", "-y", *map(str, args)], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(run.stderr)
+    return run.stderr
 
 
 def loudness(wav: Path) -> float:
-    log = ffmpeg("-nostats", "-stream_loop", "9", "-i", wav, "-af", "ebur128", "-f", "null", "-").stderr
+    log = ffmpeg("-nostats", "-stream_loop", "9", "-i", wav, "-af", "ebur128", "-f", "null", "-")
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
 
 
-def encode(src: Path, dst: Path, delivery: Delivery):
+def encode(audio: np.ndarray, sr: int, dst: Path, delivery: Delivery):
     trim = "silenceremove=start_periods=1:start_threshold=-45dB"
-    with tempfile.NamedTemporaryFile(suffix=".wav") as shaped:
-        ffmpeg("-i", src, "-af", f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,{delivery.shape}", shaped.name)
-        gain = delivery.lufs - loudness(Path(shaped.name))
-        ffmpeg("-i", shaped.name, "-af", f"volume={gain:.2f}dB", "-ar", "24000", "-ac", "1", "-b:a", "48k", dst)
+    with tempfile.TemporaryDirectory() as tmp:
+        raw, shaped = Path(tmp) / "raw.wav", Path(tmp) / "shaped.wav"
+        sf.write(raw, audio, sr)
+        ffmpeg("-i", raw, "-af", f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,{delivery.shape}", shaped)
+        gain = delivery.lufs - loudness(shaped)
+        ffmpeg("-i", shaped, "-af", f"volume={gain:.2f}dB", "-ar", "24000", "-ac", "1", "-b:a", "48k", dst)
 
 
 def write_clips_ts(keys: list[str]):
@@ -146,9 +149,7 @@ def main():
                     text=text, language="English", voice_clone_prompt=delivery.prompt, temperature=delivery.temperature
                 )
                 audio = wavs[0]
-                with tempfile.NamedTemporaryFile(suffix=".wav") as raw:
-                    sf.write(raw.name, audio, sr)
-                    encode(Path(raw.name), partial, delivery)
+                encode(audio, sr, partial, delivery)
                 heard = mlx_whisper.transcribe(str(partial), path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
                 if heard_ok(key, heard) and longest_pause(audio, sr) <= 0.2 and len(audio) / sr < 5:
                     partial.replace(dst)
