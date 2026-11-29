@@ -77,38 +77,30 @@ def longest_pause(audio: np.ndarray, sr: int) -> float:
     return longest / 100
 
 
-LOUD = "dynaudnorm=p=0.9:m=8,volume=-1dB"
-
-
 @dataclasses.dataclass
 class Delivery:
     prompt: list
     seed: int
     temperature: float | None
-    lufs: float | None
+    lufs: float
+    shape: str = "anull"
+
+
+def ffmpeg(*args) -> subprocess.CompletedProcess:
+    return subprocess.run(["ffmpeg", "-hide_banner", "-y", *map(str, args)], check=True, capture_output=True, text=True)
 
 
 def loudness(wav: Path) -> float:
-    log = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", "-stream_loop", "9", "-i", str(wav), "-af", "ebur128", "-f", "null", "-"],
-        capture_output=True, text=True, check=True,
-    ).stderr
+    log = ffmpeg("-nostats", "-stream_loop", "9", "-i", wav, "-af", "ebur128", "-f", "null", "-").stderr
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
 
 
-def encode(src: Path, dst: Path, level: str):
-    partial = dst.with_suffix(".part.mp3")
+def encode(src: Path, dst: Path, delivery: Delivery):
     trim = "silenceremove=start_periods=1:start_threshold=-45dB"
-    chain = f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,{level}"
-    try:
-        subprocess.run(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", chain,
-             "-ar", "24000", "-ac", "1", "-b:a", "48k", str(partial)],
-            check=True,
-        )
-        partial.replace(dst)
-    finally:
-        partial.unlink(missing_ok=True)
+    with tempfile.NamedTemporaryFile(suffix=".wav") as shaped:
+        ffmpeg("-i", src, "-af", f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,{delivery.shape}", shaped.name)
+        gain = delivery.lufs - loudness(Path(shaped.name))
+        ffmpeg("-i", shaped.name, "-af", f"volume={gain:.2f}dB", "-ar", "24000", "-ac", "1", "-b:a", "48k", dst)
 
 
 def write_clips_ts(keys: list[str]):
@@ -136,7 +128,7 @@ def main():
     voice = model.create_voice_clone_prompt(ref_audio=str(REFS / "voice.wav"), ref_text=VOICE_TEXT)
     lift = model.create_voice_clone_prompt(ref_audio=str(REFS / "lift.wav"), ref_text=LIFT_TEXT)
     calm = Delivery(prompt=voice, seed=2, temperature=0.5, lufs=-25.5)
-    loud = Delivery(prompt=lift, seed=1, temperature=None, lufs=None)
+    loud = Delivery(prompt=lift, seed=1, temperature=None, lufs=-20, shape="dynaudnorm=p=0.9:m=8")
 
     lines = {str(n): (script(n), calm if n < 100 else loud) for n in SCORES}
     lines |= {key: (text, calm) for key, text in PHRASES.items()}
@@ -146,24 +138,27 @@ def main():
         dst = OUT / f"{key}.mp3"
         if dst.exists():
             continue
-        for attempt in range(args.attempts):
-            torch.manual_seed(delivery.seed + 1000 * attempt)
-            wavs, sr = model.generate_voice_clone(
-                text=text, language="English", voice_clone_prompt=delivery.prompt, temperature=delivery.temperature
-            )
-            audio = wavs[0]
-            with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-                sf.write(tmp.name, audio, sr)
-                heard = mlx_whisper.transcribe(tmp.name, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
+        partial = dst.with_suffix(".part.mp3")
+        try:
+            for attempt in range(args.attempts):
+                torch.manual_seed(delivery.seed + 1000 * attempt)
+                wavs, sr = model.generate_voice_clone(
+                    text=text, language="English", voice_clone_prompt=delivery.prompt, temperature=delivery.temperature
+                )
+                audio = wavs[0]
+                with tempfile.NamedTemporaryFile(suffix=".wav") as raw:
+                    sf.write(raw.name, audio, sr)
+                    encode(Path(raw.name), partial, delivery)
+                heard = mlx_whisper.transcribe(str(partial), path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
                 if heard_ok(key, heard) and longest_pause(audio, sr) <= 0.2 and len(audio) / sr < 5:
-                    wav = Path(tmp.name)
-                    level = LOUD if delivery.lufs is None else f"volume={delivery.lufs - loudness(wav):.2f}dB"
-                    encode(wav, dst, level)
+                    partial.replace(dst)
                     print(f"{key}: {text} -> {heard.strip()} (attempt {attempt + 1})", flush=True)
                     break
-        else:
-            failed.append(key)
-            print(f"{key}: FAILED after {args.attempts} attempts, last heard {heard.strip()!r}", flush=True)
+            else:
+                failed.append(key)
+                print(f"{key}: FAILED after {args.attempts} attempts, last heard {heard.strip()!r}", flush=True)
+        finally:
+            partial.unlink(missing_ok=True)
 
     if failed:
         sys.exit(f"Re-run with more --attempts to retry: {', '.join(failed)}")
