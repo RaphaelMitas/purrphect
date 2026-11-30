@@ -1,5 +1,3 @@
-Vois ce que les joueurs avant toi viennent de toucher : sur téléphone, les deux dernières volées s'affichent au-dessus de ta carte, et sur tablette, toutes les volées du leg à côté de la cible.
+L'annonceur annonce désormais calmement les scores sous 100 et garde sa grosse voix pour 100 et plus. Les scores de 1 à 9 sont annoncés « One score » à « Nine score ».
 
-Les sons de partie se jouent désormais sur Android même quand le téléphone est en mode vibreur.
-
-Les curseurs de couleur des thèmes restent sous ton doigt pendant le glissement et fonctionnent mieux avec les lecteurs d'écran.
+Un leg qui atteint le nombre maximal de tours avant que quelqu'un ne finisse n'est désormais gagné par personne, au lieu de revenir au joueur à qui il reste le moins.

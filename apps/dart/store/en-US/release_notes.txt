@@ -1,5 +1,3 @@
-See what the players before you just hit: phones show the last two visits above your card, and tablets list every visit of the leg next to the board.
+The score caller now calls scores under 100 calmly and saves the big voice for 100 and up. Scores from 1 to 9 are called "One score" to "Nine score".
 
-Match sounds now play on Android when the phone is on vibrate.
-
-Theme colour sliders stay under your finger while dragging and work better with screen readers.
+A leg that hits the max rounds before anyone checks out now ends with nobody winning it, instead of going to whoever had the least left.
