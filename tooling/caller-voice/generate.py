@@ -1,12 +1,13 @@
-"""Render the dart app's score caller clips with Qwen3-TTS in one cloned London voice.
+"""Render the dart app's score caller clips with Qwen3-TTS in cloned London voices.
 
 uv run generate.py   (Apple Silicon; downloads ~8 GB of model weights on first run)
 
-refs/ are Qwen3-TTS VoiceDesign takes: voice.wav is the voice, lift.wav the 100+ delivery,
-and 180.wav a take with "one" and "eighty" stretched by hand, shipped as is.
+refs/ are Qwen3-TTS VoiceDesign takes: voice.wav is the calm caller for scores under 100,
+lift.wav the excited announcer for 100+.
 """
 
 import argparse
+import dataclasses
 import re
 import subprocess
 import sys
@@ -30,6 +31,8 @@ TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 DARTS = {0, 25, 50, *range(1, 21), *range(2, 41, 2), *range(3, 61, 3)}
 SCORES = sorted({a + b + c for a in DARTS for b in DARTS for c in DARTS} - {0})
 PHRASES = {"noScore": "No score."}
+VOICE_TEXT = "Twenty-six. Forty-one. Nine score. Sixty."
+LIFT_TEXT = "One hundred and eighty! One hundred and forty!"
 
 
 def words(n: int) -> str:
@@ -41,7 +44,7 @@ def words(n: int) -> str:
 
 def script(n: int) -> str:
     if n < 100:
-        return words(n).capitalize() + "."
+        return words(n).capitalize() + (" score." if n < 10 else ".")
     if n == 100:
         return "One HUNDRED!"
     head, _, last = words(n - 100).rpartition("-")
@@ -55,8 +58,10 @@ def norm(text: str) -> str:
 def heard_ok(key: str, heard: str) -> bool:
     if key in PHRASES:
         return norm(heard) == norm(PHRASES[key])
-    spoken = norm(script(int(key)))
-    return norm(heard) in {key, spoken, spoken.replace(" and ", " ")}
+    n = int(key)
+    spoken = norm(script(n))
+    digits = f"{key} score" if n < 10 else key
+    return norm(heard) in {digits, spoken, spoken.replace(" and ", " ")}
 
 
 def longest_pause(audio: np.ndarray, sr: int) -> float:
@@ -70,19 +75,42 @@ def longest_pause(audio: np.ndarray, sr: int) -> float:
     return longest / 100
 
 
-def encode(src: Path, dst: Path):
-    partial = dst.with_suffix(".part.mp3")
+@dataclasses.dataclass
+class Delivery:
+    prompt: list
+    seed: int
+    temperature: float | None
+    lufs: float
+    shape: str = "anull"
+
+
+def ffmpeg(*args) -> str:
+    run = subprocess.run(["ffmpeg", "-hide_banner", "-y", *map(str, args)], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(run.stderr)
+    return run.stderr
+
+
+def loudness(wav: Path) -> float:
+    log = ffmpeg("-nostats", "-stream_loop", "9", "-i", wav, "-af", "ebur128", "-f", "null", "-")
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+
+
+def encode(audio: np.ndarray, sr: int, dst: Path, delivery: Delivery) -> bool:
     trim = "silenceremove=start_periods=1:start_threshold=-45dB"
-    chain = f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,dynaudnorm=p=0.9:m=8,volume=-1dB"
-    try:
-        subprocess.run(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", chain,
-             "-ar", "24000", "-ac", "1", "-b:a", "48k", str(partial)],
-            check=True,
-        )
-        partial.replace(dst)
-    finally:
-        partial.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        raw, shaped = Path(tmp) / "raw.wav", Path(tmp) / "shaped.wav"
+        sf.write(raw, audio, sr)
+        ffmpeg("-i", raw, "-af", f"{trim},areverse,{trim},afade=t=in:d=0.04,areverse,afade=t=in:d=0.005,{delivery.shape}", shaped)
+        if not sf.info(shaped).frames:
+            return False
+        gain = delivery.lufs - loudness(shaped)
+        ffmpeg("-i", shaped, "-af", f"volume={gain:.2f}dB", "-ar", "24000", "-ac", "1", "-b:a", "48k", dst)
+    return True
+
+
+def whisper(clip: Path) -> str:
+    return mlx_whisper.transcribe(str(clip), path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
 
 
 def write_clips_ts(keys: list[str]):
@@ -107,35 +135,40 @@ def main():
     model = Qwen3TTSModel.from_pretrained(
         "Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map=args.device, dtype=torch.bfloat16, attn_implementation="sdpa"
     )
-    calm = model.create_voice_clone_prompt(ref_audio=str(REFS / "voice.wav"), x_vector_only_mode=True)
-    lift = model.create_voice_clone_prompt(ref_audio=str(REFS / "lift.wav"), ref_text="One hundred and forty!")
+    voice = model.create_voice_clone_prompt(ref_audio=str(REFS / "voice.wav"), ref_text=VOICE_TEXT)
+    lift = model.create_voice_clone_prompt(ref_audio=str(REFS / "lift.wav"), ref_text=LIFT_TEXT)
+    calm = Delivery(prompt=voice, seed=2, temperature=0.5, lufs=-25.5)
+    loud = Delivery(prompt=lift, seed=1, temperature=None, lufs=-20, shape="dynaudnorm=p=0.9:m=8")
 
-    lines = {str(n): (script(n), calm if n < 100 else lift) for n in SCORES if n != 180}
+    lines = {str(n): (script(n), calm if n < 100 else loud) for n in SCORES}
     lines |= {key: (text, calm) for key, text in PHRASES.items()}
 
     failed = []
-    for i, (key, (text, prompt)) in enumerate(lines.items()):
+    for key, (text, delivery) in lines.items():
         dst = OUT / f"{key}.mp3"
         if dst.exists():
             continue
-        for attempt in range(args.attempts):
-            torch.manual_seed(1000 * attempt + i)
-            wavs, sr = model.generate_voice_clone(text=text, language="English", voice_clone_prompt=prompt)
-            audio = wavs[0]
-            with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-                sf.write(tmp.name, audio, sr)
-                heard = mlx_whisper.transcribe(tmp.name, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="en")["text"]
+        partial = dst.with_suffix(".part.mp3")
+        try:
+            for attempt in range(args.attempts):
+                torch.manual_seed(delivery.seed + 1000 * attempt)
+                wavs, sr = model.generate_voice_clone(
+                    text=text, language="English", voice_clone_prompt=delivery.prompt, temperature=delivery.temperature
+                )
+                audio = wavs[0]
+                heard = whisper(partial) if encode(audio, sr, partial, delivery) else ""
                 if heard_ok(key, heard) and longest_pause(audio, sr) <= 0.2 and len(audio) / sr < 5:
-                    encode(Path(tmp.name), dst)
+                    partial.replace(dst)
                     print(f"{key}: {text} -> {heard.strip()} (attempt {attempt + 1})", flush=True)
                     break
-        else:
-            failed.append(key)
-            print(f"{key}: FAILED after {args.attempts} attempts, last heard {heard.strip()!r}", flush=True)
+            else:
+                failed.append(key)
+                print(f"{key}: FAILED after {args.attempts} attempts, last heard {heard.strip()!r}", flush=True)
+        finally:
+            partial.unlink(missing_ok=True)
 
     if failed:
         sys.exit(f"Re-run with more --attempts to retry: {', '.join(failed)}")
-    encode(REFS / "180.wav", OUT / "180.mp3")
     write_clips_ts([str(n) for n in SCORES] + sorted(PHRASES))
 
 

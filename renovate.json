@@ -63,6 +63,12 @@
       "allowedVersions": "<4"
     },
     {
+      "description": "qwen-tts depends on onnxruntime, which ships wheels only for the Python the caller voice tool pins, so that pin moves by hand",
+      "matchFileNames": ["tooling/caller-voice/pyproject.toml"],
+      "matchDepNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "Group Next.js",
       "groupName": "nextjs",
       "matchPackageNames": ["next", "@next/env"]
