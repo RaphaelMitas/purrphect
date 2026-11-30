@@ -1,5 +1,3 @@
-Sieh, was die Spieler vor dir gerade getroffen haben: Auf dem Handy stehen die letzten zwei Aufnahmen über deiner Karte, auf dem Tablet alle Aufnahmen des Legs neben dem Board.
+Der Ansager sagt Scores unter 100 jetzt ruhig an und hebt sich die große Stimme für 100 und mehr auf. Scores von 1 bis 9 sagt er als „One score“ bis „Nine score“ an.
 
-Match-Sounds spielen auf Android jetzt auch, wenn das Handy auf Vibration steht.
-
-Die Farbregler im Theme-Editor bleiben beim Ziehen unter dem Finger und funktionieren besser mit Screenreadern.
+Erreicht ein Leg die maximale Rundenzahl, bevor jemand auscheckt, gewinnt es jetzt niemand, statt dass es an den Spieler mit dem wenigsten Rest geht.
