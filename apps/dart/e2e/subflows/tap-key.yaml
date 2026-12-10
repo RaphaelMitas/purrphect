@@ -1,0 +1,16 @@
+appId: com.purrphect.dart
+---
+- runFlow:
+    when:
+      notVisible: "Up next"
+    commands:
+      - tapOn:
+          text: ${KEY}
+          below: "Triple"
+- runFlow:
+    when:
+      visible: "Up next"
+    commands:
+      - tapOn:
+          text: ${KEY}
+          leftOf: "Up next"
