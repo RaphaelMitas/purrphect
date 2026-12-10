@@ -6,14 +6,18 @@ appId: com.purrphect.dart
     visible: "New game"
     timeout: 60000
 
-- tapOn: "Settings"
-- tapOn:
-    text: "Off"
-    index: 0
-- tapOn:
-    text: "Off"
-    index: 1
-- tapOn: "Back"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Settings"
+      - tapOn:
+          text: "Off"
+          index: 0
+      - tapOn:
+          text: "Off"
+          index: 1
+      - tapOn: "Back"
 
 - tapOn: "New game"
 - assertVisible: "Who's playing\\?"

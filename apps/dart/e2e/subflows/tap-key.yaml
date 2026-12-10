@@ -1,15 +1,17 @@
 appId: com.purrphect.dart
 ---
+- evalScript: ${output.upNextIsBesideThePad = true}
 - runFlow:
     when:
       notVisible: "Up next"
     commands:
+      - evalScript: ${output.upNextIsBesideThePad = false}
       - tapOn:
           text: ${KEY}
           below: "Triple"
 - runFlow:
     when:
-      visible: "Up next"
+      true: ${output.upNextIsBesideThePad}
     commands:
       - tapOn:
           text: ${KEY}
