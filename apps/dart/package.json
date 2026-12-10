@@ -45,7 +45,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@jest/globals": "~30.5.2",
-    "@testing-library/react-native": "^14.1.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/react": "catalog:",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.14",
