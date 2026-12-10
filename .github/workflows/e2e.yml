@@ -63,6 +63,7 @@ jobs:
       - name: Run Maestro flows
         uses: ./tooling/github/android-emulator
         with:
+          target: aosp_atd
           script: |
             adb install "${{ steps.build.outputs.apk-path }}"
             cd apps/dart && pnpm e2e
