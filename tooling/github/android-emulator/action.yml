@@ -8,6 +8,9 @@ inputs:
   profile:
     description: "Hardware profile from `avdmanager list device`"
     default: "pixel_7"
+  target:
+    description: "System image variant. `aosp_atd` has no Google services and no launcher, and its screenshots are black"
+    default: "google_apis"
 
 runs:
   using: composite
@@ -22,11 +25,11 @@ runs:
       with:
         api-level: 35
         arch: x86_64
-        target: google_apis
+        target: ${{ inputs.target }}
         profile: ${{ inputs.profile }}
         cores: 3
         emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
         disable-animations: true
         script: |
-          adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher
+          ${{ inputs.target == 'google_apis' && 'adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher' || '' }}
           ${{ inputs.script }}

@@ -30,7 +30,7 @@ run_android() (
     arm64 | aarch64) abi=arm64-v8a ;;
     *) abi=x86_64 ;;
   esac
-  image="system-images;android-35;google_apis;$abi"
+  image="system-images;android-35;aosp_atd;$abi"
   avd=purrphect-e2e
   port=5580
   serial="emulator-$port"
@@ -56,7 +56,7 @@ run_android() (
   trap cleanup EXIT
   trap 'exit 130' INT TERM HUP
 
-  [ -d "$ANDROID_HOME/system-images/android-35/google_apis/$abi" ] || sdkmanager --install "$image"
+  [ -d "$ANDROID_HOME/system-images/android-35/aosp_atd/$abi" ] || sdkmanager --install "$image"
   echo no | avdmanager create avd --force --name "$avd" --package "$image" --device pixel_7 > /dev/null
 
   emulator -avd "$avd" -port "$port" -no-window -no-snapshot -noaudio -no-boot-anim -camera-back none \
@@ -75,7 +75,6 @@ run_android() (
   for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
     adb -s "$serial" shell settings put global "$scale" 0
   done
-  adb -s "$serial" shell pm disable-user --user 0 com.google.android.apps.nexuslauncher
 
   adb -s "$serial" install "$apk"
   cd "$dart" && pnpm e2e --device "$serial"

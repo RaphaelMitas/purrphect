@@ -13,6 +13,8 @@ runs:
 
     - id: build
       shell: bash
+      env:
+        GRADLE_OPTS: -Dorg.gradle.caching=true
       run: |
         APK=$(bash tooling/e2e/build-android-apk.sh)
         echo "apk-path=$APK" >> "$GITHUB_OUTPUT"
