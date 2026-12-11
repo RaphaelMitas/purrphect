@@ -59,11 +59,11 @@ run_android() (
   [ -d "$ANDROID_HOME/system-images/android-35/aosp_atd/$abi" ] || sdkmanager --install "$image"
   echo no | avdmanager create avd --force --name "$avd" --package "$image" --device pixel_7 > /dev/null
 
+  apk=$(bash "$here/build-android-apk.sh" "$abi")
+
   emulator -avd "$avd" -port "$port" -no-window -no-snapshot -noaudio -no-boot-anim -camera-back none \
     > /dev/null 2>&1 &
   emulator_pid=$!
-
-  apk=$(bash "$here/build-android-apk.sh" "$abi")
 
   tries=150
   until [ "$(adb -s "$serial" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
