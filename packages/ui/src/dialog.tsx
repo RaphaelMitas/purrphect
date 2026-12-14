@@ -10,7 +10,7 @@ import {
   View,
   type ViewProps,
 } from "react-native";
-import { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+import { FadeIn, FadeOut, useReducedMotion } from "react-native-reanimated";
 import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens";
 import { Icon } from "./icon";
 import { cn } from "./lib/utils";
@@ -35,6 +35,8 @@ function DialogOverlay({
   children?: React.ReactNode;
 }) {
   const { onOpenChange } = DialogPrimitive.useRootContext();
+  const still = useReducedMotion();
+  const fadeOut = still ? undefined : FadeOut.duration(150);
 
   function onOverlayPress(event: GestureResponderEvent) {
     onPress?.(event);
@@ -57,20 +59,13 @@ function DialogOverlay({
         onPress={Platform.select({ web: onOverlayPress, native: onPress })}
         asChild={Platform.OS !== "web"}
       >
-        <NativeOnlyAnimatedView
-          entering={FadeIn.duration(200).reduceMotion(ReduceMotion.System)}
-          exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
-          as="Pressable"
-        >
+        <NativeOnlyAnimatedView entering={still ? undefined : FadeIn.duration(200)} exiting={fadeOut} as="Pressable">
           <KeyboardAvoidingView
             behavior="padding"
             style={StyleSheet.absoluteFill}
             className="items-center justify-center p-2"
           >
-            <NativeOnlyAnimatedView
-              entering={FadeIn.delay(50).reduceMotion(ReduceMotion.System)}
-              exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
-            >
+            <NativeOnlyAnimatedView entering={still ? undefined : FadeIn.delay(50)} exiting={fadeOut}>
               {children}
             </NativeOnlyAnimatedView>
           </KeyboardAvoidingView>
