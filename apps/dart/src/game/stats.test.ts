@@ -3,6 +3,7 @@ import { progressFor } from "./levels";
 import { DEFAULT_RULES } from "./rules";
 import type { Segment } from "./segments";
 import { type PlayedMatch, playerStats } from "./stats";
+import { matchAverage, replay } from "./x01";
 
 const visit = (...darts: Segment[]) => darts;
 const segments: Segment[] = [
@@ -52,12 +53,20 @@ describe("player stats", () => {
   it("charges a bust as a full visit of three darts", () => {
     const busted = {
       ...match,
-      segments: [...segments.slice(0, 12), ...visit("T20", "S9", "D20"), ...segments.slice(3, 6), ...visit("D20")],
+      segments: [
+        ...segments.slice(0, 12),
+        ...visit("T20", "T19", "S20"),
+        ...visit("S1", "S1", "S1"),
+        ...visit("T20"),
+        ...visit("S1", "S1", "S1"),
+        ...visit("D2"),
+      ],
     };
     const s = playerStats([busted], "ruffy");
-    expect(s.average).toBeCloseTo((469 / 12) * 3);
-    expect(s.first9Average).toBeCloseTo((469 / 9) * 3);
-    expect(s.darts).toBe(10);
+    expect(s.average).toBeCloseTo((501 / 13) * 3);
+    expect(matchAverage(replay(busted.rules, 2, busted.segments), 0)).toBeCloseTo(s.average);
+    expect(s.bestLegDarts).toBe(13);
+    expect(s.darts).toBe(11);
   });
 
   it("ignores players who did not play", () => {
