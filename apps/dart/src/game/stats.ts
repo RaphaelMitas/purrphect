@@ -1,7 +1,7 @@
 import { bestRoute, finishRoute } from "./checkout";
 import type { Rules } from "./rules";
 import type { Segment } from "./segments";
-import { replay, threeDartAverage } from "./x01";
+import { dartsCharged, replay, threeDartAverage } from "./x01";
 
 export interface PlayedMatch {
   id: string;
@@ -90,6 +90,7 @@ function emptyStats(): PlayerStats {
 
 export function playerStats(matches: readonly PlayedMatch[], playerId: string): PlayerStats {
   const st = emptyStats();
+  let darts = 0;
   let first9Points = 0;
   let first9Darts = 0;
 
@@ -106,13 +107,14 @@ export function playerStats(matches: readonly PlayedMatch[], playerId: string): 
     for (const v of state.visits) {
       if (v.player !== p) continue;
       const n = visitsPerLeg.get(v.leg) ?? 0;
+      const charged = dartsCharged(v);
       visitsPerLeg.set(v.leg, n + 1);
-      dartsPerLeg.set(v.leg, (dartsPerLeg.get(v.leg) ?? 0) + v.darts.length);
-      match.darts += v.darts.length;
+      dartsPerLeg.set(v.leg, (dartsPerLeg.get(v.leg) ?? 0) + charged);
+      match.darts += charged;
       match.points += v.scored;
       if (n < 3) {
         match.first9Points += v.scored;
-        match.first9Darts += v.darts.length;
+        match.first9Darts += charged;
       }
       if (v.scored >= 180) st.bands["180"]++;
       else if (v.scored >= 140) st.bands["140+"]++;
@@ -136,6 +138,7 @@ export function playerStats(matches: readonly PlayedMatch[], playerId: string): 
 
     for (const d of state.darts) {
       if (d.player !== p) continue;
+      st.darts++;
       st.heat[d.segment] = (st.heat[d.segment] ?? 0) + 1;
       if (!d.atFinish) continue;
       st.finishAttempts++;
@@ -148,7 +151,7 @@ export function playerStats(matches: readonly PlayedMatch[], playerId: string): 
       }
     }
 
-    st.darts += match.darts;
+    darts += match.darts;
     st.points += match.points;
     first9Points += match.first9Points;
     first9Darts += match.first9Darts;
@@ -164,13 +167,13 @@ export function playerStats(matches: readonly PlayedMatch[], playerId: string): 
     for (const [i, leg] of state.legs.entries()) {
       if (leg.winner !== p) continue;
       st.legsWon++;
-      const darts = dartsPerLeg.get(i) ?? 0;
+      const legDarts = dartsPerLeg.get(i) ?? 0;
       if (m.rules.start < 501) continue;
-      if (st.bestLegDarts === null || darts < st.bestLegDarts) st.bestLegDarts = darts;
+      if (st.bestLegDarts === null || legDarts < st.bestLegDarts) st.bestLegDarts = legDarts;
     }
   }
 
-  st.average = threeDartAverage(st.points, st.darts);
+  st.average = threeDartAverage(st.points, darts);
   st.first9Average = threeDartAverage(first9Points, first9Darts);
   st.checkoutRate = st.finishAttempts ? st.checkouts / st.finishAttempts : 0;
   return st;
