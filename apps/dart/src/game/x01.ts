@@ -196,13 +196,17 @@ export function threeDartAverage(points: number, darts: number): number {
   return darts ? (points / darts) * 3 : 0;
 }
 
+export function dartsCharged(visit: VisitRecord): number {
+  return visit.bust ? 3 : visit.darts.length;
+}
+
 export function matchAverage(s: MatchState, player: number): number {
   let points = 0;
   let darts = 0;
   for (const v of s.visits) {
     if (v.player !== player) continue;
     points += v.scored;
-    darts += v.darts.length;
+    darts += dartsCharged(v);
   }
   return threeDartAverage(points, darts);
 }

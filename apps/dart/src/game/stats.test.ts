@@ -49,6 +49,17 @@ describe("player stats", () => {
     expect(playerStats([capped], "ruffy")).toMatchObject({ legsPlayed: 1, legsWon: 0, bestLegDarts: null });
   });
 
+  it("charges a bust as a full visit of three darts", () => {
+    const busted = {
+      ...match,
+      segments: [...segments.slice(0, 12), ...visit("T20", "S9", "D20"), ...segments.slice(3, 6), ...visit("D20")],
+    };
+    const s = playerStats([busted], "ruffy");
+    expect(s.average).toBeCloseTo((469 / 12) * 3);
+    expect(s.first9Average).toBeCloseTo((469 / 9) * 3);
+    expect(s.darts).toBe(10);
+  });
+
   it("ignores players who did not play", () => {
     expect(playerStats([match], "mia").matches).toBe(0);
   });
