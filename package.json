@@ -21,7 +21,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "sherif": "^1.13.0",
-    "turbo": "^2.11.14",
+    "turbo": "^2.11.15",
     "typescript": "catalog:"
   }
 }
