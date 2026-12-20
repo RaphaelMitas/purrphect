@@ -16,7 +16,7 @@ catalog:
   clsx: ^2.1.1
   expo: ~58.0.23
   expo-router: ~58.0.30
-  lucide-react-native: ^1.93.0
+  lucide-react-native: ^1.94.0
   nativewind: ^4.2.7
   react: 19.3.0
   react-native: 0.88.1
@@ -26,7 +26,7 @@ catalog:
   tailwind-merge: ^3.7.3
   tailwindcss: ^3.4.19
   tailwindcss-animate: ^1.0.7
-  typescript: ~7.0.2
+  typescript: ~7.1.2
   vitest: ^5.1.2
 
 allowBuilds:
