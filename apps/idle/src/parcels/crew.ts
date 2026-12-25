@@ -16,10 +16,10 @@ const GROUND = 6;
 const BESIDE_PARCEL = 27;
 const HEAD = 18;
 const BEHIND = [
-  { side: 1, back: 14, outward: 14 },
-  { side: -1, back: 14, outward: 14 },
-  { side: 1, back: 26, outward: 0 },
-  { side: -1, back: 26, outward: 0 },
+  { side: 1, back: 14, outward: 20 },
+  { side: -1, back: 14, outward: 20 },
+  { side: 1, back: 26, outward: 48 },
+  { side: -1, back: 26, outward: 48 },
 ] as const;
 const OVER_PLATE = [-1, 1] as const;
 const PEEKS_FROM = 24;
@@ -52,7 +52,17 @@ export function bystandersFor(
       })
     : rest.flatMap((id, i) => {
         const place = BEHIND[i];
-        return place ? [placed(id, place.side, reach + place.outward, ground - place.back * points, true)] : [];
+        return place
+          ? [
+              placed(
+                id,
+                place.side,
+                reach + Math.min(place.outward, inSight - reach),
+                ground - place.back * points,
+                true,
+              ),
+            ]
+          : [];
       });
   return [
     ...behind.sort((a, b) => a.y - b.y),
