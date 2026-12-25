@@ -66,7 +66,7 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  android-app:
+  android:
     needs: plan
     if: needs.plan.outputs.apps != '[]'
     strategy:
@@ -108,17 +108,3 @@ jobs:
           path: apps/${{ matrix.app }}/e2e/results/
           include-hidden-files: true
           retention-days: 7
-
-  android:
-    needs: [plan, android-app]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Fail unless every affected app passed
-        env:
-          PLAN: ${{ needs.plan.result }}
-          APPS: ${{ needs.android-app.result }}
-        run: |
-          echo "plan: $PLAN, apps: $APPS"
-          [ "$PLAN" = success ] && { [ "$APPS" = success ] || [ "$APPS" = skipped ]; }

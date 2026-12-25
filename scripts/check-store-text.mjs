@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const appsDir = fileURLToPath(new URL("../apps/", import.meta.url));
@@ -18,14 +18,14 @@ const limits = {
 };
 
 const errors = [];
-for (const app of readdirSync(appsDir).filter((name) => existsSync(`${appsDir}${name}/store`))) {
-  const locales = readdirSync(`${appsDir}${app}/store`, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name);
-  if (locales.length === 0) errors.push(`${app}/store has no locales`);
+const stores = globSync("*/store", { cwd: appsDir });
+if (stores.length === 0) errors.push(`${appsDir} has no store folders`);
+for (const store of stores) {
+  const locales = globSync(`${store}/*/`, { cwd: appsDir });
+  if (locales.length === 0) errors.push(`${store} has no locales`);
   for (const locale of locales) {
     for (const [file, limit] of Object.entries(limits)) {
-      const name = `${app}/store/${locale}/${file}`;
+      const name = `${locale}/${file}`;
       const path = `${appsDir}${name}`;
       if (!existsSync(path)) {
         errors.push(`${name} is missing`);
