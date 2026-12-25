@@ -25,13 +25,13 @@ export function StaysAndGoes({ kind }: { kind: Reset }) {
   const t = useT();
   const forms = useGame(formsFound);
   const places = useGame((state) => placeIds.indexOf(currentPlace(state)) + 1);
-  const stars = useGame((state) => state.stars);
-  const waitingStars = useGame((state) => (state.livesFinished > 0 ? newUniverseGain(state) : 0));
+  const stars = useGame((state) => state.forever.stars);
+  const waitingStars = useGame((state) => (state.forever.livesFinished > 0 ? newUniverseGain(state) : 0));
   const evolutionWaits = useGame(canEvolve);
-  const treats = useGame((state) => formatBig(state.treats, t.locale));
-  const levels = useGame((state) => followerIds.reduce((sum, id) => sum + state.followers[id], 0));
-  const demands = useGame((state) => state.demands);
-  const form = useGame((state) => state.form);
+  const treats = useGame((state) => formatBig(state.life.treats, t.locale));
+  const levels = useGame((state) => followerIds.reduce((sum, id) => sum + state.life.followers[id], 0));
+  const demands = useGame((state) => state.life.demands);
+  const form = useGame((state) => state.life.form);
 
   const nextLife = kind === "nextLife";
   const starsAfter = nextLife ? stars : stars + waitingStars;

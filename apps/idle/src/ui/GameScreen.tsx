@@ -2,10 +2,11 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ask } from "@/feel/question";
 import { demandsOpen, tabsOpen } from "@/game/systems";
 import { type BuyAmount, currentPlace } from "@/game/view";
 import { useT } from "@/i18n/language";
-import { clattered, evolveMimi, petMimi, revealed } from "@/play";
+import { clattered, petMimi, revealed } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
@@ -17,7 +18,7 @@ import { EvolutionCard } from "./EvolutionCard";
 import { FollowerList } from "./FollowerList";
 import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
-import { OpenSheet, type Question } from "./OpenSheet";
+import { OpenSheet } from "./OpenSheet";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
 import { SaveLocked } from "./SaveLocked";
@@ -69,7 +70,6 @@ function Theatre() {
 
 function Desk({ beside }: { beside: boolean }) {
   const [tab, setTab] = useState<Tab>("team");
-  const [asked, setAsked] = useState<Question | null>(null);
   const [amount, setAmount] = useState<BuyAmount>(1);
   const { top, bottom } = useSafeAreaInsets();
   const tabbed = useGame(tabsOpen);
@@ -79,7 +79,6 @@ function Desk({ beside }: { beside: boolean }) {
     for (const visited of [tab, next]) markSeen(visited);
     setTab(next);
   };
-  const close = () => setAsked(null);
   return (
     <View
       pointerEvents={resetting ? "none" : "auto"}
@@ -95,27 +94,16 @@ function Desk({ beside }: { beside: boolean }) {
         {tab === "team" && (
           <>
             <WhyFaster />
-            <EvolutionCard onChoosePath={() => setAsked("path")} onNextLife={() => open("mimi")} />
+            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={() => open("mimi")} />
             {demanding && <DemandCard />}
             <FollowerList amount={amount} onAmount={setAmount} />
           </>
         )}
-        {tab === "mimi" && <NextLifeSection onAsk={setAsked} />}
+        {tab === "mimi" && <NextLifeSection onAsk={ask} />}
         {tab === "finds" && <AlbumSection />}
       </ScrollView>
       {tabbed && <TabBar open={tab} onOpen={open} />}
-      <OpenSheet
-        asked={asked}
-        onChoose={(path) => {
-          close();
-          evolveMimi(path);
-        }}
-        onStartOver={() => {
-          close();
-          open("team");
-        }}
-        onClose={close}
-      />
+      <OpenSheet onStartOver={() => open("team")} />
     </View>
   );
 }

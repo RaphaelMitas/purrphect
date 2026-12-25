@@ -45,7 +45,7 @@ export function ResetCard({
   onAsk: () => void;
 }) {
   const t = useT();
-  const form = useGame((state) => state.form);
+  const form = useGame((state) => state.life.form);
   const ready = useGame(mayStartOver[kind]);
   const waits = useWaits(goal);
   const { title, line, go } = t[kind];

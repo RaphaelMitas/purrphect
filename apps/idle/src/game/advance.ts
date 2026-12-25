@@ -1,37 +1,43 @@
-import { buyDemands, buyLevels, earn } from "./actions";
+import { buyDemands, buyLevels, earn, pat } from "./actions";
 import { type Big, big, mul, sub, ZERO } from "./big";
 import { config, followerIds } from "./config";
 import { affordableCount } from "./growth";
 import type { GameState } from "./state";
 import { buysAlone } from "./systems";
-import { currentIncome, currentPath, demandPrice, followerPrice, followerUnlocked } from "./view";
+import { currentIncome, currentPath, demandPrice, followerPrice, followerUnlocked, humanPats } from "./view";
 
 const LIVE = [{ seconds: Infinity, share: 1 }];
+const ROUNDING_SECONDS = 1e-6;
 
-function earnFor(state: GameState, seconds: number, share: number, permanent: number): GameState {
-  return {
-    ...earn(state, mul(currentIncome(state, permanent), big(seconds * share))),
-    zoomiesSeconds: Math.max(0, state.zoomiesSeconds - seconds),
-  };
+const secondsLeft = (before: number, passed: number) => (before - passed > ROUNDING_SECONDS ? before - passed : 0);
+
+function earnFor(state: GameState, seconds: number, share: number, permanent: number, away: boolean): GameState {
+  const { life, forever } = earn(state, mul(currentIncome(state, permanent, away), big(seconds * share)));
+  return { life: { ...life, zoomiesSeconds: secondsLeft(life.zoomiesSeconds, seconds) }, forever };
 }
 
 function autoBuy(state: GameState): GameState {
-  const { shareOfTreats, bulkStars, levelsPerTurn, demandsPerTurn, everySeconds } = config.autoBuy;
-  const bulk = state.stars >= bulkStars;
-  const budget = (current: GameState) => mul(current.treats, big(shareOfTreats));
+  const { shareOfTreats, bulkStars, levelsPerTurn, demandsPerTurn } = config.autoBuy;
+  const bulk = state.forever.stars >= bulkStars;
+  const budget = ({ life }: GameState) => mul(life.treats, big(shareOfTreats));
   const withFollowers = followerIds.reduce((current, id) => {
     if (!followerUnlocked(current, id)) return current;
-    const levels = affordableCount(followerPrice(id), current.followers[id], budget(current));
+    const levels = affordableCount(followerPrice(id), current.life.followers[id], budget(current));
     return buyLevels(current, id, bulk ? levels : Math.min(levels, levelsPerTurn));
   }, state);
-  const demands = affordableCount(demandPrice(withFollowers), withFollowers.demands, budget(withFollowers));
-  const bought = buyDemands(withFollowers, bulk ? demands : Math.min(demands, demandsPerTurn));
-  return { ...bought, autoBuyInSeconds: everySeconds };
+  const demands = affordableCount(demandPrice(withFollowers), withFollowers.life.demands, budget(withFollowers));
+  return buyDemands(withFollowers, bulk ? demands : Math.min(demands, demandsPerTurn));
+}
+
+function everySecond(state: GameState, permanent: number): GameState {
+  let next = buysAlone(state) ? autoBuy(state) : state;
+  for (let pats = humanPats(next); pats > 0; pats--) next = pat(next, permanent).state;
+  return { ...next, life: { ...next.life, autoBuyInSeconds: config.autoBuy.everySeconds } };
 }
 
 export function advance(state: GameState, seconds: number, permanent = 1, away = false): GameState {
   if (!(seconds > 0 && seconds < Infinity)) return state;
-  const buys = !away && buysAlone(state);
+  const busy = !away && (buysAlone(state) || humanPats(state) > 0);
   const awayShare = currentPath(state) === "cosy" ? config.paths.cosy.awayMultiplier : 1;
   let next = state;
   let unpaid = seconds;
@@ -39,19 +45,30 @@ export function advance(state: GameState, seconds: number, permanent = 1, away =
     let left = Math.min(unpaid, phase.seconds);
     unpaid -= left;
     while (left > 0) {
-      const span = Math.min(left, next.zoomiesSeconds || Infinity, buys ? next.autoBuyInSeconds : Infinity);
-      next = earnFor(next, span, away ? phase.share * awayShare : 1, permanent);
+      const { zoomiesSeconds, autoBuyInSeconds } = next.life;
+      const span = Math.min(left, zoomiesSeconds || Infinity, busy ? autoBuyInSeconds : Infinity);
+      next = earnFor(next, span, away ? phase.share * awayShare : 1, permanent, away);
       left -= span;
-      if (!buys) continue;
-      const autoBuyInSeconds = next.autoBuyInSeconds - span;
-      next = autoBuyInSeconds > 0 ? { ...next, autoBuyInSeconds } : autoBuy(next);
+      if (!busy) continue;
+      const untilNextSecond = secondsLeft(autoBuyInSeconds, span);
+      next =
+        untilNextSecond > 0
+          ? { ...next, life: { ...next.life, autoBuyInSeconds: untilNextSecond } }
+          : everySecond(next, permanent);
     }
   }
+  const { life, forever } = next;
   return {
-    ...next,
-    secondsThisLife: state.secondsThisLife + seconds,
-    petsAllowed: Math.min(config.petting.maxPerSecond, state.petsAllowed + seconds * config.petting.maxPerSecond),
-    seenAt: state.seenAt + seconds * 1000,
+    life: {
+      ...life,
+      secondsThisLife: life.secondsThisLife + seconds,
+      secondsWatched: life.secondsWatched + (away ? 0 : seconds),
+    },
+    forever: {
+      ...forever,
+      petsAllowed: Math.min(config.petting.maxPerSecond, forever.petsAllowed + seconds * config.petting.maxPerSecond),
+      seenAt: forever.seenAt + seconds * 1000,
+    },
   };
 }
 
@@ -60,11 +77,16 @@ export function comeBack(
   now: number,
   permanent = 1,
 ): { state: GameState; away: number; earned: Big } {
-  const away = (now - state.seenAt) / 1000;
+  const { life, forever } = state;
+  const away = (now - forever.seenAt) / 1000;
   if (away > 0) {
     const next = advance(state, away, permanent, true);
-    return { state: { ...next, seenAt: now }, away, earned: sub(next.treats, state.treats) };
+    return {
+      state: { life: next.life, forever: { ...next.forever, seenAt: now } },
+      away,
+      earned: sub(next.life.treats, life.treats),
+    };
   }
   const clockWasWrong = away < -config.wrongClockSeconds;
-  return { state: clockWasWrong ? { ...state, seenAt: now } : state, away: 0, earned: ZERO };
+  return { state: clockWasWrong ? { life, forever: { ...forever, seenAt: now } } : state, away: 0, earned: ZERO };
 }

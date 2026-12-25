@@ -1,33 +1,27 @@
 import { expect, it } from "vitest";
 import { evolve, newUniverse, nextLife } from "./actions";
-import { type Big, big, fromLog10 } from "./big";
+import { big, fromLog10 } from "./big";
 import { config } from "./config";
-import { newGame } from "./state";
+import { type GameState, newGame } from "./state";
 import { albumOpen, buysAlone, demandsOpen, newUniverseOpen, nextLifeOpen } from "./systems";
+import { change, lifeWorth } from "./testing/gameWith";
 
-const worth = (treats: Big) => ({
-  ...newGame(0),
-  treats,
-  treatsThisLife: treats,
-  treatsThisUniverse: treats,
-  treatsEver: treats,
-});
-
-const openIn = (state: ReturnType<typeof newGame>) =>
+const openIn = (state: GameState) =>
   Object.entries({ demandsOpen, albumOpen, nextLifeOpen, buysAlone, newUniverseOpen })
     .filter(([, opens]) => opens(state))
     .map(([name]) => name);
 
 it("opens one system after the other and never closes one again", () => {
-  const evolved = evolve(worth(big(2e5)), "wild");
-  const adult = { ...evolved, form: "firemane" as const };
-  const grown = { ...evolved, ...worth(big(1e15)), form: evolved.form, livesAsForm: evolved.livesAsForm };
+  const evolved = evolve(lifeWorth(big(2e5)), "wild");
+  const adult = change(evolved, { form: "firemane" });
+  const grown = lifeWorth(big(1e15), { form: "scruff" }, { livesAsForm: evolved.forever.livesAsForm });
   const second = nextLife(grown);
-  const late = { ...second, treatsThisUniverse: fromLog10(config.universe.firstStarDigits) };
-  const ready = { ...late, treatsThisLife: late.treatsThisUniverse, secondsThisLife: config.nextLife.minSeconds };
+  const starry = fromLog10(config.universe.firstStarDigits);
+  const late = change(second, {}, { treatsThisUniverse: fromLog10(config.universe.firstStarDigits - 2) });
+  const ready = change(late, { treatsThisLife: starry, secondsThisLife: config.nextLife.minSeconds });
 
   expect(openIn(newGame(0))).toEqual([]);
-  expect(openIn(worth(big(config.demand.cost)))).toEqual(["demandsOpen"]);
+  expect(openIn(lifeWorth(big(config.demand.cost)))).toEqual(["demandsOpen"]);
   expect(openIn(evolved)).toEqual(["demandsOpen", "albumOpen"]);
   for (const state of [adult, grown]) expect(openIn(state)).toEqual(["demandsOpen", "albumOpen", "nextLifeOpen"]);
   expect(openIn(second)).toEqual(["demandsOpen", "albumOpen", "nextLifeOpen", "buysAlone"]);

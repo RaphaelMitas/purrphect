@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { toNumber, ZERO } from "@/game/big";
+import { div, toNumber, ZERO } from "@/game/big";
+import { config } from "@/game/config";
 import { decode, encode } from "@/game/save";
 import { newGame } from "@/game/state";
+import { change, followers } from "@/game/testing/gameWith";
 import { createSession } from "./session";
 
 const HOUR = 3_600_000;
@@ -33,7 +35,7 @@ function played(minutes = 1) {
 describe("saving", () => {
   it("continues where the last session stopped", () => {
     const { open, clock, state } = played();
-    clock.now = state.seenAt;
+    clock.now = state.forever.seenAt;
     expect(open().read().state).toEqual(state);
   });
 
@@ -50,7 +52,7 @@ describe("saving", () => {
     clock.now = 0;
     const recovered = open().read();
     expect(recovered.trouble).toBeNull();
-    expect(recovered.state.followers.mouse).toBe(1);
+    expect(recovered.state.life.followers.mouse).toBe(1);
   });
 
   it("uses the backups when both slots are damaged", () => {
@@ -59,7 +61,7 @@ describe("saving", () => {
     files["save.b"] = "{}";
     const { state, trouble } = open().read();
     expect(trouble).toBeNull();
-    expect(state.treatsEver.m).toBeGreaterThan(0);
+    expect(state.forever.treatsEver.m).toBeGreaterThan(0);
   });
 
   it("starts fresh with new backups but keeps a copy when nothing can be read", () => {
@@ -129,7 +131,7 @@ describe("saving", () => {
     session.pet();
     session.save();
     expect(report).toHaveBeenCalledOnce();
-    expect(session.read().state.treats.m).toBeGreaterThan(0);
+    expect(session.read().state.life.treats.m).toBeGreaterThan(0);
     report.mockRestore();
   });
 
@@ -144,16 +146,32 @@ describe("saving", () => {
 describe("coming back", () => {
   it("reports what the followers brought after a minute or more", () => {
     const { open, clock, state } = played();
-    clock.now = state.seenAt + HOUR;
+    clock.now = state.forever.seenAt + HOUR;
     const session = open();
     expect(session.read().absence?.seconds).toBe(3600);
     session.welcomeBack();
     expect(session.read().absence).toBeNull();
   });
 
+  it("knows what the raccoons brought, also when an absence was not collected yet", () => {
+    const { files, open, clock } = world();
+    const team = followers({ mouse: 1, raccoon: 1 });
+    const state = change(newGame(clock.now), { followers: team });
+    files["save.a"] = JSON.stringify({ order: 1, at: clock.now, save: encode(state) });
+    clock.now += HOUR;
+    const session = open();
+    clock.now += HOUR;
+    session.returnFromAbsence();
+    const { earned = ZERO, byRaccoons = ZERO } = session.read().absence ?? {};
+    const { raccoon, mouse } = config.followers;
+    const atNight = raccoon.treatsPerSecond * config.roles.raccoonAway;
+    const byMice = mouse.treatsPerSecond * config.roles.mousePerOtherKind;
+    expect(toNumber(div(byRaccoons, earned))).toBeCloseTo(atNight / (atNight + byMice), 9);
+  });
+
   it("adds a second absence to one that was not collected yet", () => {
     const { open, clock, state } = played();
-    clock.now = state.seenAt + HOUR;
+    clock.now = state.forever.seenAt + HOUR;
     const session = open();
     const first = session.read().absence;
     clock.now += HOUR / 100;
@@ -165,14 +183,14 @@ describe("coming back", () => {
 
   it("stays quiet after a short look at another app", () => {
     const { open, clock, state } = played();
-    clock.now = state.seenAt + 20_000;
+    clock.now = state.forever.seenAt + 20_000;
     expect(open().read().absence).toBeNull();
   });
 });
 
 it("opens a save written by the game core", () => {
   const { files, clock, open } = world();
-  const state = { ...newGame(clock.now), demands: 3 };
+  const state = change(newGame(clock.now), { demands: 3 });
   files["save.a"] = JSON.stringify({ order: 7, at: clock.now, save: encode(state) });
-  expect(open().read().state.demands).toBe(3);
+  expect(open().read().state.life.demands).toBe(3);
 });

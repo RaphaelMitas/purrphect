@@ -53,6 +53,6 @@ appId: com.purrphect.idle
 - extendedWaitUntil:
     visible: "Lv 1"
     timeout: 60000
-- assertVisible: "at 2B treats"
+- assertVisible: "at 5B treats"
 - assertVisible: "She demands:"
 - assertVisible: "Finds.*"

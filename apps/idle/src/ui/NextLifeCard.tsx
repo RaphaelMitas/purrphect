@@ -7,11 +7,14 @@ import { useGame } from "@/store/game";
 import { ResetCard } from "./ResetCard";
 import { useLifeGoal } from "./waits";
 
-const inNextLife = (state: GameState) => ({ ...state, purrPower: powerAfterLife(state) });
+const inNextLife = (state: GameState): GameState => ({
+  ...state,
+  forever: { ...state.forever, purrPower: powerAfterLife(state) },
+});
 
 export function NextLifeCard({ onAsk }: { onAsk: () => void }) {
   const t = useT();
-  const powerOf = (state: GameState) => t.reset.power(formatBig(state.purrPower, t.locale));
+  const powerOf = (state: GameState) => t.reset.power(formatBig(state.forever.purrPower, t.locale));
   const incomeOf = (state: GameState) => t.reset.income(formatFactor(multipliers(state).purrPower, t.locale));
   const power = useGame(powerOf);
   const income = useGame(incomeOf);

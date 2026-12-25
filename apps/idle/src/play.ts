@@ -1,7 +1,8 @@
-import { announce } from "@/feel/notices";
+import { announce, noticeShown } from "@/feel/notices";
+import { questionOpen } from "@/feel/question";
 import { sounds } from "@/feel/sounds";
 import { touches } from "@/feel/touches";
-import { config, type FollowerId, followerIds, formIds, type PathId } from "@/game/config";
+import { config, type FollowerId, followerIds, formIds, type PathId, pairIds } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
 import type { GameState } from "@/game/state";
@@ -13,12 +14,15 @@ import {
   currentIncome,
   currentPlace,
   isCosmic,
+  paired,
+  works,
 } from "@/game/view";
 import { currentMessages } from "@/i18n/language";
 import type { Reset } from "@/scene/reset";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
+import { nextStranger } from "@/store/introductions";
 
 const PURRS_PER_METER = 4;
 
@@ -31,25 +35,23 @@ const purrsHeard = (purr: number) => Math.floor((purr / config.zoomies.purrNeede
 
 export function petMimi() {
   scene.skip();
-  const before = session.read().state.purr;
+  const before = session.read().state.life.purr;
   const result = session.pet();
   if (!result) return;
   scene.petted(`+${formatBig(result.gain, currentMessages().locale)}`);
   if (result.zoomies) {
-    feel("zoomies", "milestone");
-    scene.celebrate(12);
+    touches.milestone();
     return;
   }
   feel("pet", "pet");
-  if (purrsHeard(result.state.purr) > purrsHeard(before)) sounds.purr();
+  if (purrsHeard(result.state.life.purr) > purrsHeard(before)) sounds.purr();
 }
 
 export function hire(id: FollowerId, amount: BuyAmount) {
   if (scene.resetting()) return;
-  const before = session.read().state.followers[id];
+  const before = session.read().state.life.followers[id];
   if (!session.buyFollower(id, amount)) return;
-  const level = session.read().state.followers[id];
-  if (before === 0) announce({ about: "follower", id });
+  const level = session.read().state.life.followers[id];
   const milestone = milestonesReached(level) > milestonesReached(before);
   if (milestone) feel("milestone", "milestone");
   else feel("buy", "buy");
@@ -68,7 +70,7 @@ export function fulfilDemand() {
 }
 
 export function evolveMimi(path?: PathId) {
-  if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.form);
+  if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.life.form);
 }
 
 export const mayStartOver = { nextLife: canStartNextLife, newUniverse: canStartNewUniverse };
@@ -102,33 +104,59 @@ export function revealed() {
     return;
   }
   feel("evolve", "evolve");
-  announce({ about: "form", id: session.read().state.form });
+  announce({ about: "form", id: session.read().state.life.form });
 }
 
 function surroundings(state: GameState): Surroundings {
   return {
     place: currentPlace(state),
-    crew: followerIds.filter((id) => state.followers[id] > 0),
+    crew: followerIds.filter((id) => works(state, id)),
+    pairs: pairIds.filter((pair) => paired(state, pair)),
     delivery: `+${formatBig(currentIncome(state), currentMessages().locale)}`,
-    zoomies: state.zoomiesSeconds > 0,
+    zoomies: state.life.zoomiesSeconds > 0,
     ready: canEvolve(state),
     cosmic: formIds.filter((form) => isCosmic(state, form)),
   };
 }
 
+const playerIsLooking = () => scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen();
+
+function introduceNewcomer({ crew, pairs }: Surroundings) {
+  const follower = nextStranger(crew);
+  if (follower) {
+    announce({ about: "follower", id: follower });
+    scene.invite([follower]);
+    return;
+  }
+  const pair = nextStranger(pairs);
+  if (!pair) return;
+  announce({ about: "pair", id: pair });
+  sounds.welcome();
+  scene.invite(config.pairs.animals[pair]);
+}
+
 export function followTheGame() {
   let shown = "";
   let place = session.placeBeforeAbsence;
+  let zoomies = session.read().state.life.zoomiesSeconds > 0;
   const follow = () => {
     const { state, absence } = session.read();
     const now = surroundings(state);
     const key = JSON.stringify(now);
     if (key !== shown) scene.describe(now);
     shown = key;
-    if (absence || now.place === place) return;
-    place = now.place;
-    feel("evolve", "evolve");
-    announce({ about: "place", id: place });
+    if (now.zoomies && !zoomies) {
+      sounds.zoomies();
+      scene.celebrate(12);
+    }
+    zoomies = now.zoomies;
+    if (absence) return;
+    if (now.place !== place) {
+      place = now.place;
+      feel("evolve", "evolve");
+      announce({ about: "place", id: place });
+    }
+    if (playerIsLooking()) introduceNewcomer(now);
   };
   follow();
   session.subscribe(follow);

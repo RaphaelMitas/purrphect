@@ -3,12 +3,13 @@ import { useSyncExternalStore } from "react";
 import { AccessibilityInfo } from "react-native";
 import { makeMutable } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
-import type { FormId } from "@/game/config";
+import type { FollowerId, FormId } from "@/game/config";
 import { currentPlace } from "@/game/view";
 import { session } from "@/store/game";
 import { type Reset, skipReset, startReset } from "./reset";
 import {
   describe,
+  invite,
   newWorld,
   petted,
   type Surroundings,
@@ -21,7 +22,7 @@ import {
 
 const { state } = session.read();
 
-export const world = makeMutable<World>(newWorld(currentPlace(state), state.form, 1 + (Date.now() % 100_000)));
+export const world = makeMutable<World>(newWorld(currentPlace(state), state.life.form, 1 + (Date.now() % 100_000)));
 
 function change<Args extends unknown[]>(edit: (current: World, ...args: Args) => void, ...args: Args) {
   scheduleOnUI(() => {
@@ -33,6 +34,10 @@ function change<Args extends unknown[]>(edit: (current: World, ...args: Args) =>
     });
   });
 }
+
+const inFront = observable(false);
+
+export const showStage = inFront.write;
 
 const moment = observable<"evolution" | Reset | null>(null);
 
@@ -49,7 +54,9 @@ export const endMoment = () => moment.write(null);
 
 export const scene = {
   petted: (text: string) => change(petted, text),
+  invite: (guests: FollowerId[]) => change(invite, guests),
   celebrate: (count: number) => change(sparkle, count),
+  inFront: inFront.read,
   moment: moment.read,
   resetting,
   evolve: (to: FormId) => {

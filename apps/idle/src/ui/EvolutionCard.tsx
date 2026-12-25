@@ -18,12 +18,12 @@ const SHAPES_WIDTH = 144;
 
 export function EvolutionCard({ onChoosePath, onNextLife }: { onChoosePath: () => void; onNextLife: () => void }) {
   const t = useT();
-  const form = useGame((state) => state.form);
+  const form = useGame((state) => state.life.form);
   const path = useGame(currentPath);
   const ready = useGame(canEvolve);
   const part = useGame((state) => {
     const treats = evolutionGoal(state);
-    return treats && shareOf(state.treatsThisLife, treats);
+    return treats && shareOf(state.life.treatsThisLife, treats);
   });
   const goal = useGame((state) => {
     const treats = evolutionGoal(state);
@@ -35,7 +35,7 @@ export function EvolutionCard({ onChoosePath, onNextLife }: { onChoosePath: () =
   if (!waiting && !busy) return <NextLifeRoad onOpen={onNextLife} />;
 
   return (
-    <PixelPanel tone="plum" className="min-h-[66px] flex-row items-center gap-3 px-2 pb-1.5 pt-1">
+    <PixelPanel tone="plum" className="min-h-[62px] flex-row items-center gap-3 px-2 pb-1.5 pt-1">
       {next.length > 0 && (
         <View className="flex-row" style={{ width: SHAPES_WIDTH }}>
           {next.map((id) => (
@@ -54,7 +54,7 @@ export function EvolutionCard({ onChoosePath, onNextLife }: { onChoosePath: () =
           />
         </View>
       ) : (
-        <View className="flex-1 gap-0.5">
+        <View className="flex-1">
           <PixelText className="text-white">{waiting ? t.evolution.will : t.evolution.busy}</PixelText>
           <PixelText className="text-glow">{waiting ? t.evolution.at(goal) : t.evolution.busyLine}</PixelText>
           {waiting && <PixelBar part={part} tone="butter" height={8} back={TONES.plum.lip} />}

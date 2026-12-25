@@ -6,7 +6,7 @@ interface Spot {
   y: number;
 }
 
-interface Lane {
+export interface Lane {
   y: number;
   from: number;
   stop: number;
@@ -27,6 +27,19 @@ export const VIEW = {
   camera: data.camera,
 };
 
+const BESIDE_HER: Record<FormId, Spot> = {
+  kitten: { x: 33, y: 20 },
+  loaf: { x: 41, y: 20 },
+  scruff: { x: 38, y: 20 },
+  oracle: { x: 30, y: 20 },
+  duvet: { x: 50, y: 5 },
+  lynx: { x: 52, y: 5 },
+  comet: { x: 50, y: 5 },
+  household: { x: 14, y: 5 },
+  firemane: { x: 40, y: 5 },
+  eclipse: { x: 28, y: -5 },
+};
+
 const LARGE_FORMS = formIds.filter((form) => config.forms[form].stage >= 2);
 
 export function sizeOf(form: FormId): "small" | "large" {
@@ -42,4 +55,11 @@ export function catSpot(place: PlaceId, form: FormId): Spot {
 export function openLanes(place: PlaceId, form: FormId): Lane[] {
   "worklet";
   return LAYOUTS[place].lanes[sizeOf(form)];
+}
+
+export function laneBesideHer(place: PlaceId, form: FormId): Lane {
+  "worklet";
+  const cat = catSpot(place, form);
+  const { x, y } = BESIDE_HER[form];
+  return { y: cat.y + y, from: 88, stop: cat.x + x };
 }

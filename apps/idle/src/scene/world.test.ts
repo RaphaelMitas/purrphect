@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { followerIds, formIds } from "@/game/config";
-import { clipLength } from "./atlas";
+import { type FollowerId, followerIds, formIds } from "@/game/config";
+import { clipLength, frameNamed } from "./atlas";
 import { cameraFor } from "./camera";
 import { drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
 import { VIEW } from "./scenery";
-import { describe as describeWorld, newWorld, petted, skipToBurst, startEvolution, step, type World } from "./world";
+import {
+  describe as describeWorld,
+  invite,
+  newWorld,
+  petted,
+  skipToBurst,
+  startEvolution,
+  step,
+  type World,
+} from "./world";
 
 const start = () => newWorld("alley", "kitten", 7);
 
@@ -49,7 +58,15 @@ describe("the evolution", () => {
 
   it("keeps glowing afterwards when the next goal is already reached", () => {
     const world = start();
-    describeWorld(world, { place: "alley", crew: [], delivery: "", zoomies: false, ready: true, cosmic: [] });
+    describeWorld(world, {
+      place: "alley",
+      crew: [],
+      pairs: [],
+      delivery: "",
+      zoomies: false,
+      ready: true,
+      cosmic: [],
+    });
     startEvolution(world, "loaf");
     run(world, moment + 200);
     expect(world.ready).toBe(true);
@@ -87,7 +104,7 @@ describe("followers", () => {
     expect(popups).toBe(1);
   });
 
-  it.each(followerIds)("%s faces the way it walks, in and out", (id) => {
+  it.each(followerIds.filter((id) => id !== "human"))("%s faces the way it walks, in and out", (id) => {
     const world = start();
     world.crew = [id];
     while (world.walkers.length === 0) step(world, 16);
@@ -98,6 +115,47 @@ describe("followers", () => {
     while (world.walkers[0]?.phase !== "out") step(world, 16);
     expect(drawWalkers(world, inwards)).toHaveLength(0);
     expect(drawWalkers(world, outwards)).toHaveLength(1);
+  });
+
+  it.each(formIds)("lets the human walk up to %s, stay, and pat her without any numbers or hearts", (form) => {
+    const world = newWorld("hall", form, 7);
+    world.crew = ["human"];
+    run(world, 6000);
+    const resting = drawCat(world)[0]?.frame;
+    const poses = new Set([resting]);
+    for (let time = 0; time < 3000; time += 16) {
+      step(world, 16);
+      poses.add(drawCat(world)[0]?.frame);
+      expect(world.popups).toHaveLength(0);
+      expect(world.particles).toHaveLength(0);
+    }
+    expect(world.walkers).toHaveLength(1);
+    expect(poses).toContain(frameNamed(`cat/${form}/pet/0`));
+  });
+
+  it("bring invited guests first, and friends are glad to see each other", () => {
+    const world = start();
+    world.crew = [...followerIds];
+    world.pairs = ["chase"];
+    invite(world, ["dog", "rabbit"]);
+    const arrivals: FollowerId[] = [];
+    let hearts = 0;
+    for (let time = 0; time < 9000; time += 16) {
+      step(world, 16);
+      for (const { id } of world.walkers) if (id !== "human" && !arrivals.includes(id)) arrivals.push(id);
+      hearts = Math.max(hearts, world.particles.filter(({ sprite }) => sprite === "fx/heart").length);
+    }
+    expect(arrivals.slice(0, 2)).toEqual(["dog", "rabbit"]);
+    expect(hearts).toBeGreaterThan(0);
+  });
+
+  it("let invited guests take over the lanes when nobody may walk", () => {
+    const world = { ...start(), still: true };
+    world.crew = ["mouse", "pigeon", "raccoon", "human", "dog", "rabbit"];
+    run(world, 20_000);
+    invite(world, ["dog", "rabbit"]);
+    run(world, 20_000);
+    expect(world.walkers.map(({ id }) => id)).toEqual(expect.arrayContaining(["human", "dog", "rabbit"]));
   });
 
   it("stand still with reduced motion", () => {

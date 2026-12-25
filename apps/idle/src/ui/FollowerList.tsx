@@ -7,7 +7,7 @@ import { FollowerRow } from "./FollowerRow";
 
 function followersInView(state: GameState) {
   const unlocked = followerIds.filter((id) => followerUnlocked(state, id));
-  const firstMissing = unlocked.findIndex((id) => state.followers[id] === 0);
+  const firstMissing = unlocked.findIndex((id) => state.life.followers[id] === 0);
   return firstMissing < 0 ? unlocked.length : firstMissing + 1;
 }
 

@@ -15,7 +15,7 @@ import { TONES } from "./tones";
 const PICTURE = { width: 122, height: 84 };
 
 function livesToNextRank(state: GameState, form: FormId) {
-  const lives = state.livesAsForm[form];
+  const lives = state.forever.livesAsForm[form];
   const next = config.album.livesForRank.find((needed) => needed > lives);
   return next === undefined ? 0 : next - lives;
 }

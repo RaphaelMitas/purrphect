@@ -21,6 +21,6 @@ describe.each([1.5, 2, 3, 5])("the first ten minutes at %d pets a second", (pets
 
 it("petting alone is no shortcut", () => {
   const { state } = openingMinutes(60, 3, "wild", false);
-  expect(log10(state.treatsEver)).toBeLessThan(4.5);
-  expect(state.form).toBe("kitten");
+  expect(log10(state.forever.treatsEver)).toBeLessThan(4.5);
+  expect(state.life.form).toBe("kitten");
 });
