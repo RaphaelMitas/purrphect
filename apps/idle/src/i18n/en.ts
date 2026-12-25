@@ -52,7 +52,7 @@ export const en = {
     max: "Max",
     levels: (levels: string) => `×${levels}`,
     label: (name: string, levels: string, cost: string) => `${name}, buy ${levels} for ${cost}`,
-    toMilestone: (level: number) => `Doubles at level ${level}`,
+    toMilestone: (multiplier: number, level: number) => `×${multiplier} at level ${level}`,
   },
 
   followerShort: {
@@ -110,7 +110,8 @@ export const en = {
     paths: { cosy: "Cosy", wild: "Wild", mystic: "Mystic" } satisfies Record<PathId, string>,
     effects: {
       cosy: ({ away }: PathNumbers) => `Followers bring ${away}% more while you are away.`,
-      wild: ({ pets, zoomies }: PathNumbers) => `Petting is worth ${pets} times as much, and Zoomies ${zoomies} times.`,
+      wild: ({ pets, usualZoomies, zoomies }: PathNumbers) =>
+        `Petting is worth ${pets} times as much, and Zoomies go from ×${usualZoomies} to ×${zoomies}.`,
       mystic: ({ discount }: PathNumbers) => `Demands cost ${discount} times less.`,
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
@@ -118,7 +119,7 @@ export const en = {
   demand: {
     title: "She demands:",
     again: (demand: string) => `Again: ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
-    effect: "Doubles everything.",
+    effect: (multiplier: number) => `×${multiplier} on everything.`,
     fulfilled: (count: string) => `Fulfilled so far: ${count}`,
     fulfil: "Fulfil",
     list: demands,
@@ -134,10 +135,18 @@ export const en = {
   },
 
   trouble: {
-    newerTitle: "Update needed",
-    newerLine: "This save comes from a newer version of the game. Nothing is changed or saved until you update.",
-    damagedTitle: "She knocked your save off the table",
-    damagedLine: "Your saved game could not be read, and neither could the backups. A copy was kept. You start again.",
+    newer: {
+      title: "Update needed",
+      line: "This save comes from a newer version of the game. Nothing is changed or saved until you update.",
+    },
+    unreachable: {
+      title: "She is sitting on your save",
+      line: "Your saved game cannot be opened right now. Nothing was changed. Close the game, free some storage and open it again.",
+    },
+    damaged: {
+      title: "She knocked your save off the table",
+      line: "Your saved game could not be read, and neither could the backups. A copy was kept. You start again.",
+    },
     startAgain: "Start again",
   },
 
@@ -155,6 +164,7 @@ export const en = {
 export interface PathNumbers {
   away: number;
   pets: number;
+  usualZoomies: number;
   zoomies: number;
   discount: number;
 }

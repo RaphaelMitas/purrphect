@@ -6,8 +6,7 @@ export interface Disk {
   write: (key: string, text: string) => void;
 }
 
-export type Loaded =
-  { status: "ok"; state: GameState } | { status: "empty" } | { status: "damaged" } | { status: "newer" };
+export type Loaded = { status: "ok"; state: GameState } | { status: "empty" | "damaged" | "newer" | "unreachable" };
 
 interface Slot {
   order: number;
@@ -43,7 +42,7 @@ export function createSaves(disk: Disk) {
   const order = (key: string) => slotIn(key)?.order ?? 0;
   let lastOrder = 0;
 
-  const load = (): Loaded => {
+  const readSaves = (): Loaded => {
     const keys = [...[...ALTERNATING].sort((a, b) => order(b) - order(a)), ...BACKUPS.map(({ key }) => key)];
     const written = keys.filter((key) => disk.read(key) !== null);
     if (written.length === 0) return { status: "empty" };
@@ -57,6 +56,15 @@ export function createSaves(disk: Disk) {
     if (newest) return newest;
     for (const key of written) disk.write(`${key}.damaged`, disk.read(key) ?? "");
     return { status: "damaged" };
+  };
+
+  const load = (): Loaded => {
+    try {
+      return readSaves();
+    } catch (error) {
+      console.error(error);
+      return { status: "unreachable" };
+    }
   };
 
   const save = (state: GameState, now: number) => {

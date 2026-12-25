@@ -1,5 +1,6 @@
 import { Text } from "@purrphect/ui/text";
 import { gte } from "@/game/big";
+import { config } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { demandCost } from "@/game/view";
 import { useT } from "@/i18n/language";
@@ -21,7 +22,7 @@ export function DemandCard() {
       <PixelText className="text-level">{t.demand.title}</PixelText>
       <PixelText big>{fulfilled < list.length ? wish : again(wish)}</PixelText>
       <Text className="text-faded">
-        {t.demand.effect} {t.demand.fulfilled(String(fulfilled))}
+        {t.demand.effect(config.demand.multiplier)} {t.demand.fulfilled(String(fulfilled))}
       </Text>
       <PriceButton
         label={`${t.demand.fulfil}, ${cost}`}

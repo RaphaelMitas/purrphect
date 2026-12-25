@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formIds } from "@/game/config";
+import { followerIds, formIds } from "@/game/config";
 import { clipLength } from "./atlas";
 import { cameraFor } from "./camera";
 import { drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
 import { VIEW } from "./scenery";
-import { newWorld, petted, skipToBurst, startEvolution, step, type World } from "./world";
+import { describe as describeWorld, newWorld, petted, skipToBurst, startEvolution, step, type World } from "./world";
 
 const start = () => newWorld("alley", "kitten", 7);
 
@@ -39,6 +39,14 @@ describe("the evolution", () => {
     for (const action of ["idle", "pet", "habit"] as const) expect(drawCat({ ...world, action })).toHaveLength(1);
   });
 
+  it("keeps glowing afterwards when the next goal is already reached", () => {
+    const world = start();
+    describeWorld(world, { place: "alley", crew: [], delivery: "", zoomies: false, ready: true });
+    startEvolution(world, "loaf");
+    run(world, moment + 200);
+    expect(world.ready).toBe(true);
+  });
+
   it("jumps to the burst when tapped", () => {
     const world = start();
     startEvolution(world, "loaf");
@@ -71,14 +79,17 @@ describe("followers", () => {
     expect(popups).toBe(1);
   });
 
-  it("face the way they walk", () => {
+  it.each(followerIds)("%s faces the way it walks, in and out", (id) => {
     const world = start();
-    world.crew = ["mouse"];
+    world.crew = [id];
     while (world.walkers.length === 0) step(world, 16);
     const inwards = (world.walkers[0]?.from ?? 0) < 0 ? 1 : -1;
+    const outwards = inwards === 1 ? -1 : 1;
     expect(drawWalkers(world, inwards)).toHaveLength(1);
+    expect(drawWalkers(world, outwards)).toHaveLength(0);
     while (world.walkers[0]?.phase !== "out") step(world, 16);
     expect(drawWalkers(world, inwards)).toHaveLength(0);
+    expect(drawWalkers(world, outwards)).toHaveLength(1);
   });
 
   it("stand still with reduced motion", () => {

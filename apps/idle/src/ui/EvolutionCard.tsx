@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { View } from "react-native";
 import { log10 } from "@/game/big";
 import { config, formIds } from "@/game/config";
@@ -8,12 +7,11 @@ import { canEvolve, currentPath, evolutionGoal } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { evolveMimi } from "@/play";
 import { useGame } from "@/store/game";
-import { PathSheet } from "./PathSheet";
 import { PixelBar } from "./PixelBar";
-import { PixelButton } from "./PixelButton";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 import { Silhouette } from "./Silhouette";
+import { TextButton } from "./TextButton";
 import { TONES } from "./tones";
 
 const SHAPES_WIDTH = 186;
@@ -25,9 +23,8 @@ function progress(state: GameState) {
   return Math.floor(share * 100) / 100;
 }
 
-export function EvolutionCard() {
+export function EvolutionCard({ onChoosePath }: { onChoosePath: () => void }) {
   const t = useT();
-  const [choosing, setChoosing] = useState(false);
   const form = useGame((state) => state.form);
   const path = useGame(currentPath);
   const ready = useGame(canEvolve);
@@ -53,15 +50,12 @@ export function EvolutionCard() {
           {goal ? (ready ? t.evolution.ready : t.evolution.will) : t.evolution.finished}
         </PixelText>
         {ready ? (
-          <PixelButton
-            label={t.evolution.go}
+          <TextButton
+            text={t.evolution.go}
             tone="butter"
             style={{ height: 44 }}
-            className="items-center justify-center pb-1"
-            onPress={() => (path ? evolveMimi() : setChoosing(true))}
-          >
-            <PixelText>{t.evolution.go}</PixelText>
-          </PixelButton>
+            onPress={() => (path ? evolveMimi() : onChoosePath())}
+          />
         ) : (
           <>
             <PixelText className="text-glow">{goal ? t.evolution.at(goal) : t.evolution.finishedLine}</PixelText>
@@ -69,15 +63,6 @@ export function EvolutionCard() {
           </>
         )}
       </View>
-      {choosing && (
-        <PathSheet
-          onClose={() => setChoosing(false)}
-          onChoose={(chosen) => {
-            setChoosing(false);
-            evolveMimi(chosen);
-          }}
-        />
-      )}
     </PixelPanel>
   );
 }

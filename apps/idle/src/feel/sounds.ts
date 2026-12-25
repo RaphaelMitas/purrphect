@@ -1,5 +1,5 @@
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
-import { switchedOn } from "@/store/settings";
+import { switches } from "@/store/settings";
 import buy from "../../assets/sounds/buy.wav";
 import evolve from "../../assets/sounds/evolve.wav";
 import milestone from "../../assets/sounds/milestone.wav";
@@ -13,7 +13,7 @@ function pool(source: number, voices: number) {
   let next = 0;
   return () => {
     const player = players[next++ % players.length];
-    if (!player || !switchedOn("sound")) return;
+    if (!player || !switches.sound.read()) return;
     player.seekTo(0).catch(console.error);
     player.play();
   };

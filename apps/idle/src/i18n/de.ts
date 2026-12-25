@@ -19,7 +19,7 @@ export const de: Messages = {
     max: "Max",
     levels: (levels) => `×${levels}`,
     label: (name, levels, cost) => `${name}, ${levels} kaufen für ${cost}`,
-    toMilestone: (level) => `Verdoppelt sich bei Level ${level}`,
+    toMilestone: (multiplier, level) => `×${multiplier} bei Level ${level}`,
   },
 
   followerShort: {
@@ -77,7 +77,8 @@ export const de: Messages = {
     paths: { cosy: "Gemütlich", wild: "Wild", mystic: "Mystisch" },
     effects: {
       cosy: ({ away }) => `Wenn du weg bist, bringen alle ${away} % mehr.`,
-      wild: ({ pets, zoomies }) => `Streicheln bringt ${pets}-mal so viel, Rennanfälle ${zoomies}-mal.`,
+      wild: ({ pets, usualZoomies, zoomies }) =>
+        `Streicheln bringt ${pets}-mal so viel, Rennanfälle ×${zoomies} statt ×${usualZoomies}.`,
       mystic: ({ discount }) => `Wünsche kosten ${discount}-mal weniger.`,
     },
   },
@@ -85,7 +86,7 @@ export const de: Messages = {
   demand: {
     title: "Sie verlangt:",
     again: (demand) => `Noch einmal: ${demand}`,
-    effect: "Verdoppelt alles.",
+    effect: (multiplier) => `×${multiplier} auf alles.`,
     fulfilled: (count) => `Bisher erfüllt: ${count}`,
     fulfil: "Erfüllen",
     list: [
@@ -127,12 +128,18 @@ export const de: Messages = {
   },
 
   trouble: {
-    newerTitle: "Update nötig",
-    newerLine:
-      "Dieser Spielstand stammt aus einer neueren Version. Bis zum Update wird nichts geändert oder gespeichert.",
-    damagedTitle: "Sie hat deinen Spielstand vom Tisch geschubst",
-    damagedLine:
-      "Dein Spielstand ließ sich nicht lesen, die Sicherungen auch nicht. Eine Kopie wurde aufgehoben. Du fängst neu an.",
+    newer: {
+      title: "Update nötig",
+      line: "Dieser Spielstand stammt aus einer neueren Version. Bis zum Update wird nichts geändert oder gespeichert.",
+    },
+    unreachable: {
+      title: "Sie sitzt auf deinem Spielstand",
+      line: "Dein Spielstand lässt sich gerade nicht öffnen. Es wurde nichts geändert. Schließ das Spiel, schaff etwas Speicherplatz und öffne es wieder.",
+    },
+    damaged: {
+      title: "Sie hat deinen Spielstand vom Tisch geschubst",
+      line: "Dein Spielstand ließ sich nicht lesen, die Sicherungen auch nicht. Eine Kopie wurde aufgehoben. Du fängst neu an.",
+    },
     startAgain: "Neu anfangen",
   },
 

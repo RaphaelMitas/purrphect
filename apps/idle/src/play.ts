@@ -7,7 +7,8 @@ import { milestonesReached } from "@/game/growth";
 import type { GameState } from "@/game/state";
 import { type BuyAmount, canEvolve, currentPlace, income } from "@/game/view";
 import { currentMessages } from "@/i18n/language";
-import { type Surroundings, scene } from "@/scene/scene";
+import { scene } from "@/scene/scene";
+import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
 
 const PURRS_PER_METER = 4;

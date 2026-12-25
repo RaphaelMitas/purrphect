@@ -16,7 +16,6 @@
   "dependencies": {
     "@expo-google-fonts/nunito": "catalog:",
     "@purrphect/ui": "workspace:*",
-    "@rn-primitives/portal": "catalog:",
     "expo": "catalog:",
     "expo-audio": "catalog:",
     "expo-constants": "catalog:",
@@ -29,7 +28,6 @@
     "expo-splash-screen": "catalog:",
     "expo-sqlite": "catalog:",
     "expo-system-ui": "catalog:",
-    "lucide-react-native": "catalog:",
     "nativewind": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
@@ -37,7 +35,6 @@
     "react-native-safe-area-context": "catalog:",
     "react-native-screens": "catalog:",
     "react-native-skia": "2.15.7",
-    "react-native-svg": "catalog:",
     "react-native-worklets": "catalog:"
   },
   "devDependencies": {

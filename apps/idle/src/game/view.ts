@@ -13,11 +13,14 @@ import {
   affordableCount,
   levelIncome,
   milestoneAfter,
+  milestonesReached,
   starMultiplierDigits,
   totalCost,
   treatDigitsPerMultiplierDigit,
 } from "./growth";
 import type { GameState } from "./state";
+
+const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.1;
 
 export type BuyAmount = 1 | 10 | "milestone" | "max";
 
@@ -48,8 +51,8 @@ export function multipliers(state: GameState, permanent = 1) {
 export const totalMultiplier = (state: GameState, permanent = 1) =>
   Object.values(multipliers(state, permanent)).reduce(mul);
 
-export const followerIncome = (state: GameState, id: FollowerId, permanent = 1) =>
-  mul(levelIncome(id, state.followers[id]), totalMultiplier(state, permanent));
+export const followerIncome = (state: GameState, id: FollowerId, level: number, permanent = 1) =>
+  mul(levelIncome(id, level), totalMultiplier(state, permanent));
 
 export const plainIncome = (state: GameState) =>
   followerIds.reduce((sum, id) => add(sum, levelIncome(id, state.followers[id])), ZERO);
@@ -65,6 +68,10 @@ export function followerUnlocked(state: GameState, id: FollowerId) {
 }
 
 export const nextMilestone = (state: GameState, id: FollowerId) => milestoneAfter(state.followers[id]);
+
+export const nextMilestoneMultiplier = (state: GameState, id: FollowerId) =>
+  config.milestones.multiplier **
+  (milestonesReached(nextMilestone(state, id)) - milestonesReached(state.followers[id]));
 
 export const followerPrice = (id: FollowerId) => ({
   firstDigits: Math.log10(config.followers[id].cost),
@@ -88,6 +95,9 @@ export const demandPrice = (state: GameState) => ({
 });
 
 export const demandCost = (state: GameState) => totalCost(demandPrice(state), state.demands, 1);
+
+export const demandsOpen = (state: GameState) =>
+  gte(state.treatsEver, big(config.demand.cost * SHARE_OF_PRICE_THAT_OPENS_DEMANDS));
 
 export function evolutionGoal(state: GameState): Big | null {
   const { firstLifeGoals, laterGoals, youngLifeDiscount, digitsForHigherLevels } = config.evolution;

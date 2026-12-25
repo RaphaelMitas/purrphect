@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { toNumber, ZERO } from "@/game/big";
 import { encode } from "@/game/save";
 import { newGame } from "@/game/state";
 import { createSession } from "./session";
@@ -83,6 +84,22 @@ describe("saving", () => {
     expect(files).toEqual(before);
   });
 
+  it("never writes when the saves cannot be reached at launch", () => {
+    const report = vi.spyOn(console, "error").mockReturnValue();
+    const write = vi.fn();
+    const read = vi.fn<() => string | null>().mockReturnValue(null);
+    read.mockImplementationOnce(() => {
+      throw new Error("The database cannot be opened");
+    });
+    const session = createSession({ disk: { read, write }, now: () => 1_800_000_000_000 });
+    session.pet();
+    session.tick(60);
+    session.save();
+    expect(session.read().trouble).toBe("unreachable");
+    expect(write).not.toHaveBeenCalled();
+    report.mockRestore();
+  });
+
   it("refreshes the hourly backup after an hour and the daily one after a day", () => {
     const { files, clock, open } = world();
     const session = open();
@@ -126,6 +143,18 @@ describe("coming back", () => {
     expect(session.read().absence?.seconds).toBe(3600);
     session.welcomeBack();
     expect(session.read().absence).toBeNull();
+  });
+
+  it("adds a second absence to one that was not collected yet", () => {
+    const { open, clock, state } = played();
+    clock.now = state.seenAt + HOUR;
+    const session = open();
+    const first = session.read().absence;
+    clock.now += HOUR / 100;
+    session.returnFromAbsence();
+    const both = session.read().absence;
+    expect(both?.seconds).toBe(3636);
+    expect(toNumber(both?.earned ?? ZERO)).toBeCloseTo(1.01 * toNumber(first?.earned ?? ZERO), 6);
   });
 
   it("stays quiet after a short look at another app", () => {

@@ -1,6 +1,6 @@
 import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
 import { catSpot, sizeOf } from "./scenery";
-import { CALM_EVOLUTION_MS, type Walker, type World } from "./world";
+import { CALM_EVOLUTION_MS, HAND_OVER_MS, type Walker, type World } from "./world";
 
 export interface Drawn {
   frame: Frame;
@@ -52,6 +52,11 @@ function faces(walker: Walker): number {
   return walker.phase === "out" ? Math.sign(walker.from) : -Math.sign(walker.from);
 }
 
+function hasDelivered({ phase, age }: Walker): boolean {
+  "worklet";
+  return phase === "out" || (phase === "waiting" && age >= HAND_OVER_MS);
+}
+
 export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
   "worklet";
   return world.walkers
@@ -59,7 +64,8 @@ export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
     .sort((a, b) => a.y - b.y)
     .map((walker) => {
       const walked = walker.phase === "waiting" ? 0 : Math.abs(walker.x - walker.stop);
-      return standing(frameAt(`follower/${walker.id}/carry`, walked * MS_PER_STEP), walker.x, walker.y);
+      const clip = hasDelivered(walker) ? "leave" : "carry";
+      return standing(frameAt(`follower/${walker.id}/${clip}`, walked * MS_PER_STEP), walker.x * direction, walker.y);
     });
 }
 

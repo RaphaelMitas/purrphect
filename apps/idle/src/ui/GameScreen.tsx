@@ -2,22 +2,22 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { currentPlace } from "@/game/view";
+import { currentPlace, demandsOpen } from "@/game/view";
 import { useT } from "@/i18n/language";
-import { petMimi, revealed } from "@/play";
+import { evolveMimi, petMimi, revealed } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useGame, useTrouble } from "@/store/game";
-import { AwaySheet } from "./AwaySheet";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
 import { FollowerList } from "./FollowerList";
 import { NoticePanel } from "./NoticePanel";
+import { OpenSheet } from "./OpenSheet";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
 import { PurrTag } from "./PurrTag";
+import { SaveLocked } from "./SaveLocked";
 import { type Tab, TabBar } from "./TabBar";
-import { TroubleSheet, UpdateNeeded } from "./TroubleSheet";
 
 const STAGE_SHARE = 0.543;
 const SIDE_WIDTH = 400;
@@ -35,6 +35,8 @@ function Theatre() {
         testID="mimi"
         style={StyleSheet.absoluteFill}
         onPressIn={petMimi}
+        accessibilityActions={[{ name: "activate", label: t.pet }]}
+        onAccessibilityAction={petMimi}
       />
       <View pointerEvents="box-none" className="absolute inset-x-0" style={{ top: top + 6 }}>
         <Counter />
@@ -55,24 +57,29 @@ function Theatre() {
   );
 }
 
-function Desk({ beside }: { beside: boolean }) {
+function Desk({ beside, onChoosePath }: { beside: boolean; onChoosePath: () => void }) {
   const [tab, setTab] = useState<Tab>("cat");
+  const { bottom } = useSafeAreaInsets();
+  const tabbed = useGame(demandsOpen);
   return (
     <View className="bg-page" style={beside ? { width: SIDE_WIDTH } : { flex: 1 }}>
       <View className="z-10 items-center" style={{ marginTop: beside ? 24 : -14, marginBottom: 4 }}>
         <PurrTag />
       </View>
-      <ScrollView contentContainerClassName="mx-auto w-full max-w-xl gap-1 px-2.5 pb-3">
+      <ScrollView
+        contentContainerClassName="mx-auto w-full max-w-xl gap-1 px-2.5"
+        contentContainerStyle={{ paddingBottom: tabbed ? 12 : Math.max(bottom, 12) }}
+      >
         {tab === "cat" ? (
           <>
-            <EvolutionCard />
+            <EvolutionCard onChoosePath={onChoosePath} />
             <FollowerList />
           </>
         ) : (
           <DemandCard />
         )}
       </ScrollView>
-      <TabBar open={tab} onOpen={setTab} />
+      {tabbed && <TabBar open={tab} onOpen={setTab} />}
     </View>
   );
 }
@@ -80,16 +87,22 @@ function Desk({ beside }: { beside: boolean }) {
 export function GameScreen() {
   const { width, height } = useWindowDimensions();
   const sideBySide = width > height;
+  const [choosing, setChoosing] = useState(false);
   const trouble = useTrouble();
-  if (trouble === "newer") return <UpdateNeeded />;
+  if (trouble && trouble !== "damaged") return <SaveLocked trouble={trouble} />;
   return (
     <View className="flex-1" style={{ flexDirection: sideBySide ? "row" : "column" }}>
       <View style={sideBySide ? { flex: 1 } : { height: Math.round(height * STAGE_SHARE) }}>
         <Theatre />
       </View>
-      <Desk beside={sideBySide} />
-      <AwaySheet />
-      <TroubleSheet />
+      <Desk beside={sideBySide} onChoosePath={() => setChoosing(true)} />
+      <OpenSheet
+        choosing={choosing}
+        onChoose={(path) => {
+          setChoosing(false);
+          if (path) evolveMimi(path);
+        }}
+      />
     </View>
   );
 }

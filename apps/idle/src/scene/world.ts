@@ -13,6 +13,8 @@ export interface Walker {
   age: number;
 }
 
+export type Surroundings = Pick<World, "place" | "crew" | "delivery" | "zoomies" | "ready">;
+
 interface Popup {
   text: string;
   x: number;
@@ -53,7 +55,7 @@ export interface World {
 
 const ART_PIXELS_PER_MS = 0.024;
 const WAIT_MS = 1100;
-const HAND_OVER_MS = 350;
+export const HAND_OVER_MS = 350;
 const POPUP_MS = 600;
 const MAX_POPUPS = 8;
 const MAX_PARTICLES = 40;
@@ -81,6 +83,18 @@ export function newWorld(place: PlaceId, form: FormId, seed: number): World {
     still: false,
     seed,
   };
+}
+
+export function describe(world: World, surroundings: Surroundings) {
+  "worklet";
+  if (world.place !== surroundings.place) world.walkers = [];
+  Object.assign(world, surroundings);
+}
+
+export function setStill(world: World, still: boolean) {
+  "worklet";
+  world.still = still;
+  world.walkers = [];
 }
 
 function random(world: World, from: number, to: number): number {
@@ -145,7 +159,6 @@ export function startEvolution(world: World, to: FormId) {
   world.evolving = { to, time: 0 };
   world.popups = [];
   world.walkers = [];
-  world.ready = false;
 }
 
 function burstTime(world: World): number {

@@ -1,5 +1,5 @@
+import { isLanguagePreference, localeTag, resolveLanguage } from "@purrphect/ui/lib/language";
 import { describe, expect, it } from "vitest";
-import { localeTag, resolveLanguage } from "./language";
 
 describe("resolveLanguage", () => {
   it("follows the first device language the app speaks", () => {
@@ -13,6 +13,10 @@ describe("resolveLanguage", () => {
   it("lets a chosen language win over the device", () => {
     expect(resolveLanguage("de", [{ languageCode: "fr" }])).toBe("de");
   });
+});
+
+it("still knows every preference saved by version 1.0", () => {
+  expect(["system", "en", "de", "fr"].filter(isLanguagePreference)).toHaveLength(4);
 });
 
 describe("localeTag", () => {

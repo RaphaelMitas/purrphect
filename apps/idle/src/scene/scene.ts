@@ -1,71 +1,46 @@
 import { AccessibilityInfo } from "react-native";
 import { makeMutable } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
-import type { FollowerId, FormId, PlaceId } from "@/game/config";
+import type { FormId } from "@/game/config";
 import { currentPlace } from "@/game/view";
 import { session } from "@/store/game";
-import { newWorld, petted, skipToBurst, sparkle, startEvolution, type World } from "./world";
+import {
+  describe,
+  newWorld,
+  petted,
+  type Surroundings,
+  setStill,
+  skipToBurst,
+  sparkle,
+  startEvolution,
+  type World,
+} from "./world";
 
 const { state } = session.read();
 
 export const world = makeMutable<World>(newWorld(currentPlace(state), state.form, 1 + (Date.now() % 100_000)));
 
-export interface Surroundings {
-  place: PlaceId;
-  crew: FollowerId[];
-  delivery: string;
-  zoomies: boolean;
-  ready: boolean;
-}
-
-function change(edit: (current: World) => void) {
+function change<Args extends unknown[]>(edit: (current: World, ...args: Args) => void, ...args: Args) {
   scheduleOnUI(() => {
     "worklet";
     world.modify((current) => {
       "worklet";
-      edit(current);
+      edit(current, ...args);
       return current;
     });
   });
 }
 
 export const scene = {
-  petted: (text: string) =>
-    change((current) => {
-      "worklet";
-      petted(current, text);
-    }),
-  celebrate: (count: number) =>
-    change((current) => {
-      "worklet";
-      sparkle(current, count);
-    }),
-  evolve: (to: FormId) =>
-    change((current) => {
-      "worklet";
-      startEvolution(current, to);
-    }),
+  petted: (text: string) => change(petted, text),
+  celebrate: (count: number) => change(sparkle, count),
+  evolve: (to: FormId) => change(startEvolution, to),
   skip: () => change(skipToBurst),
-  describe: ({ place, crew, delivery, zoomies, ready }: Surroundings) =>
-    change((current) => {
-      "worklet";
-      if (current.place !== place) current.walkers = [];
-      current.place = place;
-      current.crew = crew;
-      current.delivery = delivery;
-      current.zoomies = zoomies;
-      current.ready = ready;
-    }),
+  describe: (surroundings: Surroundings) => change(describe, surroundings),
 };
 
-const holdStill = (still: boolean) =>
-  change((current) => {
-    "worklet";
-    current.still = still;
-    current.walkers = [];
-  });
-
 export function followReduceMotion() {
+  const holdStill = (still: boolean) => change(setStill, still);
   AccessibilityInfo.isReduceMotionEnabled().then(holdStill).catch(console.error);
   AccessibilityInfo.addEventListener("reduceMotionChanged", holdStill);
 }

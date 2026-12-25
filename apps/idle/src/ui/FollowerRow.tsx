@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { gte } from "@/game/big";
 import type { FollowerId } from "@/game/config";
 import { formatBig } from "@/game/format";
-import { type BuyAmount, followerCost, followerIncome, nextMilestone } from "@/game/view";
+import { type BuyAmount, followerCost, followerIncome, nextMilestone, nextMilestoneMultiplier } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { hire } from "@/play";
 import { useGame } from "@/store/game";
@@ -16,8 +16,9 @@ import { TONES } from "./tones";
 export function FollowerRow({ id, amount }: { id: FollowerId; amount: BuyAmount }) {
   const t = useT();
   const level = useGame((state) => state.followers[id]);
-  const gain = useGame((state) => formatBig(followerIncome(state, id), t.locale));
+  const gain = useGame((state) => formatBig(followerIncome(state, id, Math.max(1, state.followers[id])), t.locale));
   const milestone = useGame((state) => nextMilestone(state, id));
+  const multiplier = useGame((state) => nextMilestoneMultiplier(state, id));
   const levels = useGame((state) => String(followerCost(state, id, amount).levels));
   const cost = useGame((state) => formatBig(followerCost(state, id, amount).cost, t.locale));
   const affordable = useGame((state) => gte(state.treats, followerCost(state, id, amount).cost));
@@ -39,7 +40,7 @@ export function FollowerRow({ id, amount }: { id: FollowerId; amount: BuyAmount 
           <PixelText numberOfLines={1} className="flex-1 text-faded">
             {t.each(gain)}
           </PixelText>
-          <View className="w-16" accessible accessibilityLabel={t.buy.toMilestone(milestone)}>
+          <View className="w-16" accessible accessibilityLabel={t.buy.toMilestone(multiplier, milestone)}>
             <PixelBar part={level / milestone} tone="mint" height={6} back={TONES.paper.lip} />
           </View>
         </View>

@@ -6,10 +6,8 @@ import {
   Atlas,
   Canvas,
   Fill,
-  FilterMode,
   Group,
   Image,
-  MipmapMode,
   Rect,
   type SkImage,
   useRectBuffer,
@@ -17,14 +15,13 @@ import {
 } from "react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import type { PlaceId } from "@/game/config";
-import { useArtwork } from "./artwork";
+import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
 import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
 import { world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
-const NEAREST = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
 const NIGHT = "#140C28";
 const LONGEST_STEP_MS = 100;
 const QUIET_STEP_MS = 30;
@@ -97,13 +94,7 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
   });
   const cat = useDerivedValue(() => drawCat(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
-  const leftwards = useDerivedValue(() =>
-    drawWalkers(world.value, -1).map(({ frame, left, top }) => ({
-      frame,
-      left: -(left + 2 * frame.anchorX),
-      top,
-    })),
-  );
+  const leftwards = useDerivedValue(() => drawWalkers(world.value, -1));
   const effects = useDerivedValue(() => drawEffects(world.value));
   const light = useDerivedValue(() => drawLight(world.value));
   const dim = useDerivedValue(() => {

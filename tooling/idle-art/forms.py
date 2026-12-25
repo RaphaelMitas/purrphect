@@ -285,17 +285,19 @@ def cheek_stripes(s, area, x, y, half, heights, length=5):
 
 
 def scruff(pose):
-    s = Sprite(76, 68)
+    s = Sprite(92, 74)
     b, puff = pose.breathe, pose.act * 3
-    curve = bezier([(8, 4), (22, 0), (25, 14), (19 + pose.tail, 24), (24 + pose.tail, 34)])
-    tail = s.tube(curve, [2.6, 3, 4.6, 5.6, 5, 2.4])
-    for x, y in curve[7:23:4]:
-        for side in (-1, 1):
-            tip = (x + side * (8.6 + puff), y + 3)
-            tail |= s.poly([(x + side * 2, y - 3), tip, tip, (x + side * 2, y + 3)], 0)
+    curve = bezier([(6, 4), (34, -4), (29, 20), (21 + pose.tail, 46), (33 + pose.tail, 57)], 30)
+    tail = s.tube(curve, [2.4, 2.4, 2.4, 3.4, 5, 6, 5.4, 3.6, 1.2])
+    for i, side in ((12, 1), (14, -1), (16, 1), (18, -1), (20, 1), (22, -1), (24, 1)):
+        (x, y), (ahead_x, ahead_y) = curve[i], curve[i + 1]
+        along = np.array([ahead_x - x, ahead_y - y]) / np.hypot(ahead_x - x, ahead_y - y)
+        out = side * np.array([along[1], -along[0]])
+        root, tip = np.array([x, y]), np.array([x, y]) + out * (8.4 + puff) + along * 4
+        tail |= s.poly([root + out * 3 - along * 4, tip, tip, root + out * 3 + along * 3], 0)
     s.part(tail, "body", radius=6)
-    s.paint(s.bands(curve, (0.34, 0.5, 0.66), 9, 1.0) & tail, "stripe", SHADOW)
-    s.paint(s.tube(curve[20:], [8]) & tail, "stripe")
+    s.paint(s.bands(curve, (0.32, 0.46, 0.6), 9, 1.0) & tail, "stripe", SHADOW)
+    s.paint(s.tube(curve[23:], [9]) & tail, "stripe")
     s.part(s.poly(mirror([(0, 0), (9, 0), (12, 1.5), (12.5, 8), (10, 16), (8, 24 - b)])), "body")
     for side in (-1, 1):
         s.part(s.oval(side * 9.4, 5, 4, 4.8), "body", radius=5, line="soft")
@@ -326,7 +328,18 @@ def scruff(pose):
     ]
     s.part(s.poly(bib, 1), "belly", line="soft")
     x, y = pose.turn, round(17 - b) + pose.nod
-    cheek = [(14, 13), (20 + puff, 9), (20 + puff, 9), (15, 7), (19 + puff, 3), (19 + puff, 3), (12, 1)]
+    cheek = [
+        (13, 16),
+        (21 + puff, 12),
+        (21 + puff, 12),
+        (17, 8),
+        (22 + puff, 3),
+        (22 + puff, 3),
+        (16, 1),
+        (17 + puff, -5),
+        (17 + puff, -5),
+        (8, 0),
+    ]
     ruff = s.part(s.poly([(px + x, py + y) for px, py in mirror(cheek)], 1), "body", line="full", cast=2)
     mask, x, y = head(
         s, 0, round(17 - b), 14, 17, 10, pose, eye="sly", gap=3, spread=1.6, muzzle="belly", whiskered=False

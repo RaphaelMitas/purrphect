@@ -1,6 +1,6 @@
+import { observable } from "@purrphect/ui/lib/observable";
 import { useSyncExternalStore } from "react";
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
-import { observable } from "@/lib/observable";
 
 export type Notice =
   { about: "follower"; id: FollowerId } | { about: "form"; id: FormId } | { about: "place"; id: PlaceId };

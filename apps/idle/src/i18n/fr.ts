@@ -19,7 +19,7 @@ export const fr: Messages = {
     max: "Max",
     levels: (levels) => `×${levels}`,
     label: (name, levels, cost) => `${name}, en acheter ${levels} pour ${cost}`,
-    toMilestone: (level) => `Double au niveau ${level}`,
+    toMilestone: (multiplier, level) => `×${multiplier} au niveau ${level}`,
   },
 
   followerShort: {
@@ -77,7 +77,8 @@ export const fr: Messages = {
     paths: { cosy: "Douillette", wild: "Sauvage", mystic: "Mystique" },
     effects: {
       cosy: ({ away }) => `Tout le monde rapporte ${away} % de plus en ton absence.`,
-      wild: ({ pets, zoomies }) => `Les caresses rapportent ${pets} fois plus, et la folie ${zoomies} fois.`,
+      wild: ({ pets, usualZoomies, zoomies }) =>
+        `Les caresses rapportent ${pets} fois plus, et la folie passe de ×${usualZoomies} à ×${zoomies}.`,
       mystic: ({ discount }) => `Les exigences coûtent ${discount} fois moins.`,
     },
   },
@@ -85,7 +86,7 @@ export const fr: Messages = {
   demand: {
     title: "Elle exige :",
     again: (demand) => `Encore : ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
-    effect: "Double tout.",
+    effect: (multiplier) => `×${multiplier} sur tout.`,
     fulfilled: (count) => `Déjà satisfaites : ${count}`,
     fulfil: "Satisfaire",
     list: [
@@ -127,11 +128,18 @@ export const fr: Messages = {
   },
 
   trouble: {
-    newerTitle: "Mise à jour nécessaire",
-    newerLine: "Cette partie vient d'une version plus récente. Rien n'est modifié ni enregistré avant la mise à jour.",
-    damagedTitle: "Elle a fait tomber ta partie de la table",
-    damagedLine:
-      "Ta partie est illisible, et les sauvegardes aussi. Une copie a été gardée. Tu recommences depuis le début.",
+    newer: {
+      title: "Mise à jour nécessaire",
+      line: "Cette partie vient d'une version plus récente. Rien n'est modifié ni enregistré avant la mise à jour.",
+    },
+    unreachable: {
+      title: "Elle est assise sur ta partie",
+      line: "Ta partie ne peut pas s'ouvrir pour le moment. Rien n'a été modifié. Ferme le jeu, libère un peu d'espace et rouvre-le.",
+    },
+    damaged: {
+      title: "Elle a fait tomber ta partie de la table",
+      line: "Ta partie est illisible, et les sauvegardes aussi. Une copie a été gardée. Tu recommences depuis le début.",
+    },
     startAgain: "Recommencer",
   },
 
