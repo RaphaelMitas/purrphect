@@ -164,6 +164,7 @@ describe("the result", () => {
       touchUp(opening, table);
     });
     expect(play(opening, "done", table).heard).toEqual(["hop", "done"]);
+    expect(opening.clock, "the labels stay gone").toBeGreaterThanOrEqual(table.box.endsAt);
   });
 
   it("lets her climb into the box, longer the first time", () => {

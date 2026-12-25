@@ -88,5 +88,6 @@ export function floor(brush: Brush, { x, y, points }: Slot, shadow: number, alph
 export function timeOf({ phase, clock, age }: Opening, { endsAt }: Timetable): number {
   "worklet";
   if (phase === "sealed") return 0;
-  return phase === "opening" ? clock : endsAt + age;
+  if (phase === "opening") return clock;
+  return phase === "shown" ? endsAt + age : Number.MAX_SAFE_INTEGER;
 }

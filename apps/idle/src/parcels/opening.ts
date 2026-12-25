@@ -203,7 +203,7 @@ export function step(opening: Opening, ms: number, timetable: Timetable, still: 
   const before = opening.clock;
   opening.clock += ms;
   if (opening.clock >= endsAt) {
-    enter(opening, "done");
+    opening.phase = "done";
     return ["done"];
   }
   return before < landsAt && opening.clock >= landsAt ? ["hop"] : [];
