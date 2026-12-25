@@ -10,7 +10,7 @@ pnpm typecheck                     # turbo, every package
 pnpm check                         # biome, whole repo
 pnpm test                          # turbo: vitest + jest
 pnpm verify                        # everything the CI workflow runs, in order
-pnpm verify:e2e [ios|android]      # verify, then Maestro on a fresh simulator/emulator; both by default
+pnpm verify:e2e [app] [ios|android] # verify, then Maestro on a fresh simulator/emulator; every app and both by default
 pnpm ios / pnpm android            # dev build of dart; Expo Go is not supported
 pnpm release [patch|minor|major]   # opens the auto-merging version bump PR
 pnpm op <cmd> / pnpm op-prod <cmd> # run with 1Password dev / prod environment

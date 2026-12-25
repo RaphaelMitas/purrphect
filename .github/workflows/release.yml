@@ -148,6 +148,8 @@ jobs:
         if: inputs.publish != 'android'
         id: app
         uses: ./tooling/github/build-ios-sim
+        with:
+          app: dart
         env:
           EXPO_PUBLIC_DEMO: "1"
 
@@ -225,6 +227,8 @@ jobs:
       - name: Build APK
         id: apk
         uses: ./tooling/github/build-android-apk
+        with:
+          app: dart
         env:
           EXPO_PUBLIC_DEMO: "1"
 

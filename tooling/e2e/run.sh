@@ -2,12 +2,13 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-dart="$here/../../apps/dart"
+apps_dir="$here/../../apps"
 
 export MAESTRO_CLI_NO_ANALYTICS=1
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
 
 run_ios() (
+  app="$1"
   udid=$(bash "$here/ios-simulator.sh" "^iPad Air 13-inch")
   cleanup() {
     trap '' INT TERM HUP
@@ -17,13 +18,14 @@ run_ios() (
   trap cleanup EXIT
   trap 'exit 130' INT TERM HUP
 
-  app=$(bash "$here/build-ios-sim.sh")
+  app_path=$(bash "$here/build-ios-sim.sh" "$app")
   xcrun simctl bootstatus "$udid"
-  xcrun simctl install "$udid" "$app"
-  cd "$dart" && pnpm e2e --device "$udid"
+  xcrun simctl install "$udid" "$app_path"
+  cd "$apps_dir/$app" && pnpm e2e --device "$udid"
 )
 
 run_android() (
+  app="$1"
   export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
   export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
   case "$(uname -m)" in
@@ -59,7 +61,7 @@ run_android() (
   [ -d "$ANDROID_HOME/system-images/android-35/aosp_atd/$abi" ] || sdkmanager --install "$image"
   echo no | avdmanager create avd --force --name "$avd" --package "$image" --device pixel_7 > /dev/null
 
-  apk=$(bash "$here/build-android-apk.sh" "$abi")
+  apk=$(bash "$here/build-android-apk.sh" "$app" "$abi")
 
   emulator -avd "$avd" -port "$port" -no-window -no-snapshot -noaudio -no-boot-anim -camera-back none \
     > /dev/null 2>&1 &
@@ -77,19 +79,21 @@ run_android() (
   done
 
   adb -s "$serial" install "$apk"
-  cd "$dart" && pnpm e2e --device "$serial"
+  cd "$apps_dir/$app" && pnpm e2e --device "$serial"
 )
 
-platforms=("$@")
-[ ${#platforms[@]} -gt 0 ] || platforms=(ios android)
-for platform in "${platforms[@]}"; do
-  case "$platform" in
-    ios | android) ;;
-    *)
-      echo "Unknown platform $platform; use ios, android, or neither for both." >&2
-      exit 2
-      ;;
-  esac
+all_apps=$(bash "$here/apps.sh")
+apps=
+platforms=
+for arg in "$@"; do
+  if [ "$arg" = ios ] || [ "$arg" = android ]; then
+    platforms="$platforms $arg"
+  elif grep -qxF -- "$arg" <<< "$all_apps"; then
+    apps="$apps $arg"
+  else
+    echo "Unknown argument $arg; use ios, android, or an app with E2E flows: ${all_apps//$'\n'/, }" >&2
+    exit 2
+  fi
 done
 
 lock="$HOME/.cache/purrphect-e2e.lock"
@@ -101,6 +105,8 @@ fi
 trap 'rmdir "$lock" 2> /dev/null || true' EXIT
 trap 'exit 143' TERM HUP
 
-for platform in "${platforms[@]}"; do
-  "run_$platform"
+for app in ${apps:-$all_apps}; do
+  for platform in ${platforms:-ios android}; do
+    "run_$platform" "$app"
+  done
 done

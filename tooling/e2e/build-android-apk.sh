@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-abi="${1:-x86_64}"
-cd "$(dirname "$0")/../../apps/dart"
+app="${1:?app folder name required, e.g. dart}"
+abi="${2:-x86_64}"
+cd "$(dirname "$0")/../../apps/$app"
 
 {
   pnpm expo prebuild --platform android --no-install

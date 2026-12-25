@@ -15,8 +15,32 @@ env:
   FORCE_COLOR: 3
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.apps.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: List the apps to test
+        id: apps
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: |
+          APPS=$(bash tooling/e2e/apps.sh "$BASE")
+          jq -rn --arg apps "$APPS" '"apps=\($apps | split("\n") | tojson)"' | tee -a "$GITHUB_OUTPUT"
+
   ios:
+    needs: plan
     if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -31,18 +55,24 @@ jobs:
         uses: ./tooling/github/maestro
 
       - name: Build app and run Maestro flows
-        run: bash tooling/e2e/run.sh ios
+        run: bash tooling/e2e/run.sh "${{ matrix.app }}" ios
 
       - name: Upload Maestro results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: maestro-ios
-          path: apps/dart/e2e/results/
+          name: maestro-ios-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/e2e/results/
           include-hidden-files: true
           retention-days: 7
 
   android:
+    needs: plan
+    if: needs.plan.outputs.apps != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -56,6 +86,8 @@ jobs:
       - name: Build APK
         id: build
         uses: ./tooling/github/build-android-apk
+        with:
+          app: ${{ matrix.app }}
 
       - name: Install Maestro
         uses: ./tooling/github/maestro
@@ -66,13 +98,13 @@ jobs:
           target: aosp_atd
           script: |
             adb install "${{ steps.build.outputs.apk-path }}"
-            cd apps/dart && pnpm e2e
+            cd "apps/${{ matrix.app }}" && pnpm e2e
 
       - name: Upload Maestro results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: maestro-android
-          path: apps/dart/e2e/results/
+          name: maestro-android-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/e2e/results/
           include-hidden-files: true
           retention-days: 7
