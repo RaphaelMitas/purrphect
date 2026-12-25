@@ -1,0 +1,14 @@
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-03-31
+reason = "Fixed in domutils 4.1, but react-native-svg 15.16.2 (latest) still needs css-select 5 and domutils 3. Only SvgCss reaches it and neither app uses that. Clears with software-mansion/react-native-svg#3179."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+effectiveUntil = 2027-03-31
+reason = "Fixed in domutils 4.1, but react-native-svg 15.16.2 (latest) still needs css-select 5 and domutils 3. Nothing here calls the feed parser it is in. Clears with software-mansion/react-native-svg#3179."
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+effectiveUntil = 2027-03-31
+reason = "Fixed in parse5 8.1.1, but jest-environment-jsdom 30.5.2 (latest), which jest-expo needs, stays on jsdom 26 and parse5 7. Tests only."

@@ -11,3 +11,5 @@ dependencies = [
 
 [tool.uv]
 package = false
+# qwen-tts only imports gradio in its demo page, and gradio holds back the patched pillow and orjson
+exclude-dependencies = ["gradio"]

@@ -1,0 +1,15 @@
+[[PackageOverrides]]
+name = "transformers"
+ecosystem = "PyPI"
+version = "4.57.3"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-31
+reason = "qwen-tts 0.1.1 (latest) pins this exact version. The tool runs by hand on a Mac and loads two fixed models, and nothing of it ships."
+
+[[PackageOverrides]]
+name = "accelerate"
+ecosystem = "PyPI"
+version = "1.12.0"
+vulnerability.ignore = true
+effectiveUntil = 2027-03-31
+reason = "qwen-tts 0.1.1 (latest) pins this exact version. The tool runs by hand on a Mac and loads two fixed models, and nothing of it ships."
