@@ -7,7 +7,9 @@ export function AutoTag({ style }: { style?: ViewStyle }) {
   const { helpers } = useT();
   return (
     <View className="px-1" style={[{ backgroundColor: TONES.mint.fill }, style]}>
-      <PixelText style={{ fontSize: 14, lineHeight: 14 }}>{helpers.tag}</PixelText>
+      <PixelText allowFontScaling={false} style={{ fontSize: 14, lineHeight: 14 }}>
+        {helpers.tag}
+      </PixelText>
     </View>
   );
 }
