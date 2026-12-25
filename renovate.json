@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Each push runs the Android E2E emulator job, so regular updates wait for a nightly window; it is four hours wide because automerge only runs inside it too",
+  "description": [
+    "Each push runs the Android E2E emulator job, so regular updates wait for a nightly window; it is four hours wide because automerge only runs inside it too",
+    "accelerate and transformers are ignored because qwen-tts 0.1.1, the latest, pins both exactly, so their security PR can never update the lockfile. A disabled package rule would not do, vulnerabilityAlerts.enabled overrides it. Accepted in tooling/caller-voice/osv-scanner.toml"
+  ],
   "extends": ["config:recommended", ":separateMajorReleases", ":combinePatchMinorReleases", "group:expoMonorepo"],
   "baseBranchPatterns": ["main"],
   "prConcurrentLimit": 2,
@@ -10,6 +13,7 @@
   "minimumReleaseAge": "2 days",
   "rangeStrategy": "bump",
   "labels": ["dependencies"],
+  "ignoreDeps": ["accelerate", "transformers"],
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "description": "One bundled PR for all security fixes. Renovate exempts vulnerability alerts from prConcurrentLimit, so this ships even when the 2-PR budget is full; minimumReleaseAge is cleared so Renovate does not hold fixes back",
