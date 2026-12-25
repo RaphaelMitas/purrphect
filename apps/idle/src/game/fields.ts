@@ -43,10 +43,17 @@ export function amount(value: unknown): Big {
   return { m, e };
 }
 
+export const known = <Id extends string>(ids: readonly Id[], value: unknown) => ids.find((id) => id === value) ?? null;
+
 export function form(value: unknown) {
-  const known = formIds.find((id) => id === value);
-  if (!known) throw new Error("Unknown form");
-  return known;
+  const found = known(formIds, value);
+  if (!found) throw new Error("Unknown form");
+  return found;
+}
+
+export function text(value: unknown) {
+  if (typeof value !== "string") throw new Error("Expected a text");
+  return value;
 }
 
 export function each<T>(read: (value: unknown) => T, value: unknown) {

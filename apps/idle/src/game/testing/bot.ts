@@ -1,9 +1,10 @@
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "../actions";
 import { advance, comeBack } from "../advance";
 import { add, type Big, big, div, gte, log10, mul, sub, toNumber } from "../big";
-import { type FollowerId, followerIds, formIds, type PathId, pathIds } from "../config";
+import { config, type FollowerId, followerIds, formIds, type PathId, pathIds, type TrickId } from "../config";
 import { openParcel } from "../parcels";
 import { type GameState, newGame } from "../state";
+import { chooseFavourite, learnTrick, wearTricks } from "../tricks";
 import {
   canEvolve,
   canStartNewUniverse,
@@ -14,6 +15,7 @@ import {
   formRank,
   plainIncome,
   totalMultiplier,
+  wears,
   withLevel,
 } from "../view";
 
@@ -90,6 +92,8 @@ export type Player = {
   resetWhenPaybackSeconds: number;
   permanentFromDay: number;
   seed: number;
+  tricks: TrickId[];
+  favourite: FollowerId;
 };
 
 const usualPlayer: Player = {
@@ -98,6 +102,8 @@ const usualPlayer: Player = {
   resetWhenPaybackSeconds: 900,
   permanentFromDay: Infinity,
   seed: 1,
+  tricks: ["oldHabits", "impulseBuyer", "favourite", "longLunch", "kneading", "sunbeam"],
+  favourite: "rabbit",
 };
 
 const lastForms = { cosy: "household", wild: "firemane", mystic: "eclipse" } as const;
@@ -121,8 +127,10 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
   const unlockDays: Partial<Record<FollowerId, number>> = {};
   const allFormsOnDay: number[] = [];
 
+  const petsPerSecond = () => (wears(state, "sunbeam") ? 0 : player.petsPerSecond);
+
   const wait = (seconds: number) => {
-    petsDue += seconds * player.petsPerSecond;
+    petsDue += seconds * petsPerSecond();
     for (; petsDue >= 1; petsDue--) state = pet(state, permanent).state;
     state = advance(state, seconds, permanent);
     now += seconds;
@@ -146,7 +154,15 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
     }
   };
 
+  const practise = () => {
+    state = player.tricks.reduce(learnTrick, state);
+    const learned = player.tricks.filter((trick) => state.forever.learned.includes(trick));
+    state = wearTricks(state, learned.slice(0, config.tricks.mostWorn));
+    state = chooseFavourite(state, followerUnlocked(state, player.favourite) ? player.favourite : "human");
+  };
+
   const startOver = () => {
+    practise();
     const reborn = canStartNewUniverse(state) ? newUniverse(state) : nextLife(state);
     lives.push({
       activeMinutes: activeSeconds / 60,
@@ -173,7 +189,7 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
       while (activeSeconds < end - 0.01) {
         grow(visit);
         unpack();
-        const offers = purchases(state, player.petsPerSecond, permanent);
+        const offers = purchases(state, petsPerSecond(), permanent);
         const best = bestOf(offers);
         const mayStartOver = canStartNewUniverse(state) || canStartNextLife(state);
         if (best.score >= player.resetWhenPaybackSeconds && mayStartOver) {

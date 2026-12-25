@@ -9,6 +9,7 @@ import {
   type PathId,
   type PlaceId,
   placeIds,
+  type TrickId,
 } from "./config";
 import {
   affordableCount,
@@ -26,6 +27,14 @@ import type { GameState } from "./state";
 export type BuyAmount = 1 | 10 | "milestone" | "max";
 
 export const currentPath = (state: GameState): PathId | null => config.forms[state.life.form].path;
+
+export const wears = ({ life }: GameState, trick: TrickId) => life.tricks.includes(trick);
+
+export function pathGift(state: GameState, path: PathId, without: number, full: number, current = currentPath(state)) {
+  if (current === path) return full;
+  const remembered = wears(state, "oldHabits") && state.life.oldPath === path;
+  return remembered ? without + (full - without) * config.tricks.oldHabits.shareOfGift : without;
+}
 
 export const nextForms = (form: FormId) => {
   const { path, stage } = config.forms[form];
@@ -95,8 +104,14 @@ export function roleMultiplier(state: GameState, id: FollowerId, away = false): 
   return multiplier[id];
 }
 
+function favouriteMultiplier(state: GameState, id: FollowerId) {
+  if (!wears(state, "favourite")) return 1;
+  const { multiplier, others } = config.tricks.favourite;
+  return state.life.favourite === id ? multiplier : others;
+}
+
 const baseIncome = (state: GameState, id: FollowerId, away = false) =>
-  mul(levelIncome(id, state.life.followers[id]), big(roleMultiplier(state, id, away)));
+  mul(levelIncome(id, state.life.followers[id]), big(roleMultiplier(state, id, away) * favouriteMultiplier(state, id)));
 
 export const withLevel = ({ life, forever }: GameState, id: FollowerId, level: number): GameState => ({
   life: { ...life, followers: { ...life.followers, [id]: level } },
@@ -119,15 +134,25 @@ export const zoomiesLength = (state: GameState) =>
   config.zoomies.seconds + (works(state, "rabbit") ? config.roles.rabbitZoomiesSeconds : 0);
 
 export const zoomiesOnPath = (state: GameState, path: PathId | null) =>
-  (path === "wild" ? config.paths.wild.zoomiesMultiplier : config.zoomies.multiplier) +
+  pathGift(state, "wild", config.zoomies.multiplier, config.paths.wild.zoomiesMultiplier, path) +
   (roomHelps(state, "rabbit") ? config.rooms.strongerZoomies : 0);
 
 export const zoomiesMultiplier = (state: GameState) => zoomiesOnPath(state, currentPath(state));
 
 export const zoomiesBoost = (state: GameState) => (state.life.zoomiesSeconds > 0 ? zoomiesMultiplier(state) : 1);
 
-export const currentIncome = (state: GameState, permanent = 1, away = false) =>
-  mul(income(state, permanent, away), big(zoomiesBoost(state)));
+export const secondsToSunbeam = ({ life }: GameState) =>
+  Math.max(0, config.tricks.sunbeam.secondsWithoutPet - life.secondsWithoutPet);
+
+export const basksInSunbeam = (state: GameState) => wears(state, "sunbeam") && secondsToSunbeam(state) === 0;
+
+export function currentIncome(state: GameState, permanent = 1, away = false) {
+  const sunbeam = !away && basksInSunbeam(state) ? config.tricks.sunbeam.multiplier : 1;
+  return mul(income(state, permanent, away), big(zoomiesBoost(state) * sunbeam));
+}
+
+export const kneadingGain = (state: GameState, permanent = 1) =>
+  mul(income(state, permanent), big(config.tricks.kneading.secondsOfIncome * zoomiesBoost(state)));
 
 export function followerUnlocked(state: GameState, id: FollowerId) {
   const { lives, place } = config.followers[id].needs;
@@ -140,25 +165,29 @@ export const nextMilestoneMultiplier = (state: GameState, id: FollowerId) =>
   config.milestones.multiplier **
   (milestonesReached(nextMilestone(state, id)) - milestonesReached(state.life.followers[id]));
 
-export const followerPrice = (id: FollowerId) => ({
-  firstDigits: Math.log10(config.followers[id].cost),
+const discount = (state: GameState) =>
+  wears(state, "impulseBuyer") && state.life.zoomiesSeconds > 0 ? config.tricks.impulseBuyer.discount : 1;
+
+export const followerPrice = (state: GameState, id: FollowerId) => ({
+  firstDigits: Math.log10(config.followers[id].cost / discount(state)),
   growth: config.followerCostGrowth,
 });
 
 export function followerCost(state: GameState, id: FollowerId, amount: BuyAmount): { levels: number; cost: Big } {
   const owned = state.life.followers[id];
-  const costOf = (levels: number) => ({ levels, cost: totalCost(followerPrice(id), owned, levels) });
+  const costOf = (levels: number) => ({ levels, cost: totalCost(followerPrice(state, id), owned, levels) });
   if (amount === "milestone") return costOf(nextMilestone(state, id) - owned);
   if (amount !== "max") return costOf(amount);
-  const most = costOf(Math.max(1, affordableCount(followerPrice(id), owned, add(state.life.treats, big(1)))));
+  const most = costOf(Math.max(1, affordableCount(followerPrice(state, id), owned, add(state.life.treats, big(1)))));
   return most.levels > 1 && !gte(state.life.treats, most.cost) ? costOf(most.levels - 1) : most;
 }
 
 export const demandPrice = (state: GameState) => ({
   firstDigits: Math.log10(
     config.demand.cost /
-      (currentPath(state) === "mystic" ? config.paths.mystic.demandDiscount : 1) /
-      (works(state, "pigeon") ? config.roles.pigeonDiscount : 1),
+      pathGift(state, "mystic", 1, config.paths.mystic.demandDiscount) /
+      (works(state, "pigeon") ? config.roles.pigeonDiscount : 1) /
+      discount(state),
   ),
   growth: config.demand.costGrowth,
 });

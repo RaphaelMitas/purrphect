@@ -14,8 +14,10 @@ import {
   followerUnlocked,
   goalsForNextLife,
   income,
+  kneadingGain,
   newUniverseGain,
   nextForms,
+  pathGift,
   plainIncome,
   powerAfterLife,
   powerAfterUniverse,
@@ -23,6 +25,7 @@ import {
   strengthDigits,
   totalMultiplier,
   treatsForPower,
+  wears,
   zoomiesBoost,
   zoomiesLength,
 } from "./view";
@@ -39,7 +42,7 @@ export const earn = ({ life, forever }: GameState, treats: Big): GameState => ({
 type Patted = { state: GameState; gain: Big; zoomies: boolean };
 
 export function pat(state: GameState, permanent = 1): Patted {
-  const strength = currentPath(state) === "wild" ? config.paths.wild.petStrength : 1;
+  const strength = pathGift(state, "wild", 1, config.paths.wild.petStrength);
   const running = state.life.zoomiesSeconds > 0;
   const plain = add(big(config.petting.treats), mul(plainIncome(state), big(config.petting.secondsOfIncome)));
   const boost = big(strength * zoomiesBoost(state));
@@ -54,12 +57,18 @@ export function pat(state: GameState, permanent = 1): Patted {
 export function pet(state: GameState, permanent = 1): Patted {
   const { life, forever } = state;
   if (forever.petsAllowed < 1) return { state, gain: ZERO, zoomies: false };
-  return pat({ life, forever: { ...forever, petsAllowed: forever.petsAllowed - 1 } }, permanent);
+  const patted = pat(
+    { life: { ...life, secondsWithoutPet: 0 }, forever: { ...forever, petsAllowed: forever.petsAllowed - 1 } },
+    permanent,
+  );
+  if (!wears(state, "kneading")) return patted;
+  const kneaded = kneadingGain(state, permanent);
+  return { ...patted, state: earn(patted.state, kneaded), gain: add(patted.gain, kneaded) };
 }
 
 export function buyLevels(state: GameState, id: FollowerId, levels: number): GameState {
   const { life, forever } = state;
-  const cost = totalCost(followerPrice(id), life.followers[id], levels);
+  const cost = totalCost(followerPrice(state, id), life.followers[id], levels);
   if (levels < 1 || !followerUnlocked(state, id) || !gte(life.treats, cost)) return state;
   const followers = { ...life.followers, [id]: life.followers[id] + levels };
   return { life: { ...life, treats: sub(life.treats, cost), followers }, forever };
@@ -91,7 +100,7 @@ export function evolve(state: GameState, chosenPath?: PathId): GameState {
 }
 
 function bornAgain(old: GameState, gained: Partial<Forever>): GameState {
-  const { livesAsForm, livesFinished } = old.forever;
+  const { livesAsForm, livesFinished, worn, favourite } = old.forever;
   const forever = {
     ...old.forever,
     ...gained,
@@ -99,7 +108,7 @@ function bornAgain(old: GameState, gained: Partial<Forever>): GameState {
     livesFinished: livesFinished + 1,
     goalDigits: goalsForNextLife(old),
   };
-  const life = newLife(1);
+  const life = { ...newLife(1), tricks: worn, favourite, oldPath: currentPath(old) };
   return { life: { ...life, strengthAtBirth: strengthDigits({ life, forever }) }, forever };
 }
 

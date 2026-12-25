@@ -2,9 +2,10 @@ import { observable } from "@purrphect/ui/lib/observable";
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/game/actions";
 import { advance, comeBack } from "@/game/advance";
 import { add, type Big, ZERO } from "@/game/big";
-import type { FollowerId, PathId } from "@/game/config";
+import type { FollowerId, PathId, TrickId } from "@/game/config";
 import { openParcel } from "@/game/parcels";
 import { type GameState, newGame } from "@/game/state";
+import { chooseFavourite, learnTrick, wearTricks } from "@/game/tricks";
 import { type BuyAmount, currentPlace } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
 
@@ -99,6 +100,9 @@ export function createSession({ disk, now, random }: { disk: Disk; now: () => nu
       update({ state: result.state });
       return result.opened;
     },
+    learnTrick: (trick: TrickId) => act(learnTrick(state(), trick)),
+    wearTricks: (tricks: TrickId[]) => act(wearTricks(state(), tricks)),
+    chooseFavourite: (id: FollowerId) => act(chooseFavourite(state(), id)),
     nextLife: () => act(nextLife(state())),
     newUniverse: () => act(newUniverse(state())),
   };

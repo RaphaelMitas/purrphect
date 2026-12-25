@@ -15,6 +15,8 @@ export const nextLifeOpen = (state: GameState) =>
 
 export const tabsOpen = (state: GameState) => albumOpen(state) || nextLifeOpen(state);
 
+export const tricksOpen = (state: GameState) => state.forever.livesFinished >= config.tricks.opensAfterLives;
+
 export const newUniverseOpen = (state: GameState) =>
   state.forever.stars > 0 ||
   (state.forever.livesFinished > 0 &&

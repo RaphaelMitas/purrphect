@@ -3,7 +3,7 @@ import { evolve, newUniverse, nextLife } from "./actions";
 import { fromLog10, gte } from "./big";
 import type { FormId } from "./config";
 import { fromVersion1 } from "./fromVersion1";
-import { fromVersion2 } from "./fromVersion2";
+import { withNewFields } from "./newFields";
 import { decode } from "./save";
 import type { GameState } from "./state";
 import { saveOfVersion1 } from "./testing/saveOfVersion1";
@@ -12,7 +12,7 @@ import { canEvolve, evolutionGoal, newUniverseGain } from "./view";
 const before = JSON.parse(JSON.parse(saveOfVersion1).body);
 
 function opened(changes: object = {}): GameState {
-  const decoded = decode(saveOfVersion1, 1, [() => fromVersion1({ ...before, ...changes }), fromVersion2]);
+  const decoded = decode(saveOfVersion1, 1, [() => fromVersion1({ ...before, ...changes }), withNewFields]);
   if (decoded.status !== "ok") throw new Error(decoded.status);
   return decoded.state;
 }

@@ -1,6 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { View } from "react-native";
-import { followerIds } from "@/game/config";
+import { followerIds, trickIds } from "@/game/config";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
 import { session } from "@/store/game";
 import { TextButton } from "@/ui/TextButton";
@@ -13,6 +13,8 @@ function playUntil(goal: () => boolean) {
   for (let step = 0; step < MOST_STEPS && !goal(); step++) {
     while (session.pet());
     while (session.openParcel());
+    for (const trick of trickIds) session.learnTrick(trick);
+    session.wearTricks(["kneading", "longLunch"]);
     for (const id of followerIds) session.buyFollower(id, "max");
     session.buyDemand();
     session.tick(ONE_HOUR);
