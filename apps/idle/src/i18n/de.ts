@@ -1,17 +1,19 @@
 import type { Messages } from "./en";
 
+const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
+
 export const de: Messages = {
   locale: "de",
   back: "Zurück",
-  treats: (amount) => `${amount} Leckerlis`,
+  treats,
   perSecond: (amount) => `+${amount} pro Sekunde`,
   each: (amount) => `+${amount} / s`,
   pet: "Mimi streicheln",
   purr: "Schnurr",
-  zoomies: (seconds) => `Rennt! ${seconds} s`,
+  zoomies: (seconds) => `Rennanfall! ${seconds}\u00a0s`,
   level: (level) => `Lv ${level}`,
 
-  tabs: { cat: "Katze", demands: "Wünsche" },
+  tabs: { cat: "Katze", demands: "Forderungen" },
 
   buy: {
     amount: "Kaufmenge",
@@ -32,16 +34,16 @@ export const de: Messages = {
   },
   followers: {
     mouse: { name: "Maus mit Plan", line: "Sie hat die Alternativen geprüft." },
-    pigeon: { name: "Kuriertaube", line: "Liefert das meiste davon ab." },
-    raccoon: { name: "Waschbär der Nachtschicht", line: "Bitte nicht fragen, woher das kommt." },
-    human: { name: "Der Mensch", line: "Glaubt, das sei sein Haus." },
+    pigeon: { name: "Kuriertaube", line: "Das meiste kommt an." },
+    raccoon: { name: "Waschbär von der Nachtschicht", line: "Bitte nicht fragen, woher das kommt." },
+    human: { name: "Der Mensch", line: "Hält das für sein Haus." },
     dog: { name: "Hund, übergelaufen", line: "Möchte nicht darüber sprechen." },
     rabbit: { name: "Mondhase", line: "Ist 384.000 Kilometer gereist. Niemand hat sich bedankt." },
   },
 
   forms: {
     kitten: { name: "Kleines Kätzchen", line: "Sie hat bisher nichts getan. Es läuft gut." },
-    loaf: { name: "Der Brotlaib", line: "Die Beine wurden weggeräumt." },
+    loaf: { name: "Der Brotlaib", line: "Die Beine sind verstaut." },
     duvet: { name: "Der Deckenberg", line: "Da ist eine Katze drin. Wahrscheinlich." },
     household: { name: "Die Landschaft", line: "Sie ist jetzt auf Karten verzeichnet." },
     scruff: {
@@ -51,14 +53,14 @@ export const de: Messages = {
     lynx: { name: "Die Gardinenkletterin", line: "Die Gardine wurde informiert." },
     firemane: { name: "Der Stubentiger", line: "Darf immer noch nicht raus." },
     oracle: { name: "Die Wandbeobachterin", line: "Da ist nichts. Sie sieht das anders." },
-    comet: { name: "Schatten mit Augen", line: "Das Licht einzuschalten hat nicht geholfen." },
-    eclipse: { name: "Die Mondkatze", line: "Die Flut fragt jetzt erst sie." },
+    comet: { name: "Schatten mit Augen", line: "Licht anmachen hat nicht geholfen." },
+    eclipse: { name: "Die Mondkatze", line: "Ebbe und Flut fragen sie jetzt vorher." },
   },
 
   places: {
     alley: { name: "Hinterhof", line: "Ruhige Lage. Gute Kartons." },
-    livingRoom: { name: "Irgendein Wohnzimmer", line: "Niemand hat rechtzeitig widersprochen." },
-    rooftop: { name: "Das Dach", line: "Warme Ziegel. Die Nachbarn sind unten." },
+    livingRoom: { name: "Fremdes Wohnzimmer", line: "Niemand hat rechtzeitig widersprochen." },
+    rooftop: { name: "Das Dach", line: "Warme Ziegel. Die Nachbarn sind unter ihrem Niveau." },
     hall: { name: "Halle der Kissen", line: "Es gibt 400 Kissen. Sie sitzt auf dem Boden." },
     moon: { name: "Der Mond", line: "Leer. Endlich." },
     galaxy: { name: "Die Galaxie", line: "Fürs Erste reicht das." },
@@ -66,44 +68,44 @@ export const de: Messages = {
 
   evolution: {
     will: "Sie entwickelt sich",
-    at: (amount) => `ab ${amount} Leckerlis`,
+    at: (amount) => `bei ${treats(amount)}`,
     ready: "Sie ist bereit",
     go: "Entwickeln",
     finished: "Ausgewachsen",
     finishedLine: "Sie hat keine weiteren Pläne.",
     chooseTitle: "Was wird aus ihr?",
-    chooseLine: "Jeder Weg ist richtig. Sie diskutiert das nicht.",
-    choose: (path) => `${path} wählen`,
+    chooseLine: "Jeder Weg ist richtig. Darüber diskutiert sie nicht.",
+    choose: (path) => `Weg wählen: ${path}`,
     paths: { cosy: "Gemütlich", wild: "Wild", mystic: "Mystisch" },
     effects: {
-      cosy: ({ away }) => `Wenn du weg bist, bringen alle ${away} % mehr.`,
+      cosy: ({ away }) => `Wenn du weg bist, bringen alle ${away}\u00a0% mehr.`,
       wild: ({ pets, usualZoomies, zoomies }) =>
         `Streicheln bringt ${pets}-mal so viel, Rennanfälle ×${zoomies} statt ×${usualZoomies}.`,
-      mystic: ({ discount }) => `Wünsche kosten ${discount}-mal weniger.`,
+      mystic: ({ discount }) => `Forderungen kosten nur 1/${discount}.`,
     },
   },
 
   demand: {
     title: "Sie verlangt:",
-    again: (demand) => `Noch einmal: ${demand}`,
+    again: (demand) => `Schon wieder: ${demand}`,
     effect: (multiplier) => `×${multiplier} auf alles.`,
     fulfilled: (count) => `Bisher erfüllt: ${count}`,
-    fulfil: "Erfüllen",
+    fulfil: "Nachgeben",
     list: [
       "Einen etwas wärmeren Karton",
       "Denselben Karton, aber größer",
       "Den alten Karton zurück",
       "Eine offene Tür",
       "Dieselbe Tür, geschlossen",
-      "Abendessen um fünf",
-      "Abendessen um vier, ab gestern",
+      "Das Abendessen um fünf",
+      "Das Abendessen um vier, rückwirkend ab gestern",
       "Das Futter aus dem anderen Napf",
       "Den anderen Napf",
       "Jemanden, der ihr beim Essen zusieht",
       "Mehr Privatsphäre beim Essen",
       "Deinen Stuhl",
       "Deinen anderen Stuhl",
-      "Einen Sonnenfleck",
+      "Ein Stück Sonne",
       "Weniger Wetter",
       "Einen längeren Sonntag",
       "Einen leiseren Staubsauger",
@@ -113,7 +115,7 @@ export const de: Messages = {
       "Ein Glas, nah an der Kante",
       "Noch ein Glas",
       "Einen weicheren Mond",
-      "Eine zweite Sonne, für die andere Seite",
+      "Eine zweite Sonne, für ihre andere Seite",
       "Nichts. Sie hat es vergessen.",
     ],
   },
@@ -121,10 +123,13 @@ export const de: Messages = {
   away: {
     title: "Während du weg warst",
     line: (time) => `Du warst ${time} weg. Sie hat es nicht bemerkt.`,
-    brought: (amount) => `Alle zusammen haben ${amount} Leckerlis gebracht.`,
+    brought: (amount) => `Alle zusammen haben ${treats(amount)} gebracht.`,
     collect: "Brave Katze",
-    time: ({ days, hours, minutes }) =>
-      days > 0 ? `${days} T. ${hours} Std.` : hours > 0 ? `${hours} Std. ${minutes} Min.` : `${minutes} Min.`,
+    units: {
+      days: (count) => (count === 1 ? "1\u00a0Tag" : `${count}\u00a0Tage`),
+      hours: (count) => `${count}\u00a0Std.`,
+      minutes: (count) => `${count}\u00a0Min.`,
+    },
   },
 
   trouble: {
@@ -138,7 +143,7 @@ export const de: Messages = {
     },
     damaged: {
       title: "Sie hat deinen Spielstand vom Tisch geschubst",
-      line: "Dein Spielstand ließ sich nicht lesen, die Sicherungen auch nicht. Eine Kopie wurde aufgehoben. Du fängst neu an.",
+      line: "Dein Spielstand ließ sich nicht lesen, die Sicherungskopien auch nicht. Die alte Datei bleibt erhalten. Du fängst neu an.",
     },
     startAgain: "Neu anfangen",
   },

@@ -20,7 +20,9 @@ export function DemandCard() {
   return (
     <PixelPanel className="gap-2 p-4 pb-5">
       <PixelText className="text-level">{t.demand.title}</PixelText>
-      <PixelText big>{fulfilled < list.length ? wish : again(wish)}</PixelText>
+      <PixelText big>
+        {fulfilled < list.length ? wish : again(`${wish.charAt(0).toLowerCase()}${wish.slice(1)}`)}
+      </PixelText>
       <Text className="text-faded">
         {t.demand.effect(config.demand.multiplier)} {t.demand.fulfilled(String(fulfilled))}
       </Text>

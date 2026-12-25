@@ -1,4 +1,5 @@
 import type { FollowerId, FormId, PathId, PlaceId } from "@/game/config";
+import type { TimeUnits } from "./timeAway";
 
 interface Named {
   name: string;
@@ -29,14 +30,16 @@ const demands = [
   "A glass, close to the edge",
   "Another glass",
   "A softer moon",
-  "A second sun, for the other side",
+  "A second sun, for her other side",
   "Nothing. She forgot.",
 ];
+
+const treats = (amount: string) => (amount === "1" ? "1 treat" : `${amount} treats`);
 
 export const en = {
   locale: "en",
   back: "Back",
-  treats: (amount: string) => `${amount} treats`,
+  treats,
   perSecond: (amount: string) => `+${amount} per second`,
   each: (amount: string) => `+${amount} / s`,
   pet: "Pet Mimi",
@@ -82,7 +85,7 @@ export const en = {
       line: "It is three in the morning. She is expected at the other end of the hall.",
     },
     lynx: { name: "Curtain Climber", line: "The curtain has been informed." },
-    firemane: { name: "House Tiger", line: "Still not allowed outside." },
+    firemane: { name: "Living Room Tiger", line: "Still not allowed outside." },
     oracle: { name: "Wall Watcher", line: "There is nothing there. She disagrees." },
     comet: { name: "Shadow with Eyes", line: "Turning on the light did not help." },
     eclipse: { name: "Moon Cat", line: "The tide now asks her first." },
@@ -91,7 +94,7 @@ export const en = {
   places: {
     alley: { name: "Back Alley", line: "Quiet area. Good boxes." },
     livingRoom: { name: "Someone's Living Room", line: "Nobody objected in time." },
-    rooftop: { name: "The Rooftop", line: "Warm tiles. The neighbours are below." },
+    rooftop: { name: "The Rooftop", line: "Warm tiles. The neighbours are beneath her." },
     hall: { name: "Hall of Cushions", line: "There are 400 cushions. She sits on the floor." },
     moon: { name: "The Moon", line: "Empty. Finally." },
     galaxy: { name: "The Galaxy", line: "It will do for now." },
@@ -99,7 +102,7 @@ export const en = {
 
   evolution: {
     will: "She will evolve",
-    at: (amount: string) => `at ${amount} treats`,
+    at: (amount: string) => `at ${treats(amount)}`,
     ready: "She is ready",
     go: "Evolve",
     finished: "Fully grown",
@@ -112,26 +115,29 @@ export const en = {
       cosy: ({ away }: PathNumbers) => `Followers bring ${away}% more while you are away.`,
       wild: ({ pets, usualZoomies, zoomies }: PathNumbers) =>
         `Petting is worth ${pets} times as much, and Zoomies go from ×${usualZoomies} to ×${zoomies}.`,
-      mystic: ({ discount }: PathNumbers) => `Demands cost ${discount} times less.`,
+      mystic: ({ discount }: PathNumbers) => `Demands cost only 1/${discount}.`,
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
 
   demand: {
     title: "She demands:",
-    again: (demand: string) => `Again: ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
+    again: (demand: string) => `Again: ${demand}`,
     effect: (multiplier: number) => `×${multiplier} on everything.`,
     fulfilled: (count: string) => `Fulfilled so far: ${count}`,
-    fulfil: "Fulfil",
+    fulfil: "Give in",
     list: demands,
   },
 
   away: {
     title: "While you were away",
     line: (time: string) => `You were gone for ${time}. She did not notice.`,
-    brought: (amount: string) => `Your followers brought ${amount} treats.`,
+    brought: (amount: string) => `Your followers brought ${treats(amount)}.`,
     collect: "Good cat",
-    time: ({ days, hours, minutes }: Duration) =>
-      days > 0 ? `${days} d ${hours} h` : hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`,
+    units: {
+      days: (count: number) => `${count} d`,
+      hours: (count: number) => `${count} h`,
+      minutes: (count: number) => `${count} min`,
+    } satisfies TimeUnits,
   },
 
   trouble: {
@@ -167,12 +173,6 @@ export interface PathNumbers {
   usualZoomies: number;
   zoomies: number;
   discount: number;
-}
-
-export interface Duration {
-  days: number;
-  hours: number;
-  minutes: number;
 }
 
 export type Messages = typeof en;
