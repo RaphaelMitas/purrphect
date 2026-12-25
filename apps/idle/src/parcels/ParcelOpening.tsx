@@ -82,7 +82,10 @@ export function ParcelOpening({
   };
 
   const promises = guarantees(t, newest);
-  const summary = [...finds.map((find) => spokenFind(t, find, wordsFor(find))), ...promises].join(" ");
+  const summary = [
+    ...finds.map((find) => spokenFind(t, find, wordsFor(find))),
+    ...promises.map((promise) => `${promise}.`),
+  ].join(" ");
   const spoken = {
     sealed: `${t.parcels.closed(opened.length)}. ${t.parcels.tear}`,
     opening: t.parcels.closed(opened.length),
