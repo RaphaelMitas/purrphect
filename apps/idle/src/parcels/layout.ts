@@ -26,7 +26,8 @@ const LARGEST_PARCEL = 8;
 const LARGEST_CARD = 7;
 const SMALLEST_CARD = 1;
 const HERO = 4 / 3;
-const HALO = 15;
+const HALO = 20;
+const EDGE = 3;
 const GAP = 12;
 const MARGIN = 14;
 const WIDEST = 900;
@@ -52,7 +53,7 @@ export function rowsFor(count: number, isWide: boolean): Row[] {
   return Array.from({ length: Math.ceil(count / columns) }, (_, row) => ({
     cards: inOrder.slice(row * columns, (row + 1) * columns),
     scale: 1,
-    halo: 0,
+    halo: EDGE,
   }));
 }
 
