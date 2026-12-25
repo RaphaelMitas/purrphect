@@ -58,12 +58,6 @@ export const SLIDE_MS = 300;
 export const COUNT_AFTER_LABEL_MS = 140;
 export const COUNT_MS = 260;
 
-export function forwardAt({ from, until }: Moment, time: number): number {
-  "worklet";
-  if (time < from || time >= until) return 0;
-  return outCubic(between(time, from, STEPS_MS)) - between(time, until - STEPS_MS, STEPS_MS) ** 2;
-}
-
 const FIRST_SLIDE_AT = 90;
 const HINT = { common: 0, rare: 380, epic: 640, legendary: 1150 } satisfies Record<Rarity, number>;
 const TURN = { common: 250, rare: 260, epic: 280, legendary: 290 } satisfies Record<Rarity, number>;
@@ -76,6 +70,12 @@ const FIRST_EVER = { firstTurnAt: 1000, betweenTurns: 1500, beforeHint: 1150, lo
 const MANY = { slideEvery: 26, firstTurnAt: 520, turnEvery: 72, turnMs: 200 };
 const FORWARD = { waitsMs: 200, staysMs: 620, afterMs: 90 };
 export const STEPS_MS = 220;
+
+export function forwardAt({ from, until }: Moment, time: number): number {
+  "worklet";
+  if (time < from || time >= until) return 0;
+  return outCubic(between(time, from, STEPS_MS)) - between(time, until - STEPS_MS, STEPS_MS) ** 2;
+}
 
 const HESITATION_FRAMES = 2;
 const LANDS_AFTER_SHARE = 0.4;
