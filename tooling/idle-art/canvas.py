@@ -201,9 +201,9 @@ class Sprite:
         if not only_inside or self.material[row, column] != "":
             self.material[row, column], self.tone[row, column] = material, tone
 
-    def grid(self, art, x, y, legend, flip=False):
+    def grid(self, art, x, y, legend):
         for down, row in enumerate(art.strip("\n").split("\n")):
-            for across, key in enumerate(reversed(row) if flip else row):
+            for across, key in enumerate(row):
                 if key in legend:
                     self.dot(x + across, y - down, *legend[key])
 

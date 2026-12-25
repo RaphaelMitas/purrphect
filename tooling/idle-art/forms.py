@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 
 from canvas import (
@@ -13,6 +15,7 @@ from canvas import (
     tidy,
 )
 from cat import face, head, head_outline, star, toes
+from pile import RIGHT_EDGE
 
 TOAST = {
     "body": "cream",
@@ -63,6 +66,23 @@ kabbbk
 ..kkkk"""
 
 
+def pushing_hand(pose, size):
+    x = RIGHT_EDGE + size - pose.push
+    return x + size * 1.6 * (1 - pose.reach), size - 1 + size * 5 * (1 - pose.reach)
+
+
+def pushing_arm(s, shoulder, pose, size, drift=0):
+    x, y = pushing_hand(pose, size)
+    x -= drift
+    elbow = ((shoulder[0] + x) / 2 + size * 0.7, (shoulder[1] + y) / 2)
+    arm = s.part(s.tube([shoulder, elbow, (x, y)], [size]), "body", radius=size * 1.5, line="full")
+    s.paint(s.oval(x, y, size * 1.7, size * 1.4) & arm, "paw")
+    for toe in (-1, 1):
+        for up in range(round(size / 2)):
+            s.dot(round(x + toe * size / 3), round(y - size) + 1 + up, "paw", SHADOW)
+    s.match_outline()
+
+
 def kitten(pose):
     s = Sprite(56, 52)
     lift = pose.act
@@ -75,7 +95,7 @@ def kitten(pose):
         s.part(s.oval(side * 9, 5, 4, 4.6), "body", radius=5, line="soft")
         s.part(s.oval(side * 10.6, 1.9, 3.2, 1.7), "paw", radius=3, line="full")
     for side in (-1, 1):
-        if side > 0 and lift:
+        if side > 0 and (lift or pose.reach):
             continue
         leg = s.poly([(side * 0.6, 0), (side * 5.6, 0), (side * 6, 2), (side * 5, 5), (side * 5, 12), (side * 0.6, 12)])
         s.part(leg, "body", radius=4, line="soft")
@@ -91,6 +111,8 @@ def kitten(pose):
         if pose.mouth == "lick":
             for dx, dy in ((-2, 2), (-1, 2), (-2, 1), (-1, 1), (0, 2)):
                 s.dot(round(hand[0]) + dx, round(hand[1]) + dy, "mouth", BASE)
+    if pose.reach:
+        pushing_arm(s, (6, 10), pose, 2.7)
     return s.frame(TOAST)
 
 
@@ -149,9 +171,11 @@ def loaf(pose):
     )
     for x, down, tone in ((17, 2, BASE), (17, 3, SHADOW), (12, 2, BASE)):
         s.dot(x, y - down, "butter", tone)
-    for x in (-13, -4):
+    for x in (-13,) if pose.reach else (-13, -4):
         s.part(s.oval(x, 1.9, 3.8 + melt / 4, 2), "paw", radius=3, line="full")
         toes(s, x, "paw", 2, 1)
+    if pose.reach:
+        pushing_arm(s, (6, 9), pose, 2.8)
     head(s, -8, round(8 - pose.breathe - melt), 16, 18, 7.5, pose, cap="mark")
     return s.frame(TOAST)
 
@@ -216,8 +240,10 @@ def duvet(pose):
         pulled = s.oval(x, y + 9, 17, 12) & (s.y < y - 3 + rise)
         s.part(tidy(pulled), "mint", radius=6, line="full")
         s.paint(pulled & (s.y >= y - 5 + rise), "pink", BASE)
-    for side in (-1, 1):
+    for side in (-1,) if pose.reach else (-1, 1):
         s.part(s.oval(x + side * 5, y - 3 + rise, 3.4, 2.4), "paw", radius=3, line="full")
+    if pose.reach:
+        pushing_arm(s, (10, 15), pose, 3.2)
     return s.frame(TOAST)
 
 
@@ -263,6 +289,9 @@ def household(pose):
             s.dot(x, y, lights, OUTLINE)
     s.match_outline()
     curl = bezier([(50, 6), (60, 5 + pose.tail), (40, 2), (14, 5), (4, 5)])
+    if pose.reach:
+        x, y = pushing_hand(pose, 4)
+        curl = bezier([(50, 6), (62, 8), (40, 0), (x + 14, y * 1.6), (x, y)])
     tail = s.part(s.tube(curl, [5, 4]), "body", line="full", radius=6)
     s.paint(s.tube(curl[14:], [5.4]) & tail, "mark")
     for x in (-33, -17):
@@ -305,6 +334,8 @@ def scruff(pose):
         leg = s.poly(
             [(side * 0.6, 0), (side * 6.4, 0), (side * 6.8, 3), (side * 5.4, 6), (side * 5.4, 15), (side * 0.6, 15)]
         )
+        if side > 0 and pose.reach:
+            continue
         s.part(leg, "body", radius=5, line="soft")
         s.paint(s.oval(side * 3.5, 1.4, 4.4, 3.4) & leg, "paw")
         toes(s, round(side * 3.6), "paw", 2)
@@ -327,6 +358,8 @@ def scruff(pose):
         (-9, 16),
     ]
     s.part(s.poly(bib, 1), "belly", line="soft")
+    if pose.reach:
+        pushing_arm(s, (6, 13), pose, 3)
     x, y = pose.turn, round(17 - b) + pose.nod
     cheek = [
         (13, 16),
@@ -374,7 +407,7 @@ def lynx(pose):
     drop = 13 * bow
     lowered = lambda x, y: (x, y - drop * float(np.clip((22 - x) / 40, 0, 1)))
     s.part(s.poly(spikes(42, 36 + pose.tail * 0.6 + 4 * bow, 4, 4.4, 9, 5)), "stripe", line="full", radius=5)
-    for x, front in ((-2, True), (24, False)):
+    for x, front in ((24, False),) if pose.reach else ((-2, True), (24, False)):
         if front:
             reach = 13 * bow
             leg = s.poly(
@@ -449,6 +482,8 @@ def lynx(pose):
     s.part(leg, "body", line="full", radius=7)
     s.paint(leg & (s.y < 6), "paw")
     toes(s, round(x - 0.5 - reach), "paw", 3, 2, gap=3)
+    if pose.reach:
+        pushing_arm(s, (0, 21), pose, 5)
     s.match_outline()
     hx, hy = -15 - round(5 * bow), round(23 - b - drop * 1.1)
     x, y = hx + pose.turn, hy + pose.nod
@@ -531,11 +566,13 @@ def firemane(pose):
         s.part(s.oval(side * 22, 10, 10, 11), "body", line="soft")
         s.part(s.oval(side * 24, 3.4, 9, 4), "paw", line="full", radius=5)
         toes(s, side * 25, "paw", 2, 2, gap=4)
-    for side in (-1, 1):
+    for side in (-1,) if pose.reach else (-1, 1):
         leg = s.poly([(side * 1, 0), (side * 14, 0), (side * 15, 4), (side * 12.6, 9), (side * 14, 40), (side * 1, 40)])
         s.part(leg, "body", line="soft")
         s.paint(s.oval(side * 7.5, 2.4, 9.4, 5.4) & leg, "paw")
         toes(s, side * 7, "paw", 3, 2, gap=3)
+    if pose.reach:
+        pushing_arm(s, (10, 34), pose, 6)
     s.match_outline()
     x, y = pose.turn, round(42 - b) + pose.nod
     locks = [
@@ -605,6 +642,8 @@ def oracle(pose):
     s.part(s.poly(at(mirror([(0, 0), (8, 0), (12, 1.5), (12.5, 8), (9, 18), (6, 27), (6, 38)]))), "body")
     for side in (-1, 1):
         s.part(s.oval(side * 8.8, 5.4 + up, 4, 5.4), "body", radius=5, line="soft")
+        if side > 0 and pose.reach:
+            continue
         leg = s.part(
             s.poly(
                 at([(side * 0.5, 0), (side * 5, 0), (side * 5.6, 2), (side * 4, 5), (side * 4, 22), (side * 0.5, 22)])
@@ -618,6 +657,8 @@ def oracle(pose):
     curve = bezier(at([(10, 5), (21, 8), (24, 0), (24, 14), (14 + sway, 18), (24 + sway, 27)]))
     tail = s.part(s.tube(curve, [2.6, 2]), "body", line="full")
     s.paint(s.tube(curve[15:], [3]) & tail, "mark")
+    if pose.reach:
+        pushing_arm(s, (6, 18 + up), pose, 2.7)
     cloak = [
         (-9, 33),
         (9, 33),
@@ -649,7 +690,8 @@ def oracle(pose):
 def comet(pose):
     s = Sprite(104, 96)
     sway = pose.tail
-    up = 9 + round(pose.breathe) + round(pose.act * 9)
+    drift = round(pose.reach * (16 - 1.5 * pose.push))
+    up = 9 + round(pose.breathe) + round(pose.act * 9) - round(pose.reach * 4)
     at = lambda points: [(x, y + up) for x, y in points]
     fan = [
         (43, 40 + sway),
@@ -670,14 +712,17 @@ def comet(pose):
     s.match_outline()
     for x, y in ((27, 20), (33, 30), (24, 31), (30, 40), (22, 44), (38, 36), (28, 13)):
         s.dot(x, y + up, "butter", LIT + (x + pose.beat) % 2, only_inside=True)
-    for x, y in ((-17, 2), (-6, 3)):
+    for x, y in ((-17, 2),) if pose.reach else ((-17, 2), (-6, 3)):
         s.part(s.oval(x, y + up, 3.8, 3.1), "paw", radius=3, line="full")
+    if pose.reach:
+        pushing_arm(s, (-3, 9 + up), pose, 3.4, drift)
     _, x, y = head(s, -14, 8 + up, 17, 19, 11, pose, eye="glow", spread=2.0)
     s.grid(MOON, x - 2, y + 18, {"b": ("butter", LIT)})
     star(s, -38, 40 + up + round(sway), big=True)
     star(s, 8, 58 + up - round(sway), big=True)
     star(s, -34, 6 + up - round(sway))
-    return s.frame(NEBULA)
+    whole = s.frame(NEBULA)
+    return replace(whole, anchor=(whole.anchor[0] - drift, whole.anchor[1]))
 
 
 def eclipse(pose):
@@ -707,6 +752,8 @@ def eclipse(pose):
     )
     for side in (-1, 1):
         s.part(s.oval(2 + lean + side * 18, seat + 9.4, 8, 9.4), "body", line="soft")
+        if side > 0 and pose.reach:
+            continue
         leg = s.part(
             s.poly(
                 at(
@@ -734,6 +781,8 @@ def eclipse(pose):
         row, column = s.ground - (seat + int(y)), s.cx + int(x) + 2 + lean
         if s.material[row, column] == "body":
             s.dot(int(x) + 2 + lean, seat + int(y), "lavender" if blue else "butter", LIT)
+    if pose.reach:
+        pushing_arm(s, (10 + lean, seat + 28), pose, 5)
     collar = [
         (-17, 45 - b),
         (17, 45 - b),

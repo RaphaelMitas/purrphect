@@ -1,5 +1,7 @@
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
-import { clipLength, startOf } from "./atlas";
+import { clipLength } from "./atlas";
+import { LIGHT_BURSTS_AT } from "./light";
+import { type Resetting, stepReset } from "./reset";
 import { catSpot, openLanes } from "./scenery";
 
 export interface Walker {
@@ -13,7 +15,7 @@ export interface Walker {
   age: number;
 }
 
-export type Surroundings = Pick<World, "place" | "crew" | "delivery" | "zoomies" | "ready">;
+export type Surroundings = Pick<World, "place" | "crew" | "delivery" | "zoomies" | "ready" | "cosmic">;
 
 interface Popup {
   text: string;
@@ -47,6 +49,8 @@ export interface World {
   popups: Popup[];
   particles: Particle[];
   evolving: { to: FormId; time: number } | null;
+  resetting: Resetting | null;
+  cosmic: FormId[];
   ready: boolean;
   zoomies: boolean;
   still: boolean;
@@ -60,7 +64,6 @@ const POPUP_MS = 600;
 const MAX_POPUPS = 8;
 const MAX_PARTICLES = 40;
 const SPARKLES = ["fx/spark", "fx/star"];
-const BURST_FRAME = 7;
 export const CALM_EVOLUTION_MS = 300;
 
 export function newWorld(place: PlaceId, form: FormId, seed: number): World {
@@ -78,6 +81,8 @@ export function newWorld(place: PlaceId, form: FormId, seed: number): World {
     popups: [],
     particles: [],
     evolving: null,
+    resetting: null,
+    cosmic: [],
     ready: false,
     zoomies: false,
     still: false,
@@ -132,7 +137,7 @@ export function sparkle(world: World, count: number) {
 
 export function petted(world: World, text: string) {
   "worklet";
-  if (world.evolving) return;
+  if (world.evolving || world.resetting) return;
   const stillHappy = world.action === "pet" && world.actionTime < clipLength(`cat/${world.form}/pet`) * 0.6;
   if (!stillHappy) {
     world.action = "pet";
@@ -163,7 +168,7 @@ export function startEvolution(world: World, to: FormId) {
 
 function burstTime(world: World): number {
   "worklet";
-  return world.still ? CALM_EVOLUTION_MS / 2 : startOf("fx/evolveLarge", BURST_FRAME);
+  return world.still ? CALM_EVOLUTION_MS / 2 : LIGHT_BURSTS_AT;
 }
 
 export function skipToBurst(world: World) {
@@ -289,15 +294,21 @@ function stepEffects(world: World, ms: number) {
 export function step(world: World, ms: number) {
   "worklet";
   const evolution = stepEvolution(world, ms);
-  if (!world.evolving) {
+  const reset = stepReset(world, ms);
+  if (!world.evolving && !world.resetting) {
     stepCat(world, ms);
     stepWalkers(world, ms);
   }
   stepEffects(world, ms);
-  return evolution;
+  return {
+    revealed: evolution.revealed || reset.revealed,
+    settled: evolution.settled || reset.settled,
+    clatters: reset.clatters,
+  };
 }
 
 export function isLively(world: World): boolean {
   "worklet";
-  return world.evolving !== null || world.popups.length > 0 || world.particles.length > 0 || world.action === "pet";
+  if (world.evolving || world.resetting) return true;
+  return world.popups.length > 0 || world.particles.length > 0 || world.action === "pet";
 }

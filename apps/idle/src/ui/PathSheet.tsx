@@ -19,23 +19,23 @@ const NUMBERS = {
   discount: mystic.demandDiscount,
 };
 
-export function PathSheet({ onChoose }: { onChoose: (path?: PathId) => void }) {
+export function PathSheet({ onChoose, onClose }: { onChoose: (path: PathId) => void; onClose: () => void }) {
   const { evolution, forms } = useT();
   const [chosen, setChosen] = useState<{ path: PathId; form: FormId } | null>(null);
   return (
     <Sheet
       title={evolution.chooseTitle}
       closesOutside
-      onClose={() => onChoose()}
+      onClose={onClose}
       actions={
         <>
           <TextButton
             text={chosen ? evolution.become(forms[chosen.form].name) : evolution.chooseFirst}
             tone="butter"
             disabled={!chosen}
-            onPress={() => onChoose(chosen?.path)}
+            onPress={() => chosen && onChoose(chosen.path)}
           />
-          <TextButton text={evolution.later} tone="paper" onPress={() => onChoose()} />
+          <TextButton text={evolution.later} tone="paper" onPress={onClose} />
         </>
       }
     >

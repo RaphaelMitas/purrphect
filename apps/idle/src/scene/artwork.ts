@@ -50,9 +50,9 @@ export const useArtwork = () => use(artwork);
 
 const pictures = new Map<string, { uri: string; width: number; height: number }>();
 
-export function pictureOf(atlas: SkImage, name: string, points: number, color?: string) {
+export function pictureOf(atlas: SkImage, name: string, points: number, color?: string, matrix?: number[]) {
   const pixels = Math.max(1, Math.round(points * PixelRatio.get()));
-  const key = `${name} ${pixels} ${color}`;
+  const key = `${name} ${pixels} ${color} ${matrix}`;
   const known = pictures.get(key);
   if (known) return known;
   const { x, y, w, h } = frameNamed(name);
@@ -60,6 +60,7 @@ export function pictureOf(atlas: SkImage, name: string, points: number, color?: 
   if (!surface) throw new Error(`No surface for ${name}`);
   const paint = Skia.Paint();
   if (color) paint.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color(color), BlendMode.SrcIn));
+  if (matrix) paint.setColorFilter(Skia.ColorFilter.MakeMatrix(matrix));
   surface
     .getCanvas()
     .drawImageRectOptions(

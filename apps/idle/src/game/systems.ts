@@ -1,0 +1,22 @@
+import { big, fromLog10, gte } from "./big";
+import { config } from "./config";
+import type { GameState } from "./state";
+import { canStartNextLife, evolutionGoal, formsFound } from "./view";
+
+const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.1;
+
+export const demandsOpen = (state: GameState) =>
+  gte(state.treatsEver, big(config.demand.cost * SHARE_OF_PRICE_THAT_OPENS_DEMANDS));
+
+export const albumOpen = (state: GameState) => formsFound(state) > 1;
+
+export const nextLifeOpen = (state: GameState) =>
+  state.livesFinished > 0 || evolutionGoal(state) === null || canStartNextLife(state);
+
+export const tabsOpen = (state: GameState) => albumOpen(state) || nextLifeOpen(state);
+
+export const newUniverseOpen = (state: GameState) =>
+  state.stars > 0 ||
+  (state.livesFinished > 0 && gte(state.treatsThisUniverse, fromLog10(config.universe.firstStarDigits)));
+
+export const buysAlone = (state: GameState) => state.livesFinished >= config.autoBuy.lives;

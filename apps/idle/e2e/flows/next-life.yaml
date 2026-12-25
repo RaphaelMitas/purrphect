@@ -1,0 +1,103 @@
+appId: com.purrphect.idle
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "mimi"
+    timeout: 60000
+- assertNotVisible: "Finds.*"
+- assertNotVisible: "Mimi.*"
+
+- runFlow:
+    file: ../shortcut.yaml
+    env:
+      SHORTCUT: "Play until the next life"
+- extendedWaitUntil:
+    visible: "Mimi, something new"
+    timeout: 60000
+- tapOn:
+    text: "Mimi, something new"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "0 Purr Power"
+- assertVisible: "Income ×1"
+- takeScreenshot: e2e/results/next-life
+- tapOn:
+    text: "Finds, something new"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "Album: 4 of 10 forms"
+- assertVisible: "Rank 1 of 4"
+- assertNotVisible: ".*something new"
+- takeScreenshot: e2e/results/album
+
+- tapOn:
+    text: "Mimi"
+    waitToSettleTimeoutMs: 500
+- doubleTapOn: "Off the table"
+- tapOn:
+    text: "Not yet"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Off the table"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Yes, push"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "They have learned"
+    timeout: 20000
+- takeScreenshot: e2e/results/helpers
+- tapOn:
+    text: "Carry on"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    notVisible: "They have learned"
+    timeout: 10000
+- assertVisible: "Auto"
+- assertVisible: "Income ×.*\\. Thanks to .* Purr Power\\."
+- assertVisible: "She will evolve"
+- tapOn:
+    text: "Mimi"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "She has only just sat down. Allowed in .*"
+- assertNotVisible: "Off the table"
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Finds"
+    timeout: 60000
+- assertNotVisible: "They have learned"
+
+- runFlow:
+    file: ../shortcut.yaml
+    env:
+      SHORTCUT: "Play until the new universe"
+- extendedWaitUntil:
+    visible: "Mimi, something new"
+    timeout: 120000
+- tapOn:
+    text: "Mimi, something new"
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: e2e/results/new-universe
+- tapOn:
+    text: "Off with the universe"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Yes, push"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "She will evolve"
+    timeout: 20000
+- tapOn:
+    text: "Mimi"
+    waitToSettleTimeoutMs: 500
+- repeat:
+    while:
+      notVisible: "1 Star ×8.2"
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 60%
+- assertVisible: "1 Star ×8.2"

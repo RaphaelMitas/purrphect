@@ -51,3 +51,8 @@ export function gte(a: Big, b: Big): boolean {
 export const toNumber = (a: Big) => (a.e > 308 ? Math.sign(a.m) * Infinity : a.m * 10 ** a.e);
 
 export const floor = (a: Big) => (a.e > 15 ? a : big(Math.floor(toNumber(a) + 1e-9)));
+
+export const ceil = (a: Big) => sub(ZERO, floor(sub(ZERO, a)));
+
+export const shareOf = (have: Big, goal: Big, exponent = 1) =>
+  Math.floor(Math.min(1, toNumber(div(have, goal)) ** exponent) * 100) / 100;

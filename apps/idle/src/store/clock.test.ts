@@ -16,7 +16,7 @@ vi.mock("react-native", () => ({
 it("counts the time as an absence when the app starts in the background", async () => {
   vi.useFakeTimers();
   const { startClock } = await import("./clock");
-  startClock();
+  startClock(vi.fn());
   vi.advanceTimersByTime(60_000);
   expect(session.tick).not.toHaveBeenCalled();
   app.listener("active");

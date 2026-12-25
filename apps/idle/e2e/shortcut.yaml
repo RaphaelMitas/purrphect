@@ -1,0 +1,16 @@
+appId: com.purrphect.idle
+---
+- openLink: purrphectidle://e2e
+- extendedWaitUntil:
+    visible: "Open|${SHORTCUT}"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Open"
+      platform: iOS
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: ${SHORTCUT}
+    timeout: 20000
+- tapOn: ${SHORTCUT}

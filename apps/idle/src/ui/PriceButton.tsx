@@ -1,4 +1,3 @@
-import { cn } from "@purrphect/ui/lib/utils";
 import { View, type ViewStyle } from "react-native";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
@@ -8,7 +7,6 @@ export function PriceButton({
   label,
   cost,
   note,
-  verb,
   affordable,
   style,
   onPress,
@@ -16,7 +14,6 @@ export function PriceButton({
   label: string;
   cost: string;
   note?: string;
-  verb?: string;
   affordable: boolean;
   style?: ViewStyle;
   onPress: () => void;
@@ -31,7 +28,6 @@ export function PriceButton({
       onPress={onPress}
     >
       <Picture name="icon/treat" />
-      {verb && <PixelText className={cn("flex-1", ink)}>{verb}</PixelText>}
       <View className="items-end">
         <PixelText className={ink}>{cost}</PixelText>
         {note && <PixelText style={{ fontSize: 14, lineHeight: 14 }}>{note}</PixelText>}

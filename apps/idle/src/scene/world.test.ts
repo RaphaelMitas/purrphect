@@ -49,7 +49,7 @@ describe("the evolution", () => {
 
   it("keeps glowing afterwards when the next goal is already reached", () => {
     const world = start();
-    describeWorld(world, { place: "alley", crew: [], delivery: "", zoomies: false, ready: true });
+    describeWorld(world, { place: "alley", crew: [], delivery: "", zoomies: false, ready: true, cosmic: [] });
     startEvolution(world, "loaf");
     run(world, moment + 200);
     expect(world.ready).toBe(true);

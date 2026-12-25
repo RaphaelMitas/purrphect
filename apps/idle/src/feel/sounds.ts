@@ -3,6 +3,7 @@ import { switches } from "@/store/settings";
 import buy from "../../assets/sounds/buy.wav";
 import evolve from "../../assets/sounds/evolve.wav";
 import milestone from "../../assets/sounds/milestone.wav";
+import nextLife from "../../assets/sounds/nextLife.wav";
 import pet from "../../assets/sounds/pet.wav";
 import purr from "../../assets/sounds/purr.wav";
 import welcome from "../../assets/sounds/return.wav";
@@ -26,6 +27,7 @@ export const sounds = {
   milestone: pool(milestone, 2),
   zoomies: pool(zoomies, 1),
   evolve: pool(evolve, 1),
+  nextLife: pool(nextLife, 1),
   welcome: pool(welcome, 1),
 };
 

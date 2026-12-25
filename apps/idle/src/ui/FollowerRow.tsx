@@ -7,7 +7,7 @@ import { type BuyAmount, followerCost, followerIncome, nextMilestone, nextMilest
 import { useT } from "@/i18n/language";
 import { hire } from "@/play";
 import { useGame } from "@/store/game";
-import { Picture } from "./Picture";
+import { FollowerPortrait } from "./FollowerPortrait";
 import { PixelBar } from "./PixelBar";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
@@ -28,9 +28,7 @@ export function FollowerRow({ id, amount }: { id: FollowerId; amount: BuyAmount 
 
   return (
     <PixelPanel className="flex-row items-center gap-2 px-1.5 pb-1.5 pt-1">
-      <View className="h-11 w-12 items-center justify-end overflow-hidden" style={{ backgroundColor: TONES.paper.lip }}>
-        <Picture name={`follower/${id}/portrait`} />
-      </View>
+      <FollowerPortrait id={id} />
       <View className="flex-1">
         <View className="flex-row flex-wrap gap-x-2">
           <PixelText>{name}</PixelText>

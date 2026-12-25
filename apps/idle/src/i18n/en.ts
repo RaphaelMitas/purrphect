@@ -47,7 +47,18 @@ export const en = {
   zoomies: (seconds: number) => `Zoomies! ${seconds} s`,
   level: (level: string) => `Lv ${level}`,
 
-  tabs: { cat: "Cat", demands: "Demands" },
+  tabs: { team: "Team", mimi: "Mimi", finds: "Finds" },
+  somethingNew: (tab: string) => `${tab}, something new`,
+
+  helpers: {
+    title: "They have learned",
+    line: (percent: number) =>
+      `While the game is open, your followers now buy levels and fulfil demands by themselves, whenever something costs at most ${percent}% of your treats.`,
+    ownLine: "You can still buy everything yourself. Nobody will stop you.",
+    tag: "Auto",
+    tagLine: "This sign marks everyone who shops alone.",
+    close: "Carry on",
+  },
 
   buy: {
     amount: "How many to buy",
@@ -107,8 +118,6 @@ export const en = {
     go: "Evolve",
     busy: "She is busy",
     busyLine: "Do not rush her.",
-    finished: "Fully grown",
-    finishedLine: "She has no further plans.",
     chooseTitle: "What will she become?",
     chooseLine: "Every path is right. She will not discuss it.",
     choose: (path: string) => `Choose ${path}`,
@@ -124,11 +133,63 @@ export const en = {
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
 
+  album: {
+    bonus: (percent: string) => `The album adds ${percent}% to everything.`,
+    found: (found: number, all: number) => `Album: ${found} of ${all} forms`,
+    unknown: "???",
+    hint: (path: string, stage: number) => `Choose ${path}, evolve ${["once", "twice", "three times"][stage - 1]}.`,
+    rank: (rank: number, ranks: number) => `Rank ${rank} of ${ranks}`,
+    livesLeft: (lives: number) =>
+      lives === 1 ? "Next rank: 1 more life in this form" : `Next rank: ${lives} more lives in this form`,
+    cosmic: "Cosmic. She expected nothing less.",
+  },
+
+  reset: {
+    before: "Now",
+    after: "Then",
+    power: (amount: string) => `${amount} Purr Power`,
+    stars: (amount: string) => (amount === "1" ? "1 Star" : `${amount} Stars`),
+    income: (factor: string) => `Income ×${factor}`,
+    thanks: (sources: string) => `Thanks to ${sources}.`,
+    settling: (time: string) => `She has only just sat down. Allowed in ${time}`,
+    sure: "What falls does not climb back up.",
+    yes: "Yes, push",
+    notYet: "Not yet",
+    stays: "Stays",
+    goes: "Goes",
+    album: (forms: number) => (forms === 1 ? "Album, 1 form" : `Album, ${forms} forms`),
+    places: (places: number) => (places === 1 ? "1 place" : `${places} places`),
+    levels: (levels: string) => (levels === "1" ? "1 follower level" : `${levels} follower levels`),
+    allPower: "All Purr Power",
+    mostPower: "Most Purr Power, for now",
+    demands: (demands: string) => (demands === "1" ? "1 demand" : `${demands} demands`),
+    waitingStars: (stars: number) => (stars === 1 ? "The waiting Star" : `${stars} waiting Stars`),
+    waitingEvolution: "The waiting evolution",
+  },
+
+  nextLife: {
+    title: "Next Life",
+    line: "Everything off the table, then again, stronger.",
+    go: "Off the table",
+    helpers: "From then on, your followers also buy by themselves.",
+    needs: (earned: string, goal: string) => `${earned} of ${goal} treats earned`,
+    begun: { name: "Next Life", line: "It was in the way." },
+  },
+
+  newUniverse: {
+    title: "New Universe",
+    line: "The universe goes too. The start is slower than today, but a Star raises your income for good, and Purr Power grows back.",
+    bulk: "From the first Star on, followers buy as many levels at once as they like.",
+    go: "Off with the universe",
+    needs: (earned: string, goal: string) => `Next Star: ${earned} of ${goal} treats in this life`,
+    begun: { name: "New Universe", line: "The old one had a draught." },
+  },
+
   demand: {
     title: "She demands:",
     again: (demand: string) => `Again: ${demand}`,
     effect: (multiplier: number) => `×${multiplier} on everything.`,
-    fulfilled: (count: string) => `Fulfilled so far: ${count}`,
+    payable: "You can afford this now.",
     fulfil: "Give in",
     list: demands,
   },

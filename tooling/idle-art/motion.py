@@ -135,6 +135,25 @@ CRADLE = [
     SETTLE,
 ]
 
+WATCHED = Pose(mouth="flat")
+SWIPE = [
+    (Pose(), 360),
+    (Pose(eyes="aside", mouth="flat", turn=-2, nod=-2, ear=-1), 340),
+    (WATCHED, 280),
+    (replace(WATCHED, reach=0.5, tail=1), 120),
+    (replace(WATCHED, reach=1), 200),
+    (replace(WATCHED, reach=1, push=2, tail=1), 260),
+    (replace(WATCHED, reach=1, push=4, tail=2), 260),
+    (replace(WATCHED, reach=1, push=6, tail=3), 260),
+    (replace(WATCHED, reach=1, push=8, tail=3, ear=1), 360),
+    (replace(WATCHED, reach=1, push=4, tail=2, turn=1), 90),
+    (replace(WATCHED, reach=1, push=20, tail=-2, turn=-1), 320),
+    (replace(WATCHED, reach=0.5, push=10, eyes="half", tail=-1), 130),
+    SETTLE,
+]
+STRIKE = next(i for i, (pose, _) in enumerate(SWIPE) if pose.push > 10)
+SLIDE = [(max(pose.push for pose, _ in SWIPE[: i + 1]), ms) for i, (_, ms) in enumerate(SWIPE[:STRIKE])]
+
 HABITS = {
     "kitten": LICK,
     "loaf": MELT,

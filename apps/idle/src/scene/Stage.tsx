@@ -5,6 +5,7 @@ import { type SharedValue, useDerivedValue, useFrameCallback, useSharedValue } f
 import {
   Atlas,
   Canvas,
+  ColorMatrix,
   Fill,
   Group,
   Image,
@@ -17,8 +18,10 @@ import { scheduleOnRN } from "react-native-worklets";
 import type { PlaceId } from "@/game/config";
 import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
+import { cosmicColours, PLAIN_COLOURS } from "./cosmic";
 import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
-import { endEvolution, world } from "./scene";
+import { isDark, placeFall, shakeOf } from "./reset";
+import { endMoment, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
@@ -56,7 +59,7 @@ function Scenery({ image }: { image: SkImage }) {
   );
 }
 
-export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => void }) {
+export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal: () => void; onClatter: () => void }) {
   const { atlas, places } = useArtwork();
   const size = useSharedValue({ width: 0, height: 0 });
   const waited = useSharedValue(0);
@@ -71,9 +74,10 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      const { revealed, settled } = step(current, ms);
+      const { revealed, settled, clatters } = step(current, ms);
       if (revealed) scheduleOnRN(onReveal);
-      if (settled) scheduleOnRN(endEvolution);
+      if (clatters) scheduleOnRN(onClatter);
+      if (settled) scheduleOnRN(endMoment);
       return current;
     });
   }, false);
@@ -94,7 +98,7 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
   const camera = useDerivedValue(() => cameraFor(world.value.form, size.value.width, size.value.height, density));
   const transform = useDerivedValue(() => {
     const { scale, x, y } = camera.value;
-    return [{ translateX: x }, { translateY: y }, { scale }];
+    return [{ translateX: x + shakeOf(world.value) * scale }, { translateY: y }, { scale }];
   });
   const cat = useDerivedValue(() => drawCat(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
@@ -103,9 +107,14 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
     drawEffects(world.value, Math.floor(size.value.width / 2 / camera.value.scale) - POPUP_MARGIN),
   );
   const light = useDerivedValue(() => drawLight(world.value));
+  const fall = useDerivedValue(() => [{ translateY: placeFall(world.value) }]);
+  const colours = useDerivedValue(() => {
+    const { cosmic, form } = world.value;
+    return cosmic.includes(form) ? cosmicColours(form) : PLAIN_COLOURS;
+  });
   const dim = useDerivedValue(() => {
     const { evolving, form } = world.value;
-    return evolving && form !== evolving.to ? EVOLUTION_DIM : 0;
+    return (evolving && form !== evolving.to) || isDark(world.value) ? EVOLUTION_DIM : 0;
   });
   const undimmed = useDerivedValue(() => 1 - dim.value);
   const layers = places.find(({ id }) => id === place);
@@ -120,15 +129,20 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
       <Canvas key={visit} style={StyleSheet.absoluteFill}>
         <Fill color={NIGHT} />
         <Group transform={transform}>
-          {layers && <Scenery image={layers.back} />}
+          <Group transform={fall}>{layers && <Scenery image={layers.back} />}</Group>
           <Rect x={-VIEW.originX} y={0} width={VIEW.width} height={VIEW.height} color={NIGHT} opacity={dim} />
           <Sprites image={atlas} drawn={light} most={1} />
-          <Sprites image={atlas} drawn={cat} most={1} />
+          <Group>
+            <ColorMatrix matrix={colours} />
+            <Sprites image={atlas} drawn={cat} most={1} />
+          </Group>
           <Sprites image={atlas} drawn={rightwards} most={5} />
           <Group transform={[{ scaleX: -1 }]}>
             <Sprites image={atlas} drawn={leftwards} most={5} />
           </Group>
-          <Group opacity={undimmed}>{layers && <Scenery image={layers.front} />}</Group>
+          <Group opacity={undimmed} transform={fall}>
+            {layers && <Scenery image={layers.front} />}
+          </Group>
           <Sprites image={atlas} drawn={effects} most={120} />
         </Group>
       </Canvas>

@@ -1,4 +1,4 @@
-import { add, type Big, big, floor, fromLog10, gte, log10, mul, sub, ZERO } from "./big";
+import { add, type Big, big, gte, mul, sub, ZERO } from "./big";
 import { config, type FollowerId, type PathId } from "./config";
 import { totalCost } from "./growth";
 import { type GameState, newGame } from "./state";
@@ -15,7 +15,8 @@ import {
   newUniverseGain,
   nextForms,
   plainIncome,
-  powerForTreats,
+  powerAfterLife,
+  powerAfterUniverse,
   totalMultiplier,
   treatsForPower,
   zoomiesBoost,
@@ -94,13 +95,12 @@ function bornAgain(state: GameState): GameState {
 
 export function nextLife(state: GameState): GameState {
   if (!canStartNextLife(state)) return state;
-  return bornAgain({ ...state, purrPower: powerForTreats(state.treatsThisUniverse) });
+  return bornAgain({ ...state, purrPower: powerAfterLife(state) });
 }
 
 export function newUniverse(state: GameState): GameState {
   if (!canStartNewUniverse(state)) return state;
-  const keptDigits = Math.max(0, log10(state.purrPower) - config.universe.powerDigitsLost);
-  const purrPower = floor(fromLog10(keptDigits));
+  const purrPower = powerAfterUniverse(state);
   return bornAgain({
     ...state,
     purrPower,

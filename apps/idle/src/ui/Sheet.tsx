@@ -1,10 +1,9 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
-
-const DOUBLE_TAP_MS = 500;
+import { useAfterOpening } from "./useAfterOpening";
 
 export function Sheet({
   title,
@@ -19,14 +18,13 @@ export function Sheet({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const [openedAt] = useState(Date.now);
-  const closeOutside = () => {
-    if (Date.now() - openedAt > DOUBLE_TAP_MS) onClose();
-  };
+  const afterOpening = useAfterOpening();
   return (
     <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}>
       <SafeAreaView className="flex-1 justify-center bg-night/80 px-4">
-        {closesOutside && <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={closeOutside} />}
+        {closesOutside && (
+          <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={afterOpening(onClose)} />
+        )}
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}

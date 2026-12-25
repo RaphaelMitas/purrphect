@@ -1,7 +1,9 @@
 import type { Messages } from "./en";
 import { lowerFirst } from "./lowerFirst";
 
-const treats = (amount: string) => (amount === "0" || amount === "1" ? `${amount} friandise` : `${amount} friandises`);
+const isSingular = (amount: string) => amount === "0" || amount === "1";
+
+const treats = (amount: string) => (isSingular(amount) ? `${amount} friandise` : `${amount} friandises`);
 
 export const fr: Messages = {
   locale: "fr",
@@ -14,7 +16,18 @@ export const fr: Messages = {
   zoomies: (seconds) => `Folie\u00a0! ${seconds}\u00a0s`,
   level: (level) => `Niv. ${level}`,
 
-  tabs: { cat: "Mimi", demands: "Exigences" },
+  tabs: { team: "Équipe", mimi: "Mimi", finds: "Trouvailles" },
+  somethingNew: (tab) => `${tab}, du nouveau`,
+
+  helpers: {
+    title: "L'équipe a compris",
+    line: (percent) =>
+      `Tant que le jeu est ouvert, ton équipe achète désormais des niveaux et satisfait les exigences toute seule, si ça ne dépasse pas ${percent}\u00a0% de tes friandises.`,
+    ownLine: "Tu peux toujours tout acheter toi-même. Personne ne t'en empêchera.",
+    tag: "Auto",
+    tagLine: "Ce signe marque ceux qui font leurs achats tout seuls.",
+    close: "Continuer",
+  },
 
   buy: {
     amount: "Quantité à acheter",
@@ -74,8 +87,6 @@ export const fr: Messages = {
     go: "Évoluer",
     busy: "Elle est occupée",
     busyLine: "Inutile de la presser.",
-    finished: "Adulte",
-    finishedLine: "Elle n'a pas d'autres projets.",
     chooseTitle: "Que va-t-elle devenir\u00a0?",
     chooseLine: "Toutes les voies sont bonnes. Elle n'en discutera pas.",
     choose: (path) => `Choisir la voie ${path.toLowerCase()}`,
@@ -91,11 +102,63 @@ export const fr: Messages = {
     },
   },
 
+  album: {
+    bonus: (percent) => `L'album rapporte ${percent}\u00a0% de plus sur tout.`,
+    found: (found, all) => `Album\u00a0: ${found} formes sur ${all}`,
+    unknown: "???",
+    hint: (path, stage) =>
+      `Voie ${path.toLowerCase()}, ${["une évolution", "deux évolutions", "trois évolutions"][stage - 1]}.`,
+    rank: (rank, ranks) => `Rang ${rank} sur ${ranks}`,
+    livesLeft: (lives) => `Prochain rang\u00a0: encore ${lives} ${lives === 1 ? "vie" : "vies"} sous cette forme`,
+    cosmic: "Cosmique. Elle n'en attendait pas moins.",
+  },
+
+  reset: {
+    before: "Maintenant",
+    after: "Après",
+    power: (amount) => `${amount} de force ronron`,
+    stars: (amount) => (isSingular(amount) ? `${amount} étoile` : `${amount} étoiles`),
+    income: (factor) => `Revenus ×${factor}`,
+    thanks: (sources) => `Grâce à ${sources}.`,
+    settling: (time) => `Elle vient de s'asseoir. Encore ${time}`,
+    sure: "Ce qui tombe ne remonte pas.",
+    yes: "Oui, pousser",
+    notYet: "Pas encore",
+    stays: "Reste",
+    goes: "S'en va",
+    album: (forms) => (forms === 1 ? "Album, 1 forme" : `Album, ${forms} formes`),
+    places: (places) => (places === 1 ? "1 lieu" : `${places} lieux`),
+    levels: (levels) => (isSingular(levels) ? `${levels} niveau` : `${levels} niveaux`),
+    allPower: "Toute la force ronron",
+    mostPower: "Presque toute la force ronron, pour l'instant",
+    demands: (demands) => (isSingular(demands) ? `${demands} exigence` : `${demands} exigences`),
+    waitingStars: (stars) => (stars === 1 ? "L'étoile en attente" : `${stars} étoiles en attente`),
+    waitingEvolution: "L'évolution en attente",
+  },
+
+  nextLife: {
+    title: "Nouvelle vie",
+    line: "Tout tombe de la table, et elle repart plus forte.",
+    go: "Tout faire tomber",
+    helpers: "Dès lors, ton équipe achète aussi toute seule.",
+    needs: (earned, goal) => `${earned} friandises gagnées sur ${goal}`,
+    begun: { name: "Nouvelle vie", line: "C'était dans le passage." },
+  },
+
+  newUniverse: {
+    title: "Nouvel univers",
+    line: "L'univers tombe aussi. Le début sera plus lent, mais une étoile augmente tes revenus pour toujours et la force ronron revient.",
+    bulk: "Dès la première étoile, ton équipe achète autant de niveaux d'un coup qu'elle veut.",
+    go: "Faire tomber l'univers",
+    needs: (earned, goal) => `Prochaine étoile\u00a0: ${earned} friandises sur ${goal} dans cette vie`,
+    begun: { name: "Nouvel univers", line: "L'ancien était plein de courants d'air." },
+  },
+
   demand: {
     title: "Elle exige\u00a0:",
     again: (demand) => `Encore\u00a0: ${demand}`,
     effect: (multiplier) => `×${multiplier} sur tout.`,
-    fulfilled: (count) => `Déjà satisfaites\u00a0: ${count}`,
+    payable: "Tu as de quoi payer.",
     fulfil: "Céder",
     list: [
       "Un carton un peu plus chaud",

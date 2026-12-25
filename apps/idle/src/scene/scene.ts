@@ -6,6 +6,7 @@ import { scheduleOnUI } from "react-native-worklets";
 import type { FormId } from "@/game/config";
 import { currentPlace } from "@/game/view";
 import { session } from "@/store/game";
+import { type Reset, skipReset, startReset } from "./reset";
 import {
   describe,
   newWorld,
@@ -33,21 +34,36 @@ function change<Args extends unknown[]>(edit: (current: World, ...args: Args) =>
   });
 }
 
-const evolving = observable(false);
+const moment = observable<"evolution" | Reset | null>(null);
 
-export const useEvolving = () => useSyncExternalStore(evolving.subscribe, evolving.read);
+export const useMoment = () => useSyncExternalStore(moment.subscribe, moment.read);
 
-export const endEvolution = () => evolving.write(false);
+const resetting = () => {
+  const current = moment.read();
+  return current === "evolution" ? null : current;
+};
+
+export const useResetting = () => useSyncExternalStore(moment.subscribe, resetting);
+
+export const endMoment = () => moment.write(null);
 
 export const scene = {
   petted: (text: string) => change(petted, text),
   celebrate: (count: number) => change(sparkle, count),
-  isEvolving: evolving.read,
+  moment: moment.read,
+  resetting,
   evolve: (to: FormId) => {
-    evolving.write(true);
+    moment.write("evolution");
     change(startEvolution, to);
   },
-  skip: () => change(skipToBurst),
+  reset: (kind: Reset) => {
+    moment.write(kind);
+    change(startReset, kind);
+  },
+  skip: () => {
+    change(skipToBurst);
+    change(skipReset);
+  },
   describe: (surroundings: Surroundings) => change(describe, surroundings),
 };
 

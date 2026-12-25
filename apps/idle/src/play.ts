@@ -1,12 +1,21 @@
 import { announce } from "@/feel/notices";
 import { sounds } from "@/feel/sounds";
 import { touches } from "@/feel/touches";
-import { config, type FollowerId, followerIds, type PathId } from "@/game/config";
+import { config, type FollowerId, followerIds, formIds, type PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
 import type { GameState } from "@/game/state";
-import { type BuyAmount, canEvolve, currentIncome, currentPlace } from "@/game/view";
+import {
+  type BuyAmount,
+  canEvolve,
+  canStartNewUniverse,
+  canStartNextLife,
+  currentIncome,
+  currentPlace,
+  isCosmic,
+} from "@/game/view";
 import { currentMessages } from "@/i18n/language";
+import type { Reset } from "@/scene/reset";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
@@ -36,6 +45,7 @@ export function petMimi() {
 }
 
 export function hire(id: FollowerId, amount: BuyAmount) {
+  if (scene.resetting()) return;
   const before = session.read().state.followers[id];
   if (!session.buyFollower(id, amount)) return;
   const level = session.read().state.followers[id];
@@ -52,16 +62,45 @@ export function collect() {
 }
 
 export function fulfilDemand() {
-  if (!session.buyDemand()) return;
+  if (scene.resetting() || !session.buyDemand()) return;
   feel("milestone", "milestone");
   scene.celebrate(12);
 }
 
 export function evolveMimi(path?: PathId) {
-  if (!scene.isEvolving() && session.evolve(path)) scene.evolve(session.read().state.form);
+  if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.form);
+}
+
+export const mayStartOver = { nextLife: canStartNextLife, newUniverse: canStartNewUniverse };
+
+let unfinished: Reset | null = null;
+
+export function finishReset() {
+  if (unfinished) session[unfinished]();
+  unfinished = null;
+}
+
+export function startOver(kind: Reset) {
+  if (scene.moment() || !mayStartOver[kind](session.read().state)) return;
+  unfinished = kind;
+  touches.milestone();
+  scene.reset(kind);
+}
+
+export function clattered() {
+  if (!scene.resetting()) return;
+  sounds.nextLife();
+  finishReset();
 }
 
 export function revealed() {
+  const reset = scene.resetting();
+  if (reset) {
+    finishReset();
+    touches.evolve();
+    announce({ about: "reset", id: reset });
+    return;
+  }
   feel("evolve", "evolve");
   announce({ about: "form", id: session.read().state.form });
 }
@@ -73,6 +112,7 @@ function surroundings(state: GameState): Surroundings {
     delivery: `+${formatBig(currentIncome(state), currentMessages().locale)}`,
     zoomies: state.zoomiesSeconds > 0,
     ready: canEvolve(state),
+    cosmic: formIds.filter((form) => isCosmic(state, form)),
   };
 }
 

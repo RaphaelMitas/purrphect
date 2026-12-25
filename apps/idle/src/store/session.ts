@@ -1,5 +1,5 @@
 import { observable } from "@purrphect/ui/lib/observable";
-import { buyDemand, buyFollower, evolve, pet } from "@/game/actions";
+import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/game/actions";
 import { advance, comeBack } from "@/game/advance";
 import { add, type Big, ZERO } from "@/game/big";
 import type { FollowerId, PathId } from "@/game/config";
@@ -86,5 +86,7 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
     buyFollower: (id: FollowerId, amount: BuyAmount) => act(buyFollower(state(), id, amount)),
     buyDemand: () => act(buyDemand(state())),
     evolve: (path?: PathId) => act(evolve(state(), path)),
+    nextLife: () => act(nextLife(state())),
+    newUniverse: () => act(newUniverse(state())),
   };
 }

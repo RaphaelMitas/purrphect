@@ -20,7 +20,7 @@ function stop() {
   ticking = undefined;
 }
 
-export function startClock() {
+export function startClock(beforeLeaving: () => void) {
   if (AppState.currentState !== "background") start();
   AppState.addEventListener("change", (status) => {
     if (status === "active") {
@@ -28,7 +28,10 @@ export function startClock() {
       start();
       return;
     }
-    if (status === "background") stop();
+    if (status === "background") {
+      stop();
+      beforeLeaving();
+    }
     session.save();
   });
 }
