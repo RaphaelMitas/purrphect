@@ -24,10 +24,10 @@ import { useT } from "@/i18n/language";
 import { useArtwork } from "@/scene/artwork";
 import { BodyText } from "@/ui/BodyText";
 import { LARGEST_TEXT, PixelText } from "@/ui/PixelText";
-import { climbMs, findPicture, useParcelArtwork } from "./artwork";
+import { climbMs, findPicture } from "./artwork";
 import { bystandersFor, SIGHT } from "./crew";
 import { feelCue } from "./cues";
-import { bodySize, FindLabel, type Words } from "./FindLabel";
+import { bodySize, FindLabel } from "./FindLabel";
 import { findsInOrder } from "./inOrder";
 import { type Area, arrange, HALO, isCramped } from "./layout";
 import { goOn, type Opening, sealed, step, tearOpen, touchDown, touchMove, touchUp } from "./opening";
@@ -48,7 +48,6 @@ export function ParcelOpening({
   place,
   broughtBy,
   others,
-  wordsFor,
   onDone,
 }: {
   opened: readonly [OpenedParcel, ...OpenedParcel[]];
@@ -57,13 +56,11 @@ export function ParcelOpening({
   place: PlaceId;
   broughtBy: FollowerId;
   others: readonly FollowerId[];
-  wordsFor: (find: OpenedFind) => Words;
   onDone: () => void;
 }) {
   useState(parcelSounds);
   const t = useT();
-  const parcels = useParcelArtwork();
-  const { atlas, places } = useArtwork();
+  const { atlas, parcels, places } = useArtwork();
   const { width, height, fontScale } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -103,7 +100,11 @@ export function ParcelOpening({
     still,
   };
 
-  const promises = guarantees(t, newest);
+  const wordsFor = ({ id, rank }: OpenedFind) => {
+    const [name, ...lines] = t.finds[id];
+    return { name, line: lines[Math.min(rank, lines.length) - 1] ?? "" };
+  };
+  const promises = finds.length === 0 ? [t.parcels.onlyABox] : guarantees(t, newest);
   const summary = [
     ...finds.map((find) => spokenFind(t, find, wordsFor(find))),
     ...promises.map((promise) => `${promise}.`),
@@ -232,7 +233,7 @@ export function ParcelOpening({
           style={[{ top: layout.footTop, left: footInset, right: footInset }, foot]}
           onLayout={({ nativeEvent }) => setFootHeight(nativeEvent.layout.height)}
         >
-          {(cramped ? [] : promises).map((promise) => (
+          {(cramped && finds.length > 0 ? [] : promises).map((promise) => (
             <BodyText key={promise} className="text-center text-[#D3BDEB]" style={bodySize(textScale)}>
               {promise}
             </BodyText>

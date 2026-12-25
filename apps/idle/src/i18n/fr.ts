@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { finds } from "./finds/fr";
 import { lowerFirst } from "./lowerFirst";
 
 const isSingular = (amount: string) => amount === "0" || amount === "1";
@@ -7,6 +8,7 @@ const treats = (amount: string) => (isSingular(amount) ? `${amount} friandise` :
 
 export const fr: Messages = {
   locale: "fr",
+  finds,
   back: "Retour",
   treats,
   perSecond: (amount) => `+${amount} par seconde`,
@@ -149,6 +151,39 @@ export const fr: Messages = {
     untilLegendary: (parcels) =>
       parcels === 1 ? "Trouvaille légendaire dans le prochain colis" : `Trouvaille légendaire d'ici ${parcels} colis`,
     goOn: "Touche l'écran pour continuer",
+    onlyABox: "Cette fois, juste un carton. Son cadeau préféré.",
+    arrived: { name: "Un colis", line: "Pour elle, apparemment. Touche-le pour l'ouvrir." },
+    waiting: (parcels) => (parcels === 1 ? "1 colis attend" : `${parcels} colis attendent`),
+    open: "Ouvrir",
+    openMany: (parcels) => `En ouvrir ${parcels} d'un coup`,
+    next: (time) => `Le prochain colis arrive dans ${time}.`,
+    enough: "Elle a assez de cartons pour l'instant.",
+    howTheyWork: "Qu'y a-t-il dans un colis\u00a0?",
+  },
+
+  odds: {
+    title: "Qu'y a-t-il dans un colis\u00a0?",
+    line: (hours, most) =>
+      `Trois trouvailles. Un colis arrive toutes les ${hours} heures, jeu ouvert ou non, jusqu'à ce que ${most} attendent. Certains lieux et certaines formes en apportent un de plus. Les colis ne se vendent pas.`,
+    chance: (percent) => `${percent}\u00a0%`,
+    usual: "Première et deuxième trouvaille",
+    last: "Troisième trouvaille",
+    promise: (epic, legendary) =>
+      `Une trouvaille épique ou mieux arrive en ${epic} colis au plus, une légendaire en ${legendary}.`,
+    fair: "Les nouvelles trouvailles épiques et légendaires passent avant les doubles. Ce qui est complet ne revient plus.",
+    close: "Bon à savoir",
+  },
+
+  collection: {
+    found: (found, all) => `Trouvailles\u00a0: ${found} sur ${all}`,
+    bonus: (percent) => `Toutes les trouvailles\u00a0: revenus +${percent}\u00a0%`,
+    unknown: "???",
+    notFound: (rarity) => `Pas encore trouvé, ${rarity}`,
+    toNextRank: (copies, needed, rank) => `${copies} sur ${needed} pour le rang ${rank}`,
+    partsLeft: (parts) => (parts === 1 ? "Il reste une partie." : `Il reste ${parts} parties.`),
+    putBesideHer: "Mettre à côté d'elle",
+    putAway: "Ranger",
+    close: "Fermer",
   },
 
   reset: {
@@ -172,6 +207,8 @@ export const fr: Messages = {
     demands: (demands) => (isSingular(demands) ? `${demands} exigence` : `${demands} exigences`),
     waitingStars: (stars) => (stars === 1 ? "L'étoile en attente" : `${stars} étoiles en attente`),
     waitingEvolution: "L'évolution en attente",
+    finds: (finds) => (finds === 1 ? "1 trouvaille" : `${finds} trouvailles`),
+    nothingLost: "Rien n'a été perdu. Elle a vérifié.",
   },
 
   nextLife: {

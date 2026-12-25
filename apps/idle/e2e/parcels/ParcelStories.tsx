@@ -4,12 +4,10 @@ import { useFrameCallback, useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { type FollowerId, type FormId, type PlaceId, placeIds } from "@/game/config";
-import { useT } from "@/i18n/language";
 import { ParcelOpening } from "@/parcels/ParcelOpening";
 import { PixelText } from "@/ui/PixelText";
 import { TextButton } from "@/ui/TextButton";
 import { SAMPLES, type Sample } from "./samples";
-import { wordsIn } from "./words";
 
 const FORMS: FormId[] = ["kitten", "loaf", "eclipse"];
 const COURIERS: FollowerId[] = ["mouse", "human", "dog"];
@@ -60,7 +58,6 @@ function Choice<Option extends string>({
 }
 
 export default function ParcelStories() {
-  const { locale } = useT();
   const [sample, setSample] = useState<Sample | null>(null);
   const [form, setForm] = useState<FormId>("kitten");
   const [place, setPlace] = useState<PlaceId>("alley");
@@ -78,7 +75,6 @@ export default function ParcelStories() {
           place={place}
           broughtBy={courier}
           others={CREW}
-          wordsFor={wordsIn(locale)}
           onDone={() => setSample(null)}
         />
       </>

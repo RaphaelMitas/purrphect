@@ -1,4 +1,5 @@
 import type { FollowerId, FormId, PairId, PathId, PlaceId, Rarity } from "@/game/config";
+import { finds } from "./finds/en";
 import type { TimeUnits } from "./timeAway";
 
 interface Named {
@@ -38,6 +39,7 @@ const treats = (amount: string) => (amount === "1" ? "1 treat" : `${amount} trea
 
 export const en = {
   locale: "en",
+  finds,
   back: "Back",
   treats,
   perSecond: (amount: string) => `+${amount} per second`,
@@ -177,6 +179,39 @@ export const en = {
     untilLegendary: (parcels: number) =>
       parcels === 1 ? "A legendary find in the next parcel" : `A legendary find within ${parcels} parcels`,
     goOn: "Tap to carry on",
+    onlyABox: "Only a box this time. Her favourite.",
+    arrived: { name: "A Parcel", line: "For her, apparently. Tap it to open it." },
+    waiting: (parcels: number) => (parcels === 1 ? "1 parcel is waiting" : `${parcels} parcels are waiting`),
+    open: "Open",
+    openMany: (parcels: number) => `Open ${parcels} at once`,
+    next: (time: string) => `The next parcel comes in ${time}.`,
+    enough: "She has enough boxes for now.",
+    howTheyWork: "What is in a parcel?",
+  },
+
+  odds: {
+    title: "What is in a parcel?",
+    line: (hours: number, most: number) =>
+      `Three finds. A parcel comes every ${hours} hours, open app or not, until ${most} are waiting. Some places and forms bring an extra one. Parcels are not for sale.`,
+    chance: (percent: string) => `${percent}%`,
+    usual: "First and second find",
+    last: "Third find",
+    promise: (epic: number, legendary: number) =>
+      `An epic find or better comes within ${epic} parcels at most, a legendary one within ${legendary}.`,
+    fair: "New epic and legendary finds come before repeats. What is complete does not come again.",
+    close: "Good to know",
+  },
+
+  collection: {
+    found: (found: number, all: number) => `Finds: ${found} of ${all}`,
+    bonus: (percent: string) => `All finds together: income +${percent}%`,
+    unknown: "???",
+    notFound: (rarity: string) => `Not found yet, ${rarity}`,
+    toNextRank: (copies: number, needed: number, rank: number) => `${copies} of ${needed} for rank ${rank}`,
+    partsLeft: (parts: number) => (parts === 1 ? "There is one more part." : `There are ${parts} more parts.`),
+    putBesideHer: "Put it beside her",
+    putAway: "Put it away",
+    close: "Close",
   },
 
   reset: {
@@ -200,6 +235,8 @@ export const en = {
     demands: (demands: string) => (demands === "1" ? "1 demand" : `${demands} demands`),
     waitingStars: (stars: number) => (stars === 1 ? "The waiting Star" : `${stars} waiting Stars`),
     waitingEvolution: "The waiting evolution",
+    finds: (finds: number) => (finds === 1 ? "1 find" : `${finds} finds`),
+    nothingLost: "Nothing was lost. She checked.",
   },
 
   nextLife: {

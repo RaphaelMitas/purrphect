@@ -1,0 +1,63 @@
+import type { FindWords } from "./en";
+
+export const finds: FindWords = {
+  "mouse/button": ["Knopf", "Er gehört zu etwas. Wozu, sagt er nicht."],
+  "mouse/crumb": ["Krümel", "Liegt auf einem Kissen. Bitte nicht anfassen."],
+  "mouse/thimble": ["Fingerhut", "Ein Eimer, wenn man vorausplant."],
+  "mouse/cork": ["Korken", "Die Flasche wurde nicht gefragt."],
+  "mouse/tinyUmbrella": ["Winziger Schirm", "Kommt aus einem Cocktail. Jetzt hat er Verantwortung."],
+  "mouse/keyToNothing": ["Schlüssel zu nichts", "Passt genau."],
+  "mouse/dollsArmchair": ["Puppensessel", "Die Puppe weiß Bescheid."],
+  "mouse/entireCheese": [
+    "Der ganze Käse",
+    "Der Maus hat niemand geglaubt.",
+    "Es fehlt ein Stück. Die Maus hilft beim Suchen.",
+    "Er hat jetzt eine Tür und einen Schornstein. Die Miete zahlt man in Käse.",
+    "Kein Käse mehr. Nur eine sehr ruhige Maus.",
+  ],
+
+  "pigeon/crust": ["Brotrinde", "Davon gab es mal mehr. Die Taube äußert sich nicht."],
+  "pigeon/busTicket": ["Busfahrschein", "Gültig bis gestern. Die Taube ist trotzdem geflogen."],
+  "pigeon/paperClip": ["Büroklammer", "Hielt mal etwas Wichtiges zusammen."],
+  "pigeon/feather": ["Feder (nicht ihre eigene)", "Es gab ein Gespräch."],
+  "pigeon/someonesLetter": ["Jemandes Brief", "Zugestellt. Nur nicht dort."],
+  "pigeon/weatherVane": ["Wetterfahne", "Zeigt dorthin, wo die Taube saß."],
+  "pigeon/streetSign": ["Straßenschild", "Die Straße ist jetzt woanders."],
+  "pigeon/stationClock": [
+    "Die Bahnhofsuhr",
+    "Die Züge schätzen jetzt.",
+    "Sie geht nach. Die Ursache sitzt auf dem Zeiger.",
+    "Jemand ist eingezogen und kommt heraus, wann es passt.",
+    "Außer Betrieb. Es sind Eier da.",
+  ],
+
+  "raccoon/tinCan": ["Blechdose", "Leer. Er hat zweimal nachgesehen, mit dem ganzen Kopf."],
+  "raccoon/leftShoe": ["Linker Schuh", "Der rechte wird noch getragen."],
+  "raccoon/bottleCap": ["Kronkorken", "Er hat ein System."],
+  "raccoon/halfAPizza": ["Halbe Pizza", "Die andere Hälfte war die Liefergebühr."],
+  "raccoon/gardenGnome": ["Gartenzwerg", "Er war im Dienst. Er kam mit."],
+  "raccoon/toaster": ["Toaster", "Noch warm. Keine Fragen."],
+  "raccoon/shoppingTrolley": ["Einkaufswagen", "Ein Rad hat eigene Pläne."],
+  "raccoon/safe": [
+    "Ein Tresor (geschlossen)",
+    "Niemand weiß, was drin ist. Alle haben eine Theorie.",
+    "Die Maus horcht seit Tagen. Sie sagt nichts.",
+    "Er ist offen. Drin ist ein Tresor.",
+    "Es war die ganze Zeit ein Bett.",
+  ],
+
+  "human/sock": ["Socke", "Über die andere wird nicht gesprochen."],
+  "human/pen": ["Stift", "Viermal vom Tisch gefallen. Mit Hilfe."],
+  "human/mug": ["Tasse", "Stand nah an der Kante. Mehr weiß Mimi nicht."],
+  "human/remoteControl": ["Fernbedienung", "Er sucht seit Dienstag. Mimi sitzt drauf."],
+  "human/readingGlasses": ["Lesebrille", "Ohne sie findet er sie nicht."],
+  "human/housePlant": ["Zimmerpflanze", "Sie hat einiges gesehen. Ein Blatt fehlt."],
+  "human/goodChair": ["Der gute Sessel", "Er gehörte ihm. Eine Zeit lang."],
+  "human/catTree": [
+    "Teurer Kratzbaum (unbenutzt)",
+    "Vier Stunden Aufbau. Sie hat einmal hingesehen.",
+    "Er ist doch nützlich. Für die Wäsche.",
+    "Maus und Taube sind eingezogen. Es gibt eine Warteliste.",
+    "Ihr gefällt der Karton, in dem er kam.",
+  ],
+};

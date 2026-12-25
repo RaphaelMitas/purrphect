@@ -1,7 +1,7 @@
 import { Redirect, router, Stack } from "expo-router";
 import { lazy, useState } from "react";
 import { View } from "react-native";
-import { followerIds } from "@/game/config";
+import { config, followerIds } from "@/game/config";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
 import { session } from "@/store/game";
 import { TextButton } from "@/ui/TextButton";
@@ -25,6 +25,18 @@ const nextLifeReady = () => canStartNextLife(session.read().state);
 const newUniverseReady = () => canStartNewUniverse(session.read().state);
 
 const SHORTCUTS = {
+  "Wait for the first parcel": () => {
+    while (!session.buyFollower("mouse", 1)) {
+      session.pet();
+      session.tick(1);
+    }
+    session.tick(config.parcels.firstAfterSeconds);
+  },
+  "Open thirty parcels": () => {
+    for (let parcels = 0; parcels < 30; parcels++) {
+      while (!session.openParcel()) session.tick(config.parcels.everySeconds);
+    }
+  },
   "Skip two days": () => session.tick(TWO_DAYS),
   "Play until the next life": () => playUntil(nextLifeReady),
   "Play until the new universe": () => {
@@ -54,14 +66,14 @@ function Shortcuts() {
         <TextButton
           key={name}
           text={name}
-          style={{ height: 88 }}
+          style={{ height: 72 }}
           onPress={() => {
             take();
             router.replace("/");
           }}
         />
       ))}
-      <TextButton text="Open parcels" style={{ height: 88 }} onPress={() => setShowsParcels(true)} />
+      <TextButton text="Open parcels" style={{ height: 72 }} onPress={() => setShowsParcels(true)} />
     </View>
   );
 }

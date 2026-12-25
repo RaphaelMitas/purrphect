@@ -1,6 +1,7 @@
 import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
+import { drawBeforeHer, drawBehindHer, drawCargo } from "./belongings";
 import { LARGE_LIGHT } from "./light";
-import { fallingThings, resetLight, resettingCat } from "./reset";
+import { fallingThings, resetLight, resettingCat, STRIKE_MS } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
 import { CALM_EVOLUTION_MS, feelsHisHand, HAND_OVER_MS, isPatting, PAT_CLIP, type Walker, type World } from "./world";
 
@@ -12,6 +13,8 @@ export interface Drawn {
 
 const POPUP_SETTLES_MS = 120;
 const MS_PER_STEP = 40;
+const DELIVER_FRAME_MS = 120;
+const DELIVER_FRAMES = 4;
 const GLOWING_OLD = 2;
 const GLOWING_NEW = 8;
 
@@ -69,13 +72,41 @@ function walkerFrame(walker: Walker, still: boolean): Frame {
   "worklet";
   if (isPatting(walker)) return still ? frameNamed(`${PAT_CLIP}/2`) : frameAt(PAT_CLIP, walker.age - HAND_OVER_MS);
   const walked = walker.phase === "waiting" ? 0 : Math.abs(walker.x - walker.stop);
-  return frameAt(`follower/${walker.id}/${hasDelivered(walker) ? "leave" : "carry"}`, walked * MS_PER_STEP);
+  return frameAt(
+    `follower/${walker.id}/${hasDelivered(walker) || walker.cargo ? "leave" : "carry"}`,
+    walked * MS_PER_STEP,
+  );
+}
+
+const carriesParcel = (walker: Walker) => {
+  "worklet";
+  return walker.cargo === "parcel" && !hasDelivered(walker);
+};
+
+export const drawBehind = (world: World) => {
+  "worklet";
+  return drawBehindHer(world, STRIKE_MS);
+};
+
+export const drawBefore = (world: World) => {
+  "worklet";
+  return drawBeforeHer(world, STRIKE_MS);
+};
+
+export function drawPorters(world: World, direction: 1 | -1): Drawn[] {
+  "worklet";
+  return world.walkers
+    .filter((walker) => walker.cargo !== null && !hasDelivered(walker) && faces(walker) === direction)
+    .map((walker) => {
+      const step = Math.floor((Math.abs(walker.x - walker.stop) * MS_PER_STEP) / DELIVER_FRAME_MS) % DELIVER_FRAMES;
+      return drawCargo(walker, step, direction, frameNamed(`follower/${walker.id}/leave/${step}`).h);
+    });
 }
 
 export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
   "worklet";
   return world.walkers
-    .filter((walker) => faces(walker) === direction)
+    .filter((walker) => faces(walker) === direction && !carriesParcel(walker))
     .sort((a, b) => a.y - b.y)
     .map((walker) => standing(walkerFrame(walker, world.still), walker.x * direction, walker.y));
 }

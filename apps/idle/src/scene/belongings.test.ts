@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { type FormId, formIds } from "@/game/config";
+import { roomBeside } from "./belongings";
+import { cameraFor } from "./camera";
+import { drawBefore, drawBehind } from "./layout";
+import { startReset } from "./reset";
+import { describe as describeWorld, newWorld, type Surroundings, setStill, step, type World } from "./world";
+
+const ARMCHAIR = { picture: "stand/mouse/dollsArmchair", isLegendary: false };
+const SAFE = { picture: "stand/raccoon/safe/1", isLegendary: true };
+
+const quiet: Surroundings = {
+  place: "alley",
+  crew: ["mouse", "pigeon"],
+  pairs: [],
+  delivery: "",
+  zoomies: false,
+  ready: false,
+  cosmic: [],
+  waiting: 0,
+  courier: "pigeon",
+  shelf: [],
+};
+
+function start(some: Partial<Surroundings>, form: FormId = "kitten") {
+  const world = newWorld("alley", form, 7);
+  describeWorld(world, { ...quiet, ...some });
+  return world;
+}
+
+function run(world: World, seconds: number) {
+  let deliveries = 0;
+  for (let time = 0; time < seconds * 1000; time += 16) if (step(world, 16).delivered) deliveries++;
+  return deliveries;
+}
+
+const shown = (world: World) => [...drawBehind(world), ...drawBefore(world)].length;
+
+describe("a parcel", () => {
+  it("that came while nobody looked is already there", () => {
+    expect(shown(start({ waiting: 2 }))).toBe(2);
+  });
+
+  it("is carried in by its courier and put down once", () => {
+    const world = start({});
+    describeWorld(world, { ...quiet, waiting: 1 });
+    expect(shown(world)).toBe(0);
+    run(world, 1);
+    expect(world.walkers.find(({ cargo }) => cargo)?.id).toBe("pigeon");
+    expect(run(world, 25)).toBe(1);
+    expect(shown(world)).toBe(1);
+  });
+
+  it("still arrives when nobody is hired, when nothing may move, and after a new place sent everyone away", () => {
+    const alone = start({ crew: [] });
+    describeWorld(alone, { ...quiet, crew: [], waiting: 1 });
+    run(alone, 1);
+    const calm = start({});
+    setStill(calm, true);
+    describeWorld(calm, { ...quiet, waiting: 1 });
+    run(calm, 1);
+    const moved = start({});
+    describeWorld(moved, { ...quiet, waiting: 1 });
+    run(moved, 2);
+    describeWorld(moved, { ...quiet, waiting: 1, place: "livingRoom" });
+    run(moved, 25);
+    expect([alone, calm, moved].map(shown)).toEqual([1, 1, 1]);
+  });
+});
+
+describe("the finds beside her", () => {
+  it("fall with everything else, the legendary last, and are carried back", () => {
+    const world = start({ shelf: [SAFE, ARMCHAIR], crew: ["mouse"] });
+    startReset(world, "nextLife");
+    const drops: string[] = [];
+    const before = drawBehind(world);
+    while (world.resetting && !world.resetting.revealed) {
+      step(world, 16);
+      drawBehind(world).forEach(({ top }, i) => {
+        const name = i === 0 ? "safe" : "armchair";
+        if (top > (before[i]?.top ?? 0) + 60 && !drops.includes(name)) drops.push(name);
+      });
+    }
+    expect(drops).toEqual(["armchair", "safe"]);
+    expect(shown(world)).toBe(0);
+    run(world, 40);
+    expect(shown(world)).toBe(2);
+  });
+
+  it("stay in sight beside every form on a phone", () => {
+    for (const form of formIds) {
+      const half = 402 / 2 / cameraFor(form, 402, 430, 3).scale;
+      for (const { x } of roomBeside(form).finds) expect(Math.abs(x) + 7).toBeLessThan(half);
+    }
+  });
+});

@@ -78,7 +78,7 @@ export function arrange(
   halo: number = EDGE,
 ): Layout {
   const { width, height, top, bottom } = area;
-  const rows = rowsFor(labelHeights.length, isWide(area), halo);
+  const rows = rowsFor(labelHeights.length, isWide(area), halo).filter(({ cards }) => cards.length > 0);
   const labelOf = (row: Row) => Math.max(0, ...row.cards.map((card) => labelHeights[card] ?? 0));
   const usableWidth = Math.min(width, WIDEST) - 2 * MARGIN;
   const columnOf = ({ cards, lastColumn }: Row) => usableWidth / (cards.length - 1 + lastColumn);

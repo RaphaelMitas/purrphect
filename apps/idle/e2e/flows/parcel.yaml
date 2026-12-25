@@ -1,0 +1,67 @@
+appId: com.purrphect.idle
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "mimi"
+    timeout: 60000
+- assertNotVisible: "Finds.*"
+
+- runFlow:
+    file: ../shortcut.yaml
+    env:
+      SHORTCUT: "Wait for the first parcel"
+- extendedWaitUntil:
+    visible: "A Parcel. For her, apparently. Tap it to open it."
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: "A Parcel. For her, apparently. Tap it to open it."
+    timeout: 20000
+- takeScreenshot: e2e/results/parcel-waits
+- tapOn:
+    id: "parcels"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "A parcel. Tear it open"
+    timeout: 20000
+- tapOn:
+    id: "parcel"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "Button, Common, New.*Doll's Armchair, Epic, New.*Tap to carry on"
+    timeout: 30000
+- takeScreenshot: e2e/results/parcel-opened
+- tapOn:
+    id: "parcel"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "Finds.*"
+    timeout: 20000
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Finds.*"
+    timeout: 60000
+- tapOn:
+    text: "Finds.*"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "The next parcel comes in .*"
+- assertVisible: "Finds: 3 of 32"
+- assertVisible: "All finds together: income \\+12%"
+- tapOn: "What is in a parcel?"
+- extendedWaitUntil:
+    visible: "An epic find within 8 parcels"
+    timeout: 10000
+- tapOn: "Good to know"
+- extendedWaitUntil:
+    visible: "Doll's Armchair, Epic, Rank 1, 1 of 3 for rank 2"
+    timeout: 10000
+- tapOn: "Doll's Armchair, Epic, Rank 1, 1 of 3 for rank 2"
+- extendedWaitUntil:
+    visible: "The doll has been informed."
+    timeout: 10000
+- assertVisible: "Put it away"
+- takeScreenshot: e2e/results/find
+- tapOn: "Close"

@@ -1,5 +1,17 @@
 import { config } from "./config";
-import { amount, cappedAt, count, countEach, countsById, digits, each, form, numberUpTo, record } from "./fields";
+import {
+  amount,
+  cappedAt,
+  count,
+  countEach,
+  countsById,
+  digits,
+  each,
+  form,
+  knownFinds,
+  numberUpTo,
+  record,
+} from "./fields";
 import { fromVersion1 } from "./fromVersion1";
 import { fromVersion2 } from "./fromVersion2";
 import { type GameState, newGame } from "./state";
@@ -47,6 +59,7 @@ function parseState(value: unknown): GameState {
       seenAt: time(forever.seenAt),
       seed: count(forever.seed),
       finds: countsById(forever.finds),
+      findsBesideHer: knownFinds(forever.findsBesideHer),
       parcelInSeconds: cappedAt(config.parcels.everySeconds, forever.parcelInSeconds),
       parcelsWaiting: cappedAt(config.parcels.mostWaiting, count(forever.parcelsWaiting)),
       parcelsOpened: count(forever.parcelsOpened),

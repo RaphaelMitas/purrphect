@@ -44,6 +44,22 @@ export function findsBonus({ forever }: GameState) {
   return bonus;
 }
 
+export const mayStandBesideHer = ({ rarity }: Find) => rarity === "epic" || rarity === "legendary";
+
+export function putBesideHer(state: GameState, id: FindId): GameState {
+  const { life, forever } = state;
+  const others = forever.findsBesideHer.filter((other) => other !== id);
+  return {
+    life,
+    forever: { ...forever, findsBesideHer: [...others, id].slice(-config.finds.placesBesideHer) },
+  };
+}
+
+export const putAway = ({ life, forever }: GameState, id: FindId): GameState => ({
+  life,
+  forever: { ...forever, findsBesideHer: forever.findsBesideHer.filter((other) => other !== id) },
+});
+
 function discoveries({ forever }: GameState) {
   const { forms, places } = config.parcels.discoveries;
   return (
@@ -54,6 +70,8 @@ function discoveries({ forever }: GameState) {
 
 export const waitingParcels = (state: GameState) =>
   state.forever.parcelsWaiting + discoveries(state) - state.forever.discoveriesGranted;
+
+export const parcelsSeen = (state: GameState) => state.forever.parcelsOpened + waitingParcels(state);
 
 export const secondsToNextParcel = ({ forever }: GameState) =>
   forever.parcelsWaiting < config.parcels.mostWaiting ? forever.parcelInSeconds : null;
@@ -136,6 +154,8 @@ export function openParcel(state: GameState): { state: GameState; opened: Opened
   if (waitingParcels(state) < 1) return null;
   const { life, forever } = state;
   const { finds, opened } = unpack(state);
+  const free = config.finds.placesBesideHer - forever.findsBesideHer.length;
+  const toShow = opened.filter((find) => find.isNew && mayStandBesideHer(find)).slice(0, free);
   const found = (rarity: Rarity) => opened.some((find) => find.rarity === rarity);
   const fromCountdown = forever.parcelsWaiting > 0 ? 1 : 0;
   const next: GameState = {
@@ -143,6 +163,7 @@ export function openParcel(state: GameState): { state: GameState; opened: Opened
     forever: {
       ...forever,
       finds,
+      findsBesideHer: [...forever.findsBesideHer, ...toShow.map(({ id }) => id)],
       parcelsOpened: forever.parcelsOpened + 1,
       parcelsWaiting: forever.parcelsWaiting - fromCountdown,
       discoveriesGranted: forever.discoveriesGranted + 1 - fromCountdown,

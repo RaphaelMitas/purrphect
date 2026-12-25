@@ -148,6 +148,7 @@ export const config = {
       epic: [1, 3, 8, 16],
       legendary: [1, 2, 3, 5],
     } satisfies Record<Rarity, number[]>,
+    placesBesideHer: 2,
     bonusForRank: [0.02, 0.01, 0.005, 0.005],
     bonusFactor: { common: 1, rare: 2, epic: 4, legendary: 8 } satisfies Record<Rarity, number>,
   },

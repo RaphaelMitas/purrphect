@@ -1,5 +1,5 @@
 import { type Big, ZERO } from "./big";
-import { config, type FollowerId, type FormId } from "./config";
+import { config, type FindId, type FollowerId, type FormId } from "./config";
 
 export type Life = {
   treats: Big;
@@ -28,6 +28,7 @@ export type Forever = {
   seenAt: number;
   seed: number;
   finds: Record<string, number>;
+  findsBesideHer: FindId[];
   parcelInSeconds: number;
   parcelsWaiting: number;
   parcelsOpened: number;
@@ -78,6 +79,7 @@ export const newGame = (now: number, seed: number): GameState => ({
     seenAt: now,
     seed,
     finds: {},
+    findsBesideHer: [],
     parcelInSeconds: config.parcels.firstAfterSeconds,
     parcelsWaiting: 0,
     parcelsOpened: 0,

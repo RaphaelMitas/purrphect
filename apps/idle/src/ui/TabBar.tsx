@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { GameState } from "@/game/state";
-import { albumOpen, nextLifeOpen } from "@/game/systems";
+import { findsOpen, nextLifeOpen } from "@/game/systems";
 import { useT } from "@/i18n/language";
 import { useGame } from "@/store/game";
 import { useIsNew } from "@/store/news";
@@ -22,7 +22,7 @@ const ICONS = {
 const OPENS: Record<Tab, (state: GameState) => boolean> = {
   team: () => true,
   mimi: nextLifeOpen,
-  finds: albumOpen,
+  finds: findsOpen,
 };
 
 function TabButton({

@@ -1,10 +1,12 @@
 import type { Messages } from "./en";
+import { finds } from "./finds/de";
 import { lowerFirst } from "./lowerFirst";
 
 const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
 
 export const de: Messages = {
   locale: "de",
+  finds,
   back: "Zurück",
   treats,
   perSecond: (amount) => `+${amount} pro Sekunde`,
@@ -146,6 +148,39 @@ export const de: Messages = {
     untilLegendary: (parcels) =>
       parcels === 1 ? "Legendärer Fund im nächsten Päckchen" : `Legendärer Fund in spätestens ${parcels} Päckchen`,
     goOn: "Weiter mit einem Tipp",
+    onlyABox: "Diesmal nur ein Karton. Ihr liebstes Geschenk.",
+    arrived: { name: "Ein Päckchen", line: "Offenbar für sie. Tipp es an, um es zu öffnen." },
+    waiting: (parcels) => (parcels === 1 ? "1 Päckchen wartet" : `${parcels} Päckchen warten`),
+    open: "Öffnen",
+    openMany: (parcels) => `${parcels} auf einmal öffnen`,
+    next: (time) => `Das nächste Päckchen kommt in ${time}.`,
+    enough: "Sie hat vorerst genug Kartons.",
+    howTheyWork: "Was ist in einem Päckchen?",
+  },
+
+  odds: {
+    title: "Was ist in einem Päckchen?",
+    line: (hours, most) =>
+      `Drei Funde. Alle ${hours} Stunden kommt ein Päckchen, ob das Spiel offen ist oder nicht, bis ${most} warten. Manche Orte und Formen bringen ein zusätzliches. Päckchen kann man nicht kaufen.`,
+    chance: (percent) => `${percent}\u00a0%`,
+    usual: "Erster und zweiter Fund",
+    last: "Dritter Fund",
+    promise: (epic, legendary) =>
+      `Ein epischer oder besserer Fund kommt nach höchstens ${epic} Päckchen, ein legendärer nach höchstens ${legendary}.`,
+    fair: "Neue epische und legendäre Funde kommen vor Wiederholungen. Was vollständig ist, kommt nicht mehr.",
+    close: "Gut zu wissen",
+  },
+
+  collection: {
+    found: (found, all) => `Funde: ${found} von ${all}`,
+    bonus: (percent) => `Alle Funde zusammen: Einkommen +${percent}\u00a0%`,
+    unknown: "???",
+    notFound: (rarity) => `Noch nicht gefunden, ${rarity}`,
+    toNextRank: (copies, needed, rank) => `${copies} von ${needed} für Rang ${rank}`,
+    partsLeft: (parts) => (parts === 1 ? "Es gibt noch einen Teil." : `Es gibt noch ${parts} Teile.`),
+    putBesideHer: "Neben sie stellen",
+    putAway: "Wegräumen",
+    close: "Schließen",
   },
 
   reset: {
@@ -169,6 +204,8 @@ export const de: Messages = {
     demands: (demands) => (demands === "1" ? "1 Forderung" : `${demands} Forderungen`),
     waitingStars: (stars) => (stars === 1 ? "Der wartende Stern" : `${stars} wartende Sterne`),
     waitingEvolution: "Die wartende Entwicklung",
+    finds: (finds) => (finds === 1 ? "1 Fund" : `${finds} Funde`),
+    nothingLost: "Nichts ging verloren. Sie hat nachgesehen.",
   },
 
   nextLife: {

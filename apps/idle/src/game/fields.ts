@@ -1,5 +1,5 @@
 import { type Big, ZERO } from "./big";
-import { formIds } from "./config";
+import { findIds, formIds, rarities } from "./config";
 
 const MAX_EXPONENT = 1e9;
 const MAX_COUNT = 1e12;
@@ -52,4 +52,9 @@ export function form(value: unknown) {
 export function each<T>(read: (value: unknown) => T, value: unknown) {
   if (!Array.isArray(value)) throw new Error("Expected a list");
   return value.map(read);
+}
+
+export function knownFinds(value: unknown) {
+  const known = rarities.flatMap((rarity) => [...findIds[rarity]]);
+  return each((saved) => known.filter((id) => id === saved), value).flat();
 }

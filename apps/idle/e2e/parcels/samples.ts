@@ -116,6 +116,8 @@ export const SAMPLES = {
       14,
     ),
   ],
+  "Only one left": [parcel(300, [again("human/pen", "common", 30, 30, 3)], 8, 30)],
+  "Only a box": [{ number: 460, finds: [], untilEpic: null, untilLegendary: null }],
 } satisfies Record<string, Parcels>;
 
 export type Sample = keyof typeof SAMPLES;

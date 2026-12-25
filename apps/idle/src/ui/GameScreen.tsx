@@ -6,12 +6,13 @@ import { ask } from "@/feel/question";
 import { demandsOpen, tabsOpen } from "@/game/systems";
 import { type BuyAmount, currentPlace } from "@/game/view";
 import { useT } from "@/i18n/language";
-import { clattered, petMimi, revealed } from "@/play";
+import { clattered, delivered, petMimi, revealed } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
 import { markSeen } from "@/store/news";
 import { AlbumSection } from "./AlbumSection";
+import { CollectionSection } from "./CollectionSection";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
@@ -19,6 +20,9 @@ import { FollowerList } from "./FollowerList";
 import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
 import { OpenSheet } from "./OpenSheet";
+import { ParcelRow } from "./ParcelRow";
+import { ParcelScene } from "./ParcelScene";
+import { ParcelStack } from "./ParcelStack";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
 import { SaveLocked } from "./SaveLocked";
@@ -34,9 +38,10 @@ function Theatre() {
   const t = useT();
   const { top } = useSafeAreaInsets();
   const place = useGame(currentPlace);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   return (
-    <View className="flex-1 overflow-hidden bg-night">
-      <Stage place={place} onReveal={revealed} onClatter={clattered} />
+    <View className="flex-1 overflow-hidden bg-night" onLayout={({ nativeEvent }) => setSize(nativeEvent.layout)}>
+      <Stage place={place} onReveal={revealed} onClatter={clattered} onDelivery={delivered} />
       <View
         pointerEvents="none"
         className="absolute inset-x-0 top-0"
@@ -51,6 +56,7 @@ function Theatre() {
         accessibilityActions={[{ name: "activate", label: t.pet }]}
         onAccessibilityAction={petMimi}
       />
+      <ParcelStack {...size} />
       <StarCount top={top + 6} />
       <PixelButton
         label={t.settings.title}
@@ -100,7 +106,13 @@ function Desk({ beside }: { beside: boolean }) {
           </>
         )}
         {tab === "mimi" && <NextLifeSection onAsk={ask} />}
-        {tab === "finds" && <AlbumSection />}
+        {tab === "finds" && (
+          <>
+            <ParcelRow />
+            <AlbumSection />
+            <CollectionSection />
+          </>
+        )}
       </ScrollView>
       {tabbed && <TabBar open={tab} onOpen={open} />}
       <OpenSheet onStartOver={() => open("team")} />
@@ -119,6 +131,7 @@ export function GameScreen() {
         <Theatre />
       </View>
       <Desk beside={sideBySide} />
+      <ParcelScene />
     </View>
   );
 }

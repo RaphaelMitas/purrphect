@@ -35,6 +35,8 @@ function change<Args extends unknown[]>(edit: (current: World, ...args: Args) =>
   });
 }
 
+export const paused = makeMutable(false);
+
 const inFront = observable(false);
 
 export const showStage = inFront.write;
@@ -71,6 +73,7 @@ export const scene = {
     change(skipToBurst);
     change(skipReset);
   },
+  pause: (sleeps: boolean) => paused.set(sleeps),
   describe: (surroundings: Surroundings) => change(describe, surroundings),
 };
 

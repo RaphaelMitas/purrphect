@@ -64,6 +64,7 @@ const HINT = { common: 0, rare: 380, epic: 640, legendary: 1150 } satisfies Reco
 const TURN = { common: 250, rare: 260, epic: 280, legendary: 290 } satisfies Record<Rarity, number>;
 const REST = { common: 260, rare: 320, epic: 380, legendary: 560 } satisfies Record<Rarity, number>;
 export const FACE_SHOWS_AT = 0.56;
+const EMPTY_BOX_MS = 700;
 const GLOWS_AT_LEAST_MS = 250;
 
 const USUAL = { firstTurnAt: 560, betweenTurns: 340, beforeHint: 120, longerHint: 1 };
@@ -195,7 +196,7 @@ export function timetableFor(
   return {
     cards,
     cues: cues.sort((a, b) => a.at - b.at),
-    endsAt: last ? last.labelAt + rest : 0,
+    endsAt: last ? last.labelAt + rest : EMPTY_BOX_MS,
     facesAt: last ? last.turnAt + last.turnMs * FACE_SHOWS_AT : 0,
     hops: HOPS[last?.rarity ?? "common"],
     cheers: last?.rarity === "legendary",

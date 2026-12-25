@@ -13,7 +13,7 @@ export interface Resetting {
 }
 
 const FIRST_LANDING_FRAME = 5;
-const STRIKE_MS = clipLength("fx/pile");
+export const STRIKE_MS = clipLength("fx/pile");
 const FALLEN_MS = STRIKE_MS + clipLength("fx/pileFall");
 const BURST_MS = { nextLife: FALLEN_MS + 500, newUniverse: FALLEN_MS + 820 };
 const CALM = { burst: 900, end: 1050 };
@@ -81,6 +81,7 @@ export function stepReset(world: World, ms: number) {
   const revealed = !resetting.revealed && resetting.time >= burst;
   if (revealed) {
     world.form = "kitten";
+    if (!still) world.missing = world.shelf.map(({ picture }) => picture);
     resetting.revealed = true;
   }
   if (!still && !resetting.revealed) rainTreats(world, resetting);

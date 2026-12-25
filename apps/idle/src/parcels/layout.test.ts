@@ -11,7 +11,7 @@ const SCREENS: Record<string, Area & { density: number }> = {
 };
 
 const cases = Object.entries(SCREENS).flatMap(([name, area]) =>
-  [3, 6, 9].flatMap((count) => [1, 1.5].map((text) => ({ name, area, count, text }))),
+  [0, 1, 2, 3, 6, 9].flatMap((count) => [1, 1.5].map((text) => ({ name, area, count, text }))),
 );
 
 it.each(cases)("fits $count cards on $name with text at $text", ({ area, count, text }) => {

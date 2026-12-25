@@ -1,10 +1,13 @@
 import { announce, noticeShown } from "@/feel/notices";
+import { openingShown, showOpening } from "@/feel/opening";
+import { parcelSounds } from "@/feel/parcelSounds";
 import { questionOpen } from "@/feel/question";
 import { sounds } from "@/feel/sounds";
 import { touches } from "@/feel/touches";
 import { config, type FollowerId, followerIds, formIds, type PathId, pairIds } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
+import { allFinds, findProgress, type OpenedParcel, parcelsSeen, waitingParcels } from "@/game/parcels";
 import type { GameState } from "@/game/state";
 import {
   type BuyAmount,
@@ -18,6 +21,7 @@ import {
   works,
 } from "@/game/view";
 import { currentMessages } from "@/i18n/language";
+import { standPicture } from "@/parcels/artwork";
 import type { Reset } from "@/scene/reset";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
@@ -69,6 +73,40 @@ export function fulfilDemand() {
   scene.celebrate(12);
 }
 
+const couriers = (state: GameState) => {
+  const hired = followerIds.filter((id) => works(state, id));
+  const walking = hired.filter((id) => id !== "human");
+  return walking.length > 0 ? walking : hired;
+};
+
+function courierOf(state: GameState, parcel: number): FollowerId | null {
+  const present = couriers(state);
+  return present[parcel % present.length] ?? null;
+}
+
+export function openParcels(most: number) {
+  if (scene.moment() || openingShown()) return;
+  const opened: OpenedParcel[] = [];
+  while (opened.length < most) {
+    const parcel = session.openParcel();
+    if (!parcel) break;
+    opened.push(parcel);
+  }
+  const [first, ...others] = opened;
+  if (!first) return;
+  scene.pause(true);
+  showOpening({ opened: [first, ...others], broughtBy: courierOf(session.read().state, first.number) ?? "mouse" });
+}
+
+export function finishOpening() {
+  showOpening(null);
+  scene.pause(false);
+}
+
+export function delivered() {
+  if (playerIsLooking()) parcelSounds().land();
+}
+
 export function evolveMimi(path?: PathId) {
   if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.life.form);
 }
@@ -107,6 +145,16 @@ export function revealed() {
   announce({ about: "form", id: session.read().state.life.form });
 }
 
+const besideHer = (state: GameState) =>
+  state.forever.findsBesideHer.flatMap((id) =>
+    allFinds
+      .filter((find) => find.id === id)
+      .map((find) => ({
+        picture: standPicture(id, findProgress(state, find).rank),
+        isLegendary: find.rarity === "legendary",
+      })),
+  );
+
 function surroundings(state: GameState): Surroundings {
   return {
     place: currentPlace(state),
@@ -116,12 +164,20 @@ function surroundings(state: GameState): Surroundings {
     zoomies: state.life.zoomiesSeconds > 0,
     ready: canEvolve(state),
     cosmic: formIds.filter((form) => isCosmic(state, form)),
+    waiting: waitingParcels(state),
+    courier: courierOf(state, parcelsSeen(state)),
+    shelf: besideHer(state),
   };
 }
 
-const playerIsLooking = () => scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen();
+const playerIsLooking = () =>
+  scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !openingShown();
 
-function introduceNewcomer({ crew, pairs }: Surroundings) {
+function introduceNewcomer({ crew, pairs, waiting }: Surroundings) {
+  if (waiting > 0 && nextStranger(["parcel"])) {
+    announce({ about: "parcel" });
+    return;
+  }
   const follower = nextStranger(crew);
   if (follower) {
     announce({ about: "follower", id: follower });
@@ -150,7 +206,8 @@ export function followTheGame() {
       scene.celebrate(12);
     }
     zoomies = now.zoomies;
-    if (absence) return;
+    if (now.waiting > 0) parcelSounds();
+    if (absence || openingShown()) return;
     if (now.place !== place) {
       place = now.place;
       feel("evolve", "evolve");

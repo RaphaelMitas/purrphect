@@ -15,6 +15,7 @@ const scene = vi.hoisted(() => {
     celebrate: vi.fn(),
     petted: vi.fn(),
     skip: vi.fn(),
+    pause: vi.fn(),
     inFront: vi.fn(() => true),
     moment: () => moment,
     resetting: () => (moment === "evolution" ? null : moment),
@@ -39,7 +40,7 @@ const sounds = vi.hoisted(() => ({
   pet: vi.fn(),
 }));
 const disk = vi.hoisted(() => {
-  const files: Record<string, string> = { "seen.introductions": '["mouse","pigeon"]' };
+  const files: Record<string, string> = { "seen.introductions": '["mouse","pigeon","parcel"]' };
   return {
     read: (key: string) => files[key] ?? null,
     write: (key: string, text: string) => {
@@ -51,6 +52,7 @@ const disk = vi.hoisted(() => {
 vi.mock("@/scene/scene", () => ({ scene }));
 vi.mock("@/feel/notices", () => ({ announce, noticeShown }));
 vi.mock("@/feel/sounds", () => ({ sounds }));
+vi.mock("@/feel/parcelSounds", () => ({ parcelSounds: () => ({ land: vi.fn() }) }));
 vi.mock("@/feel/touches", () => ({ touches: { evolve: vi.fn(), milestone: vi.fn(), pet: vi.fn() } }));
 vi.mock("@/i18n/language", () => ({ currentMessages: () => ({ locale: "en" }) }));
 vi.mock("@/store/disk", () => ({ disk }));
@@ -155,4 +157,39 @@ it("celebrates Zoomies the same way whoever started them", async () => {
   byPlayer.petMimi();
   expect(sounds.zoomies).toHaveBeenCalledOnce();
   expect(scene.celebrate).toHaveBeenCalledOnce();
+});
+
+it("tells of the first parcel once, after the return sheet, and never of a later one", async () => {
+  disk.write("seen.introductions", '["mouse","pigeon"]');
+  const { followTheGame, collect, openParcels, finishOpening, session } = await openAfterAnHourAway(10, {
+    followers: followers({ mouse: 1 }),
+  });
+  followTheGame();
+  expect(announce).not.toHaveBeenCalled();
+  collect();
+  expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "parcel" });
+  openParcels(1);
+  finishOpening();
+  session.tick(7 * 3600);
+  expect(session.read().state.forever.parcelsWaiting).toBe(1);
+  expect(announce).toHaveBeenCalledOnce();
+});
+
+it("opens one parcel at a time and lets nobody speak meanwhile", async () => {
+  const { followTheGame, openParcels, finishOpening, session } = await openAfterAnHourAway(1e4);
+  const { openingShown } = await import("@/feel/opening");
+  session.welcomeBack();
+  session.tick(7 * 3600);
+  followTheGame();
+  announce.mockClear();
+  openParcels(1);
+  openParcels(1);
+  expect(session.read().state.forever.parcelsOpened).toBe(1);
+  session.buyFollower("raccoon", 1);
+  session.tick(1);
+  expect(announce).not.toHaveBeenCalled();
+  finishOpening();
+  expect(openingShown()).toBe(false);
+  session.tick(1);
+  expect(announce).toHaveBeenCalledWith({ about: "follower", id: "raccoon" });
 });

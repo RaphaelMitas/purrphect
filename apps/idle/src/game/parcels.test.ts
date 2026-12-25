@@ -11,6 +11,8 @@ import {
   guarantees,
   type OpenedParcel,
   openParcel,
+  putAway,
+  putBesideHer,
   secondsToNextParcel,
   waitingParcels,
 } from "./parcels";
@@ -220,4 +222,22 @@ it("finds raise the income at once, but never the goal of the life that is runni
   const after = opening(state).state;
   expect(toNumber(div(income(after), income(state)))).toBeCloseTo(1 + 0.02 + 0.02 + 0.08, 9);
   expect(evolutionGoal(after)).toEqual(evolutionGoal(state));
+});
+
+describe("the places beside her", () => {
+  it("take the first epic by themselves, then what the player puts there, the oldest making room", () => {
+    const { state } = opening(gameWith({}, { parcelsWaiting: 1 }));
+    const beside = ({ forever }: GameState) => forever.findsBesideHer;
+    expect(beside(state)).toEqual(["mouse/dollsArmchair"]);
+    const full = putBesideHer(state, "raccoon/safe");
+    expect(beside(putBesideHer(full, "human/goodChair"))).toEqual(["raccoon/safe", "human/goodChair"]);
+    expect(beside(putAway(full, "mouse/dollsArmchair"))).toEqual(["raccoon/safe"]);
+  });
+
+  it("stay as they are over a restart and a new life", () => {
+    const chosen = putBesideHer(putBesideHer(lifeWorth(big(1e16)), "raccoon/safe"), "mouse/dollsArmchair");
+    const decoded = decode(encode(nextLife(chosen)), 1);
+    if (decoded.status !== "ok") throw new Error(decoded.status);
+    expect(decoded.state.forever.findsBesideHer).toEqual(["raccoon/safe", "mouse/dollsArmchair"]);
+  });
 });

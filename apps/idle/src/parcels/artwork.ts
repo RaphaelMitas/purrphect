@@ -1,9 +1,6 @@
-import { use } from "react";
-import { loadData, Skia } from "react-native-skia";
 import type { FormId } from "@/game/config";
 import type { Frame } from "@/scene/atlas";
 import data from "../../assets/parcels/atlas.json";
-import source from "../../assets/parcels/atlas.png";
 
 interface Clip {
   frames: string[];
@@ -12,16 +9,6 @@ interface Clip {
 
 const FRAMES: Record<string, Frame> = data.frames;
 const CLIPS: Record<string, Clip> = data.animations;
-
-async function load() {
-  const image = await loadData(source, (bytes) => Skia.Image.MakeImageFromEncoded(bytes));
-  if (!image) throw new Error("The pictures of the finds could not be decoded");
-  return image;
-}
-
-const loading = load();
-
-export const useParcelArtwork = () => use(loading);
 
 export function frameNamed(name: string): Frame {
   "worklet";
@@ -63,7 +50,8 @@ export const clipLength = (name: string) => clipNamed(name).ms.reduce((sum, each
 
 export const climbMs = (form: FormId) => clipNamed(`cat/${form}/climb`).ms;
 
-export function findPicture(id: string, rank: number) {
-  const ranked = `find/${id}/${Math.max(1, rank)}`;
-  return ranked in FRAMES ? ranked : `find/${id}`;
-}
+const pictureOfRank = (name: string, rank: number) => (`${name}/${rank}` in FRAMES ? `${name}/${rank}` : name);
+
+export const findPicture = (id: string, rank: number) => pictureOfRank(`find/${id}`, Math.max(1, rank));
+
+export const standPicture = (id: string, rank: number) => pictureOfRank(`stand/${id}`, Math.max(1, rank));

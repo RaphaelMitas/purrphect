@@ -19,9 +19,18 @@ import type { PlaceId } from "@/game/config";
 import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
 import { cosmicColours, PLAIN_COLOURS } from "./cosmic";
-import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
+import {
+  type Drawn,
+  drawBefore,
+  drawBehind,
+  drawCat,
+  drawEffects,
+  drawLight,
+  drawPorters,
+  drawWalkers,
+} from "./layout";
 import { isDark, placeFall, shakeOf } from "./reset";
-import { endMoment, showStage, world } from "./scene";
+import { endMoment, paused, showStage, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
@@ -59,8 +68,18 @@ function Scenery({ image }: { image: SkImage }) {
   );
 }
 
-export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal: () => void; onClatter: () => void }) {
-  const { atlas, places } = useArtwork();
+export function Stage({
+  place,
+  onReveal,
+  onClatter,
+  onDelivery,
+}: {
+  place: PlaceId;
+  onReveal: () => void;
+  onClatter: () => void;
+  onDelivery: () => void;
+}) {
+  const { atlas, parcels, places } = useArtwork();
   const size = useSharedValue({ width: 0, height: 0 });
   const waited = useSharedValue(0);
   const [visit, setVisit] = useState(0);
@@ -68,15 +87,17 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
 
   const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
     "worklet";
+    if (paused.value) return;
     waited.value += Math.min(timeSincePreviousFrame ?? 0, LONGEST_STEP_MS);
     if (!isLively(world.value) && waited.value < QUIET_STEP_MS) return;
     const ms = waited.value;
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      const { revealed, settled, clatters } = step(current, ms);
+      const { revealed, settled, clatters, delivered } = step(current, ms);
       if (revealed) scheduleOnRN(onReveal);
       if (clatters) scheduleOnRN(onClatter);
+      if (delivered) scheduleOnRN(onDelivery);
       if (settled) scheduleOnRN(endMoment);
       return current;
     });
@@ -105,6 +126,10 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
   const cat = useDerivedValue(() => drawCat(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
   const leftwards = useDerivedValue(() => drawWalkers(world.value, -1));
+  const behind = useDerivedValue(() => drawBehind(world.value));
+  const before = useDerivedValue(() => drawBefore(world.value));
+  const cargoRightwards = useDerivedValue(() => drawPorters(world.value, 1));
+  const cargoLeftwards = useDerivedValue(() => drawPorters(world.value, -1));
   const effects = useDerivedValue(() =>
     drawEffects(world.value, Math.floor(size.value.width / 2 / camera.value.scale) - POPUP_MARGIN),
   );
@@ -133,14 +158,18 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
         <Group transform={transform}>
           <Group transform={fall}>{layers && <Scenery image={layers.back} />}</Group>
           <Rect x={-VIEW.originX} y={0} width={VIEW.width} height={VIEW.height} color={NIGHT} opacity={dim} />
+          <Sprites image={parcels} drawn={behind} most={2} />
           <Sprites image={atlas} drawn={light} most={1} />
           <Group>
             <ColorMatrix matrix={colours} />
             <Sprites image={atlas} drawn={cat} most={1} />
           </Group>
+          <Sprites image={parcels} drawn={before} most={7} />
           <Sprites image={atlas} drawn={rightwards} most={5} />
+          <Sprites image={parcels} drawn={cargoRightwards} most={1} />
           <Group transform={[{ scaleX: -1 }]}>
             <Sprites image={atlas} drawn={leftwards} most={5} />
+            <Sprites image={parcels} drawn={cargoLeftwards} most={1} />
           </Group>
           <Group opacity={undimmed} transform={fall}>
             {layers && <Scenery image={layers.front} />}

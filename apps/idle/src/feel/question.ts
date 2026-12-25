@@ -1,8 +1,9 @@
 import { observable } from "@purrphect/ui/lib/observable";
 import { useSyncExternalStore } from "react";
+import type { Find } from "@/game/parcels";
 import type { Reset } from "@/scene/reset";
 
-export type Question = "path" | Reset;
+export type Question = "path" | "odds" | Reset | Find;
 
 const question = observable<Question | null>(null);
 
