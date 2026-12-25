@@ -143,23 +143,18 @@ def raccoon(step, loaded=True):
     return s.frame()
 
 
-def human(step, loaded=True):
-    s = Sprite(32, 48, 2)
-    b = BOB[step]
+def trousers(s, stride):
     for side, x in ((1, -2), (-1, 2)):
-        foot = x + side * STRIDE[step] * 0.6
+        foot = x + side * stride * 0.6
         s.part(
             s.poly([(x - 1.6, 9), (x + 2, 9), (foot + 2, 1), (foot - 1.4, 1)], 0),
             "sky",
             tone=SHADOW if side > 0 else BASE,
         )
         s.part(s.poly([(foot - 2, 0), (foot + 4, 0), (foot + 3, 2), (foot - 2, 2)], 0), "cream", tone=BASE)
-    swing = STRIDE[step]
-    if loaded:
-        s.part(s.tube([(4, 16 + b), (9, 21 + b), (8, 27 + b)], [1.6]), "mint", radius=3)
-    else:
-        s.part(s.oval(6 + swing, 8 + b, 1.6, 1.4), "skin", tone=BASE)
-        s.part(s.tube([(4, 16 + b), (7, 13 + b), (6 + swing, 10 + b)], [1.6]), "mint", radius=3)
+
+
+def jumper_and_head(s, b):
     s.part(s.poly([(-5, 8 + b), (5, 8 + b), (6, 13 + b), (4, 19 + b), (-4, 19 + b), (-6, 13 + b)]), "mint", radius=6)
     s.part(
         s.poly([(-7, 19 + b), (7, 19 + b), (8.4, 24 + b), (7, 30 + b), (0, 32 + b), (-7, 30 + b), (-8.4, 24 + b)]),
@@ -175,6 +170,19 @@ def human(step, loaded=True):
     s.dot(1, 21 + b, "pink", LIT)
     s.dot(7, 21 + b, "pink", LIT)
     s.dot(4, 21 + b, "skin", OUTLINE)
+
+
+def human(step, loaded=True):
+    s = Sprite(32, 48, 2)
+    b = BOB[step]
+    swing = STRIDE[step]
+    trousers(s, swing)
+    if loaded:
+        s.part(s.tube([(4, 16 + b), (9, 21 + b), (8, 27 + b)], [1.6]), "mint", radius=3)
+    else:
+        s.part(s.oval(6 + swing, 8 + b, 1.6, 1.4), "skin", tone=BASE)
+        s.part(s.tube([(4, 16 + b), (7, 13 + b), (6 + swing, 10 + b)], [1.6]), "mint", radius=3)
+    jumper_and_head(s, b)
     if not loaded:
         s.part(s.oval(-4 - swing, 8 + b, 1.6, 1.4), "skin", tone=LIT)
         s.part(s.tube([(-4, 16 + b), (-5, 13 + b), (-4 - swing, 10 + b)], [1.6]), "mint", radius=3)
@@ -185,6 +193,22 @@ def human(step, loaded=True):
     s.part(s.poly([(-11, 36 + b), (11, 36 + b), (13, 38 + b), (-13, 38 + b)], 0), "steel", radius=2)
     s.grid(FISH, -10, 42 + b, TREAT)
     s.grid(FISH, 1, 42 + b, TREAT)
+    return s.frame()
+
+
+HAND_UP, HAND_NEAR, HAND_ON_HER = (14, 31), (16, 28), (16, 25)
+PAT = ((HAND_UP, 380), (HAND_NEAR, 90), (HAND_ON_HER, 420), (HAND_NEAR, 110))
+
+
+def human_patting(hand):
+    s = Sprite(44, 48, 2)
+    x, y = hand
+    trousers(s, 0)
+    s.part(s.oval(-6, 8, 1.6, 1.4), "skin", tone=LIT)
+    s.part(s.tube([(-4, 16), (-6, 13), (-6, 10)], [1.6]), "mint", radius=3)
+    jumper_and_head(s, 0)
+    s.part(s.oval(x, y, 1.9, 1.6), "skin", tone=LIT)
+    s.part(s.tube([(3, 16), (9, 17), (x - 2, y - 2)], [1.6]), "mint", radius=3)
     return s.frame()
 
 

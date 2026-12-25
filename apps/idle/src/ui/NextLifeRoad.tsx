@@ -16,11 +16,11 @@ export function NextLifeRoad({ onOpen }: { onOpen: () => void }) {
     <PixelButton
       label={`${nextLife.title}, ${line}`}
       tone="plum"
-      className="min-h-[66px] flex-row items-center gap-3 px-3 pb-2 pt-1"
+      className="min-h-[62px] flex-row items-center gap-3 px-3 pb-2 pt-1"
       onPress={onOpen}
     >
       <Picture name="icon/nextLife" />
-      <View className="flex-1 gap-0.5">
+      <View className="flex-1">
         <PixelText className="text-white">{nextLife.title}</PixelText>
         <PixelText className="text-glow">{line}</PixelText>
         {wait && <PixelBar part={wait.part} tone="butter" height={8} back={TONES.plum.lip} />}

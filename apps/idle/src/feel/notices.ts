@@ -1,10 +1,11 @@
 import { observable } from "@purrphect/ui/lib/observable";
 import { useSyncExternalStore } from "react";
-import type { FollowerId, FormId, PlaceId } from "@/game/config";
+import type { FollowerId, FormId, PairId, PlaceId } from "@/game/config";
 import type { Reset } from "@/scene/reset";
 
 export type Notice =
   | { about: "follower"; id: FollowerId }
+  | { about: "pair"; id: PairId }
   | { about: "form"; id: FormId }
   | { about: "place"; id: PlaceId }
   | { about: "reset"; id: Reset };
@@ -19,5 +20,7 @@ export function announce(next: Notice) {
   notice.write(next);
   leaving = setTimeout(() => notice.write(null), SHOWN_MS);
 }
+
+export const noticeShown = () => notice.read() !== null;
 
 export const useNotice = () => useSyncExternalStore(notice.subscribe, notice.read);

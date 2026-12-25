@@ -10,7 +10,7 @@ export const fr: Messages = {
   back: "Retour",
   treats,
   perSecond: (amount) => `+${amount} par seconde`,
-  each: (amount) => `+${amount} / s`,
+  each: (amount) => `+${amount}/s`,
   pet: "Caresser Mimi",
   purr: "Ronron",
   zoomies: (seconds) => `Folie\u00a0! ${seconds}\u00a0s`,
@@ -54,6 +54,30 @@ export const fr: Messages = {
     dog: { name: "Chien passé à l'ennemi", line: "Préfère ne pas en parler." },
     rabbit: { name: "Lapin de lune", line: "A parcouru 384\u00a0000\u00a0kilomètres. Personne n'a dit merci." },
   },
+
+  roles: {
+    mouse: ({ others, each, together }) =>
+      others === 0
+        ? `×${each} par autre espèce`
+        : `×${together} grâce à ${others} ${others === 1 ? "autre espèce" : "autres espèces"}`,
+    pigeon: () => "Ses exigences à moitié prix",
+    raccoon: ({ away }) => `×${away} en ton absence`,
+    human: () => "La caresse chaque seconde",
+    dog: ({ neighbours }) => `×${neighbours} pour l'humain et le lapin`,
+    rabbit: ({ longer }) => `La folie dure ${longer}\u00a0s de plus`,
+  },
+  pairs: {
+    crumbs: { name: "Les Miettes", line: "Les autres espèces aident aussi le pigeon, plus seulement la souris." },
+    backDoor: {
+      name: "La Porte de derrière",
+      line: "L'humain la laisse ouverte. L'équipe de nuit vient aussi pendant la folie.",
+    },
+    chase: {
+      name: "La Poursuite",
+      line: "Chien et lapin rapportent le double pendant la folie. Personne n'attrape personne.",
+    },
+  },
+  almostPaired: (level, partner) => `Niv. ${level}\u00a0: duo avec ${partner}`,
 
   forms: {
     kitten: { name: "Petit chaton", line: "Elle n'a rien fait pour l'instant. Tout se passe bien." },
@@ -156,8 +180,7 @@ export const fr: Messages = {
   demand: {
     title: "Elle exige\u00a0:",
     again: (demand) => `Encore\u00a0: ${demand}`,
-    effect: (multiplier) => `×${multiplier} sur tout.`,
-    payable: "Tu as de quoi payer.",
+    effect: (multiplier) => `×${multiplier} sur tout`,
     fulfil: "Céder",
     list: [
       "Un carton un peu plus chaud",
@@ -192,6 +215,7 @@ export const fr: Messages = {
     title: "Pendant ton absence",
     line: (time) => `${time} sans toi. Elle n'a rien remarqué.`,
     brought: (amount) => `On lui a apporté ${treats(amount)}.`,
+    byRaccoons: (amount) => `Dont ${amount} grâce à l'équipe de nuit des ratons laveurs. Sans facture.`,
     collect: "C'est bien, Mimi",
     units: {
       days: (count) => `${count}\u00a0j`,

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { config } from "@/game/config";
-import { zoomiesMultiplier } from "@/game/view";
+import { zoomiesLength, zoomiesMultiplier } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { useGame } from "@/store/game";
 import { PixelBar } from "./PixelBar";
@@ -11,6 +11,7 @@ export function PurrMeter() {
   const t = useT();
   const purr = useGame((state) => state.life.purr / config.zoomies.purrNeeded);
   const secondsLeft = useGame((state) => Math.ceil(state.life.zoomiesSeconds));
+  const timeLeft = useGame((state) => state.life.zoomiesSeconds / zoomiesLength(state));
   const multiplier = useGame(zoomiesMultiplier);
   const running = secondsLeft > 0;
   return (
@@ -24,11 +25,14 @@ export function PurrMeter() {
       <PixelText className={running ? "text-zoomies" : "text-white"}>
         {running ? `${t.zoomies(secondsLeft)}  ×${multiplier}` : t.purr}
       </PixelText>
-      {!running && (
-        <View className="w-24">
-          <PixelBar part={purr} tone="pink" height={8} back={TONES.plum.lip} />
-        </View>
-      )}
+      <View className={running ? "w-12" : "w-24"}>
+        <PixelBar
+          part={running ? timeLeft : purr}
+          tone={running ? "butter" : "pink"}
+          height={8}
+          back={TONES.plum.lip}
+        />
+      </View>
     </View>
   );
 }

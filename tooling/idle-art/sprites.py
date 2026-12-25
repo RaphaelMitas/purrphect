@@ -3,7 +3,7 @@ from functools import partial
 from atlas import Animation
 from cat import Pose
 from effects import EFFECTS, EVOLVE_MS, PARTICLES, evolution, glowing, silhouette
-from followers import FOLLOWERS, STEP_MS, portrait
+from followers import FOLLOWERS, PAT, STEP_MS, human_patting, portrait
 from forms import EVOLVES_FROM, FORMS
 from glyphs import GLYPHS
 from icons import ICONS, digit
@@ -45,6 +45,7 @@ def build_sheet():
         sheet.animate(f"follower/{name}/carry", draw, steps)
         sheet.animate(f"follower/{name}/leave", partial(draw, loaded=False), steps)
         sheet.frames[f"follower/{name}/portrait"] = portrait(name)
+    sheet.animate("follower/human/pat", human_patting, PAT)
     for name, draw in ICONS.items():
         sheet.frames[f"icon/{name}"] = draw()
     for char in GLYPHS:

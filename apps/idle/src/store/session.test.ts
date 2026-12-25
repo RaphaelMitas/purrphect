@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { toNumber, ZERO } from "@/game/big";
+import { div, toNumber, ZERO } from "@/game/big";
+import { config } from "@/game/config";
 import { decode, encode } from "@/game/save";
 import { newGame } from "@/game/state";
-import { change } from "@/game/testing/gameWith";
+import { change, followers } from "@/game/testing/gameWith";
 import { saveOfVersion2 } from "@/game/testing/saveOfVersion2";
 import { createSession } from "./session";
 
@@ -155,6 +156,22 @@ describe("coming back", () => {
     expect(session.read().absence?.seconds).toBe(3600);
     session.welcomeBack();
     expect(session.read().absence).toBeNull();
+  });
+
+  it("knows what the raccoons brought, also when an absence was not collected yet", () => {
+    const { files, open, clock } = world();
+    const team = followers({ mouse: 1, raccoon: 1 });
+    const state = change(newGame(clock.now, 0), { followers: team });
+    files["save.a"] = JSON.stringify({ order: 1, at: clock.now, save: encode(state) });
+    clock.now += HOUR;
+    const session = open();
+    clock.now += HOUR;
+    session.returnFromAbsence();
+    const { earned = ZERO, byRaccoons = ZERO } = session.read().absence ?? {};
+    const { raccoon, mouse } = config.followers;
+    const atNight = raccoon.treatsPerSecond * config.roles.raccoonAway;
+    const byMice = mouse.treatsPerSecond * config.roles.mousePerOtherKind;
+    expect(toNumber(div(byRaccoons, earned))).toBeCloseTo(atNight / (atNight + byMice), 9);
   });
 
   it("adds a second absence to one that was not collected yet", () => {

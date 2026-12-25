@@ -1,4 +1,4 @@
-import { add, type Big, big, gte, log10, mul, sub } from "./big";
+import { add, type Big, big, gte, log10, mul } from "./big";
 import { config } from "./config";
 import { amount, count, countEach, form, record } from "./fields";
 import { starMultiplierDigits, treatDigitsPerMultiplierDigit } from "./growth";
@@ -36,9 +36,8 @@ function treatsThatKeepWhatWasReached(state: GameState): Big {
 export function fromVersion1(saved: unknown) {
   const old = record(saved);
   const { life, forever } = newGame(0, 0);
-  const treatsThisLife = amount(old.treatsThisLife);
   const known: GameState = {
-    life: { ...life, treatsThisLife, form: form(old.form) },
+    life: { ...life, treatsThisLife: amount(old.treatsThisLife), form: form(old.form) },
     forever: {
       ...forever,
       livesAsForm: countEach(forever.livesAsForm, old.livesAsForm),
@@ -48,22 +47,16 @@ export function fromVersion1(saved: unknown) {
     },
   };
   const strengthAtBirth = strengthDigits(known);
-  const enough = treatsThatKeepWhatWasReached({ ...known, life: { ...known.life, strengthAtBirth } });
-  const missing = sub(enough, treatsThisLife);
+  const born = { ...known, life: { ...known.life, strengthAtBirth } };
   const { startingGoalDigits } = config.evolution;
   return {
     life: {
       ...old,
-      treatsThisLife: enough,
+      treatsThisLife: treatsThatKeepWhatWasReached(born),
       strengthAtBirth,
       secondsWatched: 0,
       evolvedAtSeconds: startingGoalDigits.map(() => 0),
     },
-    forever: {
-      ...old,
-      treatsThisUniverse: add(amount(old.treatsThisUniverse), missing),
-      treatsEver: add(amount(old.treatsEver), missing),
-      goalDigits: startingGoalDigits,
-    },
+    forever: { ...old, goalDigits: startingGoalDigits },
   };
 }

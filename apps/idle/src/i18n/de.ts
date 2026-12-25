@@ -8,7 +8,7 @@ export const de: Messages = {
   back: "Zurück",
   treats,
   perSecond: (amount) => `+${amount} pro Sekunde`,
-  each: (amount) => `+${amount} / s`,
+  each: (amount) => `+${amount}/s`,
   pet: "Mimi streicheln",
   purr: "Schnurr",
   zoomies: (seconds) => `Rennanfall! ${seconds}\u00a0s`,
@@ -52,6 +52,30 @@ export const de: Messages = {
     dog: { name: "Hund, übergelaufen", line: "Möchte nicht darüber sprechen." },
     rabbit: { name: "Mondhase", line: "Ist 384.000 Kilometer gereist. Niemand hat sich bedankt." },
   },
+
+  roles: {
+    mouse: ({ others, each, together }) =>
+      others === 0
+        ? `×${each} für jede andere Tierart`
+        : `×${together} durch ${others} andere ${others === 1 ? "Art" : "Arten"}`,
+    pigeon: () => "Halbiert ihre Forderungen",
+    raccoon: ({ away }) => `×${away}, wenn du weg bist`,
+    human: () => "Streichelt sie jede Sekunde",
+    dog: ({ neighbours }) => `×${neighbours} für Mensch und Mondhase`,
+    rabbit: ({ longer }) => `Rennanfälle dauern ${longer}\u00a0s länger`,
+  },
+  pairs: {
+    crumbs: { name: "Krümel", line: "Alle anderen Arten helfen jetzt auch der Taube, nicht nur der Maus." },
+    backDoor: {
+      name: "Die Hintertür",
+      line: "Der Mensch lässt sie offen. Die Nachtschicht kommt jetzt auch bei Rennanfällen.",
+    },
+    chase: {
+      name: "Die Jagd",
+      line: "Hund und Mondhase bringen bei Rennanfällen das Doppelte. Gefangen wird niemand.",
+    },
+  },
+  almostPaired: (level, partner) => `Level ${level}: Duo mit ${partner}`,
 
   forms: {
     kitten: { name: "Kleines Kätzchen", line: "Sie hat bisher nichts getan. Es läuft gut." },
@@ -153,8 +177,7 @@ export const de: Messages = {
   demand: {
     title: "Sie verlangt:",
     again: (demand) => `Schon wieder: ${demand}`,
-    effect: (multiplier) => `×${multiplier} auf alles.`,
-    payable: "Dafür hast du genug.",
+    effect: (multiplier) => `×${multiplier} auf alles`,
     fulfil: "Nachgeben",
     list: [
       "Einen etwas wärmeren Karton",
@@ -189,6 +212,7 @@ export const de: Messages = {
     title: "Während du weg warst",
     line: (time) => `Du warst ${time} weg. Sie hat es nicht bemerkt.`,
     brought: (amount) => `Alle zusammen haben ${treats(amount)} gebracht.`,
+    byRaccoons: (amount) => `Davon ${amount} aus der Nachtschicht der Waschbären. Ohne Quittung.`,
     collect: "Brave Katze",
     units: {
       days: (count) => (count === 1 ? "1\u00a0Tag" : `${count}\u00a0Tage`),

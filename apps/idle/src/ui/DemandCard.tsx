@@ -25,23 +25,23 @@ export function DemandCard() {
   const { list, again } = t.demand;
   const wish = list[fulfilled % list.length] ?? "";
   return (
-    <PixelPanel tone={affordable ? "butter" : "paper"} className="flex-row items-center gap-2 px-2.5 pb-2.5 pt-1.5">
+    <PixelPanel tone={affordable ? "butter" : "paper"} className="flex-row items-center gap-2 px-2.5 pb-2 pt-1">
       <View className="flex-1">
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row flex-wrap items-center gap-x-2">
           <PixelText className={affordable ? undefined : "text-level"}>{t.demand.title}</PixelText>
           {auto && <AutoTag />}
+          <PixelText className={affordable ? undefined : "text-faded"}>
+            {t.demand.effect(config.demand.multiplier)}
+          </PixelText>
         </View>
         <PixelText>{fulfilled < list.length ? wish : again(lowerFirst(wish))}</PixelText>
-        <PixelText className={affordable ? undefined : "text-faded"}>
-          {affordable ? t.demand.payable : t.demand.effect(config.demand.multiplier)}
-        </PixelText>
         <PixelBar part={saved} tone="mint" height={6} back={TONES.paper.lip} />
       </View>
       <PriceButton
         label={`${t.demand.fulfil}, ${cost}`}
         cost={cost}
         affordable={affordable}
-        style={{ minWidth: 108 }}
+        style={{ minWidth: 96 }}
         onPress={fulfilDemand}
       />
     </PixelPanel>

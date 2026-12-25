@@ -17,7 +17,7 @@ it("opens one system after the other and never closes one again", () => {
   const grown = lifeWorth(big(1e15), { form: "scruff" }, { livesAsForm: evolved.forever.livesAsForm });
   const second = nextLife(grown);
   const starry = fromLog10(config.universe.firstStarDigits);
-  const late = change(second, {}, { treatsThisUniverse: starry });
+  const late = change(second, {}, { treatsThisUniverse: fromLog10(config.universe.firstStarDigits - 2) });
   const ready = change(late, { treatsThisLife: starry, secondsThisLife: config.nextLife.minSeconds });
 
   expect(openIn(newGame(0, 1))).toEqual([]);

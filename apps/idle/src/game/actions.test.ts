@@ -63,10 +63,10 @@ describe("buying", () => {
 });
 
 describe("what the player sees", () => {
-  it("opens demands at a tenth of the first price and never closes them again", () => {
-    expect(demandsOpen(gameWith({}, { treatsEver: big(9999) }))).toBe(false);
+  it("opens demands well before the first can be paid and never closes them again", () => {
+    expect(demandsOpen(gameWith({}, { treatsEver: big(2499) }))).toBe(false);
     const open = lifeWorth(big(1e15), { treats: ZERO });
-    expect(demandsOpen(gameWith({}, { treatsEver: big(1e4) }))).toBe(true);
+    expect(demandsOpen(gameWith({}, { treatsEver: big(2500) }))).toBe(true);
     expect(demandsOpen(nextLife(open))).toBe(true);
   });
 

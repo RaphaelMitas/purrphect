@@ -59,6 +59,11 @@ describe("coming back", () => {
     expect(toNumber(div(earned, income(cosy)))).toBeCloseTo(HOUR * config.paths.cosy.awayMultiplier, 6);
   });
 
+  it("counts an absence as part of the life, but not as watched", () => {
+    const { life } = comeBack(advance(working, 10), later(HOUR)).state;
+    expect(life).toMatchObject({ secondsThisLife: HOUR, secondsWatched: 10 });
+  });
+
   it("lets Zoomies run out in the background instead of lasting all night", () => {
     const zooming = change(working, { zoomiesSeconds: 15 });
     const { state } = comeBack(zooming, later(8 * HOUR));

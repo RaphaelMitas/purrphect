@@ -87,7 +87,7 @@ export function roleMultiplier(state: GameState, id: FollowerId, away = false): 
   return multiplier[id];
 }
 
-const baseIncome = (state: GameState, id: FollowerId, away = false) =>
+export const baseIncome = (state: GameState, id: FollowerId, away = false) =>
   mul(levelIncome(id, state.life.followers[id]), big(roleMultiplier(state, id, away)));
 
 export const withLevel = ({ life, forever }: GameState, id: FollowerId, level: number): GameState => ({

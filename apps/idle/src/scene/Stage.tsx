@@ -21,7 +21,7 @@ import { cameraFor } from "./camera";
 import { cosmicColours, PLAIN_COLOURS } from "./cosmic";
 import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
 import { isDark, placeFall, shakeOf } from "./reset";
-import { endMoment, world } from "./scene";
+import { endMoment, showStage, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
@@ -86,11 +86,13 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
     useCallback(() => {
       const follow = () => frames.setActive(AppState.currentState === "active");
       setVisit((count) => count + 1);
+      showStage(true);
       follow();
       const listener = AppState.addEventListener("change", follow);
       return () => {
         listener.remove();
         frames.setActive(false);
+        showStage(false);
       };
     }, [frames]),
   );
