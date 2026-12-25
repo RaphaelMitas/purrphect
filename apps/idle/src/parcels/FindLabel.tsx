@@ -1,3 +1,4 @@
+import { cn } from "@purrphect/ui/lib/utils";
 import { View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useT } from "@/i18n/language";
@@ -7,7 +8,7 @@ import { TONES } from "@/ui/tones";
 import { between } from "./easing";
 import type { Opening } from "./opening";
 import type { OpenedFind, Rarity } from "./parcel";
-import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS } from "./timing";
+import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS, forwardAt } from "./timing";
 
 export interface Words {
   name: string;
@@ -22,6 +23,9 @@ const RARITY_COLOURS: Record<Rarity, string> = {
 };
 const NEWEST = "#FFFBE0";
 const SMALLEST_STEP = 5;
+const NARROWEST_PLATE = 200;
+
+export const bodySize = (scale: number) => ({ fontSize: 14 * scale, lineHeight: 20 * scale });
 const APPEARS_MS = 160;
 
 function timeOf({ phase, clock }: Opening): number {
@@ -30,10 +34,10 @@ function timeOf({ phase, clock }: Opening): number {
   return phase === "opening" ? clock : Number.MAX_SAFE_INTEGER;
 }
 
-function Tag({ text, tone }: { text: string; tone: "mint" | "butter" }) {
+function Tag({ text, tone, scale }: { text: string; tone: "mint" | "butter"; scale: number }) {
   return (
     <View className="px-2 py-0.5" style={{ backgroundColor: TONES[tone].fill }}>
-      <PixelText>{text}</PixelText>
+      <PixelText scale={scale}>{text}</PixelText>
     </View>
   );
 }
@@ -43,11 +47,13 @@ function Copies({
   needed,
   opening,
   countsAt,
+  scale,
 }: {
   copies: number;
   needed: number;
   opening: SharedValue<Opening>;
   countsAt: number;
+  scale: number;
 }) {
   const t = useT();
   const newest = useAnimatedStyle(() => {
@@ -56,7 +62,9 @@ function Copies({
   });
   return (
     <View className="w-full items-center gap-1">
-      <PixelText className="text-glow">{t.parcels.copies(copies, needed)}</PixelText>
+      <PixelText scale={scale} className="text-glow">
+        {t.parcels.copies(copies, needed)}
+      </PixelText>
       <View
         className="h-3 w-4/5 flex-row border-2"
         style={{ backgroundColor: TONES.plum.lip, borderColor: TONES.plum.light }}
@@ -73,9 +81,11 @@ export function FindLabel({
   words,
   times,
   opening,
+  others,
   isHero,
   isBrief,
   isCramped,
+  scale,
   frame,
   onHeight,
 }: {
@@ -83,9 +93,11 @@ export function FindLabel({
   words: Words;
   times: CardTimes;
   opening: SharedValue<Opening>;
+  others: CardTimes[];
   isHero: boolean;
   isBrief: boolean;
   isCramped: boolean;
+  scale: number;
   frame: { left: number; top: number; width: number };
   onHeight: (height: number) => void;
 }) {
@@ -96,34 +108,54 @@ export function FindLabel({
     const { phase, clock } = opening.value;
     const seen = between(timeOf(opening.value), labelAt, APPEARS_MS);
     const gone = phase === "boxing" || phase === "done" ? between(clock, 0, 120) : 0;
-    return { opacity: seen * (1 - gone), transform: [{ translateY: (1 - seen) * 8 }] };
+    const covered = isBrief
+      ? others.reduce((most, { moment }) => Math.max(most, moment ? forwardAt(moment, timeOf(opening.value)) : 0), 0)
+      : 0;
+    return { opacity: seen * (1 - gone) * (1 - covered), transform: [{ translateY: (1 - seen) * 8 }] };
   });
+  const isTold = isHero && !isBrief;
   return (
     <Animated.View
-      className="absolute items-center gap-1"
+      className="absolute items-center"
       style={[frame, appears]}
       onLayout={({ nativeEvent }) => onHeight(nativeEvent.layout.height)}
     >
-      {isHero && !isBrief && !isCramped && (
-        <PixelText style={{ color: RARITY_COLOURS[rarity] }}>{t.parcels.rarities[rarity]}</PixelText>
-      )}
-      {!(isBrief && isCramped) && <PixelText className="text-center text-white">{words.name}</PixelText>}
-      {isHero && !isBrief && !isCramped && (
-        <BodyText className="text-center text-sm leading-5 text-white">{words.line}</BodyText>
-      )}
-      {isNew && <Tag text={t.parcels.isNew} tone="mint" />}
-      {!isNew && rankedUp && <Tag text={t.parcels.rank(rank)} tone="butter" />}
-      {!isNew && !rankedUp && copiesForNextRank !== null && (
-        <Copies
-          copies={copies}
-          needed={copiesForNextRank}
-          opening={opening}
-          countsAt={labelAt + COUNT_AFTER_LABEL_MS}
-        />
-      )}
-      {!isNew && !rankedUp && copiesForNextRank === null && (
-        <PixelText className="text-glow">{t.parcels.complete}</PixelText>
-      )}
+      <View
+        className={cn("items-center gap-1", isTold ? "border-2 bg-night px-4 py-2" : "w-full")}
+        style={isTold && { borderColor: TONES.plum.light, minWidth: NARROWEST_PLATE * scale }}
+      >
+        {isTold && !isCramped && (
+          <PixelText scale={scale} style={{ color: RARITY_COLOURS[rarity] }}>
+            {t.parcels.rarities[rarity]}
+          </PixelText>
+        )}
+        {!(isBrief && isCramped) && (
+          <PixelText scale={scale} className="text-center text-white">
+            {words.name}
+          </PixelText>
+        )}
+        {isTold && !isCramped && (
+          <BodyText className="text-center text-white" style={bodySize(scale)}>
+            {words.line}
+          </BodyText>
+        )}
+        {isNew && <Tag text={t.parcels.isNew} tone="mint" scale={scale} />}
+        {!isNew && rankedUp && <Tag text={t.parcels.rank(rank)} tone="butter" scale={scale} />}
+        {!isNew && !rankedUp && copiesForNextRank !== null && (
+          <Copies
+            copies={copies}
+            needed={copiesForNextRank}
+            opening={opening}
+            countsAt={labelAt + COUNT_AFTER_LABEL_MS}
+            scale={scale}
+          />
+        )}
+        {!isNew && !rankedUp && copiesForNextRank === null && (
+          <PixelText scale={scale} className="text-glow">
+            {t.parcels.complete}
+          </PixelText>
+        )}
+      </View>
     </Animated.View>
   );
 }

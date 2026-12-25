@@ -101,10 +101,22 @@ export function touchMove(opening: Opening, x: number, at: number, stripWidth: n
   opening.pull = Math.max(0, Math.min(1, pulled));
 }
 
-function finishCard(opening: Opening, { cards, endsAt }: Timetable) {
+function isInMoment({ clock }: Opening, { cards }: Timetable): boolean {
   "worklet";
-  const next = cards.find(({ turnAt }) => turnAt > opening.clock + 1);
-  opening.clock = next ? next.turnAt : endsAt;
+  return cards.some(({ moment }) => moment !== null && clock >= moment.from && clock < moment.until);
+}
+
+function hurryTo(opening: Opening, target: number, timetable: Timetable) {
+  "worklet";
+  if (isInMoment(opening, timetable)) return;
+  const next = timetable.cards.find(({ moment }) => moment !== null && moment.from > opening.clock);
+  opening.clock = Math.min(target, next?.moment?.from ?? target);
+}
+
+function finishCard(opening: Opening, timetable: Timetable) {
+  "worklet";
+  const next = timetable.cards.find(({ turnAt }) => turnAt > opening.clock + 1);
+  hurryTo(opening, next ? next.turnAt : timetable.endsAt, timetable);
 }
 
 export function goOn(opening: Opening) {
@@ -189,9 +201,11 @@ export function step(opening: Opening, ms: number, timetable: Timetable, still: 
   if (opening.phase === "opening") {
     if (opening.touch && !opening.touch.moved && opening.touch.heldMs >= HOLD_MS) opening.rushes = true;
     const before = opening.clock;
-    opening.clock += ms * (opening.rushes ? RUSH : 1);
+    const hurries = opening.rushes && !isInMoment(opening, timetable);
+    if (hurries) hurryTo(opening, before + ms * RUSH, timetable);
+    else opening.clock += ms;
     const heard = timetable.cues
-      .filter(({ at, loud }) => at > before && at <= opening.clock && (loud || !opening.rushes))
+      .filter(({ at, loud }) => at > before && at <= opening.clock && (loud || !hurries))
       .map(({ cue }) => cue);
     if (opening.clock < timetable.endsAt) return heard;
     enter(opening, "shown");

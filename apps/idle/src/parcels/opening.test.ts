@@ -149,6 +149,54 @@ describe("the timing", () => {
   });
 });
 
+describe("a new epic or legendary", () => {
+  const treasure = (rarity: Rarity): OpenedFind => ({ ...find(rarity), isNew: true, copies: 1 });
+  const glowsFor = (opening: Opening, table: ReturnType<typeof tableOf>, index: number, act?: () => void) => {
+    const card = table.cards[index];
+    let glows = 0;
+    play(opening, "shown", table, () => {
+      act?.();
+      if (card && opening.clock >= card.hintAt && opening.clock < card.labelAt) glows += FRAME;
+    });
+    return glows;
+  };
+  const tap = (opening: Opening, table: ReturnType<typeof tableOf>) => {
+    touchDown(opening, 100, 0);
+    touchUp(opening, table);
+  };
+
+  it.each(["epic", "legendary"] as const)("is seen turning, however much a finger hurries a %s parcel", (rarity) => {
+    const table = timetableFor([find("common"), find("common"), treasure(rarity)], {
+      many: false,
+      isFirstEver: false,
+      climb: CLIMB,
+    });
+    const held = rested();
+    touchDown(held, 100, 0);
+    expect(glowsFor(held, table, 2)).toBeGreaterThan(500);
+    const tapped = rested();
+    expect(glowsFor(tapped, table, 2, () => tap(tapped, table))).toBeGreaterThan(500);
+  });
+
+  it("steps forward when three parcels are opened together, each one on its own", () => {
+    const finds = [
+      ...Array.from({ length: 6 }, () => find("common")),
+      treasure("epic"),
+      treasure("epic"),
+      treasure("legendary"),
+    ];
+    const table = timetableFor(finds, { many: true, isFirstEver: false, climb: CLIMB });
+    const moments = table.cards.flatMap(({ moment }) => (moment ? [moment] : []));
+    expect(moments).toHaveLength(3);
+    for (const [i, { from }] of moments.entries()) expect(from).toBeGreaterThan(moments[i - 1]?.until ?? 0);
+    for (const index of [6, 7, 8]) {
+      const held = rested();
+      touchDown(held, 100, 0);
+      expect(glowsFor(held, table, index)).toBeGreaterThan(1200);
+    }
+  });
+});
+
 describe("the result", () => {
   it("stays until it is tapped, and not by a tap that came too early", () => {
     const table = tableOf("rare");

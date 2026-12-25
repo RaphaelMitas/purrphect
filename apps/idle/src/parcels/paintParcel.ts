@@ -1,16 +1,17 @@
 import { ClipOp, Skia } from "react-native-skia";
 import { frameNamed } from "./artwork";
-import { type Brush, block, COLOURS, floor, put, type Show } from "./brush";
+import { type Brush, block, COLOURS, put, type Show, shadow } from "./brush";
 import { between, bump } from "./easing";
 import type { Slot } from "./layout";
 import { LANDS_AFTER_MS, type Opening } from "./opening";
-
-export const TAPE = { from: -26, length: 52, low: 21 };
+import { veiled } from "./paintPlace";
+import { TAPE } from "./tape";
 
 const STEPS = 9;
 const HOLDS_BREATH_MS = 60;
 const POPS_MS = 190;
-const LEAVES = { at: 230, ms: 300 };
+const LIFTS = { after: 1500, every: 2900, ms: 760, by: 0.14 };
+export const BOX_DIMMED = 0.84;
 const LOOSE_MS = 620;
 
 function clipped({ canvas }: Brush, left: number, right: number, height: number, draw: () => void) {
@@ -28,11 +29,12 @@ function besides(parcels: number, { x, y, points }: Slot, draw: (at: Slot) => vo
   }
 }
 
-function hops(age: number): number {
+function lifts(age: number, still: boolean): number {
   "worklet";
-  const time = age % 2600;
-  if (time < 1900 || time > 2300) return 0;
-  return Math.abs(Math.sin(((time - 1900) / 200) * Math.PI)) * (time < 2100 ? 2 : 1);
+  if (age < LIFTS.after) return 0;
+  if (still) return LIFTS.by;
+  const time = (age - LIFTS.after) % LIFTS.every;
+  return time > LIFTS.ms ? 0 : bump(time / LIFTS.ms) * LIFTS.by;
 }
 
 function drawTear(
@@ -92,26 +94,22 @@ export function drawBits(brush: Brush, { bits }: Opening, { x, y, points }: Slot
 
 export function drawSealed(brush: Brush, opening: Opening, { layout, still, parcels, isFirstEver }: Show) {
   "worklet";
-  const { age, torn } = opening;
+  const { age, torn, touch } = opening;
   const { parcel, height } = layout;
   const { points } = parcel;
   const falls = still ? 1 : between(age, 0, LANDS_AFTER_MS);
   const landed = still ? 1 : between(age, LANDS_AFTER_MS, 180);
   const squash = bump(landed) * 0.13;
-  const hop = still || torn > 0.02 || opening.touch ? 0 : hops(age);
+  const lifted = torn > 0.02 || touch ? 0 : lifts(age, still);
   const strain = still || torn < 0.02 ? 0 : torn * 2 + Math.sin(torn * 80) * 0.5;
-  const at = {
-    x: parcel.x + strain * points,
-    y: parcel.y - (1 - falls * falls) * height * 0.7 - hop * points,
-    points,
-  };
+  const at = { x: parcel.x + strain * points, y: parcel.y - (1 - falls * falls) * height * 0.8, points };
   const way = { sx: 1 + squash + torn * 0.03, sy: 1 - squash - torn * 0.03 };
-  floor(brush, parcel, falls - hop * 0.06, 1);
+  shadow(brush, parcel, falls);
   besides(parcels, at, (behind) => {
     "worklet";
     put(brush, frameNamed("parcel/closed"), behind, { sx: way.sx * 0.9, sy: way.sy * 0.9 });
   });
-  drawTear(brush, torn, at, layout, way);
+  drawTear(brush, Math.max(torn, lifted), at, layout, way);
   if (isFirstEver && landed >= 1) drawGuide(brush, opening, at);
 }
 
@@ -123,34 +121,36 @@ function popped(clock: number): { sx: number; sy: number } {
   return { sx: 1 - stretch * 0.5, sy: 1 + stretch };
 }
 
-export function drawOpened(brush: Brush, { clock }: Opening, show: Show, cardsInside: () => void) {
+export function drawOpened(brush: Brush, { phase, clock }: Opening, show: Show, cardsInside: () => void) {
   "worklet";
   const { layout, still, parcels } = show;
-  const { parcel, height } = layout;
-  const { points } = parcel;
-  const leaves = still ? (clock > 60 ? 1 : 0) : between(clock, LEAVES.at, LEAVES.ms) ** 2;
-  if (leaves >= 1) {
-    cardsInside();
-    return;
-  }
-  const at = { x: parcel.x, y: parcel.y + leaves * (height - parcel.y + 60 * points), points };
-  const way = still ? {} : popped(clock);
-  floor(brush, parcel, 1 - leaves, 1 - leaves);
-  if (clock < HOLDS_BREATH_MS && !still) {
-    besides(parcels, at, (behind) => {
+  const { parcel } = layout;
+  const isPopping = phase === "opening" && !still;
+  const dim = phase === "opening" ? BOX_DIMMED * between(clock, 300, 300) : BOX_DIMMED;
+  if (isPopping && clock < HOLDS_BREATH_MS) {
+    shadow(brush, parcel, 1);
+    besides(parcels, parcel, (behind) => {
       "worklet";
       put(brush, frameNamed("parcel/closed"), behind, { sx: 0.9, sy: 0.9 });
     });
-    put(brush, frameNamed(`parcel/tear/${STEPS - 1}`), at, way);
+    put(brush, frameNamed(`parcel/tear/${STEPS - 1}`), parcel, popped(clock));
     return;
   }
-  besides(parcels, at, (behind) => {
+  const way = isPopping ? popped(clock) : {};
+  veiled(brush, dim, () => {
     "worklet";
-    put(brush, frameNamed("parcel/open"), behind, { sx: 0.9, sy: 0.9 });
+    shadow(brush, parcel, 1);
+    besides(parcels, parcel, (behind) => {
+      "worklet";
+      put(brush, frameNamed("parcel/open"), behind, { sx: 0.9, sy: 0.9 });
+    });
+    put(brush, frameNamed("parcel/openBack"), parcel, way);
   });
-  put(brush, frameNamed("parcel/openBack"), at, way);
   cardsInside();
-  put(brush, frameNamed("parcel/openFront"), at, way);
+  veiled(brush, dim, () => {
+    "worklet";
+    put(brush, frameNamed("parcel/openFront"), parcel, way);
+  });
 }
 
 export function drawLoosePieces(brush: Brush, { clock }: Opening, { layout, still }: Show) {

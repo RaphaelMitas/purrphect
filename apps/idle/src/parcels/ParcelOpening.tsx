@@ -17,37 +17,52 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Canvas, createPicture, Picture } from "react-native-skia";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
-import type { FormId } from "@/game/config";
+import { parcelSounds } from "@/feel/parcelSounds";
+import type { FollowerId, FormId, PlaceId } from "@/game/config";
 import { useT } from "@/i18n/language";
+import { useArtwork } from "@/scene/artwork";
 import { BodyText } from "@/ui/BodyText";
 import { LARGEST_TEXT, PixelText } from "@/ui/PixelText";
 import { climbMs, findPicture, useParcelArtwork } from "./artwork";
+import { bystandersFor, SIGHT } from "./crew";
 import { feelCue } from "./cues";
-import { FindLabel, type Words } from "./FindLabel";
-import { type Area, arrange, isCramped } from "./layout";
+import { bodySize, FindLabel, type Words } from "./FindLabel";
+import { type Area, arrange, HALO, isCramped } from "./layout";
 import { goOn, type Opening, sealed, step, tearOpen, touchDown, touchMove, touchUp } from "./opening";
 import { paintOpening } from "./paint";
-import { TAPE } from "./paintParcel";
 import { findsInOrder, type OpenedFind, type OpenedParcel } from "./parcel";
 import { guarantees, spokenFind } from "./spoken";
+import { TAPE } from "./tape";
 import { type Cue, timetableFor } from "./timing";
 
 const LONGEST_STEP_MS = 50;
 const FOOT_APPEARS_MS = 300;
+const ROOMY = 700;
+const BOW_ENDS = 47;
 
 export function ParcelOpening({
   opened,
   form,
+  isCosmic,
+  place,
+  broughtBy,
+  others,
   wordsFor,
   onDone,
 }: {
   opened: readonly [OpenedParcel, ...OpenedParcel[]];
   form: FormId;
+  isCosmic: boolean;
+  place: PlaceId;
+  broughtBy: FollowerId;
+  others: readonly FollowerId[];
   wordsFor: (find: OpenedFind) => Words;
   onDone: () => void;
 }) {
+  useState(parcelSounds);
   const t = useT();
-  const image = useParcelArtwork();
+  const parcels = useParcelArtwork();
+  const { atlas, places } = useArtwork();
   const { width, height, fontScale } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -62,14 +77,18 @@ export function ParcelOpening({
   const isFirstEver = opened[0].number === 1;
   const timetable = timetableFor(finds, { many, isFirstEver, climb: climbMs(form) });
   const density = PixelRatio.get();
+  const textScale = Math.min(width, height) >= ROOMY ? 1.5 : 1;
   const area: Area = { width, height, top, bottom };
-  const cramped = isCramped(area, Math.min(fontScale, LARGEST_TEXT), many);
+  const cramped = isCramped(area, Math.min(fontScale, LARGEST_TEXT) * textScale, many);
   const layout = arrange(
     area,
     finds.map((_, i) => labelHeights[i] ?? 0),
     footHeight,
     density,
+    HALO[finds[finds.length - 1]?.rarity ?? "common"],
   );
+  const footInset = Math.min(SIGHT * layout.parcel.points, width / 5);
+  const back = places.find(({ id }) => id === place)?.back ?? atlas;
   const stripWidth = TAPE.length * layout.parcel.points;
   const show = {
     layout,
@@ -77,6 +96,8 @@ export function ParcelOpening({
     finds: finds.map(({ id, rank, rankedUp, rarity }) => ({ picture: findPicture(id, rank), rank, rankedUp, rarity })),
     parcels: opened.length,
     form,
+    isCosmic,
+    crew: bystandersFor(broughtBy, others, layout),
     isFirstEver,
     still,
   };
@@ -118,7 +139,7 @@ export function ParcelOpening({
   const picture = useDerivedValue(() =>
     createPicture((canvas) => {
       "worklet";
-      paintOpening(canvas, image, density, opening.value, show);
+      paintOpening(canvas, { parcels, sprites: atlas, place: back }, density, opening.value, show);
     }),
   );
   const foot = useAnimatedStyle(() => {
@@ -183,9 +204,11 @@ export function ParcelOpening({
               words={wordsFor(find)}
               times={times}
               opening={opening}
+              others={timetable.cards}
               isHero={i === finds.length - 1}
               isBrief={many}
               isCramped={cramped}
+              scale={textScale}
               frame={frame}
               onHeight={(measured) =>
                 setLabelHeights((before) => finds.map((_, other) => (other === i ? measured : (before[other] ?? 0))))
@@ -196,24 +219,26 @@ export function ParcelOpening({
         {isFirstEver && (
           <Animated.View
             className="absolute inset-x-6 items-center"
-            style={[{ top: layout.parcel.y + 18 * layout.parcel.points }, prompt]}
+            style={[{ bottom: height - layout.parcel.y + BOW_ENDS * layout.parcel.points }, prompt]}
           >
-            <PixelText big className="text-center text-white">
+            <PixelText big scale={textScale} className="text-center text-white">
               {t.parcels.tear}
             </PixelText>
           </Animated.View>
         )}
         <Animated.View
-          className="absolute inset-x-6 items-center gap-1"
-          style={[{ top: layout.footTop }, foot]}
+          className="absolute items-center gap-1"
+          style={[{ top: layout.footTop, left: footInset, right: footInset }, foot]}
           onLayout={({ nativeEvent }) => setFootHeight(nativeEvent.layout.height)}
         >
           {(cramped ? [] : promises).map((promise) => (
-            <BodyText key={promise} className="text-center text-sm leading-5 text-[#B79AD6]">
+            <BodyText key={promise} className="text-center text-[#D3BDEB]" style={bodySize(textScale)}>
               {promise}
             </BodyText>
           ))}
-          <PixelText className="mt-1 text-center text-glow">{t.parcels.goOn}</PixelText>
+          <PixelText scale={textScale} className="mt-1 text-center text-glow">
+            {t.parcels.goOn}
+          </PixelText>
         </Animated.View>
       </View>
     </View>

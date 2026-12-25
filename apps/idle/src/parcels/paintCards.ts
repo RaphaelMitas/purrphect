@@ -1,11 +1,12 @@
-import { BlendMode, Skia } from "react-native-skia";
+import { Skia } from "react-native-skia";
 import { clipFrame, clipLength, frameNamed, loopFrame } from "./artwork";
 import { type Brush, block, COLOURS, put, type Show, timeOf } from "./brush";
 import { between, bump, outBack, outCubic } from "./easing";
 import { CARD, type Slot } from "./layout";
 import type { Opening } from "./opening";
+import { veiled } from "./paintPlace";
 import type { Rarity } from "./parcel";
-import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS, SLIDE_MS } from "./timing";
+import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS, forwardAt, isGreat, SLIDE_MS } from "./timing";
 
 const STANDS_ABOVE_EDGE = 20;
 const LEAVES_BOX_AT = 0.34;
@@ -36,7 +37,23 @@ const SPARKS = {
   legendary: Skia.Color("#FFEBA3"),
 };
 
-function drawLight(brush: Brush, card: CardTimes, slot: Slot, time: number, { still, parcels }: Show) {
+function towards(from: Slot, to: Slot, way: number): Slot {
+  "worklet";
+  return {
+    x: from.x + (to.x - from.x) * way,
+    y: from.y + (to.y - from.y) * way,
+    points: from.points + (to.points - from.points) * way,
+  };
+}
+
+function forwardness({ moment }: CardTimes, time: number, { parcels, still }: Show): number {
+  "worklet";
+  if (parcels === 1 || !moment) return 0;
+  const way = forwardAt(moment, time);
+  return still && way > 0 ? 1 : way;
+}
+
+function drawLight(brush: Brush, card: CardTimes, slot: Slot, time: number, alpha: number, { still }: Show) {
   "worklet";
   const { rarity, turnAt } = card;
   if (rarity !== "epic" && rarity !== "legendary") return;
@@ -45,10 +62,9 @@ function drawLight(brush: Brush, card: CardTimes, slot: Slot, time: number, { st
   if (since < 0) return;
   const points = Math.max(1, Math.round(slot.points * share * brush.density)) / brush.density;
   const at = { x: slot.x, y: slot.y - (CARD.height / 2) * slot.points + centre * points, points };
-  if (parcels > 1 && (still || since >= length)) return;
-  if (still) put(brush, frameNamed(`light/${rarity}/still`), at, { alpha: between(since, 0, 200) });
-  else if (since < length) put(brush, clipFrame(`light/${rarity}/burst`, since), at);
-  else put(brush, loopFrame(`light/${rarity}/shine`, since - length), at);
+  if (still) put(brush, frameNamed(`light/${rarity}/still`), at, { alpha: alpha * between(since, 0, 200) });
+  else if (since < length) put(brush, clipFrame(`light/${rarity}/burst`, since), at, { alpha });
+  else put(brush, loopFrame(`light/${rarity}/shine`, since - length), at, { alpha });
 }
 
 function drawSparks(brush: Brush, { rarity, turnAt, turnMs }: CardTimes, { x, y, points }: Slot, time: number) {
@@ -101,18 +117,19 @@ function drawCard(brush: Brush, i: number, opening: Opening, show: Show, inside:
   "worklet";
   const { layout, timetable, finds, still } = show;
   const card = timetable.cards[i];
-  const slot = layout.cards[i];
+  const home = layout.cards[i];
   const find = finds[i];
-  if (!card || !slot || !find) return;
+  if (!card || !home || !find) return;
   const time = timeOf(opening, timetable);
+  const slot = towards(home, layout.forward, forwardness(card, time, show));
   const { slideAt, hintAt, turnAt, turnMs, rarity } = card;
   const slid = between(time, slideAt, SLIDE_MS);
   if (slid <= 0 || slid < LEAVES_BOX_AT !== inside) return;
 
   const { parcel } = layout;
   const starts = { x: parcel.x, y: parcel.y - 3 * parcel.points, points: parcel.points * 0.6 };
-  const flown = still ? 1 : outBack(slid);
   const across = still ? 1 : outCubic(slid);
+  const swings = still ? 0 : bump(between(slid, 0.5, 0.5)) * 5;
   const turned = between(time, turnAt, turnMs);
   const waits = turnAt > hintAt ? between(time, hintAt, turnAt - hintAt) : 0;
   const isWaiting = waits > 0 && turned <= 0;
@@ -129,7 +146,8 @@ function drawCard(brush: Brush, i: number, opening: Opening, show: Show, inside:
     x: starts.x + (slot.x - starts.x) * across + trembles * slot.points,
     y:
       starts.y +
-      (slot.y - starts.y) * flown -
+      (slot.y - starts.y) * across -
+      swings * slot.points -
       rises * slot.points -
       (still ? 0 : leaves * leaves * layout.height * 0.4) +
       lands * CARD.height * 0.5 * slot.points,
@@ -151,7 +169,7 @@ function drawCard(brush: Brush, i: number, opening: Opening, show: Show, inside:
     if (!still) return;
   }
   const shows = still ? turned : 1;
-  if (show.parcels > 1 && (rarity === "epic" || rarity === "legendary")) {
+  if (show.parcels > 1 && isGreat(rarity)) {
     put(brush, frameNamed(`card/edge/${rarity}/still`), at, { alpha: alpha * shows });
   }
   put(brush, frameNamed(`card/front/${rarity}`), at, { alpha: alpha * shows });
@@ -173,27 +191,28 @@ export function drawCardsInside(brush: Brush, opening: Opening, show: Show) {
 
 export function drawCards(brush: Brush, opening: Opening, show: Show) {
   "worklet";
-  const { layout, timetable } = show;
-  const lastIndex = show.finds.length - 1;
-  const last = timetable.cards[lastIndex];
-  const slot = layout.cards[lastIndex];
-  if (!last || !slot) return;
+  const { layout, timetable, parcels } = show;
+  const { cards } = timetable;
   const time = timeOf(opening, timetable);
-  const isLit = last.turnAt > last.hintAt && opening.phase !== "boxing";
-  const comes = between(time, last.hintAt, 240);
-  const goes = between(time, last.turnAt + last.turnMs + 420, 420);
-  const dim = isLit ? GREATNESS[last.rarity].dim * comes * (1 - goes) : 0;
-  if (dim > 0) block(brush, COLOURS.night, dim, [-20, 0, layout.width + 40, layout.height]);
-  if (isLit) drawLight(brush, last, slot, time, show);
-  if (dim > 0) {
-    const shade = Math.round(255 * (1 - dim * 0.75));
-    brush.paint.setColorFilter(
-      Skia.ColorFilter.MakeBlend(Skia.Color(`rgb(${shade}, ${shade}, ${shade})`), BlendMode.Modulate),
-    );
+  const focus = parcels === 1 ? cards.length - 1 : cards.findIndex((card) => forwardness(card, time, show) > 0);
+  const card = cards[focus];
+  const home = layout.cards[focus];
+  const isLit = card && home && card.turnAt > card.hintAt && opening.phase !== "boxing";
+  let dim = 0;
+  if (isLit) {
+    const forward = forwardness(card, time, show);
+    const comes = between(time, card.hintAt, 240);
+    const stays = parcels === 1 ? 1 - between(time, card.turnAt + card.turnMs + 150, 420) : forward;
+    dim = GREATNESS[card.rarity].dim * comes * stays;
+    if (dim > 0) block(brush, COLOURS.night, dim, [-20, 0, layout.width + 40, layout.height]);
+    const slot = towards(home, layout.forward, forward);
+    drawLight(brush, card, slot, time, parcels === 1 ? 1 : forward, show);
   }
-  for (let i = 0; i < lastIndex; i++) drawCard(brush, i, opening, show, false);
-  brush.paint.setColorFilter(null);
-  drawCard(brush, lastIndex, opening, show, false);
+  veiled(brush, dim * 0.75, () => {
+    "worklet";
+    for (let i = 0; i < cards.length; i++) if (i !== focus) drawCard(brush, i, opening, show, false);
+  });
+  if (card) drawCard(brush, focus, opening, show, false);
 }
 
 const SHAKES = {
@@ -205,10 +224,15 @@ const SHAKES = {
 
 export function shakeAt(opening: Opening, { timetable, still }: Show): number {
   "worklet";
-  const last = timetable.cards[timetable.cards.length - 1];
-  if (still || !last || opening.phase !== "opening") return 0;
+  if (still || opening.phase !== "opening") return 0;
   if (opening.clock < 120) return Math.sin(opening.clock * 0.13) * 3;
-  const { by, ms } = SHAKES[last.rarity];
-  const since = opening.clock - last.turnAt - last.turnMs;
-  return since < 0 || since > ms ? 0 : Math.sin(since * 0.12) * by * (1 - since / ms);
+  const card = timetable.cards.find(({ rarity, hintAt, turnAt, turnMs }) => {
+    "worklet";
+    const since = opening.clock - turnAt - turnMs;
+    return hintAt < turnAt && since >= 0 && since < SHAKES[rarity].ms;
+  });
+  if (!card) return 0;
+  const { by, ms } = SHAKES[card.rarity];
+  const since = opening.clock - card.turnAt - card.turnMs;
+  return Math.sin(since * 0.12) * by * (1 - since / ms);
 }

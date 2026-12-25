@@ -1,5 +1,7 @@
 import { FilterMode, MipmapMode, type SkCanvas, type SkImage, Skia, type SkPaint } from "react-native-skia";
+import type { FormId } from "@/game/config";
 import type { Frame } from "@/scene/atlas";
+import type { Bystander } from "./crew";
 import type { Layout, Slot } from "./layout";
 import type { Opening } from "./opening";
 import type { Rarity } from "./parcel";
@@ -17,13 +19,14 @@ export interface Show {
   timetable: Timetable;
   finds: { picture: string; rank: number; rankedUp: boolean; rarity: Rarity }[];
   parcels: number;
-  form: string;
+  form: FormId;
+  crew: Bystander[];
+  isCosmic: boolean;
   isFirstEver: boolean;
   still: boolean;
 }
 
 export const COLOURS = {
-  floor: Skia.Color("#2B1A4D"),
   night: Skia.Color("#140C28"),
   paper: Skia.Color("#E3B583"),
   darkPaper: Skia.Color("#A0654F"),
@@ -71,17 +74,12 @@ export function block(
   canvas.drawRect(Skia.XYWHRect(...rect), paint);
 }
 
-export function floor(brush: Brush, { x, y, points }: Slot, shadow: number, alpha: number) {
+export function shadow(brush: Brush, { x, y, points }: Slot, size: number) {
   "worklet";
-  for (const [rx, ry, colour] of [
-    [62, 15, COLOURS.floor],
-    [30 * shadow, 4 * shadow, COLOURS.night],
-  ] as const) {
-    if (ry < 1) continue;
-    for (let row = -Math.floor(ry); row <= ry; row++) {
-      const half = Math.round(rx * Math.sqrt(1 - (row / ry) ** 2));
-      block(brush, colour, alpha, [x - half * points, y + row * points, half * 2 * points, points]);
-    }
+  const height = Math.round(4 * size);
+  for (let row = -height; row <= height && height > 0; row++) {
+    const half = Math.round(32 * size * Math.sqrt(1 - (row / (height + 1)) ** 2));
+    block(brush, COLOURS.night, 0.55, [x - half * points, y + row * points, half * 2 * points, points]);
   }
 }
 
