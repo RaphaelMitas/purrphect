@@ -164,10 +164,10 @@ export const config = {
     opensAfterLives: 1,
     ranksForNext: [4, 4, 5, 5, 5, 5],
     sunbeam: { secondsWithoutPet: 10, multiplier: 2 },
-    kneading: { secondsOfIncome: 0.5 },
+    kneading: { multiplier: 2 },
     longLunch: { seconds: HOUR, share: 7 },
     impulseBuyer: { discount: 2 },
-    favourite: { multiplier: 4, others: 0.5 },
+    favourite: { multiplier: 3, others: 0.75 },
     oldHabits: { shareOfGift: 0.5 },
   },
   parcels: {

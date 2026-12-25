@@ -49,7 +49,6 @@ function parseState(value: unknown): GameState {
       zoomiesSeconds: numberUpTo(Number.MAX_VALUE, life.zoomiesSeconds),
       autoBuyInSeconds: cappedAt(config.autoBuy.everySeconds, life.autoBuyInSeconds),
       tricks: each(text, life.tricks),
-      favourite: known(followerIds, life.favourite) ?? fresh.life.favourite,
       oldPath: known(pathIds, life.oldPath),
       secondsWithoutPet: time(life.secondsWithoutPet),
     },

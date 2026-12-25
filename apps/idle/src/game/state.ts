@@ -15,7 +15,6 @@ export type Life = {
   zoomiesSeconds: number;
   autoBuyInSeconds: number;
   tricks: string[];
-  favourite: FollowerId;
   oldPath: PathId | null;
   secondsWithoutPet: number;
 };
@@ -59,7 +58,6 @@ export const newLife = (mice: number): Life => ({
   zoomiesSeconds: 0,
   autoBuyInSeconds: config.autoBuy.everySeconds,
   tricks: [],
-  favourite: "mouse",
   oldPath: null,
   secondsWithoutPet: 0,
 });

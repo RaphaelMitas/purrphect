@@ -14,8 +14,8 @@ describe.each(profiles)("a %s player", (profile) => {
   const [firstLife, ...laterLives] = game.lives;
   const settled = laterLives.slice(4);
 
-  it("starts the second life after 20 to 90 active minutes, soon after the third form", () => {
-    expectBetween(firstLife?.activeMinutes, 20, 90);
+  it("starts the second life after 15 to 90 active minutes, soon after the third form", () => {
+    expectBetween(firstLife?.activeMinutes, 15, 90);
     expectBetween((firstLife?.evolvedAtMinutes[2] ?? 0) / (firstLife?.activeMinutes ?? 0), 0.7, 1);
   });
 

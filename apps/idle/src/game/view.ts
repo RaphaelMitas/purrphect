@@ -107,7 +107,7 @@ export function roleMultiplier(state: GameState, id: FollowerId, away = false): 
 function favouriteMultiplier(state: GameState, id: FollowerId) {
   if (!wears(state, "favourite")) return 1;
   const { multiplier, others } = config.tricks.favourite;
-  return state.life.favourite === id ? multiplier : others;
+  return state.forever.favourite === id ? multiplier : others;
 }
 
 const baseIncome = (state: GameState, id: FollowerId, away = false) =>
@@ -151,8 +151,11 @@ export function currentIncome(state: GameState, permanent = 1, away = false) {
   return mul(income(state, permanent, away), big(zoomiesBoost(state) * sunbeam));
 }
 
-export const kneadingGain = (state: GameState, permanent = 1) =>
-  mul(income(state, permanent), big(config.tricks.kneading.secondsOfIncome * zoomiesBoost(state)));
+export function kneadingGain(state: GameState, permanent = 1) {
+  const secondsKneaded = Math.min(1, state.life.secondsWithoutPet);
+  const extra = config.tricks.kneading.multiplier - 1;
+  return mul(income(state, permanent), big(extra * secondsKneaded * zoomiesBoost(state)));
+}
 
 export function followerUnlocked(state: GameState, id: FollowerId) {
   const { lives, place } = config.followers[id].needs;

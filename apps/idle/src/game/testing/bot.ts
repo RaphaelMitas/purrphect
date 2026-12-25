@@ -130,9 +130,14 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
   const petsPerSecond = () => (wears(state, "sunbeam") ? 0 : player.petsPerSecond);
 
   const wait = (seconds: number) => {
-    petsDue += seconds * petsPerSecond();
-    for (; petsDue >= 1; petsDue--) state = pet(state, permanent).state;
-    state = advance(state, seconds, permanent);
+    const petsAtOnce = wears(state, "kneading") ? 1 : config.petting.maxPerSecond;
+    const pause = petsAtOnce / petsPerSecond();
+    for (let left = seconds; left > 0; left -= pause) {
+      const span = Math.min(left, pause);
+      petsDue += span * petsPerSecond();
+      for (; petsDue >= 1; petsDue--) state = pet(state, permanent).state;
+      state = advance(state, span, permanent);
+    }
     now += seconds;
     activeSeconds += seconds;
   };

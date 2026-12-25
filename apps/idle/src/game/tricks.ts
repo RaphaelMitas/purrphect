@@ -1,7 +1,8 @@
+import { div, toNumber } from "./big";
 import { config, type FollowerId, type TrickId, trickIds } from "./config";
 import type { Forever, GameState } from "./state";
 import { tricksOpen } from "./systems";
-import { albumRanks, currentPath, kneadingGain, secondsToSunbeam } from "./view";
+import { albumRanks, currentPath, income, secondsToSunbeam } from "./view";
 
 const { mostWorn, ranksForNext } = config.tricks;
 
@@ -33,6 +34,16 @@ export function wearTricks(state: GameState, tricks: TrickId[]): GameState {
 
 export const chooseFavourite = (state: GameState, favourite: FollowerId) => withForever(state, { favourite });
 
+export function favouriteEffect(state: GameState, favourite: FollowerId, away = false) {
+  const incomeWith = (tricks: string[]) =>
+    income({ life: { ...state.life, tricks }, forever: { ...state.forever, favourite } }, 1, away);
+  return toNumber(div(incomeWith(["favourite"]), incomeWith([])));
+}
+
+const CLASH: TrickId[] = ["sunbeam", "kneading"];
+
+export const clashingTricks = (tricks: string[]) => (CLASH.every((trick) => tricks.includes(trick)) ? CLASH : null);
+
 export function refundOverspent(state: GameState): GameState {
   if (ranksToSpend(state) >= 0) return state;
   const learned = state.forever.learned.filter((trick) => !knownTricks([trick]).length);
@@ -45,8 +56,7 @@ export function trickNumbers(state: GameState) {
     sunbeamMultiplier: sunbeam.multiplier,
     sunbeamAfterSeconds: sunbeam.secondsWithoutPet,
     secondsToSunbeam: secondsToSunbeam(state),
-    kneadingSeconds: kneading.secondsOfIncome,
-    treatsPerKnead: kneadingGain(state),
+    kneadingMultiplier: kneading.multiplier,
     lunchSeconds: longLunch.seconds,
     lunchCountsAs: longLunch.share,
     zoomiesDiscount: impulseBuyer.discount,

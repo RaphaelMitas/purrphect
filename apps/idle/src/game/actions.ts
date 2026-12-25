@@ -100,7 +100,7 @@ export function evolve(state: GameState, chosenPath?: PathId): GameState {
 }
 
 function bornAgain(old: GameState, gained: Partial<Forever>): GameState {
-  const { livesAsForm, livesFinished, worn, favourite } = old.forever;
+  const { livesAsForm, livesFinished, worn } = old.forever;
   const forever = {
     ...old.forever,
     ...gained,
@@ -108,7 +108,7 @@ function bornAgain(old: GameState, gained: Partial<Forever>): GameState {
     livesFinished: livesFinished + 1,
     goalDigits: goalsForNextLife(old),
   };
-  const life = { ...newLife(1), tricks: worn, favourite, oldPath: currentPath(old) };
+  const life = { ...newLife(1), tricks: worn, oldPath: currentPath(old) };
   return { life: { ...life, strengthAtBirth: strengthDigits({ life, forever }) }, forever };
 }
 

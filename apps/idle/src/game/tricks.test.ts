@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { buyDemand, buyFollower, newUniverse, nextLife, pet } from "./actions";
 import { advance } from "./advance";
 import { type Big, big, div, fromLog10, log10, sub, toNumber } from "./big";
-import { config, type FollowerId, followerIds, formIds, pathIds, type TrickId, trickIds } from "./config";
+import { config, followerIds, formIds, pathIds, type TrickId, trickIds } from "./config";
 import { openParcel, waitingParcels } from "./parcels";
 import type { GameState, Life } from "./state";
 import { change, followers, gameWith, lifeWorth } from "./testing/gameWith";
 import {
   chooseFavourite,
+  clashingTricks,
+  favouriteEffect,
   knownTricks,
   learnTrick,
   nextTrickPrice,
@@ -73,9 +75,14 @@ describe("wearing", () => {
     expect(chosen.life).toEqual(learnedAll.life);
     const reborn = nextLife(change(chosen, { form: "lynx" }));
     expect(knownTricks(reborn.life.tricks)).toEqual(["favourite", "oldHabits"]);
-    expect(reborn.life).toMatchObject({ favourite: "rabbit", oldPath: "wild" });
-    const changed = chooseFavourite(wearTricks(reborn, ["sunbeam"]), "dog");
+    expect(reborn).toMatchObject({ life: { oldPath: "wild" }, forever: { favourite: "rabbit" } });
+    const changed = wearTricks(reborn, ["sunbeam"]);
     expect(changed.life).toEqual(reborn.life);
+  });
+
+  it("names the two Tricks that work against each other", () => {
+    expect(clashingTricks(["kneading", "sunbeam"])).toEqual(["sunbeam", "kneading"]);
+    expect(clashingTricks(["kneading", "longLunch"])).toBeNull();
   });
 
   it("goes on through a new universe", () => {
@@ -99,7 +106,7 @@ const zooming = (state: GameState) => change(state, { zoomiesSeconds: 15 });
 function observe(state: GameState) {
   const zoomed = zooming(state);
   const hour = advance(state, HOUR, 1, true);
-  const petted = pet(state);
+  const petted = pet(advance(state, 1));
   const parcel = openParcel(hour);
   const prices = (from: GameState) => followerIds.map((id) => log10(followerCost(from, id, 1).cost));
   return {
@@ -144,7 +151,7 @@ describe("a Trick changes what it promises and nothing else:", () => {
     ["kneading", ["pet"]],
     ["longLunch", ["firstHourAway", "laterHoursAway"]],
     ["impulseBuyer", ["pricesInZoomies", "demandPriceInZoomies"]],
-    ["favourite", ["animals", "firstSeconds", "laterSeconds", "firstHourAway"], { favourite: "dog" }],
+    ["favourite", ["animals", "firstSeconds", "laterSeconds", "firstHourAway"]],
     ["oldHabits", [], { oldPath: null }],
     ["oldHabits", ["firstHourAway"], { oldPath: "cosy" }],
     ["oldHabits", ["pet", "purr", "zoomies"], { oldPath: "wild" }],
@@ -173,16 +180,20 @@ describe("the size of", () => {
     expect(basksInSunbeam(advance(helped, 11))).toBe(true);
   });
 
-  it("Kneading: half a second of income for every pet by the player, more in Zoomies", () => {
+  it("Kneading: double while the player keeps petting, however fast, and nothing for the human's pats", () => {
     const start = withTrick("kneading");
-    const extra = (state: GameState) => sub(pet(state).gain, pet(change(state, { tricks: [] })).gain);
-    expect(ratio(extra(start), income(usual))).toBeCloseTo(kneading.secondsOfIncome, 9);
-    expect(ratio(extra(zooming(start)), income(zooming(usual)))).toBeCloseTo(
-      kneading.secondsOfIncome * config.zoomies.multiplier,
-      9,
-    );
-    expect(ratio(earned(start, pet(start).state), pet(start).gain)).toBeCloseTo(1, 9);
-    expect(ratio(trickNumbers(start).treatsPerKnead, extra(start))).toBeCloseTo(1, 9);
+    const pettedForTenSeconds = (from: GameState, petsPerSecond: number) => {
+      let state = from;
+      for (let i = 0; i < 10 * petsPerSecond; i++) state = pet(advance(state, 1 / petsPerSecond)).state;
+      return state.life.treatsThisLife;
+    };
+    for (const petsPerSecond of [1, 4, 8]) {
+      const [kneaded, plain] = [start, usual].map((from) => pettedForTenSeconds(from, petsPerSecond));
+      expect(ratio(sub(kneaded ?? big(0), plain ?? big(0)), income(usual))).toBeCloseTo(
+        10 * (kneading.multiplier - 1),
+        4,
+      );
+    }
     const helped = withTrick("kneading", { followers: followers({ human: 30 }) });
     expect(advance(helped, 10).life.treats).toEqual(advance(change(helped, { tricks: [] }), 10).life.treats);
   });
@@ -208,19 +219,20 @@ describe("the size of", () => {
     expect(ratio(paid(rich), paid(zooming(rich)))).toBeCloseTo(impulseBuyer.discount, 6);
   });
 
-  it("The Favourite: four times for one, half for the others, also before that animal is hired", () => {
-    const perAnimal = (id: FollowerId, state: GameState) =>
-      ratio(followerIncome(state, id, 30), followerIncome(usual, id, 30));
-    const loved = withTrick("favourite", { favourite: "dog" });
-    expect(followerIds.map((id) => perAnimal(id, loved))).toEqual(
+  it("The Favourite: three times for one, a little less from the others, and never a trap", () => {
+    const loved = chooseFavourite(withTrick("favourite"), "dog");
+    const perAnimal = followerIds.map((id) => ratio(followerIncome(loved, id, 30), followerIncome(usual, id, 30)));
+    expect(perAnimal).toEqual(
       followerIds.map((id) => expect.closeTo(id === "dog" ? favourite.multiplier : favourite.others, 9)),
     );
-    const alone = gameWith({ tricks: ["favourite"], favourite: "rabbit", followers: followers({ mouse: 1 }) });
-    expect(toNumber(income(alone))).toBeCloseTo(favourite.others, 9);
-    expect(toNumber(income(change(alone, { followers: followers({ rabbit: 1 }) })))).toBeCloseTo(
-      favourite.multiplier * config.followers.rabbit.treatsPerSecond,
-      0,
-    );
+    for (const id of followerIds) {
+      const effect = favouriteEffect(usual, id);
+      expect(effect).toBeCloseTo(ratio(income(chooseFavourite(loved, id)), income(usual)), 9);
+      expect(effect).toBeGreaterThanOrEqual(0.75);
+    }
+    const mouseOnly = gameWith({ followers: followers({ mouse: 1 }) });
+    expect(favouriteEffect(mouseOnly, "rabbit")).toBeCloseTo(favourite.others, 9);
+    expect(favouriteEffect(mouseOnly, "mouse")).toBeCloseTo(favourite.multiplier, 9);
   });
 
   it("Old Habits: half of what the last path gives, and nothing extra on the same path again", () => {
