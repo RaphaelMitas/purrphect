@@ -1,6 +1,7 @@
 import { Text } from "@purrphect/ui/text";
 import { View } from "react-native";
-import { config, formIds, type PathId, pathIds } from "@/game/config";
+import { config, type PathId } from "@/game/config";
+import { nextForms } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
@@ -15,16 +16,14 @@ const NUMBERS = {
   discount: mystic.demandDiscount,
 };
 
-const firstFormOf = (path: PathId) =>
-  formIds.find((id) => config.forms[id].path === path && config.forms[id].stage === 1) ?? "kitten";
-
 export function PathChoices({ onChoose }: { onChoose: (path: PathId) => void }) {
   const { evolution, forms } = useT();
   return (
     <>
       <Text className="text-faded">{evolution.chooseLine}</Text>
-      {pathIds.map((path) => {
-        const form = firstFormOf(path);
+      {nextForms("kitten").map((form) => {
+        const { path } = config.forms[form];
+        if (!path) return null;
         const { name } = forms[form];
         const effect = evolution.effects[path](NUMBERS);
         return (

@@ -1,5 +1,5 @@
 import { add, type Big, big, floor, fromLog10, gte, log10, mul, sub, ZERO } from "./big";
-import { config, type FollowerId, formIds, type PathId } from "./config";
+import { config, type FollowerId, type PathId } from "./config";
 import { totalCost } from "./growth";
 import { type GameState, newGame } from "./state";
 import {
@@ -13,6 +13,7 @@ import {
   followerPrice,
   followerUnlocked,
   newUniverseGain,
+  nextForms,
   plainIncome,
   powerForTreats,
   totalMultiplier,
@@ -72,8 +73,7 @@ export const buyDemand = (state: GameState) => buyDemands(state, 1);
 
 export function evolve(state: GameState, chosenPath?: PathId): GameState {
   const path = currentPath(state) ?? chosenPath;
-  const stage = config.forms[state.form].stage + 1;
-  const form = formIds.find((id) => config.forms[id].path === path && config.forms[id].stage === stage);
+  const form = nextForms(state.form).find((id) => config.forms[id].path === path);
   if (!form || !canEvolve(state)) return state;
   return { ...state, form, livesAsForm: { ...state.livesAsForm, [form]: state.livesAsForm[form] + 1 } };
 }

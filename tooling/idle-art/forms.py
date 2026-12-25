@@ -672,7 +672,6 @@ def comet(pose):
         s.dot(x, y + up, "butter", LIT + (x + pose.beat) % 2, only_inside=True)
     for x, y in ((-17, 2), (-6, 3)):
         s.part(s.oval(x, y + up, 3.8, 3.1), "paw", radius=3, line="full")
-        toes(s, x, "paw", 0)
     _, x, y = head(s, -14, 8 + up, 17, 19, 11, pose, eye="glow", spread=2.0)
     s.grid(MOON, x - 2, y + 18, {"b": ("butter", LIT)})
     star(s, -38, 40 + up + round(sway), big=True)

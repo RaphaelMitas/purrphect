@@ -1,9 +1,8 @@
 import { View } from "react-native";
 import { log10 } from "@/game/big";
-import { config, formIds } from "@/game/config";
 import { formatBig } from "@/game/format";
 import type { GameState } from "@/game/state";
-import { canEvolve, currentPath, evolutionGoal } from "@/game/view";
+import { canEvolve, currentPath, evolutionGoal, nextForms } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { evolveMimi } from "@/play";
 import { useGame } from "@/store/game";
@@ -33,8 +32,7 @@ export function EvolutionCard({ onChoosePath }: { onChoosePath: () => void }) {
     const treats = evolutionGoal(state);
     return treats && formatBig(treats, t.locale);
   });
-  const stage = config.forms[form].stage + 1;
-  const next = formIds.filter((id) => config.forms[id].stage === stage && (!path || config.forms[id].path === path));
+  const next = nextForms(form);
 
   return (
     <PixelPanel tone="plum" className="min-h-[92px] flex-row items-center gap-3 px-2 pb-2 pt-1.5">

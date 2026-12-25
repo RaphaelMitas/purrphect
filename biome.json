@@ -8,10 +8,7 @@
   "files": {
     "includes": ["**", "!**/*.css", "!**/assets", "!**/.expo", "!**/ios", "!**/android", "!**/.turbo"]
   },
-  "plugins": [
-    "./tooling/biome/no-comments.js",
-    { "path": "./tooling/biome/no-effects.js", "includes": ["apps/idle/**"] }
-  ],
+  "plugins": ["./tooling/biome/no-comments.js"],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -47,5 +44,27 @@
         "noNonNullAssertion": "error"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/idle/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect", "default", "*"],
+                    "message": "Read outside state with useSyncExternalStore, act in the event handler, start and stop per screen with useFocusEffect, reset with a key."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

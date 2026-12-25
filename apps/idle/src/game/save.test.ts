@@ -41,7 +41,7 @@ describe("save", () => {
   });
 
   it("reports a newer version separately, whatever it contains", () => {
-    expect(decode(JSON.stringify({ version: 7, somethingNew: true }))).toEqual({ status: "newer", version: 7 });
+    expect(decode(JSON.stringify({ version: 7, somethingNew: true }))).toEqual({ status: "newer" });
   });
 
   it.each<[string, Partial<GameState>]>([

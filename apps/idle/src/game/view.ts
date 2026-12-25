@@ -26,6 +26,11 @@ export type BuyAmount = 1 | 10 | "milestone" | "max";
 
 export const currentPath = (state: GameState): PathId | null => config.forms[state.form].path;
 
+export const nextForms = (form: FormId) => {
+  const { path, stage } = config.forms[form];
+  return formIds.filter((id) => config.forms[id].stage === stage + 1 && (!path || config.forms[id].path === path));
+};
+
 export const currentPlace = (state: GameState): PlaceId =>
   placeIds.findLast((id) => gte(state.treatsEver, big(config.places[id]))) ?? "alley";
 
