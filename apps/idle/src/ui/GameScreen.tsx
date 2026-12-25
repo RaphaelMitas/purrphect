@@ -2,16 +2,20 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { currentPlace } from "@/game/view";
+import { currentPlace, demandsOpen } from "@/game/view";
 import { useT } from "@/i18n/language";
-import { petMimi, revealed } from "@/play";
+import { clattered, petMimi, revealed } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useGame, useTrouble } from "@/store/game";
+import { markSeen } from "@/store/news";
+import { AlbumSection } from "./AlbumSection";
 import { AwaySheet } from "./AwaySheet";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
 import { FollowerList } from "./FollowerList";
+import { HelpersSheet } from "./HelpersSheet";
+import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
@@ -28,7 +32,7 @@ function Theatre() {
   const place = useGame(currentPlace);
   return (
     <View className="flex-1 overflow-hidden bg-night">
-      <Stage place={place} onReveal={revealed} />
+      <Stage place={place} onReveal={revealed} onClatter={clattered} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t.pet}
@@ -57,22 +61,29 @@ function Theatre() {
 
 function Desk({ beside }: { beside: boolean }) {
   const [tab, setTab] = useState<Tab>("cat");
+  const demanding = useGame(demandsOpen);
+  const open = (next: Tab) => {
+    markSeen(tab);
+    markSeen(next);
+    setTab(next);
+  };
   return (
     <View className="bg-page" style={beside ? { width: SIDE_WIDTH } : { flex: 1 }}>
       <View className="z-10 items-center" style={{ marginTop: beside ? 24 : -14, marginBottom: 4 }}>
         <PurrTag />
       </View>
-      <ScrollView contentContainerClassName="mx-auto w-full max-w-xl gap-1 px-2.5 pb-3">
-        {tab === "cat" ? (
+      <ScrollView key={tab} contentContainerClassName="mx-auto w-full max-w-xl gap-1 px-2.5 pb-3">
+        {tab === "cat" && (
           <>
             <EvolutionCard />
+            {demanding && <DemandCard />}
             <FollowerList />
           </>
-        ) : (
-          <DemandCard />
         )}
+        {tab === "finds" && <AlbumSection />}
+        {tab === "mimi" && <NextLifeSection onStart={() => open("cat")} />}
       </ScrollView>
-      <TabBar open={tab} onOpen={setTab} />
+      <TabBar open={tab} onOpen={open} />
     </View>
   );
 }
@@ -89,6 +100,7 @@ export function GameScreen() {
       </View>
       <Desk beside={sideBySide} />
       <AwaySheet />
+      <HelpersSheet />
       <TroubleSheet />
     </View>
   );

@@ -1,5 +1,6 @@
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
 import { clipLength, startOf } from "./atlas";
+import { type Resetting, stepReset } from "./reset";
 import { catSpot, openLanes } from "./scenery";
 
 export interface Walker {
@@ -45,6 +46,8 @@ export interface World {
   popups: Popup[];
   particles: Particle[];
   evolving: { to: FormId; time: number } | null;
+  resetting: Resetting | null;
+  cosmic: FormId[];
   ready: boolean;
   zoomies: boolean;
   still: boolean;
@@ -76,6 +79,8 @@ export function newWorld(place: PlaceId, form: FormId, seed: number): World {
     popups: [],
     particles: [],
     evolving: null,
+    resetting: null,
+    cosmic: [],
     ready: false,
     zoomies: false,
     still: false,
@@ -118,7 +123,7 @@ export function sparkle(world: World, count: number) {
 
 export function petted(world: World, text: string) {
   "worklet";
-  if (world.evolving) return;
+  if (world.evolving || world.resetting) return;
   const stillHappy = world.action === "pet" && world.actionTime < clipLength(`cat/${world.form}/pet`) * 0.6;
   if (!stillHappy) {
     world.action = "pet";
@@ -272,18 +277,22 @@ function stepEffects(world: World, ms: number) {
   world.particles = world.particles.filter(({ age, life }) => age < life);
 }
 
-export function step(world: World, ms: number): { revealed: boolean } {
+export function step(world: World, ms: number): { revealed: boolean; clatters: boolean } {
   "worklet";
-  const revealed = stepEvolution(world, ms);
-  if (!world.evolving) {
+  const evolved = stepEvolution(world, ms);
+  const { revealed, clatters } = stepReset(world, ms);
+  if (world.resetting) {
+    for (const walker of world.walkers) stepWalker(world, walker, ms);
+  } else if (!world.evolving) {
     stepCat(world, ms);
     stepWalkers(world, ms);
   }
   stepEffects(world, ms);
-  return { revealed };
+  return { revealed: evolved || revealed, clatters };
 }
 
 export function isLively(world: World): boolean {
   "worklet";
-  return world.evolving !== null || world.popups.length > 0 || world.particles.length > 0 || world.action === "pet";
+  if (world.evolving || world.resetting) return true;
+  return world.popups.length > 0 || world.particles.length > 0 || world.action === "pet";
 }

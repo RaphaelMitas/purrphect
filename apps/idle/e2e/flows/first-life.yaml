@@ -24,19 +24,10 @@ appId: com.purrphect.idle
     timeout: 10000
 - assertVisible: "Lv 1"
 
-- openLink: purrphectidle://e2e
 - runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible: "Open"
-          timeout: 20000
-      - tapOn: "Open"
-- extendedWaitUntil:
-    visible: "Skip two days"
-    timeout: 20000
-- tapOn: "Skip two days"
+    file: ../shortcut.yaml
+    env:
+      SHORTCUT: "Skip two days"
 
 - extendedWaitUntil:
     visible: "Evolve"

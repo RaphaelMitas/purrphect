@@ -11,7 +11,18 @@ export const de: Messages = {
   zoomies: (seconds) => `Rennt! ${seconds} s`,
   level: (level) => `Lv ${level}`,
 
-  tabs: { cat: "Katze", demands: "Wünsche" },
+  tabs: { cat: "Katze", mimi: "Mimi", finds: "Funde" },
+  somethingNew: (tab) => `${tab}, etwas Neues`,
+
+  helpers: {
+    title: "Sie haben dazugelernt",
+    line: (percent) =>
+      `Deine Helfer kaufen jetzt selbst Level und erfüllen Wünsche, solange etwas höchstens ${percent} % deiner Leckerlis kostet.`,
+    ownLine: "Du kannst weiterhin alles selbst kaufen. Niemand hält dich auf.",
+    tag: "Auto",
+    tagLine: "Dieses Zeichen tragen alle, die allein einkaufen.",
+    close: "Weitermachen",
+  },
 
   buy: {
     amount: "Kaufmenge",
@@ -82,11 +93,54 @@ export const de: Messages = {
     },
   },
 
+  album: {
+    bonus: (percent) => `Das Album bringt ${percent} % mehr von allem.`,
+    found: (found, all) => `Album: ${found} von ${all} Formen`,
+    unknown: "???",
+    hint: (path, stage) => `„${path}“ wählen, ${["einmal", "zweimal", "dreimal"][stage - 1]} entwickeln.`,
+    rank: (rank, ranks) => `Rang ${rank} von ${ranks}`,
+    livesLeft: (lives) => `Nächster Stern in ${lives} Leben`,
+    cosmic: "Kosmisch. Sie hat nichts anderes erwartet.",
+  },
+
+  reset: {
+    before: "Jetzt",
+    after: "Danach",
+    power: (amount) => `${amount} Schnurrkraft`,
+    stars: (amount) => (amount === "1" ? "1 Stern" : `${amount} Sterne`),
+    income: (factor) => `Einkommen ×${factor}`,
+    settling: (time) => `Sie sitzt gerade erst. Erlaubt in ${time}`,
+    stays: "Bleibt",
+    goes: "Geht",
+    album: (forms) => (forms === 1 ? "Album, 1 Form" : `Album, ${forms} Formen`),
+    places: (places) => (places === 1 ? "1 Ort" : `${places} Orte`),
+    levels: (levels) => `${levels} Helferlevel`,
+    allPower: "Alle Schnurrkraft",
+    mostPower: "Fast alle Schnurrkraft",
+    demands: (demands) => (demands === "1" ? "1 Wunsch" : `${demands} Wünsche`),
+  },
+
+  nextLife: {
+    title: "Nächstes Leben",
+    line: "Alles vom Tisch, dann von vorn, nur stärker.",
+    go: "Runter vom Tisch",
+    needs: (power, needed) => `${power} von ${needed} Schnurrkraft`,
+    begun: { name: "Nächstes Leben", line: "Es stand im Weg." },
+  },
+
+  newUniverse: {
+    title: "Neues Universum",
+    line: "Auch das Universum fällt vom Tisch. Der Anfang wird langsamer als heute, die Sterne machen es wett.",
+    bulk: "Ab dem ersten Stern kaufen deine Helfer so viele Level auf einmal, wie sie wollen.",
+    go: "Weg mit dem Universum",
+    needs: (treats) => `Für den nächsten Stern: ${treats} Leckerlis in einem Leben`,
+    begun: { name: "Neues Universum", line: "Im alten hat es gezogen." },
+  },
+
   demand: {
     title: "Sie verlangt:",
     again: (demand) => `Noch einmal: ${demand}`,
     effect: "Verdoppelt alles.",
-    fulfilled: (count) => `Bisher erfüllt: ${count}`,
     fulfil: "Erfüllen",
     list: [
       "Einen etwas wärmeren Karton",

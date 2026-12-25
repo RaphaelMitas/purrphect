@@ -1,6 +1,6 @@
-import { PixelRatio, View } from "react-native";
+import { View } from "react-native";
 import type { FormId } from "@/game/config";
-import { frameNamed } from "@/scene/atlas";
+import { pointsToFit } from "./fitting";
 import { Picture } from "./Picture";
 import { PixelText } from "./PixelText";
 import { TONES } from "./tones";
@@ -13,9 +13,7 @@ const RIM = [
 
 export function Silhouette({ form, width, height }: { form: FormId; width: number; height: number }) {
   const name = `cat/${form}/silhouette`;
-  const { w, h } = frameNamed(name);
-  const density = PixelRatio.get();
-  const points = Math.floor(Math.min(2, width / w, height / h) * density) / density;
+  const points = pointsToFit(name, width, height);
   return (
     <View className="items-center justify-end" style={{ width, height }}>
       <View style={{ paddingHorizontal: 2, paddingTop: 2 }}>

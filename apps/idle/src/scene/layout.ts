@@ -1,4 +1,5 @@
 import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
+import { fallingThings, resetLight, resettingCat } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
 import { CALM_EVOLUTION_MS, type Walker, type World } from "./world";
 
@@ -21,6 +22,7 @@ function standing(frame: Frame, x: number, y: number): Drawn {
 function catFrame(world: World): Frame {
   "worklet";
   const { form, action, actionTime, evolving, ready, still } = world;
+  if (world.resetting) return resettingCat(world, world.resetting);
   if (evolving && still) {
     const glow = evolving.time < CALM_EVOLUTION_MS / 2 ? GLOWING_OLD : GLOWING_NEW;
     return frameNamed(`cat/${evolving.to}/evolve/${glow}`);
@@ -43,6 +45,10 @@ export function drawLight(world: World): Drawn[] {
   if (world.evolving) {
     const light = sizeOf(world.evolving.to) === "large" ? "fx/evolveLarge" : "fx/evolveSmall";
     return [standing(frameAt(light, world.evolving.time), x, y)];
+  }
+  if (world.resetting) {
+    const light = resetLight(world, world.resetting);
+    return light ? [standing(light, x, y)] : [];
   }
   return world.zoomies ? [standing(frameAt("fx/zoomies", world.actionTime), x, y)] : [];
 }
@@ -83,7 +89,9 @@ function drawPopup(text: string, x: number, y: number): Drawn[] {
 
 export function drawEffects(world: World): Drawn[] {
   "worklet";
+  const cat = catSpot(world.place, world.form);
   return [
+    ...fallingThings(world).map((frame) => standing(frame, cat.x, cat.y)),
     ...world.particles.map(({ sprite, x, y }) => standing(frameNamed(sprite), x, y)),
     ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)))),
   ];

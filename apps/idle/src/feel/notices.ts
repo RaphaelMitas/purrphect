@@ -1,9 +1,13 @@
 import { useSyncExternalStore } from "react";
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
 import { observable } from "@/lib/observable";
+import type { Reset } from "@/scene/reset";
 
 export type Notice =
-  { about: "follower"; id: FollowerId } | { about: "form"; id: FormId } | { about: "place"; id: PlaceId };
+  | { about: "follower"; id: FollowerId }
+  | { about: "form"; id: FormId }
+  | { about: "place"; id: PlaceId }
+  | { about: "reset"; id: Reset };
 
 const SHOWN_MS = 5000;
 

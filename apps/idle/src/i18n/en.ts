@@ -44,7 +44,18 @@ export const en = {
   zoomies: (seconds: number) => `Zoomies! ${seconds} s`,
   level: (level: string) => `Lv ${level}`,
 
-  tabs: { cat: "Cat", demands: "Demands" },
+  tabs: { cat: "Cat", mimi: "Mimi", finds: "Finds" },
+  somethingNew: (tab: string) => `${tab}, something new`,
+
+  helpers: {
+    title: "They have learned",
+    line: (percent: number) =>
+      `Your followers now buy levels and fulfil demands by themselves, whenever something costs at most ${percent}% of your treats.`,
+    ownLine: "You can still buy everything yourself. Nobody will stop you.",
+    tag: "Auto",
+    tagLine: "This sign marks everyone who shops alone.",
+    close: "Carry on",
+  },
 
   buy: {
     amount: "How many to buy",
@@ -115,11 +126,54 @@ export const en = {
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
 
+  album: {
+    bonus: (percent: string) => `The album adds ${percent}% to everything.`,
+    found: (found: number, all: number) => `Album: ${found} of ${all} forms`,
+    unknown: "???",
+    hint: (path: string, stage: number) => `Choose ${path}, evolve ${["once", "twice", "three times"][stage - 1]}.`,
+    rank: (rank: number, ranks: number) => `Rank ${rank} of ${ranks}`,
+    livesLeft: (lives: number) => (lives === 1 ? "Next star in 1 life" : `Next star in ${lives} lives`),
+    cosmic: "Cosmic. She expected nothing less.",
+  },
+
+  reset: {
+    before: "Now",
+    after: "Then",
+    power: (amount: string) => `${amount} Purr Power`,
+    stars: (amount: string) => (amount === "1" ? "1 Star" : `${amount} Stars`),
+    income: (factor: string) => `Income ×${factor}`,
+    settling: (time: string) => `She has only just sat down. Allowed in ${time}`,
+    stays: "Stays",
+    goes: "Goes",
+    album: (forms: number) => (forms === 1 ? "Album, 1 form" : `Album, ${forms} forms`),
+    places: (places: number) => (places === 1 ? "1 place" : `${places} places`),
+    levels: (levels: string) => `${levels} follower levels`,
+    allPower: "All Purr Power",
+    mostPower: "Most Purr Power",
+    demands: (demands: string) => (demands === "1" ? "1 demand" : `${demands} demands`),
+  },
+
+  nextLife: {
+    title: "Next Life",
+    line: "Everything off the table, then again, stronger.",
+    go: "Off the table",
+    needs: (power: string, needed: string) => `${power} of ${needed} Purr Power`,
+    begun: { name: "Next Life", line: "It was in the way." },
+  },
+
+  newUniverse: {
+    title: "New Universe",
+    line: "The universe goes off the table too. A slower start than today, but the Stars make up for it.",
+    bulk: "From the first Star on, followers buy as many levels at once as they like.",
+    go: "Off with the universe",
+    needs: (treats: string) => `The next Star needs ${treats} treats in one life`,
+    begun: { name: "New Universe", line: "The old one had a draught." },
+  },
+
   demand: {
     title: "She demands:",
     again: (demand: string) => `Again: ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
     effect: "Doubles everything.",
-    fulfilled: (count: string) => `Fulfilled so far: ${count}`,
     fulfil: "Fulfil",
     list: demands,
   },

@@ -4,6 +4,7 @@ import { scheduleOnUI } from "react-native-worklets";
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
 import { currentPlace } from "@/game/view";
 import { session } from "@/store/game";
+import { type Reset, skipReset, startReset } from "./reset";
 import { newWorld, petted, skipToBurst, sparkle, startEvolution, type World } from "./world";
 
 const { state } = session.read();
@@ -16,6 +17,7 @@ export interface Surroundings {
   delivery: string;
   zoomies: boolean;
   ready: boolean;
+  cosmic: FormId[];
 }
 
 function change(edit: (current: World) => void) {
@@ -45,8 +47,18 @@ export const scene = {
       "worklet";
       startEvolution(current, to);
     }),
-  skip: () => change(skipToBurst),
-  describe: ({ place, crew, delivery, zoomies, ready }: Surroundings) =>
+  reset: (kind: Reset) =>
+    change((current) => {
+      "worklet";
+      startReset(current, kind);
+    }),
+  skip: () =>
+    change((current) => {
+      "worklet";
+      skipToBurst(current);
+      skipReset(current);
+    }),
+  describe: ({ place, crew, delivery, zoomies, ready, cosmic }: Surroundings) =>
     change((current) => {
       "worklet";
       if (current.place !== place) current.walkers = [];
@@ -55,6 +67,7 @@ export const scene = {
       current.delivery = delivery;
       current.zoomies = zoomies;
       current.ready = ready;
+      current.cosmic = cosmic;
     }),
 };
 

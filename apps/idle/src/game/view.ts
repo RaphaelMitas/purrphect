@@ -1,4 +1,4 @@
-import { add, type Big, big, floor, fromLog10, gte, log10, mul, sub, ZERO } from "./big";
+import { add, type Big, big, ceil, floor, fromLog10, gte, log10, mul, sub, ZERO } from "./big";
 import {
   config,
   type FollowerId,
@@ -19,6 +19,8 @@ import {
 } from "./growth";
 import type { GameState } from "./state";
 
+const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.1;
+
 export type BuyAmount = 1 | 10 | "milestone" | "max";
 
 export const currentPath = (state: GameState): PathId | null => config.forms[state.form].path;
@@ -33,12 +35,13 @@ export const isCosmic = (state: GameState, form: FormId) => formRank(state, form
 
 const powerMultiplier = (state: GameState) => add(big(1), mul(state.purrPower, big(config.nextLife.bonusPerPower)));
 
+export const albumRanks = (state: GameState) => formIds.reduce((sum, form) => sum + formRank(state, form), 0);
+
 export function multipliers(state: GameState, permanent = 1) {
-  const ranks = formIds.reduce((sum, form) => sum + formRank(state, form), 0);
   return {
     demands: fromLog10(state.demands * Math.log10(config.demand.multiplier)),
     evolution: big(config.evolution.multiplier ** config.forms[state.form].stage),
-    album: big(1 + ranks * config.album.bonusPerRank),
+    album: big(1 + albumRanks(state) * config.album.bonusPerRank),
     purrPower: powerMultiplier(state),
     stars: fromLog10(state.stars * starMultiplierDigits),
     permanent: big(permanent),
@@ -89,6 +92,9 @@ export const demandPrice = (state: GameState) => ({
 
 export const demandCost = (state: GameState) => totalCost(demandPrice(state), state.demands, 1);
 
+export const demandsOpen = (state: GameState) =>
+  gte(state.treatsEver, big(config.demand.cost * SHARE_OF_PRICE_THAT_OPENS_DEMANDS));
+
 export function evolutionGoal(state: GameState): Big | null {
   const { firstLifeGoals, laterGoals, youngLifeDiscount, digitsForHigherLevels } = config.evolution;
   const goal = (state.livesFinished === 0 ? firstLifeGoals : laterGoals)[config.forms[state.form].stage];
@@ -122,13 +128,17 @@ export function nextLifeGain(state: GameState): Big {
   return gain.m > 0 ? gain : ZERO;
 }
 
-export function canStartNextLife(state: GameState) {
-  const needed =
-    state.purrPower.m === 0
-      ? big(config.nextLife.firstPower)
-      : mul(state.purrPower, big(config.nextLife.minPowerGrowth));
-  return secondsUntilNextLife(state) === 0 && gte(powerForTreats(state.treatsThisUniverse), needed);
-}
+export const nextLifePower = ({ purrPower }: GameState) =>
+  purrPower.m === 0 ? big(config.nextLife.firstPower) : ceil(mul(purrPower, big(config.nextLife.minPowerGrowth)));
+
+export const canStartNextLife = (state: GameState) =>
+  secondsUntilNextLife(state) === 0 && gte(powerForTreats(state.treatsThisUniverse), nextLifePower(state));
+
+export const nextStarTreats = ({ stars }: GameState) =>
+  fromLog10(config.universe.firstStarDigits + stars * config.universe.digitsPerStar);
+
+export const powerAfterUniverse = (state: GameState) =>
+  floor(fromLog10(Math.max(0, log10(state.purrPower) - config.universe.powerDigitsLost)));
 
 export function newUniverseGain(state: GameState) {
   const { firstStarDigits, digitsPerStar } = config.universe;

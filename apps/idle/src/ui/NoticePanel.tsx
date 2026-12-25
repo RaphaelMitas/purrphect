@@ -6,6 +6,7 @@ import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 
 function wording(notice: Notice, t: Messages) {
+  if (notice.about === "reset") return t[notice.id].begun;
   if (notice.about === "form") return t.forms[notice.id];
   return notice.about === "place" ? t.places[notice.id] : t.followers[notice.id];
 }

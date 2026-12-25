@@ -11,7 +11,18 @@ export const fr: Messages = {
   zoomies: (seconds) => `Folie ! ${seconds} s`,
   level: (level) => `Niv. ${level}`,
 
-  tabs: { cat: "Mimi", demands: "Exigences" },
+  tabs: { cat: "Chat", mimi: "Mimi", finds: "Trouvailles" },
+  somethingNew: (tab) => `${tab}, du nouveau`,
+
+  helpers: {
+    title: "Ils ont appris",
+    line: (percent) =>
+      `Tes assistants achètent des niveaux et satisfont les exigences tout seuls, tant que cela coûte au plus ${percent} % de tes friandises.`,
+    ownLine: "Tu peux toujours tout acheter toi-même. Personne ne t'en empêchera.",
+    tag: "Auto",
+    tagLine: "Ce signe marque ceux qui font leurs achats seuls.",
+    close: "Continuer",
+  },
 
   buy: {
     amount: "Quantité à acheter",
@@ -82,11 +93,54 @@ export const fr: Messages = {
     },
   },
 
+  album: {
+    bonus: (percent) => `L'album rapporte ${percent} % de plus sur tout.`,
+    found: (found, all) => `Album : ${found} formes sur ${all}`,
+    unknown: "???",
+    hint: (path, stage) => `Choisir « ${path} », évoluer ${["une fois", "deux fois", "trois fois"][stage - 1]}.`,
+    rank: (rank, ranks) => `Rang ${rank} sur ${ranks}`,
+    livesLeft: (lives) => (lives === 1 ? "Prochaine étoile dans 1 vie" : `Prochaine étoile dans ${lives} vies`),
+    cosmic: "Cosmique. Elle n'en attendait pas moins.",
+  },
+
+  reset: {
+    before: "Avant",
+    after: "Après",
+    power: (amount) => `Force ronron ${amount}`,
+    stars: (amount) => (amount === "1" || amount === "0" ? `${amount} étoile` : `${amount} étoiles`),
+    income: (factor) => `Revenus ×${factor}`,
+    settling: (time) => `Elle vient de s'asseoir. Possible dans ${time}`,
+    stays: "Reste",
+    goes: "Part",
+    album: (forms) => (forms === 1 ? "Album, 1 forme" : `Album, ${forms} formes`),
+    places: (places) => (places === 1 ? "1 lieu" : `${places} lieux`),
+    levels: (levels) => `${levels} niveaux`,
+    allPower: "Toute la force",
+    mostPower: "Presque toute la force",
+    demands: (demands) => (demands === "1" || demands === "0" ? `${demands} exigence` : `${demands} exigences`),
+  },
+
+  nextLife: {
+    title: "Nouvelle vie",
+    line: "Tout tombe de la table, et elle repart plus forte.",
+    go: "Tout faire tomber",
+    needs: (power, needed) => `Force ronron ${power} sur ${needed}`,
+    begun: { name: "Nouvelle vie", line: "C'était dans le passage." },
+  },
+
+  newUniverse: {
+    title: "Nouvel univers",
+    line: "L'univers tombe aussi. Un début plus lent qu'aujourd'hui, mais les étoiles compensent.",
+    bulk: "Dès la première étoile, tes assistants achètent autant de niveaux d'un coup qu'ils veulent.",
+    go: "Faire tomber l'univers",
+    needs: (treats) => `Prochaine étoile : ${treats} friandises en une seule vie`,
+    begun: { name: "Nouvel univers", line: "L'ancien avait des courants d'air." },
+  },
+
   demand: {
     title: "Elle exige :",
     again: (demand) => `Encore : ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
     effect: "Double tout.",
-    fulfilled: (count) => `Déjà satisfaites : ${count}`,
     fulfil: "Satisfaire",
     list: [
       "Un carton un peu plus chaud",
