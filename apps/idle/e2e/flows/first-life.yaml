@@ -18,7 +18,9 @@ appId: com.purrphect.idle
           id: "mimi"
           retryTapIfNoChange: false
           waitToSettleTimeoutMs: 100
-- tapOn: "Mouse, buy 1 for .*"
+- tapOn:
+    text: "Mouse, buy 1 for .*"
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "Mouse with a Plan.*"
     timeout: 10000
@@ -36,7 +38,9 @@ appId: com.purrphect.idle
 - extendedWaitUntil:
     visible: "What will she become\\?"
     timeout: 10000
-- tapOn: "Choose Cosy"
+- tapOn:
+    text: "Choose Cosy"
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "The Loaf. The legs have been put away."
     timeout: 15000
