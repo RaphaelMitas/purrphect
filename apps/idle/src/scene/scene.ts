@@ -35,6 +35,10 @@ function change<Args extends unknown[]>(edit: (current: World, ...args: Args) =>
   });
 }
 
+const inFront = observable(false);
+
+export const showStage = inFront.write;
+
 const moment = observable<"evolution" | Reset | null>(null);
 
 export const useMoment = () => useSyncExternalStore(moment.subscribe, moment.read);
@@ -52,6 +56,7 @@ export const scene = {
   petted: (text: string) => change(petted, text),
   invite: (guests: FollowerId[]) => change(invite, guests),
   celebrate: (count: number) => change(sparkle, count),
+  inFront: inFront.read,
   moment: moment.read,
   resetting,
   evolve: (to: FormId) => {

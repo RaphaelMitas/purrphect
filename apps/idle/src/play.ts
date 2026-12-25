@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { announce, noticeShown } from "@/feel/notices";
 import { questionOpen } from "@/feel/question";
 import { sounds } from "@/feel/sounds";
@@ -120,7 +119,7 @@ function surroundings(state: GameState): Surroundings {
   };
 }
 
-const playerIsLooking = () => !scene.moment() && !noticeShown() && !questionOpen() && !router.canGoBack();
+const playerIsLooking = () => scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen();
 
 function introduceNewcomer({ crew, pairs }: Surroundings) {
   const follower = nextStranger(crew);

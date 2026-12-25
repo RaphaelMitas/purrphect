@@ -15,6 +15,7 @@ const scene = vi.hoisted(() => {
     celebrate: vi.fn(),
     petted: vi.fn(),
     skip: vi.fn(),
+    inFront: vi.fn(() => true),
     moment: () => moment,
     resetting: () => (moment === "evolution" ? null : moment),
     evolve: () => {
@@ -30,7 +31,6 @@ const scene = vi.hoisted(() => {
 });
 const announce = vi.hoisted(() => vi.fn());
 const noticeShown = vi.hoisted(() => vi.fn(() => false));
-const canGoBack = vi.hoisted(() => vi.fn(() => false));
 const sounds = vi.hoisted(() => ({
   welcome: vi.fn(),
   evolve: vi.fn(),
@@ -48,7 +48,6 @@ const disk = vi.hoisted(() => {
   };
 });
 
-vi.mock("expo-router", () => ({ router: { canGoBack } }));
 vi.mock("@/scene/scene", () => ({ scene }));
 vi.mock("@/feel/notices", () => ({ announce, noticeShown }));
 vi.mock("@/feel/sounds", () => ({ sounds }));
@@ -131,10 +130,10 @@ it("introduces every animal and pair once, one at a time, and only while the pla
   session.buyFollower("raccoon", 1);
   session.buyFollower("pigeon", 1);
   noticeShown.mockReturnValue(false);
-  canGoBack.mockReturnValue(true);
+  scene.inFront.mockReturnValue(false);
   session.tick(1);
   expect(announce).not.toHaveBeenCalled();
-  canGoBack.mockReturnValue(false);
+  scene.inFront.mockReturnValue(true);
   session.tick(1);
   expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "follower", id: "raccoon" });
   session.tick(1);
