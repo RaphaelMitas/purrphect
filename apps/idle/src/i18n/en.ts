@@ -1,4 +1,4 @@
-import type { FollowerId, FormId, PairId, PathId, PlaceId } from "@/game/config";
+import type { FollowerId, FormId, PairId, PathId, PlaceId, Rarity } from "@/game/config";
 import type { TimeUnits } from "./timeAway";
 
 interface Named {
@@ -162,6 +162,21 @@ export const en = {
     livesLeft: (lives: number) =>
       lives === 1 ? "Next rank: 1 more life in this form" : `Next rank: ${lives} more lives in this form`,
     cosmic: "Cosmic. She expected nothing less.",
+  },
+
+  parcels: {
+    closed: (count: number) => (count === 1 ? "A parcel" : `${count} parcels`),
+    tear: "Tear it open",
+    isNew: "New",
+    complete: "Complete",
+    rank: (rank: number) => `Rank ${rank}`,
+    copies: (copies: number, needed: number) => `${copies} of ${needed}`,
+    rarities: { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" } satisfies Record<Rarity, string>,
+    untilEpic: (parcels: number) =>
+      parcels === 1 ? "An epic find in the next parcel" : `An epic find within ${parcels} parcels`,
+    untilLegendary: (parcels: number) =>
+      parcels === 1 ? "A legendary find in the next parcel" : `A legendary find within ${parcels} parcels`,
+    goOn: "Tap to carry on",
   },
 
   reset: {

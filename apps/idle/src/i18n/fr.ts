@@ -136,6 +136,21 @@ export const fr: Messages = {
     cosmic: "Cosmique. Elle n'en attendait pas moins.",
   },
 
+  parcels: {
+    closed: (count) => (count === 1 ? "Un colis" : `${count} colis`),
+    tear: "Déchire-le",
+    isNew: "Nouveau",
+    complete: "Complet",
+    rank: (rank) => `Rang ${rank}`,
+    copies: (copies, needed) => `${copies} sur ${needed}`,
+    rarities: { common: "Commun", rare: "Rare", epic: "Épique", legendary: "Légendaire" },
+    untilEpic: (parcels) =>
+      parcels === 1 ? "Trouvaille épique dans le prochain colis" : `Trouvaille épique d'ici ${parcels} colis`,
+    untilLegendary: (parcels) =>
+      parcels === 1 ? "Trouvaille légendaire dans le prochain colis" : `Trouvaille légendaire d'ici ${parcels} colis`,
+    goOn: "Touche l'écran pour continuer",
+  },
+
   reset: {
     before: "Maintenant",
     after: "Après",

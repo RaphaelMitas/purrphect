@@ -1,4 +1,5 @@
-import { Redirect, router } from "expo-router";
+import { Redirect, router, Stack } from "expo-router";
+import { lazy, useState } from "react";
 import { View } from "react-native";
 import { followerIds } from "@/game/config";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
@@ -34,7 +35,19 @@ const SHORTCUTS = {
   },
 };
 
+const ParcelStories =
+  process.env.EXPO_PUBLIC_E2E === "1" ? lazy(() => import("../../e2e/parcels/ParcelStories")) : null;
+
 function Shortcuts() {
+  const [showsParcels, setShowsParcels] = useState(false);
+  if (ParcelStories && showsParcels) {
+    return (
+      <>
+        <Stack.Screen options={{ gestureEnabled: false, statusBarStyle: "light" }} />
+        <ParcelStories />
+      </>
+    );
+  }
   return (
     <View className="flex-1 justify-center gap-4 px-10">
       {Object.entries(SHORTCUTS).map(([name, take]) => (
@@ -48,6 +61,7 @@ function Shortcuts() {
           }}
         />
       ))}
+      <TextButton text="Open parcels" style={{ height: 88 }} onPress={() => setShowsParcels(true)} />
     </View>
   );
 }

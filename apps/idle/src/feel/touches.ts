@@ -16,5 +16,6 @@ export const touches = {
   pet: touch(AndroidHaptics.Clock_Tick, Haptics.selectionAsync),
   buy: touch(AndroidHaptics.Virtual_Key, () => Haptics.impactAsync(ImpactFeedbackStyle.Light)),
   milestone: touch(AndroidHaptics.Context_Click, () => Haptics.impactAsync(ImpactFeedbackStyle.Medium)),
+  great: touch(AndroidHaptics.Long_Press, () => Haptics.impactAsync(ImpactFeedbackStyle.Heavy)),
   evolve: touch(AndroidHaptics.Context_Click, () => Haptics.notificationAsync(NotificationFeedbackType.Success)),
 };

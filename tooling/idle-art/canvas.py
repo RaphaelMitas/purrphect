@@ -107,6 +107,8 @@ def rasterise(width, height, draw, factor=SUPERSAMPLE):
 
 
 class Sprite:
+    scale = 1
+
     def __init__(self, width, height, ground=3):
         self.width, self.height = width, height
         self.cx, self.ground = width // 2, height - ground

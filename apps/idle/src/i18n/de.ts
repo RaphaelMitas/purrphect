@@ -133,6 +133,21 @@ export const de: Messages = {
     cosmic: "Kosmisch. Sie hat nichts anderes erwartet.",
   },
 
+  parcels: {
+    closed: (count) => (count === 1 ? "Ein Päckchen" : `${count} Päckchen`),
+    tear: "Reiß es auf",
+    isNew: "Neu",
+    complete: "Vollständig",
+    rank: (rank) => `Rang ${rank}`,
+    copies: (copies, needed) => `${copies} von ${needed}`,
+    rarities: { common: "Gewöhnlich", rare: "Selten", epic: "Episch", legendary: "Legendär" },
+    untilEpic: (parcels) =>
+      parcels === 1 ? "Epischer Fund im nächsten Päckchen" : `Epischer Fund in spätestens ${parcels} Päckchen`,
+    untilLegendary: (parcels) =>
+      parcels === 1 ? "Legendärer Fund im nächsten Päckchen" : `Legendärer Fund in spätestens ${parcels} Päckchen`,
+    goOn: "Weiter mit einem Tipp",
+  },
+
   reset: {
     before: "Jetzt",
     after: "Danach",
