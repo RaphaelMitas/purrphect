@@ -1,0 +1,50 @@
+{
+  "name": "@purrphect/idle",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "maestro test --format junit --output e2e/results/report.xml --debug-output e2e/results e2e/flows",
+    "clean": "git clean -xdf .expo .turbo ios android node_modules"
+  },
+  "dependencies": {
+    "@expo-google-fonts/nunito": "catalog:",
+    "@purrphect/ui": "workspace:*",
+    "@rn-primitives/portal": "catalog:",
+    "expo": "catalog:",
+    "expo-audio": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-dev-client": "catalog:",
+    "expo-font": "catalog:",
+    "expo-haptics": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-localization": "catalog:",
+    "expo-router": "catalog:",
+    "expo-splash-screen": "catalog:",
+    "expo-sqlite": "catalog:",
+    "expo-system-ui": "catalog:",
+    "lucide-react-native": "catalog:",
+    "nativewind": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-skia": "2.15.7",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@types/react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,58 @@
+appId: com.purrphect.idle
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "mimi"
+    timeout: 60000
+
+- repeat:
+    while:
+      notVisible:
+        text: "Mouse, buy 1 for .*"
+        enabled: true
+    times: 40
+    commands:
+      - tapOn:
+          id: "mimi"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 100
+- tapOn: "Mouse, buy 1 for .*"
+- extendedWaitUntil:
+    visible: "Mouse with a Plan.*"
+    timeout: 10000
+- assertVisible: "Lv 1"
+
+- openLink: purrphectidle://e2e
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Open"
+          timeout: 20000
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Skip two days"
+    timeout: 20000
+- tapOn: "Skip two days"
+
+- extendedWaitUntil:
+    visible: "Evolve"
+    timeout: 10000
+- tapOn: "Evolve"
+- extendedWaitUntil:
+    visible: "What will she become\\?"
+    timeout: 10000
+- tapOn: "Choose Cosy"
+- extendedWaitUntil:
+    visible: "The Loaf. The legs have been put away."
+    timeout: 15000
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Lv 1"
+    timeout: 60000
+- assertVisible: "at 2B treats"

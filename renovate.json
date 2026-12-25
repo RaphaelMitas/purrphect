@@ -39,11 +39,12 @@
       "automerge": true
     },
     {
-      "description": "Expo-managed deps live in the app, packages/ui and the pnpm catalog; update them with `pnpm expo install --fix` when upgrading the SDK, not Renovate",
+      "description": "Expo-managed deps live in the app, packages/ui and the pnpm catalog; update them with `pnpm expo install --fix` when upgrading the SDK, not Renovate. react-native-skia is pinned to 2.x by hand, because Expo still installs its abandoned @shopify name and 3.x crashes on some MediaTek phones",
       "matchPackageNames": [
         "/^expo/",
         "/^@expo//",
         "react-native",
+        "react-native-skia",
         "react-native-reanimated",
         "react-native-safe-area-context",
         "react-native-screens",

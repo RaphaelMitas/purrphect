@@ -88,6 +88,8 @@ jobs:
         uses: ./tooling/github/build-android-apk
         with:
           app: ${{ matrix.app }}
+        env:
+          EXPO_PUBLIC_E2E: "1"
 
       - name: Install Maestro
         uses: ./tooling/github/maestro

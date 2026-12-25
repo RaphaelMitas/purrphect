@@ -1,0 +1,19 @@
+import { useSyncExternalStore } from "react";
+import type { FollowerId, FormId, PlaceId } from "@/game/config";
+import { observable } from "@/lib/observable";
+
+export type Notice =
+  { about: "follower"; id: FollowerId } | { about: "form"; id: FormId } | { about: "place"; id: PlaceId };
+
+const SHOWN_MS = 5000;
+
+const notice = observable<Notice | null>(null);
+let leaving: ReturnType<typeof setTimeout> | undefined;
+
+export function announce(next: Notice) {
+  clearTimeout(leaving);
+  notice.write(next);
+  leaving = setTimeout(() => notice.write(null), SHOWN_MS);
+}
+
+export const useNotice = () => useSyncExternalStore(notice.subscribe, notice.read);

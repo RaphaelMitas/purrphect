@@ -8,7 +8,10 @@
   "files": {
     "includes": ["**", "!**/*.css", "!**/assets", "!**/.expo", "!**/ios", "!**/android", "!**/.turbo"]
   },
-  "plugins": ["./tooling/biome/no-comments.js"],
+  "plugins": [
+    "./tooling/biome/no-comments.js",
+    { "path": "./tooling/biome/no-effects.js", "includes": ["apps/idle/**"] }
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

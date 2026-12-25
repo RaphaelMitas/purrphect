@@ -1,0 +1,90 @@
+import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
+import { catSpot, sizeOf } from "./scenery";
+import { CALM_EVOLUTION_MS, type Walker, type World } from "./world";
+
+export interface Drawn {
+  frame: Frame;
+  left: number;
+  top: number;
+}
+
+const POPUP_SETTLES_MS = 120;
+const MS_PER_STEP = 40;
+const GLOWING_OLD = 2;
+const GLOWING_NEW = 8;
+
+function standing(frame: Frame, x: number, y: number): Drawn {
+  "worklet";
+  return { frame, left: Math.round(x - frame.anchorX), top: Math.round(y - frame.anchorY) };
+}
+
+function catFrame(world: World): Frame {
+  "worklet";
+  const { form, action, actionTime, evolving, ready, still } = world;
+  if (evolving && still) {
+    const glow = evolving.time < CALM_EVOLUTION_MS / 2 ? GLOWING_OLD : GLOWING_NEW;
+    return frameNamed(`cat/${evolving.to}/evolve/${glow}`);
+  }
+  if (evolving) return frameAt(`cat/${evolving.to}/evolve`, evolving.time);
+  if (action !== "idle") return frameAt(`cat/${form}/${action}`, actionTime);
+  return frameAt(`cat/${form}/${ready ? "ready" : "idle"}`, still ? 0 : actionTime);
+}
+
+export function drawCat(world: World): Drawn[] {
+  "worklet";
+  const { x, y } = catSpot(world.place, world.form);
+  return [standing(catFrame(world), x, y)];
+}
+
+export function drawLight(world: World): Drawn[] {
+  "worklet";
+  if (world.still) return [];
+  const { x, y } = catSpot(world.place, world.form);
+  if (world.evolving) {
+    const light = sizeOf(world.evolving.to) === "large" ? "fx/evolveLarge" : "fx/evolveSmall";
+    return [standing(frameAt(light, world.evolving.time), x, y)];
+  }
+  return world.zoomies ? [standing(frameAt("fx/zoomies", world.actionTime), x, y)] : [];
+}
+
+function faces(walker: Walker): number {
+  "worklet";
+  return walker.phase === "out" ? Math.sign(walker.from) : -Math.sign(walker.from);
+}
+
+export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
+  "worklet";
+  return world.walkers
+    .filter((walker) => faces(walker) === direction)
+    .sort((a, b) => a.y - b.y)
+    .map((walker) => {
+      const walked = walker.phase === "waiting" ? 0 : Math.abs(walker.x - walker.stop);
+      return standing(frameAt(`follower/${walker.id}/carry`, walked * MS_PER_STEP), walker.x, walker.y);
+    });
+}
+
+function rise(age: number): number {
+  "worklet";
+  if (age < POPUP_SETTLES_MS) return (age / POPUP_SETTLES_MS) * 9;
+  return Math.max(7, 9 - (age - POPUP_SETTLES_MS) / 40);
+}
+
+function drawPopup(text: string, x: number, y: number): Drawn[] {
+  "worklet";
+  const glyphs = [...text].filter((char) => hasFrame(`digit/${char}`)).map((char) => frameNamed(`digit/${char}`));
+  const width = glyphs.reduce((sum, { w }) => sum + w - 1, 0);
+  let left = Math.round(x - width / 2);
+  return glyphs.map((frame) => {
+    const drawn = { frame, left, top: Math.round(y - frame.h) };
+    left += frame.w - 1;
+    return drawn;
+  });
+}
+
+export function drawEffects(world: World): Drawn[] {
+  "worklet";
+  return [
+    ...world.particles.map(({ sprite, x, y }) => standing(frameNamed(sprite), x, y)),
+    ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)))),
+  ];
+}

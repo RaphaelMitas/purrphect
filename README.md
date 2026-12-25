@@ -7,6 +7,7 @@ Small, cute apps, all in one place. Built with Expo, open source under MIT.
 | App                         | Platforms             | Site                                             |
 | --------------------------- | --------------------- | ------------------------------------------------ |
 | [Dart Purrphect](apps/dart) | iPad, iPhone, Android | [dart.purrphect.com](https://dart.purrphect.com) |
+| [Purrphect Idle](apps/idle) | iPad, iPhone, Android | not released yet                                 |
 
 ## Layout
 
