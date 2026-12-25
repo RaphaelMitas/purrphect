@@ -1,43 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": [
-    "Each push runs the Android E2E emulator job, so regular updates wait for a nightly window; it is four hours wide because automerge only runs inside it too",
-    "accelerate and transformers are ignored because qwen-tts 0.1.1, the latest, pins both exactly, so their security PR can never update the lockfile. A disabled package rule would not do, vulnerabilityAlerts.enabled overrides it. Accepted in tooling/caller-voice/osv-scanner.toml"
-  ],
-  "extends": ["config:recommended", ":separateMajorReleases", ":combinePatchMinorReleases", "group:expoMonorepo"],
-  "baseBranchPatterns": ["main"],
-  "prConcurrentLimit": 2,
-  "timezone": "Europe/Berlin",
-  "schedule": ["* 1-4 * * *"],
-  "updateNotScheduled": false,
-  "minimumReleaseAge": "2 days",
+  "extends": ["group:expoMonorepo"],
   "rangeStrategy": "bump",
-  "labels": ["dependencies"],
   "ignoreDeps": ["accelerate", "transformers"],
-  "osvVulnerabilityAlerts": true,
-  "vulnerabilityAlerts": {
-    "description": "One bundled PR for all security fixes. Renovate exempts vulnerability alerts from prConcurrentLimit, so this ships even when the 2-PR budget is full; minimumReleaseAge is cleared so Renovate does not hold fixes back",
-    "enabled": true,
-    "groupName": "security-fixes",
-    "groupSlug": "security-fixes",
-    "labels": ["dependencies", "security"],
-    "prCreation": "immediate",
-    "minimumReleaseAge": null,
-    "dependencyDashboardApproval": false,
-    "schedule": []
-  },
-  "lockFileMaintenance": {
-    "description": "Its window is one night a month, so updateNotScheduled lets it rebase on a conflict instead of waiting a month",
-    "enabled": true,
-    "updateNotScheduled": true,
-    "schedule": ["before 5am on the first day of the month"]
-  },
+  "description": "accelerate and transformers are ignored because qwen-tts 0.1.1, the latest, pins both exactly, so their security PR can never update the lockfile. Accepted in tooling/caller-voice/osv-scanner.toml",
   "packageRules": [
-    {
-      "description": "Automerge non-major updates",
-      "matchUpdateTypes": ["minor", "patch", "digest"],
-      "automerge": true
-    },
     {
       "description": "Expo-managed deps live in the app, packages/ui and the pnpm catalog; update them with `pnpm expo install --fix` when upgrading the SDK, not Renovate",
       "matchPackageNames": [
@@ -75,35 +42,37 @@
     {
       "description": "Group Next.js",
       "groupName": "nextjs",
-      "matchPackageNames": ["next", "@next/env"]
+      "matchPackageNames": ["next", "@next/env"],
+      "matchUpdateTypes": ["major"]
     },
     {
       "description": "Group Tailwind CSS",
       "groupName": "tailwindcss",
-      "matchPackageNames": ["/^@tailwindcss//", "/^tailwindcss$/"]
+      "matchPackageNames": ["/^@tailwindcss//", "/^tailwindcss$/"],
+      "matchUpdateTypes": ["major"]
     },
     {
       "description": "Group React Native Reusables primitives",
       "groupName": "rn-primitives",
-      "matchPackageNames": ["/^@rn-primitives//"]
+      "matchPackageNames": ["/^@rn-primitives//"],
+      "matchUpdateTypes": ["major"]
     },
     {
       "description": "Group Biome",
       "groupName": "biome",
-      "matchPackageNames": ["/^@biomejs//"]
+      "matchPackageNames": ["/^@biomejs//"],
+      "matchUpdateTypes": ["major"]
     },
     {
       "description": "Group type definitions",
       "groupName": "types",
-      "automerge": true,
-      "matchPackageNames": ["/^@types//"]
+      "matchPackageNames": ["/^@types//"],
+      "matchUpdateTypes": ["major"]
     },
     {
-      "description": "Bundle every minor/patch/digest bump into a single PR. Must come after the per-library groups above so they only apply to majors",
-      "groupName": "all non-major dependencies",
-      "groupSlug": "all-minor-patch",
-      "matchPackageNames": ["*"],
-      "matchUpdateTypes": ["minor", "patch", "digest"]
+      "description": "EAS builds the store apps on JDK 17 (every Expo SDK 58 build image), so the CI Android builds stay on it too. Disabled instead of limited to 17, because one failed answer from the JDK server makes Renovate skip the whole repo",
+      "matchPackageNames": ["java-jdk"],
+      "enabled": false
     }
   ]
 }
