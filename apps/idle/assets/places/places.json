@@ -1,0 +1,306 @@
+{
+  "width": 360,
+  "height": 256,
+  "originX": 180,
+  "viewBottom": 219,
+  "camera": {
+    "small": 4,
+    "large": 3
+  },
+  "places": {
+    "alley": {
+      "cat": {
+        "small": {
+          "x": 0,
+          "y": 184
+        },
+        "large": {
+          "x": 0,
+          "y": 204
+        }
+      },
+      "ground": 203,
+      "lanes": {
+        "small": [
+          {
+            "side": "left",
+            "y": 211,
+            "from": -88,
+            "stop": -35
+          },
+          {
+            "side": "right",
+            "y": 211,
+            "from": 88,
+            "stop": 35
+          }
+        ],
+        "large": [
+          {
+            "side": "left",
+            "y": 213,
+            "from": -88,
+            "stop": -50
+          },
+          {
+            "side": "right",
+            "y": 213,
+            "from": 88,
+            "stop": 50
+          },
+          {
+            "side": "left",
+            "y": 218,
+            "from": -88,
+            "stop": -14
+          }
+        ]
+      }
+    },
+    "livingRoom": {
+      "cat": {
+        "small": {
+          "x": 0,
+          "y": 184
+        },
+        "large": {
+          "x": 0,
+          "y": 204
+        }
+      },
+      "ground": 203,
+      "lanes": {
+        "small": [
+          {
+            "side": "left",
+            "y": 211,
+            "from": -88,
+            "stop": -35
+          },
+          {
+            "side": "right",
+            "y": 211,
+            "from": 88,
+            "stop": 35
+          }
+        ],
+        "large": [
+          {
+            "side": "left",
+            "y": 213,
+            "from": -88,
+            "stop": -50
+          },
+          {
+            "side": "right",
+            "y": 213,
+            "from": 88,
+            "stop": 50
+          },
+          {
+            "side": "left",
+            "y": 218,
+            "from": -88,
+            "stop": -14
+          }
+        ]
+      }
+    },
+    "rooftop": {
+      "cat": {
+        "small": {
+          "x": 0,
+          "y": 184
+        },
+        "large": {
+          "x": 0,
+          "y": 204
+        }
+      },
+      "ground": 203,
+      "lanes": {
+        "small": [
+          {
+            "side": "left",
+            "y": 211,
+            "from": -88,
+            "stop": -35
+          },
+          {
+            "side": "right",
+            "y": 211,
+            "from": 88,
+            "stop": 35
+          }
+        ],
+        "large": [
+          {
+            "side": "left",
+            "y": 213,
+            "from": -88,
+            "stop": -50
+          },
+          {
+            "side": "right",
+            "y": 213,
+            "from": 88,
+            "stop": 50
+          },
+          {
+            "side": "left",
+            "y": 218,
+            "from": -88,
+            "stop": -14
+          }
+        ]
+      }
+    },
+    "hall": {
+      "cat": {
+        "small": {
+          "x": 0,
+          "y": 184
+        },
+        "large": {
+          "x": 0,
+          "y": 204
+        }
+      },
+      "ground": 203,
+      "lanes": {
+        "small": [
+          {
+            "side": "left",
+            "y": 211,
+            "from": -88,
+            "stop": -35
+          },
+          {
+            "side": "right",
+            "y": 211,
+            "from": 88,
+            "stop": 35
+          }
+        ],
+        "large": [
+          {
+            "side": "left",
+            "y": 213,
+            "from": -88,
+            "stop": -50
+          },
+          {
+            "side": "right",
+            "y": 213,
+            "from": 88,
+            "stop": 50
+          },
+          {
+            "side": "left",
+            "y": 218,
+            "from": -88,
+            "stop": -14
+          }
+        ]
+      }
+    },
+    "moon": {
+      "cat": {
+        "small": {
+          "x": 0,
+          "y": 184
+        },
+        "large": {
+          "x": 0,
+          "y": 204
+        }
+      },
+      "ground": 203,
+      "lanes": {
+        "small": [
+          {
+            "side": "left",
+            "y": 211,
+            "from": -88,
+            "stop": -35
+          },
+          {
+            "side": "right",
+            "y": 211,
+            "from": 88,
+            "stop": 35
+          }
+        ],
+        "large": [
+          {
+            "side": "left",
+            "y": 213,
+            "from": -88,
+            "stop": -50
+          },
+          {
+            "side": "right",
+            "y": 213,
+            "from": 88,
+            "stop": 50
+          },
+          {
+            "side": "left",
+            "y": 218,
+            "from": -88,
+            "stop": -14
+          }
+        ]
+      }
+    },
+    "galaxy": {
+      "cat": {
+        "small": {
+          "x": 0,
+          "y": 184
+        },
+        "large": {
+          "x": 0,
+          "y": 204
+        }
+      },
+      "ground": 203,
+      "lanes": {
+        "small": [
+          {
+            "side": "left",
+            "y": 211,
+            "from": -88,
+            "stop": -35
+          },
+          {
+            "side": "right",
+            "y": 211,
+            "from": 88,
+            "stop": 35
+          }
+        ],
+        "large": [
+          {
+            "side": "left",
+            "y": 213,
+            "from": -88,
+            "stop": -50
+          },
+          {
+            "side": "right",
+            "y": 213,
+            "from": 88,
+            "stop": 50
+          },
+          {
+            "side": "left",
+            "y": 218,
+            "from": -88,
+            "stop": -14
+          }
+        ]
+      }
+    }
+  }
+}

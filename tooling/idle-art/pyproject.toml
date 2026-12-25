@@ -1,0 +1,11 @@
+[project]
+name = "idle-art"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "numpy==2.5.5",
+  "pillow==12.3.0",
+]
+
+[tool.uv]
+package = false
