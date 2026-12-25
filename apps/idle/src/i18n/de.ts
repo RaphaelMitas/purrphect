@@ -101,7 +101,6 @@ export const de: Messages = {
   },
 
   album: {
-    bonus: (percent) => `Das Album bringt ${percent}\u00a0% mehr von allem.`,
     found: (found, all) => `Album: ${found} von ${all} Formen`,
     unknown: "???",
     hint: (path, stage) => `Weg: ${path}. ${["Einmal", "Zweimal", "Dreimal"][stage - 1]} entwickeln.`,

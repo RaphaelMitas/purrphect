@@ -103,7 +103,6 @@ export const fr: Messages = {
   },
 
   album: {
-    bonus: (percent) => `L'album rapporte ${percent}\u00a0% de plus sur tout.`,
     found: (found, all) => `Album\u00a0: ${found} formes sur ${all}`,
     unknown: "???",
     hint: (path, stage) =>

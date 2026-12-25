@@ -32,6 +32,9 @@ export function countEach<Id extends string>(before: Record<Id, number>, value: 
   return counted;
 }
 
+export const countsById = (value: unknown) =>
+  Object.fromEntries(Object.entries(record(value)).map(([id, counted]) => [id, count(counted)]));
+
 export function amount(value: unknown): Big {
   const { m, e } = record(value);
   if (m === 0 && e === 0) return ZERO;

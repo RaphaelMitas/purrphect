@@ -38,7 +38,7 @@ function parseSlot(text: string | null): Slot | null {
   }
 }
 
-export function createSaves(disk: Disk) {
+export function createSaves(disk: Disk, seedIfMissing: number) {
   let lastOrder = 0;
 
   const readSaves = (): Loaded => {
@@ -46,7 +46,7 @@ export function createSaves(disk: Disk) {
       const text = disk.read(key);
       if (text === null) return [];
       const slot = parseSlot(text);
-      return { key, text, order: slot?.order ?? 0, decoded: slot ? decode(slot.save) : DAMAGED };
+      return { key, text, order: slot?.order ?? 0, decoded: slot ? decode(slot.save, seedIfMissing) : DAMAGED };
     }).sort((a, b) => b.order - a.order);
     const [latest] = written;
     if (!latest) return { status: "empty" };
@@ -73,7 +73,7 @@ export function createSaves(disk: Disk) {
     lastOrder = slot.order;
     for (const { key, every } of BACKUPS) {
       const backup = parseSlot(disk.read(key));
-      const readable = backup !== null && decode(backup.save).status === "ok";
+      const readable = backup !== null && decode(backup.save, seedIfMissing).status === "ok";
       const age = now - (readable ? backup.at : Number.NEGATIVE_INFINITY);
       if (age >= every || age < 0) disk.write(key, text);
     }

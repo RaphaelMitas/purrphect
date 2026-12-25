@@ -8,7 +8,7 @@ import { saveOfVersion1 } from "./testing/saveOfVersion1";
 import { zoomiesLength } from "./view";
 
 const played = change(
-  newGame(1_800_000_000_000),
+  newGame(1_800_000_000_000, 77),
   {
     treats: fromLog10(5432.1),
     followers: { mouse: 12_000, pigeon: 9, raccoon: 8, human: 7, dog: 6, rabbit: 5 },
@@ -17,7 +17,12 @@ const played = change(
     purr: 41,
     zoomiesSeconds: 3.7,
   },
-  { treatsEver: fromLog10(5433), stars: 900, goalDigits: [6.5, 9.25, 12] },
+  {
+    treatsEver: fromLog10(5433),
+    stars: 900,
+    goalDigits: [6.5, 9.25, 12],
+    finds: { "mouse/cork": 3, "from a later version": 2 },
+  },
 );
 
 const tampered = (changes: object) => {
@@ -27,7 +32,7 @@ const tampered = (changes: object) => {
 
 describe("save", () => {
   it("brings back exactly what was saved", () => {
-    expect(decode(encode(played))).toEqual({ status: "ok", state: played });
+    expect(decode(encode(played), 1)).toEqual({ status: "ok", state: played });
   });
 
   it("does not store anything that is not part of the game state", () => {
@@ -42,11 +47,11 @@ describe("save", () => {
     ["a missing version", tampered({ version: undefined })],
     ["version zero", tampered({ version: 0 })],
   ])("reports %s as damaged", (_, text) => {
-    expect(decode(text)).toEqual({ status: "damaged" });
+    expect(decode(text, 1)).toEqual({ status: "damaged" });
   });
 
   it("reports a newer version separately, whatever it contains", () => {
-    expect(decode(JSON.stringify({ version: 7, somethingNew: true }))).toEqual({ status: "newer" });
+    expect(decode(JSON.stringify({ version: 7, somethingNew: true }), 1)).toEqual({ status: "newer" });
   });
 
   it.each<[string, Partial<Life>, Partial<Forever>?]>([
@@ -62,7 +67,7 @@ describe("save", () => {
   });
 
   it("reports an impossible value as damaged even when the checksum fits", () => {
-    expect(decode(saveOfVersion1, [() => change(played, {}, { stars: -1 })])).toEqual({ status: "damaged" });
+    expect(decode(saveOfVersion1, 1, [() => change(played, {}, { stars: -1 })])).toEqual({ status: "damaged" });
   });
 
   it("keeps a save whose meters are fuller than the current limits", () => {
@@ -72,7 +77,7 @@ describe("save", () => {
       { purr: config.zoomies.purrNeeded, zoomiesSeconds: zoomiesLength(played) },
       { petsAllowed: config.petting.maxPerSecond },
     );
-    expect(decode(encode(overfull))).toEqual({ status: "ok", state: limited });
+    expect(decode(encode(overfull), 1)).toEqual({ status: "ok", state: limited });
   });
 
   it("runs every migration an old save has missed", () => {
@@ -80,7 +85,7 @@ describe("save", () => {
       (saved: unknown) => ({ ...change(played, { purr: 1 }), old: saved }),
       (saved: unknown) => ({ ...change(played, {}, { stars: 2 }), old: saved }),
     ];
-    expect(decode(saveOfVersion1, steps)).toEqual({ status: "ok", state: change(played, {}, { stars: 2 }) });
-    expect(decode(saveOfVersion1, steps.slice(0, 1))).toEqual({ status: "ok", state: change(played, { purr: 1 }) });
+    expect(decode(saveOfVersion1, 1, steps)).toEqual({ status: "ok", state: change(played, {}, { stars: 2 }) });
+    expect(decode(saveOfVersion1, 1, steps.slice(0, 1))).toEqual({ status: "ok", state: change(played, { purr: 1 }) });
   });
 });

@@ -35,7 +35,7 @@ function treatsThatKeepWhatWasReached(state: GameState): Big {
 
 export function fromVersion1(saved: unknown) {
   const old = record(saved);
-  const { life, forever } = newGame(0);
+  const { life, forever } = newGame(0, 0);
   const treatsThisLife = amount(old.treatsThisLife);
   const known: GameState = {
     life: { ...life, treatsThisLife, form: form(old.form) },

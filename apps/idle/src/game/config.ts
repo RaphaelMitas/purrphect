@@ -24,6 +24,43 @@ export type PlaceId = (typeof placeIds)[number];
 export const pairIds = ["crumbs", "backDoor", "chase"] as const;
 export type PairId = (typeof pairIds)[number];
 
+export const rarities = ["common", "rare", "epic", "legendary"] as const;
+export type Rarity = (typeof rarities)[number];
+
+export const findIds = {
+  common: [
+    "mouse/button",
+    "mouse/crumb",
+    "mouse/thimble",
+    "mouse/cork",
+    "pigeon/crust",
+    "pigeon/busTicket",
+    "pigeon/paperClip",
+    "pigeon/feather",
+    "raccoon/tinCan",
+    "raccoon/leftShoe",
+    "raccoon/bottleCap",
+    "raccoon/halfAPizza",
+    "human/sock",
+    "human/pen",
+    "human/mug",
+    "human/remoteControl",
+  ],
+  rare: [
+    "mouse/tinyUmbrella",
+    "mouse/keyToNothing",
+    "pigeon/someonesLetter",
+    "pigeon/weatherVane",
+    "raccoon/gardenGnome",
+    "raccoon/toaster",
+    "human/readingGlasses",
+    "human/housePlant",
+  ],
+  epic: ["mouse/dollsArmchair", "pigeon/streetSign", "raccoon/shoppingTrolley", "human/goodChair"],
+  legendary: ["mouse/entireCheese", "pigeon/stationClock", "raccoon/safe", "human/catTree"],
+} as const satisfies Record<Rarity, readonly `${FollowerId}/${string}`[]>;
+export type FindId = (typeof findIds)[Rarity][number];
+
 type Follower = {
   cost: number;
   treatsPerSecond: number;
@@ -90,9 +127,32 @@ export const config = {
     digitsLostWhenMissed: 0.7,
     smallestStepDigits: 0.3,
   },
-  album: { livesForRank: [1, 5, 15, 35], bonusPerRank: 0.05 },
+  album: { livesForRank: [1, 5, 15, 35] },
+  parcels: {
+    firstAfterSeconds: 10 * 60,
+    everySeconds: 6 * HOUR,
+    mostWaiting: 3,
+    first: ["mouse/button", "mouse/crumb", "mouse/dollsArmchair"] satisfies FindId[],
+    discoveries: {
+      forms: ["duvet", "household", "lynx", "firemane", "comet", "eclipse"] satisfies FormId[],
+      places: ["hall", "moon", "galaxy"] satisfies PlaceId[],
+    },
+    rareChance: 0.2,
+    lastFind: { epic: 0.24, legendary: 0.06 },
+    guaranteedWithin: { epic: 8, legendary: 30 },
+  },
+  finds: {
+    copiesForRank: {
+      common: [1, 4, 12, 30],
+      rare: [1, 4, 12, 35],
+      epic: [1, 3, 8, 16],
+      legendary: [1, 2, 3, 5],
+    } satisfies Record<Rarity, number[]>,
+    bonusForRank: [0.02, 0.01, 0.005, 0.005],
+    bonusFactor: { common: 1, rare: 2, epic: 4, legendary: 8 } satisfies Record<Rarity, number>,
+  },
   nextLife: {
-    treatsPerPower: 1.8e10,
+    treatsPerPower: 1.5e10,
     powerExponent: 1 / 3,
     bonusPerPower: 0.2,
     firstPower: 20,

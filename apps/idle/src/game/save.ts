@@ -1,14 +1,15 @@
 import { config } from "./config";
-import { amount, cappedAt, count, countEach, digits, each, form, numberUpTo, record } from "./fields";
+import { amount, cappedAt, count, countEach, countsById, digits, each, form, numberUpTo, record } from "./fields";
 import { fromVersion1 } from "./fromVersion1";
+import { fromVersion2 } from "./fromVersion2";
 import { type GameState, newGame } from "./state";
 import { zoomiesLength } from "./view";
 
-type Migration = (saved: unknown) => unknown;
+type Migration = (saved: unknown, seed: number) => unknown;
 
 export type Decoded = { status: "ok"; state: GameState } | { status: "newer" | "damaged" };
 
-const migrations: Migration[] = [fromVersion1];
+const migrations: Migration[] = [fromVersion1, fromVersion2];
 
 const LATEST_DATE = 8.64e15;
 
@@ -18,7 +19,7 @@ function parseState(value: unknown): GameState {
   const saved = record(value);
   const life = record(saved.life);
   const forever = record(saved.forever);
-  const fresh = newGame(0);
+  const fresh = newGame(0, 0);
   const state: GameState = {
     life: {
       treats: amount(life.treats),
@@ -44,6 +45,14 @@ function parseState(value: unknown): GameState {
       goalDigits: each(digits, forever.goalDigits),
       petsAllowed: cappedAt(config.petting.maxPerSecond, forever.petsAllowed),
       seenAt: time(forever.seenAt),
+      seed: count(forever.seed),
+      finds: countsById(forever.finds),
+      parcelInSeconds: cappedAt(config.parcels.everySeconds, forever.parcelInSeconds),
+      parcelsWaiting: cappedAt(config.parcels.mostWaiting, count(forever.parcelsWaiting)),
+      parcelsOpened: count(forever.parcelsOpened),
+      discoveriesGranted: count(forever.discoveriesGranted),
+      sinceEpic: count(forever.sinceEpic),
+      sinceLegendary: count(forever.sinceLegendary),
     },
   };
   const zoomiesSeconds = Math.min(zoomiesLength(state), state.life.zoomiesSeconds);
@@ -61,13 +70,13 @@ export function encode(state: GameState): string {
   return JSON.stringify({ version: migrations.length + 1, checksum: checksum(body), body });
 }
 
-export function decode(text: string, steps = migrations): Decoded {
+export function decode(text: string, seedIfMissing: number, steps = migrations): Decoded {
   try {
     const { version, checksum: expected, body } = record(JSON.parse(text));
     if (typeof version !== "number" || !Number.isInteger(version) || version < 1) return { status: "damaged" };
     if (version > steps.length + 1) return { status: "newer" };
     if (typeof body !== "string" || checksum(body) !== expected) return { status: "damaged" };
-    const migrated = steps.slice(version - 1).reduce((saved, step) => step(saved), JSON.parse(body));
+    const migrated = steps.slice(version - 1).reduce((saved, step) => step(saved, seedIfMissing), JSON.parse(body));
     return { status: "ok", state: parseState(migrated) };
   } catch {
     return { status: "damaged" };

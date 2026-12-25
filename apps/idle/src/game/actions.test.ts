@@ -44,7 +44,7 @@ describe("buying", () => {
   });
 
   it("returns the same object when something is not allowed", () => {
-    const poor = newGame(0);
+    const poor = newGame(0, 1);
     const rich = gameWith({ treats: big(1e30) });
     expect(buyFollower(poor, "mouse", "max")).toBe(poor);
     expect(buyFollower(rich, "dog", 1)).toBe(rich);
@@ -89,7 +89,7 @@ describe("petting", () => {
   });
 
   it("ignores an autoclicker beyond the limit", () => {
-    let state = newGame(0);
+    let state = newGame(0, 1);
     for (let i = 0; i < 1000; i++) state = pet(state).state;
     expect(toNumber(state.life.treats)).toBeCloseTo(config.petting.maxPerSecond * toNumber(totalMultiplier(state)), 9);
     expect(pet(state).state).toBe(state);
@@ -121,7 +121,7 @@ describe("evolving", () => {
 
   it("raises the rank of a form with the lives spent in it", () => {
     const afterLives = (lives: number) =>
-      gameWith({}, { livesAsForm: { ...newGame(0).forever.livesAsForm, loaf: lives } });
+      gameWith({}, { livesAsForm: { ...newGame(0, 1).forever.livesAsForm, loaf: lives } });
     const [first, second, third, last] = config.album.livesForRank;
     expect([0, first, second, third, last].map((lives) => formRank(afterLives(lives ?? 0), "loaf"))).toEqual([
       0, 1, 2, 3, 4,

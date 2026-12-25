@@ -26,6 +26,14 @@ export type Forever = {
   goalDigits: number[];
   petsAllowed: number;
   seenAt: number;
+  seed: number;
+  finds: Record<string, number>;
+  parcelInSeconds: number;
+  parcelsWaiting: number;
+  parcelsOpened: number;
+  discoveriesGranted: number;
+  sinceEpic: number;
+  sinceLegendary: number;
 };
 
 export type GameState = { life: Life; forever: Forever };
@@ -45,7 +53,7 @@ export const newLife = (mice: number): Life => ({
   autoBuyInSeconds: config.autoBuy.everySeconds,
 });
 
-export const newGame = (now: number): GameState => ({
+export const newGame = (now: number, seed: number): GameState => ({
   life: newLife(0),
   forever: {
     treatsThisUniverse: ZERO,
@@ -68,5 +76,13 @@ export const newGame = (now: number): GameState => ({
     goalDigits: config.evolution.startingGoalDigits,
     petsAllowed: config.petting.maxPerSecond,
     seenAt: now,
+    seed,
+    finds: {},
+    parcelInSeconds: config.parcels.firstAfterSeconds,
+    parcelsWaiting: 0,
+    parcelsOpened: 0,
+    discoveriesGranted: 0,
+    sinceEpic: 0,
+    sinceLegendary: 0,
   },
 });

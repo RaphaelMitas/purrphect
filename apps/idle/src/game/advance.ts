@@ -2,6 +2,7 @@ import { buyDemands, buyLevels, earn, pat } from "./actions";
 import { type Big, big, mul, sub, ZERO } from "./big";
 import { config, followerIds } from "./config";
 import { affordableCount } from "./growth";
+import { parcelsAfter } from "./parcels";
 import type { GameState } from "./state";
 import { buysAlone } from "./systems";
 import { currentIncome, currentPath, demandPrice, followerPrice, followerUnlocked, humanPats } from "./view";
@@ -66,6 +67,7 @@ export function advance(state: GameState, seconds: number, permanent = 1, away =
     },
     forever: {
       ...forever,
+      ...parcelsAfter(forever, seconds),
       petsAllowed: Math.min(config.petting.maxPerSecond, forever.petsAllowed + seconds * config.petting.maxPerSecond),
       seenAt: forever.seenAt + seconds * 1000,
     },

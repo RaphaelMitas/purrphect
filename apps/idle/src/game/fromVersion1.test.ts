@@ -3,6 +3,7 @@ import { evolve, newUniverse, nextLife } from "./actions";
 import { fromLog10, gte } from "./big";
 import type { FormId } from "./config";
 import { fromVersion1 } from "./fromVersion1";
+import { fromVersion2 } from "./fromVersion2";
 import { decode } from "./save";
 import type { GameState } from "./state";
 import { saveOfVersion1 } from "./testing/saveOfVersion1";
@@ -11,7 +12,7 @@ import { canEvolve, evolutionGoal, newUniverseGain } from "./view";
 const before = JSON.parse(JSON.parse(saveOfVersion1).body);
 
 function opened(changes: object = {}): GameState {
-  const decoded = decode(saveOfVersion1, [() => fromVersion1({ ...before, ...changes })]);
+  const decoded = decode(saveOfVersion1, 1, [() => fromVersion1({ ...before, ...changes }), fromVersion2]);
   if (decoded.status !== "ok") throw new Error(decoded.status);
   return decoded.state;
 }
@@ -20,7 +21,7 @@ const earned = (digits: number) => ({ treatsThisLife: fromLog10(digits), treatsT
 
 describe("a save of version 1", () => {
   it("opens with everything the player had", () => {
-    expect(decode(saveOfVersion1)).toEqual({ status: "ok", state: opened() });
+    expect(decode(saveOfVersion1, 1)).toEqual({ status: "ok", state: opened() });
     const { life, forever } = opened();
     expect({ ...life, ...forever }).toMatchObject(before);
   });

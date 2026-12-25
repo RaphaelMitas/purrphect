@@ -134,7 +134,6 @@ export const en = {
   },
 
   album: {
-    bonus: (percent: string) => `The album adds ${percent}% to everything.`,
     found: (found: number, all: number) => `Album: ${found} of ${all} forms`,
     unknown: "???",
     hint: (path: string, stage: number) => `Choose ${path}, evolve ${["once", "twice", "three times"][stage - 1]}.`,
