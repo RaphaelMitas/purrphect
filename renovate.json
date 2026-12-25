@@ -1,6 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["group:expoMonorepo"],
   "rangeStrategy": "bump",
   "ignoreDeps": ["accelerate", "transformers"],
   "description": "accelerate and transformers are ignored because qwen-tts 0.1.1, the latest, pins both exactly, so their security PR can never update the lockfile. Accepted in tooling/caller-voice/osv-scanner.toml",
@@ -40,39 +39,10 @@
       "enabled": false
     },
     {
-      "description": "Group Next.js",
-      "groupName": "nextjs",
-      "matchPackageNames": ["next", "@next/env"],
-      "matchUpdateTypes": ["major"]
-    },
-    {
-      "description": "Group Tailwind CSS",
-      "groupName": "tailwindcss",
-      "matchPackageNames": ["/^@tailwindcss//", "/^tailwindcss$/"],
-      "matchUpdateTypes": ["major"]
-    },
-    {
       "description": "Group React Native Reusables primitives",
       "groupName": "rn-primitives",
       "matchPackageNames": ["/^@rn-primitives//"],
       "matchUpdateTypes": ["major"]
-    },
-    {
-      "description": "Group Biome",
-      "groupName": "biome",
-      "matchPackageNames": ["/^@biomejs//"],
-      "matchUpdateTypes": ["major"]
-    },
-    {
-      "description": "Group type definitions",
-      "groupName": "types",
-      "matchPackageNames": ["/^@types//"],
-      "matchUpdateTypes": ["major"]
-    },
-    {
-      "description": "EAS builds the store apps on JDK 17 (every Expo SDK 58 build image), so the CI Android builds stay on it too. Disabled instead of limited to 17, because one failed answer from the JDK server makes Renovate skip the whole repo",
-      "matchPackageNames": ["java-jdk"],
-      "enabled": false
     }
   ]
 }
