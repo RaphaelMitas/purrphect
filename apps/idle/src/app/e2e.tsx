@@ -5,7 +5,7 @@ import { canStartNewUniverse, canStartNextLife } from "@/game/view";
 import { session } from "@/store/game";
 import { TextButton } from "@/ui/TextButton";
 
-const FOUR_HOURS = 14_400;
+const ONE_HOUR = 3600;
 const TWO_DAYS = 172_800;
 const MOST_STEPS = 500;
 
@@ -14,7 +14,7 @@ function playUntil(goal: () => boolean) {
     while (session.pet());
     for (const id of followerIds) session.buyFollower(id, "max");
     session.buyDemand();
-    session.tick(FOUR_HOURS);
+    session.tick(ONE_HOUR);
     session.evolve("cosy");
   }
 }

@@ -17,10 +17,10 @@ import { TONES } from "./tones";
 
 export function DemandCard() {
   const t = useT();
-  const fulfilled = useGame((state) => state.demands);
+  const fulfilled = useGame((state) => state.life.demands);
   const cost = useGame((state) => formatBig(demandCost(state), t.locale));
-  const affordable = useGame((state) => gte(state.treats, demandCost(state)));
-  const saved = useGame((state) => shareOf(state.treats, demandCost(state)));
+  const affordable = useGame((state) => gte(state.life.treats, demandCost(state)));
+  const saved = useGame((state) => shareOf(state.life.treats, demandCost(state)));
   const auto = useGame(buysAlone);
   const { list, again } = t.demand;
   const wish = list[fulfilled % list.length] ?? "";

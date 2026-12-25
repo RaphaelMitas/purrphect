@@ -2,7 +2,6 @@ import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "../a
 import { advance, comeBack } from "../advance";
 import { add, type Big, big, div, gte, log10, mul, sub, toNumber } from "../big";
 import { type FollowerId, followerIds, formIds, type PathId, pathIds } from "../config";
-import { levelIncome } from "../growth";
 import { type GameState, newGame } from "../state";
 import {
   canEvolve,
@@ -14,6 +13,7 @@ import {
   formRank,
   plainIncome,
   totalMultiplier,
+  withLevel,
 } from "../view";
 
 const DAY = 86_400;
@@ -28,6 +28,7 @@ const usualDays = {
   fiveShort: sessions([8, 12, 16, 19, 22], 8),
   core: sessions([8, 12, 16, 19, 22], 8),
   engaged: sessions([7, 9, 11, 13, 15, 17, 19, 22], 15),
+  oneEvening: sessions([8], 720),
 };
 export type Profile = keyof typeof usualDays;
 export const profiles: Profile[] = ["casual", "fiveShort", "core", "engaged"];
@@ -47,27 +48,28 @@ type Purchase = {
 
 function purchases(state: GameState, petsPerSecond: number, permanent = 1): Purchase[] {
   const multiplier = totalMultiplier(state, permanent);
-  const perSecond = mul(add(plainIncome(state), big(petsPerSecond)), multiplier);
+  const base = plainIncome(state);
+  const perSecond = mul(add(base, big(petsPerSecond)), multiplier);
   const rated = (offer: Pick<Purchase, "name" | "levels" | "cost" | "buy">, extraIncome: Big): Purchase => {
-    const missing = sub(offer.cost, state.treats);
+    const missing = sub(offer.cost, state.life.treats);
     const waitSeconds = missing.m > 0 ? toNumber(div(missing, perSecond)) : 0;
     return { ...offer, waitSeconds, score: waitSeconds + toNumber(div(offer.cost, extraIncome)) };
   };
   const followers = followerIds
     .filter((id) => followerUnlocked(state, id))
     .flatMap((id) => {
-      const owned = state.followers[id];
+      const owned = state.life.followers[id];
       const amounts = owned > 200 ? (["milestone"] as const) : ([1, "milestone"] as const);
       return amounts.map((amount) => {
         const { levels, cost } = followerCost(state, id, amount);
-        const extra = sub(levelIncome(id, owned + levels), levelIncome(id, owned));
+        const extra = sub(plainIncome(withLevel(state, id, owned + levels)), base);
         const buy = (current: GameState) => buyFollower(current, id, amount);
         return rated({ name: id, levels: owned + levels, cost, buy }, mul(extra, multiplier));
       });
     });
-  if (state.followers.mouse === 0) return followers;
+  if (state.life.followers.mouse === 0) return followers;
   const demand = rated(
-    { name: "demand", levels: state.demands + 1, cost: demandCost(state), buy: buyDemand },
+    { name: "demand", levels: state.life.demands + 1, cost: demandCost(state), buy: buyDemand },
     perSecond,
   );
   return [...followers, demand];
@@ -91,9 +93,9 @@ const usualPlayer: Player = {
 
 const lastForms = { cosy: "household", wild: "firemane", mystic: "eclipse" } as const;
 const leastLived = (state: GameState) =>
-  pathIds.reduce((a, b) => (state.livesAsForm[lastForms[b]] < state.livesAsForm[lastForms[a]] ? b : a));
+  pathIds.reduce((a, b) => (state.forever.livesAsForm[lastForms[b]] < state.forever.livesAsForm[lastForms[a]] ? b : a));
 
-type Life = { activeMinutes: number; day: number; evolvedAtMinutes: number[] };
+type Life = { activeMinutes: number; minutes: number; day: number; evolvedAtMinutes: number[] };
 
 export function play(profile: Profile, days: number, changes: Partial<Player> = {}) {
   const player = { ...usualPlayer, ...changes };
@@ -130,8 +132,13 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
 
   const startOver = () => {
     const reborn = canStartNewUniverse(state) ? newUniverse(state) : nextLife(state);
-    lives.push({ activeMinutes: activeSeconds / 60, day: now / DAY, evolvedAtMinutes });
-    if (reborn.stars > state.stars) starDays.push(now / DAY);
+    lives.push({
+      activeMinutes: activeSeconds / 60,
+      minutes: (activeSeconds - lifeStartedAt) / 60,
+      day: now / DAY,
+      evolvedAtMinutes,
+    });
+    if (reborn.forever.stars > state.forever.stars) starDays.push(now / DAY);
     state = reborn;
     evolvedAtMinutes = [];
     lifeStartedAt = activeSeconds;
@@ -174,7 +181,7 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
       }
       visits.push(visit);
     }
-    if (log10(state.treatsEver) > 100 * (day + 30)) throw new Error(`${profile} runs away on day ${day + 1}`);
+    if (log10(state.forever.treatsEver) > 100 * (day + 30)) throw new Error(`${profile} runs away on day ${day + 1}`);
   }
   return { state, lives, starDays, visits, unlockDays, allFormsOnDay };
 }
@@ -197,7 +204,7 @@ export function openingMinutes(minutes: number, petsPerSecond: number, path: Pat
     }
     if (canEvolve(state)) {
       state = evolve(state, path);
-      moments.push({ at, name: state.form });
+      moments.push({ at, name: state.life.form });
       handsFreeAt = at + 6;
       continue;
     }

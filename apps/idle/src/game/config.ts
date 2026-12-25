@@ -21,6 +21,9 @@ export type FormId = (typeof formIds)[number];
 export const placeIds = ["alley", "livingRoom", "rooftop", "hall", "moon", "galaxy"] as const;
 export type PlaceId = (typeof placeIds)[number];
 
+export const pairIds = ["crumbs", "backDoor", "chase"] as const;
+export type PairId = (typeof pairIds)[number];
+
 type Follower = {
   cost: number;
   treatsPerSecond: number;
@@ -33,15 +36,32 @@ const DAY = 24 * HOUR;
 export const config = {
   followers: {
     mouse: { cost: 15, treatsPerSecond: 1, needs: { lives: 0, place: "alley" } },
-    pigeon: { cost: 200, treatsPerSecond: 3, needs: { lives: 0, place: "alley" } },
-    raccoon: { cost: 3e4, treatsPerSecond: 50, needs: { lives: 0, place: "alley" } },
-    human: { cost: 2e7, treatsPerSecond: 3e3, needs: { lives: 0, place: "alley" } },
-    dog: { cost: 1e11, treatsPerSecond: 6e4, needs: { lives: 1, place: "alley" } },
-    rabbit: { cost: 1e16, treatsPerSecond: 1e7, needs: { lives: 1, place: "moon" } },
+    pigeon: { cost: 400, treatsPerSecond: 3, needs: { lives: 0, place: "alley" } },
+    raccoon: { cost: 1.2e5, treatsPerSecond: 80, needs: { lives: 0, place: "alley" } },
+    human: { cost: 1.4e8, treatsPerSecond: 3e3, needs: { lives: 0, place: "alley" } },
+    dog: { cost: 5e12, treatsPerSecond: 1.5e5, needs: { lives: 1, place: "alley" } },
+    rabbit: { cost: 1.5e18, treatsPerSecond: 1.5e7, needs: { lives: 1, place: "moon" } },
   } satisfies Record<FollowerId, Follower>,
   followerCostGrowth: 1.1,
+  roles: {
+    mousePerOtherKind: 1.5,
+    pigeonDiscount: 2,
+    raccoonAway: 10,
+    humanPatsPerSecond: 1,
+    dogNeighbours: 2,
+    rabbitZoomiesSeconds: 10,
+  },
+  pairs: {
+    level: 25,
+    chaseMultiplier: 2,
+    animals: {
+      crumbs: ["mouse", "pigeon"],
+      backDoor: ["raccoon", "human"],
+      chase: ["dog", "rabbit"],
+    } satisfies Record<PairId, FollowerId[]>,
+  },
   milestones: { first: 10, every: 25, doubledEvery: 100, multiplier: 2 },
-  demand: { cost: 2.5e4, costGrowth: 100, multiplier: 2 },
+  demand: { cost: 1e5, costGrowth: 100, multiplier: 2 },
   petting: { treats: 1, secondsOfIncome: 0.03, maxPerSecond: 8 },
   zoomies: { purrNeeded: 100, seconds: 20, multiplier: 3 },
   paths: {
@@ -63,21 +83,23 @@ export const config = {
   } satisfies Record<FormId, { path: PathId | null; stage: number }>,
   evolution: {
     multiplier: 2,
-    firstLifeGoals: [1.2e5, 2e9, 2e13],
-    laterGoals: [6e7, 1e9, 7e9],
-    youngLifeDiscount: { digits: 5, lostPerStartDigit: 0.6 },
-    digitsForHigherLevels: 2.4,
+    firstLifeGoals: [1.5e5, 5e9, 6e13],
+    startingGoalDigits: [6, 10, 11.7],
+    shareOfLife: [0.1, 0.35, 0.65],
+    learning: 0.5,
+    digitsLostWhenMissed: 0.7,
+    smallestStepDigits: 0.3,
   },
   album: { livesForRank: [1, 5, 15, 35], bonusPerRank: 0.05 },
   nextLife: {
-    treatsPerPower: 4e10,
+    treatsPerPower: 1.8e10,
     powerExponent: 1 / 3,
-    bonusPerPower: 0.1,
+    bonusPerPower: 0.2,
     firstPower: 20,
-    minPowerGrowth: 1.5,
+    minPowerGrowth: 1.2,
     minSeconds: 20 * 60,
   },
-  universe: { firstStarDigits: 20, digitsPerStar: 6, powerDigitsLost: 3 },
+  universe: { firstStarDigits: 22, digitsPerStar: 6, powerDigitsLost: 3 },
   autoBuy: { everySeconds: 1, shareOfTreats: 0.05, lives: 1, levelsPerTurn: 10, demandsPerTurn: 1, bulkStars: 1 },
   places: {
     alley: 0,

@@ -16,8 +16,8 @@ export function WhyFaster() {
     const { purrPower, stars } = multipliers(state);
     return formatFactor(mul(purrPower, stars), locale);
   });
-  const stars = useGame((state) => state.stars);
-  const power = useGame((state) => reset.power(formatBig(state.purrPower, locale)));
+  const stars = useGame((state) => state.forever.stars);
+  const power = useGame((state) => reset.power(formatBig(state.forever.purrPower, locale)));
   if (!isNew) return null;
   const income = reset.income(factor);
   const thanks = reset.thanks(stars > 0 ? `${reset.stars(String(stars))} + ${power}` : power);

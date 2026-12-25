@@ -2,18 +2,23 @@ import { describe, expect, it } from "vitest";
 import { big, fromLog10 } from "./big";
 import { config } from "./config";
 import { decode, encode } from "./save";
-import { type GameState, newGame } from "./state";
+import { type Forever, type Life, newGame } from "./state";
+import { change } from "./testing/gameWith";
+import { saveOfVersion1 } from "./testing/saveOfVersion1";
+import { zoomiesLength } from "./view";
 
-const played: GameState = {
-  ...newGame(1_800_000_000_000),
-  treats: fromLog10(5432.1),
-  treatsEver: fromLog10(5433),
-  followers: { mouse: 12_000, pigeon: 9, raccoon: 8, human: 7, dog: 6, rabbit: 5 },
-  form: "comet",
-  purr: 41,
-  zoomiesSeconds: 3.7,
-  stars: 900,
-};
+const played = change(
+  newGame(1_800_000_000_000),
+  {
+    treats: fromLog10(5432.1),
+    followers: { mouse: 12_000, pigeon: 9, raccoon: 8, human: 7, dog: 6, rabbit: 5 },
+    form: "comet",
+    evolvedAtSeconds: [0, 61.5],
+    purr: 41,
+    zoomiesSeconds: 3.7,
+  },
+  { treatsEver: fromLog10(5433), stars: 900, goalDigits: [6.5, 9.25, 12] },
+);
 
 const tampered = (changes: object) => {
   const envelope = JSON.parse(encode(played));
@@ -33,7 +38,7 @@ describe("save", () => {
     ["empty text", ""],
     ["other JSON", "[1, 2]"],
     ["a cut off file", encode(played).slice(0, -20)],
-    ["a changed body", tampered({ body: JSON.stringify({ ...played, stars: 901 }) })],
+    ["a changed body", tampered({ body: JSON.stringify(change(played, {}, { stars: 901 })) })],
     ["a missing version", tampered({ version: undefined })],
     ["version zero", tampered({ version: 0 })],
   ])("reports %s as damaged", (_, text) => {
@@ -44,35 +49,38 @@ describe("save", () => {
     expect(decode(JSON.stringify({ version: 7, somethingNew: true }))).toEqual({ status: "newer" });
   });
 
-  it.each<[string, Partial<GameState>]>([
+  it.each<[string, Partial<Life>, Partial<Forever>?]>([
     ["NaN treats", { treats: { m: Number.NaN, e: 0 } }],
     ["infinite treats", { treats: { m: 1, e: Infinity } }],
     ["negative treats", { treats: big(-5) }],
     ["an unnormalised amount", { treats: { m: 5e9, e: 0 } }],
     ["an absurd exponent", { treats: { m: 1, e: 1e300 } }],
     ["half a demand", { demands: 0.5 }],
-    ["a date beyond the calendar", { seenAt: 1e300 }],
-  ])("refuses to write %s", (_, changes) => {
-    expect(() => encode({ ...played, ...changes })).toThrow();
+    ["a date beyond the calendar", {}, { seenAt: 1e300 }],
+  ])("refuses to write %s", (_, life, forever) => {
+    expect(() => encode(change(played, life, forever))).toThrow();
   });
 
   it("reports an impossible value as damaged even when the checksum fits", () => {
-    expect(decode(encode(played), [() => ({ ...played, stars: -1 })])).toEqual({ status: "damaged" });
+    expect(decode(saveOfVersion1, [() => change(played, {}, { stars: -1 })])).toEqual({ status: "damaged" });
   });
 
   it("keeps a save whose meters are fuller than the current limits", () => {
-    const { zoomies, petting } = config;
-    const overfull = { ...played, purr: 1e6, zoomiesSeconds: 1e6, petsAllowed: 1e6 };
-    const limits = { purr: zoomies.purrNeeded, zoomiesSeconds: zoomies.seconds, petsAllowed: petting.maxPerSecond };
-    expect(decode(encode(overfull))).toEqual({ status: "ok", state: { ...played, ...limits } });
+    const overfull = change(played, { purr: 1e6, zoomiesSeconds: 1e6 }, { petsAllowed: 1e6 });
+    const limited = change(
+      played,
+      { purr: config.zoomies.purrNeeded, zoomiesSeconds: zoomiesLength(played) },
+      { petsAllowed: config.petting.maxPerSecond },
+    );
+    expect(decode(encode(overfull))).toEqual({ status: "ok", state: limited });
   });
 
   it("runs every migration an old save has missed", () => {
     const steps = [
-      (saved: unknown) => ({ ...played, purr: 1, ...{ old: saved } }),
-      (saved: unknown) => ({ ...played, stars: 2, ...{ old: saved } }),
+      (saved: unknown) => ({ ...change(played, { purr: 1 }), old: saved }),
+      (saved: unknown) => ({ ...change(played, {}, { stars: 2 }), old: saved }),
     ];
-    expect(decode(encode(played), steps)).toMatchObject({ status: "ok", state: { stars: 2 } });
-    expect(decode(encode(played), steps.slice(0, 1))).toMatchObject({ status: "ok", state: { purr: 1, stars: 900 } });
+    expect(decode(saveOfVersion1, steps)).toEqual({ status: "ok", state: change(played, {}, { stars: 2 }) });
+    expect(decode(saveOfVersion1, steps.slice(0, 1))).toEqual({ status: "ok", state: change(played, { purr: 1 }) });
   });
 });

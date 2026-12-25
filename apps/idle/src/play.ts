@@ -31,7 +31,7 @@ const purrsHeard = (purr: number) => Math.floor((purr / config.zoomies.purrNeede
 
 export function petMimi() {
   scene.skip();
-  const before = session.read().state.purr;
+  const before = session.read().state.life.purr;
   const result = session.pet();
   if (!result) return;
   scene.petted(`+${formatBig(result.gain, currentMessages().locale)}`);
@@ -41,14 +41,14 @@ export function petMimi() {
     return;
   }
   feel("pet", "pet");
-  if (purrsHeard(result.state.purr) > purrsHeard(before)) sounds.purr();
+  if (purrsHeard(result.state.life.purr) > purrsHeard(before)) sounds.purr();
 }
 
 export function hire(id: FollowerId, amount: BuyAmount) {
   if (scene.resetting()) return;
-  const before = session.read().state.followers[id];
+  const before = session.read().state.life.followers[id];
   if (!session.buyFollower(id, amount)) return;
-  const level = session.read().state.followers[id];
+  const level = session.read().state.life.followers[id];
   if (before === 0) announce({ about: "follower", id });
   const milestone = milestonesReached(level) > milestonesReached(before);
   if (milestone) feel("milestone", "milestone");
@@ -68,7 +68,7 @@ export function fulfilDemand() {
 }
 
 export function evolveMimi(path?: PathId) {
-  if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.form);
+  if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.life.form);
 }
 
 export const mayStartOver = { nextLife: canStartNextLife, newUniverse: canStartNewUniverse };
@@ -102,15 +102,15 @@ export function revealed() {
     return;
   }
   feel("evolve", "evolve");
-  announce({ about: "form", id: session.read().state.form });
+  announce({ about: "form", id: session.read().state.life.form });
 }
 
 function surroundings(state: GameState): Surroundings {
   return {
     place: currentPlace(state),
-    crew: followerIds.filter((id) => state.followers[id] > 0),
+    crew: followerIds.filter((id) => state.life.followers[id] > 0),
     delivery: `+${formatBig(currentIncome(state), currentMessages().locale)}`,
-    zoomies: state.zoomiesSeconds > 0,
+    zoomies: state.life.zoomiesSeconds > 0,
     ready: canEvolve(state),
     cosmic: formIds.filter((form) => isCosmic(state, form)),
   };

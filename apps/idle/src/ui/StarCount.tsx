@@ -6,7 +6,7 @@ import { PixelText } from "./PixelText";
 
 export function StarCount({ top }: { top: number }) {
   const t = useT();
-  const stars = useGame((state) => state.stars);
+  const stars = useGame((state) => state.forever.stars);
   if (stars === 0) return null;
   return (
     <PixelPanel

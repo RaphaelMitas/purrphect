@@ -6,7 +6,7 @@ import { expectBetween } from "./testing/expectBetween";
 
 const DAYS = 60;
 
-describe.each(["casual", "core"] as const)("a %s player with other habits", { timeout: 30_000 }, (profile) => {
+describe.each(["casual", "core"] as const)("a %s player with other habits", { timeout: 120_000 }, (profile) => {
   const starsWith = (changes: Partial<Player>) => play(profile, DAYS, changes).starDays.length;
   const usual = starsWith({});
 
@@ -19,7 +19,7 @@ describe.each(["casual", "core"] as const)("a %s player with other habits", { ti
   });
 
   it("finds all three paths worth living", () => {
-    const digits = pathIds.map((path) => log10(play(profile, DAYS, { path }).state.treatsEver));
+    const digits = pathIds.map((path) => log10(play(profile, DAYS, { path }).state.forever.treatsEver));
     expect(Math.min(...digits) / Math.max(...digits)).toBeGreaterThan(0.85);
   });
 

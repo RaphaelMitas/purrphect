@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { big } from "@/game/big";
 import { encode } from "@/game/save";
-import { newGame } from "@/game/state";
+import { followers, lifeWorth } from "@/game/testing/gameWith";
 
 const HOUR = 3_600_000;
 const NOW = 1_800_000_000_000;
@@ -46,15 +46,7 @@ async function openAfterAnHourAway(treats: number) {
   announce.mockClear();
   scene.settle();
   vi.spyOn(Date, "now").mockReturnValue(NOW);
-  const fresh = newGame(NOW - HOUR);
-  const state = {
-    ...fresh,
-    treats: big(treats),
-    treatsThisUniverse: big(treats),
-    treatsThisLife: big(treats),
-    treatsEver: big(treats),
-    followers: { ...fresh.followers, mouse: 25 },
-  };
+  const state = lifeWorth(big(treats), { followers: followers({ mouse: 25 }) }, { seenAt: NOW - HOUR });
   disk.write("save.a", JSON.stringify({ order: 2, at: NOW - HOUR, save: encode(state) }));
   const play = await import("./play");
   const { session } = await import("@/store/game");
@@ -73,10 +65,10 @@ it("evolves once at a time even when two goals are reached", async () => {
   const { evolveMimi, session } = await openAfterAnHourAway(1e10);
   evolveMimi("wild");
   evolveMimi();
-  expect(session.read().state.form).toBe("scruff");
+  expect(session.read().state.life.form).toBe("scruff");
   scene.settle();
   evolveMimi();
-  expect(session.read().state.form).toBe("lynx");
+  expect(session.read().state.life.form).toBe("lynx");
 });
 
 it("starts one life however often it is confirmed, and sells nothing while the pile falls", async () => {
@@ -89,11 +81,11 @@ it("starts one life however often it is confirmed, and sells nothing while the p
   expect(session.read().state).toBe(before);
   clattered();
   revealed();
-  expect(session.read().state.livesFinished).toBe(1);
+  expect(session.read().state.forever.livesFinished).toBe(1);
   scene.settle();
   startOver("nextLife");
   clattered();
-  expect(session.read().state.livesFinished).toBe(1);
+  expect(session.read().state.forever.livesFinished).toBe(1);
 });
 
 it("counts an absence during the scene for the new life", async () => {
@@ -105,6 +97,6 @@ it("counts an absence during the scene for the new life", async () => {
   session.returnFromAbsence();
   revealed();
   const { state, absence } = session.read();
-  expect(state.livesFinished).toBe(1);
-  expect(absence?.earned).toEqual(state.treats);
+  expect(state.forever.livesFinished).toBe(1);
+  expect(absence?.earned).toEqual(state.life.treats);
 });

@@ -16,9 +16,11 @@ export function useLifeGoal(
   describe: (earned: string, goal: string) => string,
 ): Wait {
   const { locale } = useT();
-  const earned = useGame((state) => formatBig(state.treatsThisLife, locale));
+  const earned = useGame((state) => formatBig(state.life.treatsThisLife, locale));
   const goal = useGame((state) => formatBig(treatsNeeded(state), locale));
-  const part = useGame((state) => shareOf(state.treatsThisLife, treatsNeeded(state), config.nextLife.powerExponent));
+  const part = useGame((state) =>
+    shareOf(state.life.treatsThisLife, treatsNeeded(state), config.nextLife.powerExponent),
+  );
   return { text: describe(earned, goal), part };
 }
 

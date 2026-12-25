@@ -10,9 +10,9 @@ import { PurrMeter } from "./PurrMeter";
 
 export function Counter({ insetTop }: { insetTop: number }) {
   const t = useT();
-  const treats = useGame((state) => formatBig(state.treats, t.locale));
+  const treats = useGame((state) => formatBig(state.life.treats, t.locale));
   const perSecond = useGame((state) => formatBig(currentIncome(state), t.locale));
-  const zoomies = useGame((state) => state.zoomiesSeconds > 0);
+  const zoomies = useGame((state) => state.life.zoomiesSeconds > 0);
   return (
     <PixelPanel tone="plum" className="pb-2 pt-1.5" style={{ marginHorizontal: -2, paddingTop: insetTop }}>
       <View className="mx-auto w-full max-w-xl px-4 flex-row flex-wrap items-center justify-between gap-x-4">

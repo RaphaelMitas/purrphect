@@ -21,7 +21,7 @@ import {
 
 const { state } = session.read();
 
-export const world = makeMutable<World>(newWorld(currentPlace(state), state.form, 1 + (Date.now() % 100_000)));
+export const world = makeMutable<World>(newWorld(currentPlace(state), state.life.form, 1 + (Date.now() % 100_000)));
 
 function change<Args extends unknown[]>(edit: (current: World, ...args: Args) => void, ...args: Args) {
   scheduleOnUI(() => {

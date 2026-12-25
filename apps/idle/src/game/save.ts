@@ -1,70 +1,53 @@
-import { type Big, ZERO } from "./big";
-import { config, followerIds, formIds } from "./config";
+import { config } from "./config";
+import { amount, cappedAt, count, countEach, digits, each, form, numberUpTo, record } from "./fields";
+import { fromVersion1 } from "./fromVersion1";
 import { type GameState, newGame } from "./state";
+import { zoomiesLength } from "./view";
 
 type Migration = (saved: unknown) => unknown;
 
 export type Decoded = { status: "ok"; state: GameState } | { status: "newer" | "damaged" };
 
-const migrations: Migration[] = [];
+const migrations: Migration[] = [fromVersion1];
 
-const MAX_EXPONENT = 1e9;
-const MAX_COUNT = 1e12;
 const LATEST_DATE = 8.64e15;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-
-function record(value: unknown) {
-  if (!isRecord(value)) throw new Error("Expected an object");
-  return value;
-}
-
-function numberUpTo(max: number, value: unknown) {
-  if (typeof value !== "number" || !(value >= 0 && value <= max)) throw new Error(`Bad number ${value}`);
-  return value;
-}
-
-const cappedAt = (max: number, value: unknown) => Math.min(max, numberUpTo(Number.MAX_VALUE, value));
-
-function count(value: unknown) {
-  if (!Number.isInteger(value)) throw new Error(`Bad count ${value}`);
-  return numberUpTo(MAX_COUNT, value);
-}
-
-function amount(value: unknown): Big {
-  const { m, e } = record(value);
-  if (m === 0 && e === 0) return ZERO;
-  const valid = typeof m === "number" && typeof e === "number" && Number.isInteger(e);
-  if (!valid || !(m >= 1 && m < 10 && Math.abs(e) <= MAX_EXPONENT)) throw new Error("Bad amount");
-  return { m, e };
-}
+const time = (value: unknown) => numberUpTo(LATEST_DATE, value);
 
 function parseState(value: unknown): GameState {
   const saved = record(value);
-  const savedFollowers = record(saved.followers);
-  const savedLives = record(saved.livesAsForm);
-  const form = formIds.find((id) => id === saved.form);
-  if (!form) throw new Error("Unknown form");
-  const state = newGame(numberUpTo(LATEST_DATE, saved.seenAt));
-  for (const id of followerIds) state.followers[id] = count(savedFollowers[id]);
-  for (const id of formIds) state.livesAsForm[id] = count(savedLives[id]);
-  return {
-    ...state,
-    form,
-    treats: amount(saved.treats),
-    treatsThisLife: amount(saved.treatsThisLife),
-    treatsThisUniverse: amount(saved.treatsThisUniverse),
-    treatsEver: amount(saved.treatsEver),
-    purrPower: amount(saved.purrPower),
-    demands: count(saved.demands),
-    stars: count(saved.stars),
-    livesFinished: count(saved.livesFinished),
-    secondsThisLife: numberUpTo(LATEST_DATE, saved.secondsThisLife),
-    purr: cappedAt(config.zoomies.purrNeeded, saved.purr),
-    zoomiesSeconds: cappedAt(config.zoomies.seconds, saved.zoomiesSeconds),
-    petsAllowed: cappedAt(config.petting.maxPerSecond, saved.petsAllowed),
-    autoBuyInSeconds: cappedAt(config.autoBuy.everySeconds, saved.autoBuyInSeconds),
+  const life = record(saved.life);
+  const forever = record(saved.forever);
+  const fresh = newGame(0);
+  const state: GameState = {
+    life: {
+      treats: amount(life.treats),
+      treatsThisLife: amount(life.treatsThisLife),
+      followers: countEach(fresh.life.followers, life.followers),
+      demands: count(life.demands),
+      form: form(life.form),
+      secondsThisLife: time(life.secondsThisLife),
+      secondsWatched: time(life.secondsWatched),
+      evolvedAtSeconds: each(time, life.evolvedAtSeconds),
+      strengthAtBirth: digits(life.strengthAtBirth),
+      purr: cappedAt(config.zoomies.purrNeeded, life.purr),
+      zoomiesSeconds: numberUpTo(Number.MAX_VALUE, life.zoomiesSeconds),
+      autoBuyInSeconds: cappedAt(config.autoBuy.everySeconds, life.autoBuyInSeconds),
+    },
+    forever: {
+      treatsThisUniverse: amount(forever.treatsThisUniverse),
+      treatsEver: amount(forever.treatsEver),
+      livesAsForm: countEach(fresh.forever.livesAsForm, forever.livesAsForm),
+      purrPower: amount(forever.purrPower),
+      stars: count(forever.stars),
+      livesFinished: count(forever.livesFinished),
+      goalDigits: each(digits, forever.goalDigits),
+      petsAllowed: cappedAt(config.petting.maxPerSecond, forever.petsAllowed),
+      seenAt: time(forever.seenAt),
+    },
   };
+  const zoomiesSeconds = Math.min(zoomiesLength(state), state.life.zoomiesSeconds);
+  return { ...state, life: { ...state.life, zoomiesSeconds } };
 }
 
 function checksum(text: string) {

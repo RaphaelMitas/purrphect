@@ -9,8 +9,8 @@ import { TONES } from "./tones";
 
 export function PurrMeter() {
   const t = useT();
-  const purr = useGame((state) => state.purr / config.zoomies.purrNeeded);
-  const secondsLeft = useGame((state) => Math.ceil(state.zoomiesSeconds));
+  const purr = useGame((state) => state.life.purr / config.zoomies.purrNeeded);
+  const secondsLeft = useGame((state) => Math.ceil(state.life.zoomiesSeconds));
   const multiplier = useGame(zoomiesMultiplier);
   const running = secondsLeft > 0;
   return (

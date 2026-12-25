@@ -16,14 +16,16 @@ import { TONES } from "./tones";
 
 export function FollowerRow({ id, amount }: { id: FollowerId; amount: BuyAmount }) {
   const t = useT();
-  const level = useGame((state) => state.followers[id]);
-  const progress = useGame((state) => milestoneProgress(state.followers[id]));
-  const gain = useGame((state) => formatBig(followerIncome(state, id, Math.max(1, state.followers[id])), t.locale));
+  const level = useGame((state) => state.life.followers[id]);
+  const progress = useGame((state) => milestoneProgress(state.life.followers[id]));
+  const gain = useGame((state) =>
+    formatBig(followerIncome(state, id, Math.max(1, state.life.followers[id])), t.locale),
+  );
   const milestone = useGame((state) => nextMilestone(state, id));
   const multiplier = useGame((state) => nextMilestoneMultiplier(state, id));
   const levels = useGame((state) => String(followerCost(state, id, amount).levels));
   const cost = useGame((state) => formatBig(followerCost(state, id, amount).cost, t.locale));
-  const affordable = useGame((state) => gte(state.treats, followerCost(state, id, amount).cost));
+  const affordable = useGame((state) => gte(state.life.treats, followerCost(state, id, amount).cost));
   const name = t.followerShort[id];
 
   return (

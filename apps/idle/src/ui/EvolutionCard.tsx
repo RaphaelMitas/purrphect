@@ -18,12 +18,12 @@ const SHAPES_WIDTH = 144;
 
 export function EvolutionCard({ onChoosePath, onNextLife }: { onChoosePath: () => void; onNextLife: () => void }) {
   const t = useT();
-  const form = useGame((state) => state.form);
+  const form = useGame((state) => state.life.form);
   const path = useGame(currentPath);
   const ready = useGame(canEvolve);
   const part = useGame((state) => {
     const treats = evolutionGoal(state);
-    return treats && shareOf(state.treatsThisLife, treats);
+    return treats && shareOf(state.life.treatsThisLife, treats);
   });
   const goal = useGame((state) => {
     const treats = evolutionGoal(state);
