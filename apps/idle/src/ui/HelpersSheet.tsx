@@ -18,7 +18,7 @@ export function HelpersSheet() {
       actions={<TextButton text={helpers.close} onPress={understood} />}
     >
       <BodyText>{helpers.line(config.autoBuy.shareOfTreats * 100)}</BodyText>
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-center gap-3 pl-1 pt-1">
         <FollowerPortrait id="mouse" />
         <BodyText className="flex-1 text-sm leading-5 text-faded">{helpers.tagLine}</BodyText>
       </View>
