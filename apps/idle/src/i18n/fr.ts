@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { lowerFirst } from "./lowerFirst";
 
 const treats = (amount: string) => (amount === "0" || amount === "1" ? `${amount} friandise` : `${amount} friandises`);
 
@@ -71,11 +72,16 @@ export const fr: Messages = {
     at: (amount) => `à ${treats(amount)}`,
     ready: "Elle est prête",
     go: "Évoluer",
+    busy: "Elle est occupée",
+    busyLine: "Inutile de la presser.",
     finished: "Adulte",
     finishedLine: "Elle n'a pas d'autres projets.",
     chooseTitle: "Que va-t-elle devenir\u00a0?",
     chooseLine: "Toutes les voies sont bonnes. Elle n'en discutera pas.",
     choose: (path) => `Choisir la voie ${path.toLowerCase()}`,
+    chooseFirst: "Choisis une voie. Elle attendra.",
+    become: (form) => `Devenir ${lowerFirst(form)}`,
+    later: "Plus tard",
     paths: { cosy: "Casanière", wild: "Sauvage", mystic: "Mystique" },
     effects: {
       cosy: ({ away }) => `Tout le monde rapporte ${away}\u00a0% de plus en ton absence.`,

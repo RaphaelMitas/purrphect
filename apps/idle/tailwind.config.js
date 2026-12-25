@@ -13,6 +13,7 @@ module.exports = {
         level: "#B0326B",
         glow: "#FFEBA3",
         night: "#21143F",
+        zoomies: "#FFD36B",
       },
       fontFamily: {
         pixel: ["Jersey10"],

@@ -171,19 +171,20 @@ export function skipToBurst(world: World) {
   if (world.evolving) world.evolving.time = Math.max(world.evolving.time, burstTime(world) - 1);
 }
 
-function stepEvolution(world: World, ms: number): boolean {
+function stepEvolution(world: World, ms: number): { revealed: boolean; settled: boolean } {
   "worklet";
-  if (!world.evolving) return false;
+  if (!world.evolving) return { revealed: false, settled: false };
   world.evolving.time += ms;
   const { to, time } = world.evolving;
-  const reveals = world.form !== to && time >= burstTime(world);
-  if (reveals) world.form = to;
-  if (time >= (world.still ? CALM_EVOLUTION_MS : clipLength(`cat/${to}/evolve`))) {
+  const revealed = world.form !== to && time >= burstTime(world);
+  const settled = time >= (world.still ? CALM_EVOLUTION_MS : clipLength(`cat/${to}/evolve`));
+  if (revealed) world.form = to;
+  if (settled) {
     world.evolving = null;
     world.action = "idle";
     world.actionTime = 0;
   }
-  return reveals;
+  return { revealed, settled };
 }
 
 function stepCat(world: World, ms: number) {
@@ -285,15 +286,15 @@ function stepEffects(world: World, ms: number) {
   world.particles = world.particles.filter(({ age, life }) => age < life);
 }
 
-export function step(world: World, ms: number): { revealed: boolean } {
+export function step(world: World, ms: number) {
   "worklet";
-  const revealed = stepEvolution(world, ms);
+  const evolution = stepEvolution(world, ms);
   if (!world.evolving) {
     stepCat(world, ms);
     stepWalkers(world, ms);
   }
   stepEffects(world, ms);
-  return { revealed };
+  return evolution;
 }
 
 export function isLively(world: World): boolean {

@@ -72,7 +72,9 @@ export function createSaves(disk: Disk) {
     disk.write(slot.order % 2 === 0 ? "save.a" : "save.b", text);
     lastOrder = slot.order;
     for (const { key, every } of BACKUPS) {
-      const age = now - (parseSlot(disk.read(key))?.at ?? Number.NEGATIVE_INFINITY);
+      const backup = parseSlot(disk.read(key));
+      const readable = backup !== null && decode(backup.save).status === "ok";
+      const age = now - (readable ? backup.at : Number.NEGATIVE_INFINITY);
       if (age >= every || age < 0) disk.write(key, text);
     }
   };

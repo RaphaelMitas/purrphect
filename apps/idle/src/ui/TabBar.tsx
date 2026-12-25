@@ -27,8 +27,8 @@ export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void
             label={t.tabs[tab]}
             selected={selected}
             tone={selected ? "pink" : "paper"}
-            style={{ flex: 1, height: 50 }}
-            className="items-center justify-center pb-1"
+            style={{ flex: 1, minHeight: 50 }}
+            className="items-center justify-center py-1"
             onPress={() => onOpen(tab)}
           >
             <Picture name={`icon/${tab}`} points={1.5} />

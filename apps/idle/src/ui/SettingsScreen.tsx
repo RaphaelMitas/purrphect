@@ -37,7 +37,7 @@ function Choices<T extends string>({
             label={`${title}: ${label}`}
             selected={value === chosen}
             tone={value === chosen ? "pink" : "paper"}
-            style={{ flexGrow: 1, minWidth: 80, height: 44 }}
+            style={{ flexGrow: 1, minWidth: 80 }}
             onPress={() => onChoose(value)}
           />
         ))}
@@ -65,11 +65,10 @@ export function SettingsScreen() {
   const { settings, back } = useT();
   return (
     <SafeAreaView className="flex-1 bg-page">
-      <View className="flex-row items-center gap-3 px-2.5 py-2">
+      <View className="flex-row flex-wrap items-center gap-3 px-2.5 py-2">
         <TextButton
           text={back}
           tone="paper"
-          style={{ height: 44 }}
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
         />
         <PixelText big accessibilityRole="header">

@@ -19,7 +19,7 @@ export function BuyAmounts({ chosen, onChoose }: { chosen: BuyAmount; onChoose: 
             text={text}
             selected={selected}
             tone={selected ? "pink" : "paper"}
-            style={{ flex: 1, height: 44 }}
+            style={{ flex: 1 }}
             onPress={() => onChoose(amount)}
           />
         );

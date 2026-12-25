@@ -48,6 +48,7 @@ appId: com.purrphect.idle
     visible: "What will she become\\?"
     timeout: 10000
 - tapOn: "Choose Cosy\\. The Loaf\\. Followers bring .*"
+- tapOn: "Become The Loaf"
 - extendedWaitUntil:
     visible: "The Loaf. The legs have been put away."
     timeout: 15000

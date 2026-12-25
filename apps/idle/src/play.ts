@@ -5,7 +5,7 @@ import { config, type FollowerId, followerIds, type PathId } from "@/game/config
 import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
 import type { GameState } from "@/game/state";
-import { type BuyAmount, canEvolve, currentPlace, income } from "@/game/view";
+import { type BuyAmount, canEvolve, currentIncome, currentPlace } from "@/game/view";
 import { currentMessages } from "@/i18n/language";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
@@ -58,7 +58,7 @@ export function fulfilDemand() {
 }
 
 export function evolveMimi(path?: PathId) {
-  if (session.evolve(path)) scene.evolve(session.read().state.form);
+  if (!scene.isEvolving() && session.evolve(path)) scene.evolve(session.read().state.form);
 }
 
 export function revealed() {
@@ -70,7 +70,7 @@ function surroundings(state: GameState): Surroundings {
   return {
     place: currentPlace(state),
     crew: followerIds.filter((id) => state.followers[id] > 0),
-    delivery: `+${formatBig(income(state), currentMessages().locale)}`,
+    delivery: `+${formatBig(currentIncome(state), currentMessages().locale)}`,
     zoomies: state.zoomiesSeconds > 0,
     ready: canEvolve(state),
   };
@@ -78,14 +78,14 @@ function surroundings(state: GameState): Surroundings {
 
 export function followTheGame() {
   let shown = "";
-  let { place } = surroundings(session.read().state);
+  let place = session.placeBeforeAbsence;
   const follow = () => {
-    const now = surroundings(session.read().state);
+    const { state, absence } = session.read();
+    const now = surroundings(state);
     const key = JSON.stringify(now);
-    if (key === shown) return;
+    if (key !== shown) scene.describe(now);
     shown = key;
-    scene.describe(now);
-    if (now.place === place) return;
+    if (absence || now.place === place) return;
     place = now.place;
     feel("evolve", "evolve");
     announce({ about: "place", id: place });

@@ -67,6 +67,11 @@ export const income = (state: GameState, permanent = 1) => mul(plainIncome(state
 export const zoomiesMultiplier = (state: GameState) =>
   currentPath(state) === "wild" ? config.paths.wild.zoomiesMultiplier : config.zoomies.multiplier;
 
+export const zoomiesBoost = (state: GameState) => (state.zoomiesSeconds > 0 ? zoomiesMultiplier(state) : 1);
+
+export const currentIncome = (state: GameState, permanent = 1) =>
+  mul(income(state, permanent), big(zoomiesBoost(state)));
+
 export function followerUnlocked(state: GameState, id: FollowerId) {
   const { lives, place } = config.followers[id].needs;
   return state.livesFinished >= lives && gte(state.treatsEver, big(config.places[place]));

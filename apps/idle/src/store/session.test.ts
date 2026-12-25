@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { toNumber, ZERO } from "@/game/big";
-import { encode } from "@/game/save";
+import { decode, encode } from "@/game/save";
 import { newGame } from "@/game/state";
 import { createSession } from "./session";
 
@@ -62,12 +62,18 @@ describe("saving", () => {
     expect(state.treatsEver.m).toBeGreaterThan(0);
   });
 
-  it("starts fresh but keeps a copy when nothing can be read", () => {
+  it("starts fresh with new backups but keeps a copy when nothing can be read", () => {
     const { files, open } = played();
-    for (const key of Object.keys(files)) files[key] = "broken";
+    for (const [key, text] of Object.entries(files))
+      files[key] = JSON.stringify({ ...JSON.parse(text), save: "broken" });
+    const damaged = { ...files };
     const session = open();
     expect(session.read().trouble).toBe("damaged");
-    expect(files["save.a.damaged"]).toBe("broken");
+    session.save();
+    for (const key of ["save.hourly", "save.daily"]) {
+      expect(decode(JSON.parse(files[key] ?? "").save).status).toBe("ok");
+      expect(files[`${key}.damaged`]).toBe(damaged[key]);
+    }
   });
 
   it("never writes when a save comes from a newer version", () => {

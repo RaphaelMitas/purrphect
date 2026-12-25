@@ -1,11 +1,12 @@
-import { Text } from "@purrphect/ui/text";
 import { gte } from "@/game/big";
 import { config } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { demandCost } from "@/game/view";
 import { useT } from "@/i18n/language";
+import { lowerFirst } from "@/i18n/lowerFirst";
 import { fulfilDemand } from "@/play";
 import { useGame } from "@/store/game";
+import { BodyText } from "./BodyText";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 import { PriceButton } from "./PriceButton";
@@ -20,12 +21,10 @@ export function DemandCard() {
   return (
     <PixelPanel className="gap-2 p-4 pb-5">
       <PixelText className="text-level">{t.demand.title}</PixelText>
-      <PixelText big>
-        {fulfilled < list.length ? wish : again(`${wish.charAt(0).toLowerCase()}${wish.slice(1)}`)}
-      </PixelText>
-      <Text className="text-faded">
+      <PixelText big>{fulfilled < list.length ? wish : again(lowerFirst(wish))}</PixelText>
+      <BodyText className="text-faded">
         {t.demand.effect(config.demand.multiplier)} {t.demand.fulfilled(String(fulfilled))}
-      </Text>
+      </BodyText>
       <PriceButton
         label={`${t.demand.fulfil}, ${cost}`}
         cost={cost}

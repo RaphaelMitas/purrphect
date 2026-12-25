@@ -4,7 +4,7 @@ import { advance, comeBack } from "@/game/advance";
 import { add, type Big, ZERO } from "@/game/big";
 import type { FollowerId, PathId } from "@/game/config";
 import { type GameState, newGame } from "@/game/state";
-import type { BuyAmount } from "@/game/view";
+import { type BuyAmount, currentPlace } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
 
 export interface Absence {
@@ -34,6 +34,7 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   let secondsToSave = SECONDS_BETWEEN_SAVES;
 
   const state = () => session.read().state;
+  const placeBeforeAbsence = currentPlace(state());
   const update = (change: Partial<Session>) => session.write({ ...session.read(), ...change });
 
   const save = () => {
@@ -67,6 +68,7 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   return {
     subscribe: session.subscribe,
     read: session.read,
+    placeBeforeAbsence,
     save,
     returnFromAbsence,
     welcomeBack: () => update({ absence: null }),

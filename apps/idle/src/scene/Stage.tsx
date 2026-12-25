@@ -18,7 +18,7 @@ import type { PlaceId } from "@/game/config";
 import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
 import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
-import { world } from "./scene";
+import { endEvolution, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
@@ -26,6 +26,7 @@ const NIGHT = "#140C28";
 const LONGEST_STEP_MS = 100;
 const QUIET_STEP_MS = 30;
 const EVOLUTION_DIM = 0.5;
+const POPUP_MARGIN = 2;
 
 function Sprites({ image, drawn, most }: { image: SkImage; drawn: SharedValue<Drawn[]>; most: number }) {
   const sprites = useRectBuffer(most, (rect, i) => {
@@ -70,7 +71,9 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      if (step(current, ms).revealed) scheduleOnRN(onReveal);
+      const { revealed, settled } = step(current, ms);
+      if (revealed) scheduleOnRN(onReveal);
+      if (settled) scheduleOnRN(endEvolution);
       return current;
     });
   }, false);
@@ -88,14 +91,17 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
     }, [frames]),
   );
 
-  const camera = useDerivedValue(() => {
-    const { scale, x, y } = cameraFor(world.value.form, size.value.width, size.value.height, density);
+  const camera = useDerivedValue(() => cameraFor(world.value.form, size.value.width, size.value.height, density));
+  const transform = useDerivedValue(() => {
+    const { scale, x, y } = camera.value;
     return [{ translateX: x }, { translateY: y }, { scale }];
   });
   const cat = useDerivedValue(() => drawCat(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
   const leftwards = useDerivedValue(() => drawWalkers(world.value, -1));
-  const effects = useDerivedValue(() => drawEffects(world.value));
+  const effects = useDerivedValue(() =>
+    drawEffects(world.value, Math.floor(size.value.width / 2 / camera.value.scale) - POPUP_MARGIN),
+  );
   const light = useDerivedValue(() => drawLight(world.value));
   const dim = useDerivedValue(() => {
     const { evolving, form } = world.value;
@@ -113,7 +119,7 @@ export function Stage({ place, onReveal }: { place: PlaceId; onReveal: () => voi
     >
       <Canvas key={visit} style={StyleSheet.absoluteFill}>
         <Fill color={NIGHT} />
-        <Group transform={camera}>
+        <Group transform={transform}>
           {layers && <Scenery image={layers.back} />}
           <Rect x={-VIEW.originX} y={0} width={VIEW.width} height={VIEW.height} color={NIGHT} opacity={dim} />
           <Sprites image={atlas} drawn={light} most={1} />

@@ -9,7 +9,7 @@ export function TextButton({
 }: Omit<ComponentProps<typeof PixelButton>, "label" | "className" | "children"> & { text: string; label?: string }) {
   return (
     <PixelButton label={label} className="items-center justify-center px-2 pb-1" {...props}>
-      <PixelText className={props.selected === false ? "text-faded" : undefined}>{text}</PixelText>
+      <PixelText className={props.selected === false ? "text-center text-faded" : "text-center"}>{text}</PixelText>
     </PixelButton>
   );
 }

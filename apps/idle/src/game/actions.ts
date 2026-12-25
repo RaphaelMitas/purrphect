@@ -18,7 +18,7 @@ import {
   powerForTreats,
   totalMultiplier,
   treatsForPower,
-  zoomiesMultiplier,
+  zoomiesBoost,
 } from "./view";
 
 export const earn = (state: GameState, treats: Big): GameState => ({
@@ -34,7 +34,7 @@ export function pet(state: GameState, permanent = 1): { state: GameState; gain: 
   const strength = currentPath(state) === "wild" ? config.paths.wild.petStrength : 1;
   const running = state.zoomiesSeconds > 0;
   const plain = add(big(config.petting.treats), mul(plainIncome(state), big(config.petting.secondsOfIncome)));
-  const boost = big(strength * (running ? zoomiesMultiplier(state) : 1));
+  const boost = big(strength * zoomiesBoost(state));
   const gain = mul(mul(plain, boost), totalMultiplier(state, permanent));
   const purr = running ? state.purr : state.purr + strength;
   const zoomies = purr >= config.zoomies.purrNeeded;

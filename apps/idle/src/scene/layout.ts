@@ -75,11 +75,11 @@ function rise(age: number): number {
   return Math.max(7, 9 - (age - POPUP_SETTLES_MS) / 40);
 }
 
-function drawPopup(text: string, x: number, y: number): Drawn[] {
+function drawPopup(text: string, x: number, y: number, reach: number): Drawn[] {
   "worklet";
   const glyphs = [...text].filter((char) => hasFrame(`digit/${char}`)).map((char) => frameNamed(`digit/${char}`));
   const width = glyphs.reduce((sum, { w }) => sum + w - 1, 0);
-  let left = Math.round(x - width / 2);
+  let left = Math.round(Math.max(-reach, Math.min(reach - width, x - width / 2)));
   return glyphs.map((frame) => {
     const drawn = { frame, left, top: Math.round(y - frame.h) };
     left += frame.w - 1;
@@ -87,10 +87,10 @@ function drawPopup(text: string, x: number, y: number): Drawn[] {
   });
 }
 
-export function drawEffects(world: World): Drawn[] {
+export function drawEffects(world: World, reach: number): Drawn[] {
   "worklet";
   return [
     ...world.particles.map(({ sprite, x, y }) => standing(frameNamed(sprite), x, y)),
-    ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)))),
+    ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)), reach)),
   ];
 }

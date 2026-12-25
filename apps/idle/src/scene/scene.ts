@@ -1,3 +1,5 @@
+import { observable } from "@purrphect/ui/lib/observable";
+import { useSyncExternalStore } from "react";
 import { AccessibilityInfo } from "react-native";
 import { makeMutable } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
@@ -31,10 +33,20 @@ function change<Args extends unknown[]>(edit: (current: World, ...args: Args) =>
   });
 }
 
+const evolving = observable(false);
+
+export const useEvolving = () => useSyncExternalStore(evolving.subscribe, evolving.read);
+
+export const endEvolution = () => evolving.write(false);
+
 export const scene = {
   petted: (text: string) => change(petted, text),
   celebrate: (count: number) => change(sparkle, count),
-  evolve: (to: FormId) => change(startEvolution, to),
+  isEvolving: evolving.read,
+  evolve: (to: FormId) => {
+    evolving.write(true);
+    change(startEvolution, to);
+  },
   skip: () => change(skipToBurst),
   describe: (surroundings: Surroundings) => change(describe, surroundings),
 };

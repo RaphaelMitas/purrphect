@@ -8,10 +8,10 @@ import { describe as describeWorld, newWorld, petted, skipToBurst, startEvolutio
 
 const start = () => newWorld("alley", "kitten", 7);
 
-function run(world: World, ms: number) {
-  let reveals = 0;
-  for (let time = 0; time < ms; time += 16) if (step(world, 16).revealed) reveals++;
-  return reveals;
+function run(world: World, ms: number, moment: "revealed" | "settled" = "revealed") {
+  let times = 0;
+  for (let time = 0; time < ms; time += 16) if (step(world, 16)[moment]) times++;
+  return times;
 }
 
 describe("the evolution", () => {
@@ -23,6 +23,14 @@ describe("the evolution", () => {
     expect(run(world, moment + 200)).toBe(1);
     expect(world.form).toBe("loaf");
     expect(world.evolving).toBeNull();
+  });
+
+  it("settles once, also after a tap skipped to the burst", () => {
+    const world = start();
+    startEvolution(world, "loaf");
+    run(world, 100);
+    skipToBurst(world);
+    expect(run(world, moment, "settled")).toBe(1);
   });
 
   it("shows the light behind her only while it lasts", () => {
@@ -107,7 +115,17 @@ it("never shows more than eight popups however fast she is petted", () => {
   const world = start();
   for (let i = 0; i < 30; i++) petted(world, "+1");
   expect(world.popups).toHaveLength(8);
-  expect(drawEffects(world).length).toBeLessThanOrEqual(120);
+  expect(drawEffects(world, 50).length).toBeLessThanOrEqual(120);
+});
+
+it("keeps long popups between the edges of the screen", () => {
+  const world = start();
+  petted(world, "+7.8e3092");
+  const reach = 50;
+  for (const { frame, left } of drawEffects(world, reach).filter(({ frame }) => frame.h < 20)) {
+    expect(left).toBeGreaterThanOrEqual(-reach);
+    expect(left + frame.w).toBeLessThanOrEqual(reach);
+  }
 });
 
 it.each([1, 1.5, 2, 2.625, 3, 3.5])("lands on whole physical pixels at density %s", (density) => {
