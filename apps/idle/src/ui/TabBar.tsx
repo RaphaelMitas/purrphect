@@ -63,8 +63,6 @@ function TabButton({
 export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void }) {
   const { bottom } = useSafeAreaInsets();
   const news = useNews();
-  const hasTabs = useGame((state) => albumOpen(state) || nextLifeOpen(state));
-  if (!hasTabs) return null;
   return (
     <View
       accessibilityRole="tablist"

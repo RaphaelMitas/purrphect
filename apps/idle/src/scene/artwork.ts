@@ -1,6 +1,6 @@
 import { use } from "react";
 import { PixelRatio } from "react-native";
-import { loadData, type SkImage, Skia } from "react-native-skia";
+import { BlendMode, FilterMode, loadData, MipmapMode, type SkImage, Skia } from "react-native-skia";
 import { type PlaceId, placeIds } from "@/game/config";
 import alleyBack from "../../assets/places/alley-back.png";
 import alleyFront from "../../assets/places/alley-front.png";
@@ -17,7 +17,7 @@ import rooftopFront from "../../assets/places/rooftop-front.png";
 import atlasSource from "../../assets/sprites/atlas.png";
 import { frameNamed } from "./atlas";
 
-const NEAREST = { filter: 0, mipmap: 0 } as const;
+export const NEAREST = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
 
 async function decoded(source: number): Promise<SkImage> {
   const image = await loadData(source, (data) => Skia.Image.MakeImageFromEncoded(data));
@@ -59,7 +59,7 @@ export function pictureOf(atlas: SkImage, name: string, points: number, color?: 
   const surface = Skia.Surface.Make(w * pixels, h * pixels);
   if (!surface) throw new Error(`No surface for ${name}`);
   const paint = Skia.Paint();
-  if (color) paint.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color(color), 5));
+  if (color) paint.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color(color), BlendMode.SrcIn));
   if (matrix) paint.setColorFilter(Skia.ColorFilter.MakeMatrix(matrix));
   surface
     .getCanvas()

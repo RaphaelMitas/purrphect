@@ -21,7 +21,7 @@ function stop() {
 }
 
 export function startClock() {
-  start();
+  if (AppState.currentState !== "background") start();
   AppState.addEventListener("change", (status) => {
     if (status === "active") {
       if (!ticking) session.returnFromAbsence();

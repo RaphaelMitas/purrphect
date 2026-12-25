@@ -36,7 +36,7 @@ const coreFirstDay = [...sessions([9], 30), ...sessions([12, 15, 18, 20, 22], 12
 const sessionsOn = (profile: Profile, day: number) =>
   profile === "core" && day === 0 ? coreFirstDay : usualDays[profile];
 
-export type Purchase = {
+type Purchase = {
   name: FollowerId | "demand";
   levels: number;
   cost: Big;
@@ -45,7 +45,7 @@ export type Purchase = {
   buy: (state: GameState) => GameState;
 };
 
-export function purchases(state: GameState, petsPerSecond: number, permanent = 1): Purchase[] {
+function purchases(state: GameState, petsPerSecond: number, permanent = 1): Purchase[] {
   const multiplier = totalMultiplier(state, permanent);
   const perSecond = mul(add(plainIncome(state), big(petsPerSecond)), multiplier);
   const rated = (offer: Pick<Purchase, "name" | "levels" | "cost" | "buy">, extraIncome: Big): Purchase => {
@@ -73,7 +73,7 @@ export function purchases(state: GameState, petsPerSecond: number, permanent = 1
   return [...followers, demand];
 }
 
-export const bestOf = (offers: Purchase[]) => offers.reduce((a, b) => (b.score < a.score ? b : a));
+const bestOf = (offers: Purchase[]) => offers.reduce((a, b) => (b.score < a.score ? b : a));
 
 export type Player = {
   petsPerSecond: number;

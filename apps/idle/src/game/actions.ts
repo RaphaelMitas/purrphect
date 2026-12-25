@@ -1,5 +1,5 @@
 import { add, type Big, big, gte, mul, sub, ZERO } from "./big";
-import { config, type FollowerId, formIds, type PathId } from "./config";
+import { config, type FollowerId, type PathId } from "./config";
 import { totalCost } from "./growth";
 import { type GameState, newGame } from "./state";
 import {
@@ -13,12 +13,13 @@ import {
   followerPrice,
   followerUnlocked,
   newUniverseGain,
+  nextForms,
   plainIncome,
   powerAfterUniverse,
   powerForTreats,
   totalMultiplier,
   treatsForPower,
-  zoomiesMultiplier,
+  zoomiesBoost,
 } from "./view";
 
 export const earn = (state: GameState, treats: Big): GameState => ({
@@ -34,7 +35,7 @@ export function pet(state: GameState, permanent = 1): { state: GameState; gain: 
   const strength = currentPath(state) === "wild" ? config.paths.wild.petStrength : 1;
   const running = state.zoomiesSeconds > 0;
   const plain = add(big(config.petting.treats), mul(plainIncome(state), big(config.petting.secondsOfIncome)));
-  const boost = big(strength * (running ? zoomiesMultiplier(state) : 1));
+  const boost = big(strength * zoomiesBoost(state));
   const gain = mul(mul(plain, boost), totalMultiplier(state, permanent));
   const purr = running ? state.purr : state.purr + strength;
   const zoomies = purr >= config.zoomies.purrNeeded;
@@ -73,8 +74,7 @@ export const buyDemand = (state: GameState) => buyDemands(state, 1);
 
 export function evolve(state: GameState, chosenPath?: PathId): GameState {
   const path = currentPath(state) ?? chosenPath;
-  const stage = config.forms[state.form].stage + 1;
-  const form = formIds.find((id) => config.forms[id].path === path && config.forms[id].stage === stage);
+  const form = nextForms(state.form).find((id) => config.forms[id].path === path);
   if (!form || !canEvolve(state)) return state;
   return { ...state, form, livesAsForm: { ...state.livesAsForm, [form]: state.livesAsForm[form] + 1 } };
 }

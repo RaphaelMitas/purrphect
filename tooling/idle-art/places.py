@@ -18,13 +18,12 @@ PLACES = {
 
 def lane(side, y, stop):
     sign = -1 if side == "left" else 1
-    return {"side": side, "y": y, "from": sign * 88, "stop": sign * stop}
+    return {"y": y, "from": sign * 88, "stop": sign * stop}
 
 
 def layout():
     place = {
         "cat": {"small": {"x": 0, "y": SEAT}, "large": {"x": 0, "y": SEAT + 20}},
-        "ground": SEAT + 19,
         "lanes": {
             "small": [lane("left", SEAT + 27, 35), lane("right", SEAT + 27, 35)],
             "large": [

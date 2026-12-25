@@ -7,10 +7,8 @@ import {
   Canvas,
   ColorMatrix,
   Fill,
-  FilterMode,
   Group,
   Image,
-  MipmapMode,
   Rect,
   type SkImage,
   useRectBuffer,
@@ -18,20 +16,20 @@ import {
 } from "react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import type { PlaceId } from "@/game/config";
-import { useArtwork } from "./artwork";
+import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
 import { cosmicColours, PLAIN_COLOURS } from "./cosmic";
 import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
 import { isDark, placeFall, shakeOf } from "./reset";
-import { world } from "./scene";
+import { endMoment, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
-const NEAREST = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
 const NIGHT = "#140C28";
 const LONGEST_STEP_MS = 100;
 const QUIET_STEP_MS = 30;
 const EVOLUTION_DIM = 0.5;
+const POPUP_MARGIN = 2;
 
 function Sprites({ image, drawn, most }: { image: SkImage; drawn: SharedValue<Drawn[]>; most: number }) {
   const sprites = useRectBuffer(most, (rect, i) => {
@@ -76,9 +74,10 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      const { revealed, clatters } = step(current, ms);
+      const { revealed, settled, clatters } = step(current, ms);
       if (revealed) scheduleOnRN(onReveal);
       if (clatters) scheduleOnRN(onClatter);
+      if (settled) scheduleOnRN(endMoment);
       return current;
     });
   }, false);
@@ -96,20 +95,17 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
     }, [frames]),
   );
 
-  const camera = useDerivedValue(() => {
-    const { scale, x, y } = cameraFor(world.value.form, size.value.width, size.value.height, density);
+  const camera = useDerivedValue(() => cameraFor(world.value.form, size.value.width, size.value.height, density));
+  const transform = useDerivedValue(() => {
+    const { scale, x, y } = camera.value;
     return [{ translateX: x + shakeOf(world.value) * scale }, { translateY: y }, { scale }];
   });
   const cat = useDerivedValue(() => drawCat(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
-  const leftwards = useDerivedValue(() =>
-    drawWalkers(world.value, -1).map(({ frame, left, top }) => ({
-      frame,
-      left: -(left + 2 * frame.anchorX),
-      top,
-    })),
+  const leftwards = useDerivedValue(() => drawWalkers(world.value, -1));
+  const effects = useDerivedValue(() =>
+    drawEffects(world.value, Math.floor(size.value.width / 2 / camera.value.scale) - POPUP_MARGIN),
   );
-  const effects = useDerivedValue(() => drawEffects(world.value));
   const light = useDerivedValue(() => drawLight(world.value));
   const fall = useDerivedValue(() => [{ translateY: placeFall(world.value) }]);
   const colours = useDerivedValue(() => {
@@ -132,7 +128,7 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
     >
       <Canvas key={visit} style={StyleSheet.absoluteFill}>
         <Fill color={NIGHT} />
-        <Group transform={camera}>
+        <Group transform={transform}>
           <Group transform={fall}>{layers && <Scenery image={layers.back} />}</Group>
           <Rect x={-VIEW.originX} y={0} width={VIEW.width} height={VIEW.height} color={NIGHT} opacity={dim} />
           <Sprites image={atlas} drawn={light} most={1} />

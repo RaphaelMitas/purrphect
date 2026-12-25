@@ -1,10 +1,10 @@
+import { observable } from "@purrphect/ui/lib/observable";
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/game/actions";
 import { advance, comeBack } from "@/game/advance";
-import type { Big } from "@/game/big";
+import { add, type Big, ZERO } from "@/game/big";
 import type { FollowerId, PathId } from "@/game/config";
 import { type GameState, newGame } from "@/game/state";
-import type { BuyAmount } from "@/game/view";
-import { observable } from "@/lib/observable";
+import { type BuyAmount, currentPlace } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
 
 export interface Absence {
@@ -15,7 +15,7 @@ export interface Absence {
 interface Session {
   state: GameState;
   absence: Absence | null;
-  trouble: "newer" | "damaged" | null;
+  trouble: "newer" | "damaged" | "unreachable" | null;
 }
 
 const SECONDS_BETWEEN_SAVES = 10;
@@ -28,12 +28,13 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   const session = observable<Session>({
     state: loaded.status === "ok" ? loaded.state : newGame(now()),
     absence: null,
-    trouble: loaded.status === "newer" || loaded.status === "damaged" ? loaded.status : null,
+    trouble: loaded.status === "ok" || loaded.status === "empty" ? null : loaded.status,
   });
-  const locked = loaded.status === "newer";
+  const locked = loaded.status === "newer" || loaded.status === "unreachable";
   let secondsToSave = SECONDS_BETWEEN_SAVES;
 
   const state = () => session.read().state;
+  const placeBeforeAbsence = currentPlace(state());
   const update = (change: Partial<Session>) => session.write({ ...session.read(), ...change });
 
   const save = () => {
@@ -56,8 +57,10 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   const returnFromAbsence = () => {
     if (locked) return;
     const { state: next, away, earned } = comeBack(state(), now());
-    const worthReporting = away >= SECONDS_WORTH_REPORTING && earned.m > 0;
-    update({ state: next, absence: worthReporting ? { seconds: away, earned } : session.read().absence });
+    const { seconds, earned: uncollected } = session.read().absence ?? { seconds: 0, earned: ZERO };
+    const absence = { seconds: seconds + away, earned: add(uncollected, earned) };
+    const worthReporting = absence.seconds >= SECONDS_WORTH_REPORTING && absence.earned.m > 0;
+    update({ state: next, absence: worthReporting ? absence : null });
   };
 
   returnFromAbsence();
@@ -65,6 +68,7 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   return {
     subscribe: session.subscribe,
     read: session.read,
+    placeBeforeAbsence,
     save,
     returnFromAbsence,
     welcomeBack: () => update({ absence: null }),

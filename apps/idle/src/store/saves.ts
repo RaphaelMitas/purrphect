@@ -1,4 +1,4 @@
-import { type Decoded, decode, encode } from "@/game/save";
+import { decode, encode } from "@/game/save";
 import type { GameState } from "@/game/state";
 
 export interface Disk {
@@ -6,8 +6,7 @@ export interface Disk {
   write: (key: string, text: string) => void;
 }
 
-export type Loaded =
-  { status: "ok"; state: GameState } | { status: "empty" } | { status: "damaged" } | { status: "newer" };
+export type Loaded = { status: "ok"; state: GameState } | { status: "empty" | "damaged" | "newer" | "unreachable" };
 
 interface Slot {
   order: number;
@@ -15,12 +14,13 @@ interface Slot {
   save: string;
 }
 
+const DAMAGED = { status: "damaged" } as const;
 const HOUR = 3_600_000;
-const ALTERNATING = ["save.a", "save.b"] as const;
 const BACKUPS = [
   { key: "save.hourly", every: HOUR },
   { key: "save.daily", every: 24 * HOUR },
 ] as const;
+const KEYS = ["save.a", "save.b", ...BACKUPS.map(({ key }) => key)];
 
 function isSlot(value: unknown): value is Slot {
   if (typeof value !== "object" || value === null) return false;
@@ -39,24 +39,31 @@ function parseSlot(text: string | null): Slot | null {
 }
 
 export function createSaves(disk: Disk) {
-  const slotIn = (key: string) => parseSlot(disk.read(key));
-  const order = (key: string) => slotIn(key)?.order ?? 0;
   let lastOrder = 0;
 
+  const readSaves = (): Loaded => {
+    const written = KEYS.flatMap((key) => {
+      const text = disk.read(key);
+      if (text === null) return [];
+      const slot = parseSlot(text);
+      return { key, text, order: slot?.order ?? 0, decoded: slot ? decode(slot.save) : DAMAGED };
+    }).sort((a, b) => b.order - a.order);
+    const [latest] = written;
+    if (!latest) return { status: "empty" };
+    lastOrder = latest.order;
+    if (written.some(({ decoded }) => decoded.status === "newer")) return { status: "newer" };
+    for (const { decoded } of written) if (decoded.status === "ok") return decoded;
+    for (const { key, text } of written) disk.write(`${key}.damaged`, text);
+    return DAMAGED;
+  };
+
   const load = (): Loaded => {
-    const keys = [...[...ALTERNATING].sort((a, b) => order(b) - order(a)), ...BACKUPS.map(({ key }) => key)];
-    const written = keys.filter((key) => disk.read(key) !== null);
-    if (written.length === 0) return { status: "empty" };
-    lastOrder = Math.max(...written.map(order));
-    const decoded = written.map((key): Decoded => {
-      const slot = slotIn(key);
-      return slot ? decode(slot.save) : { status: "damaged" };
-    });
-    if (decoded.some(({ status }) => status === "newer")) return { status: "newer" };
-    const newest = decoded.find((result) => result.status === "ok");
-    if (newest) return newest;
-    for (const key of written) disk.write(`${key}.damaged`, disk.read(key) ?? "");
-    return { status: "damaged" };
+    try {
+      return readSaves();
+    } catch (error) {
+      console.error(error);
+      return { status: "unreachable" };
+    }
   };
 
   const save = (state: GameState, now: number) => {
@@ -65,7 +72,9 @@ export function createSaves(disk: Disk) {
     disk.write(slot.order % 2 === 0 ? "save.a" : "save.b", text);
     lastOrder = slot.order;
     for (const { key, every } of BACKUPS) {
-      const age = now - (slotIn(key)?.at ?? Number.NEGATIVE_INFINITY);
+      const backup = parseSlot(disk.read(key));
+      const readable = backup !== null && decode(backup.save).status === "ok";
+      const age = now - (readable ? backup.at : Number.NEGATIVE_INFINITY);
       if (age >= every || age < 0) disk.write(key, text);
     }
   };

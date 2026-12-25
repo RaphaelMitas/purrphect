@@ -1,13 +1,11 @@
-import { useSyncExternalStore } from "react";
+import { storedState, useStored } from "@purrphect/ui/lib/stored-state";
 import type { GameState } from "@/game/state";
 import { albumOpen, buysAlone } from "@/game/systems";
 import { albumRanks, canStartNewUniverse, canStartNextLife } from "@/game/view";
-import { observable } from "@/lib/observable";
-import { disk } from "./disk";
 import { session, useGame } from "./game";
 
-const topicsByUrgency = ["mimi", "finds"] as const;
-type Topic = (typeof topicsByUrgency)[number] | "cat" | "helpers";
+const tabsByUrgency = ["mimi", "finds"] as const;
+type Topic = (typeof tabsByUrgency)[number] | "helpers";
 
 const latest: Record<Topic, (state: GameState) => string | null> = {
   mimi: (state) => {
@@ -15,41 +13,28 @@ const latest: Record<Topic, (state: GameState) => string | null> = {
     return canStartNextLife(state) ? `life after ${state.livesFinished}` : null;
   },
   finds: (state) => (albumOpen(state) ? `ranks ${albumRanks(state)}` : null),
-  cat: () => null,
   helpers: (state) => (buysAlone(state) ? "learned" : null),
 };
 
-const keyOf = (topic: Topic) => `seen.${topic}`;
-const seenBefore = (topic: Topic) => disk.read(keyOf(topic));
+const storedNews = (topic: Topic) =>
+  storedState(`seen.${topic}`, (raw) => (raw === null ? null : String(JSON.parse(raw))));
 
-const seen = observable<Record<Topic, string | null>>({
-  mimi: seenBefore("mimi"),
-  finds: seenBefore("finds"),
-  cat: null,
-  helpers: seenBefore("helpers"),
-});
+const seen = { mimi: storedNews("mimi"), finds: storedNews("finds"), helpers: storedNews("helpers") };
 
-export function markSeen(topic: Topic) {
-  const news = latest[topic](session.read().state);
-  if (news === null || news === seen.read()[topic]) return;
-  disk.write(keyOf(topic), news);
-  seen.write({ ...seen.read(), [topic]: news });
-}
-
-const useSeen = () => useSyncExternalStore(seen.subscribe, seen.read);
+export const markSeen = (topic: Topic) => seen[topic].update((before) => latest[topic](session.read().state) ?? before);
 
 export function useNews() {
-  const known = useSeen();
+  const known = { mimi: useStored(seen.mimi), finds: useStored(seen.finds) };
   return useGame(
     (state) =>
-      topicsByUrgency.find((topic) => {
-        const news = latest[topic](state);
-        return news !== null && news !== known[topic];
+      tabsByUrgency.find((tab) => {
+        const news = latest[tab](state);
+        return news !== null && news !== known[tab];
       }) ?? null,
   );
 }
 
 export function useHelpersAreNew() {
-  const { helpers } = useSeen();
-  return useGame(buysAlone) && helpers === null;
+  const known = useStored(seen.helpers);
+  return useGame(buysAlone) && known === null;
 }

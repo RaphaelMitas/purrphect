@@ -1,7 +1,7 @@
 import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
 import { fallingThings, resetLight, resettingCat } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
-import { CALM_EVOLUTION_MS, type Walker, type World } from "./world";
+import { CALM_EVOLUTION_MS, HAND_OVER_MS, type Walker, type World } from "./world";
 
 export interface Drawn {
   frame: Frame;
@@ -58,6 +58,11 @@ function faces(walker: Walker): number {
   return walker.phase === "out" ? Math.sign(walker.from) : -Math.sign(walker.from);
 }
 
+function hasDelivered({ phase, age }: Walker): boolean {
+  "worklet";
+  return phase === "out" || (phase === "waiting" && age >= HAND_OVER_MS);
+}
+
 export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
   "worklet";
   return world.walkers
@@ -65,7 +70,8 @@ export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
     .sort((a, b) => a.y - b.y)
     .map((walker) => {
       const walked = walker.phase === "waiting" ? 0 : Math.abs(walker.x - walker.stop);
-      return standing(frameAt(`follower/${walker.id}/carry`, walked * MS_PER_STEP), walker.x, walker.y);
+      const clip = hasDelivered(walker) ? "leave" : "carry";
+      return standing(frameAt(`follower/${walker.id}/${clip}`, walked * MS_PER_STEP), walker.x * direction, walker.y);
     });
 }
 
@@ -75,11 +81,11 @@ function rise(age: number): number {
   return Math.max(7, 9 - (age - POPUP_SETTLES_MS) / 40);
 }
 
-function drawPopup(text: string, x: number, y: number): Drawn[] {
+function drawPopup(text: string, x: number, y: number, reach: number): Drawn[] {
   "worklet";
   const glyphs = [...text].filter((char) => hasFrame(`digit/${char}`)).map((char) => frameNamed(`digit/${char}`));
   const width = glyphs.reduce((sum, { w }) => sum + w - 1, 0);
-  let left = Math.round(x - width / 2);
+  let left = Math.round(Math.max(-reach, Math.min(reach - width, x - width / 2)));
   return glyphs.map((frame) => {
     const drawn = { frame, left, top: Math.round(y - frame.h) };
     left += frame.w - 1;
@@ -87,12 +93,12 @@ function drawPopup(text: string, x: number, y: number): Drawn[] {
   });
 }
 
-export function drawEffects(world: World): Drawn[] {
+export function drawEffects(world: World, reach: number): Drawn[] {
   "worklet";
   const cat = catSpot(world.place, world.form);
   return [
     ...fallingThings(world).map((frame) => standing(frame, cat.x, cat.y)),
     ...world.particles.map(({ sprite, x, y }) => standing(frameNamed(sprite), x, y)),
-    ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)))),
+    ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)), reach)),
   ];
 }

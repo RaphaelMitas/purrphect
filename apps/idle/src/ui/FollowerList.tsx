@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { followerIds } from "@/game/config";
 import type { GameState } from "@/game/state";
 import { type BuyAmount, followerUnlocked } from "@/game/view";
@@ -12,12 +11,11 @@ function followersInView(state: GameState) {
   return firstMissing < 0 ? unlocked.length : firstMissing + 1;
 }
 
-export function FollowerList() {
-  const [amount, setAmount] = useState<BuyAmount>(1);
+export function FollowerList({ amount, onAmount }: { amount: BuyAmount; onAmount: (amount: BuyAmount) => void }) {
   const count = useGame(followersInView);
   return (
     <>
-      <BuyAmounts chosen={amount} onChoose={setAmount} />
+      <BuyAmounts chosen={amount} onChoose={onAmount} />
       {followerIds.slice(0, count).map((id) => (
         <FollowerRow key={id} id={id} amount={amount} />
       ))}

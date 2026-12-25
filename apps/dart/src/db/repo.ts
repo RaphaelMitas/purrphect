@@ -1,9 +1,9 @@
+import { isLanguagePreference, type LanguagePreference } from "@purrphect/ui/lib/language";
 import { randomUUID } from "expo-crypto";
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { Rules } from "@/game/rules";
 import type { Segment } from "@/game/segments";
 import type { PlayedMatch } from "@/game/stats";
-import { isLanguagePreference, type LanguagePreference } from "@/i18n/language";
 import { shuffled } from "@/lib/shuffle";
 import { parseIds, parseRules, parseSegment } from "./parse";
 
@@ -315,7 +315,7 @@ export async function setInputMode(db: SQLiteDatabase, mode: InputMode) {
 
 export async function getLanguage(db: SQLiteDatabase): Promise<LanguagePreference> {
   const value = await getPref(db, "language");
-  return value && isLanguagePreference(value) ? value : "system";
+  return isLanguagePreference(value) ? value : "system";
 }
 
 export async function setLanguage(db: SQLiteDatabase, language: LanguagePreference) {

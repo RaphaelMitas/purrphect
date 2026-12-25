@@ -1,5 +1,6 @@
 import { AppHeader } from "@purrphect/ui/app-header";
 import { Icon } from "@purrphect/ui/icon";
+import { LANGUAGE_OPTIONS } from "@purrphect/ui/lib/language";
 import { Panel } from "@purrphect/ui/panel";
 import { Segmented } from "@purrphect/ui/segmented";
 import { Text } from "@purrphect/ui/text";
@@ -10,7 +11,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { type SoundKind, setSoundEnabled, useSoundEnabled } from "@/hooks/useSoundSettings";
 import { useThemes } from "@/hooks/useThemes";
 import { useLanguage, useT } from "@/i18n/LanguageProvider";
-import { LANGUAGE_OPTIONS } from "@/i18n/language";
 import { slotTheme, themeName } from "@/lib/themes";
 
 function SoundToggle({ kind, label }: { kind: SoundKind; label: string }) {

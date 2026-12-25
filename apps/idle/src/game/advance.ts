@@ -3,14 +3,13 @@ import { type Big, big, mul, sub, ZERO } from "./big";
 import { config, followerIds } from "./config";
 import { affordableCount } from "./growth";
 import type { GameState } from "./state";
-import { currentPath, demandPrice, followerPrice, followerUnlocked, income, zoomiesMultiplier } from "./view";
+import { currentIncome, currentPath, demandPrice, followerPrice, followerUnlocked } from "./view";
 
 const LIVE = [{ seconds: Infinity, share: 1 }];
 
 function earnFor(state: GameState, seconds: number, share: number, permanent: number): GameState {
-  const boost = state.zoomiesSeconds > 0 ? zoomiesMultiplier(state) : 1;
   return {
-    ...earn(state, mul(income(state, permanent), big(seconds * share * boost))),
+    ...earn(state, mul(currentIncome(state, permanent), big(seconds * share))),
     zoomiesSeconds: Math.max(0, state.zoomiesSeconds - seconds),
   };
 }

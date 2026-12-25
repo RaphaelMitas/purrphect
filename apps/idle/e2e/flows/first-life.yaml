@@ -7,6 +7,8 @@ appId: com.purrphect.idle
       id: "mimi"
     timeout: 60000
 
+- assertNotVisible: "She demands:"
+
 - repeat:
     while:
       notVisible:
@@ -38,8 +40,9 @@ appId: com.purrphect.idle
 - extendedWaitUntil:
     visible: "What will she become\\?"
     timeout: 10000
+- tapOn: "Choose Cosy\\. The Loaf\\. Followers bring .*"
 - tapOn:
-    text: "Choose Cosy"
+    text: "Become The Loaf"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "The Loaf. The legs have been put away."
@@ -51,3 +54,5 @@ appId: com.purrphect.idle
     visible: "Lv 1"
     timeout: 60000
 - assertVisible: "at 2B treats"
+- assertVisible: "She demands:"
+- assertVisible: "Finds.*"

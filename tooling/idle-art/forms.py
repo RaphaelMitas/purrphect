@@ -714,7 +714,6 @@ def comet(pose):
         s.dot(x, y + up, "butter", LIT + (x + pose.beat) % 2, only_inside=True)
     for x, y in ((-17, 2),) if pose.reach else ((-17, 2), (-6, 3)):
         s.part(s.oval(x, y + up, 3.8, 3.1), "paw", radius=3, line="full")
-        toes(s, x, "paw", 0)
     if pose.reach:
         pushing_arm(s, (-3, 9 + up), pose, 3.4, drift)
     _, x, y = head(s, -14, 8 + up, 17, 19, 11, pose, eye="glow", spread=2.0)

@@ -1,14 +1,14 @@
 import "../../global.css";
 import "@/boot";
 
-import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, useFonts } from "@expo-google-fonts/nunito";
+import { Nunito_600SemiBold, Nunito_700Bold, useFonts } from "@expo-google-fonts/nunito";
 import { Stack } from "expo-router";
 import { Suspense } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Jersey10 from "../../assets/fonts/Jersey10-Regular.ttf";
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Jersey10, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold });
+  const [fontsLoaded] = useFonts({ Jersey10, Nunito_600SemiBold, Nunito_700Bold });
   if (!fontsLoaded) return null;
 
   return (

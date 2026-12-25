@@ -4,7 +4,7 @@ from palette import HALL, RAMPS
 from props import cushion, lantern
 from scene import SEAT, Layer
 
-BUTTER, PINK, MINT, CREAM, LAVENDER = (RAMPS[name] for name in ("butter", "pink", "mint", "cream", "lavender"))
+BUTTER, PINK, MINT, CREAM = (RAMPS[name] for name in ("butter", "pink", "mint", "cream"))
 
 PAW = """
 ..#..#..

@@ -19,17 +19,14 @@
           "y": 204
         }
       },
-      "ground": 203,
       "lanes": {
         "small": [
           {
-            "side": "left",
             "y": 211,
             "from": -88,
             "stop": -35
           },
           {
-            "side": "right",
             "y": 211,
             "from": 88,
             "stop": 35
@@ -37,19 +34,16 @@
         ],
         "large": [
           {
-            "side": "left",
             "y": 213,
             "from": -88,
             "stop": -50
           },
           {
-            "side": "right",
             "y": 213,
             "from": 88,
             "stop": 50
           },
           {
-            "side": "left",
             "y": 218,
             "from": -88,
             "stop": -14
@@ -68,17 +62,14 @@
           "y": 204
         }
       },
-      "ground": 203,
       "lanes": {
         "small": [
           {
-            "side": "left",
             "y": 211,
             "from": -88,
             "stop": -35
           },
           {
-            "side": "right",
             "y": 211,
             "from": 88,
             "stop": 35
@@ -86,19 +77,16 @@
         ],
         "large": [
           {
-            "side": "left",
             "y": 213,
             "from": -88,
             "stop": -50
           },
           {
-            "side": "right",
             "y": 213,
             "from": 88,
             "stop": 50
           },
           {
-            "side": "left",
             "y": 218,
             "from": -88,
             "stop": -14
@@ -117,17 +105,14 @@
           "y": 204
         }
       },
-      "ground": 203,
       "lanes": {
         "small": [
           {
-            "side": "left",
             "y": 211,
             "from": -88,
             "stop": -35
           },
           {
-            "side": "right",
             "y": 211,
             "from": 88,
             "stop": 35
@@ -135,19 +120,16 @@
         ],
         "large": [
           {
-            "side": "left",
             "y": 213,
             "from": -88,
             "stop": -50
           },
           {
-            "side": "right",
             "y": 213,
             "from": 88,
             "stop": 50
           },
           {
-            "side": "left",
             "y": 218,
             "from": -88,
             "stop": -14
@@ -166,17 +148,14 @@
           "y": 204
         }
       },
-      "ground": 203,
       "lanes": {
         "small": [
           {
-            "side": "left",
             "y": 211,
             "from": -88,
             "stop": -35
           },
           {
-            "side": "right",
             "y": 211,
             "from": 88,
             "stop": 35
@@ -184,19 +163,16 @@
         ],
         "large": [
           {
-            "side": "left",
             "y": 213,
             "from": -88,
             "stop": -50
           },
           {
-            "side": "right",
             "y": 213,
             "from": 88,
             "stop": 50
           },
           {
-            "side": "left",
             "y": 218,
             "from": -88,
             "stop": -14
@@ -215,17 +191,14 @@
           "y": 204
         }
       },
-      "ground": 203,
       "lanes": {
         "small": [
           {
-            "side": "left",
             "y": 211,
             "from": -88,
             "stop": -35
           },
           {
-            "side": "right",
             "y": 211,
             "from": 88,
             "stop": 35
@@ -233,19 +206,16 @@
         ],
         "large": [
           {
-            "side": "left",
             "y": 213,
             "from": -88,
             "stop": -50
           },
           {
-            "side": "right",
             "y": 213,
             "from": 88,
             "stop": 50
           },
           {
-            "side": "left",
             "y": 218,
             "from": -88,
             "stop": -14
@@ -264,17 +234,14 @@
           "y": 204
         }
       },
-      "ground": 203,
       "lanes": {
         "small": [
           {
-            "side": "left",
             "y": 211,
             "from": -88,
             "stop": -35
           },
           {
-            "side": "right",
             "y": 211,
             "from": 88,
             "stop": 35
@@ -282,19 +249,16 @@
         ],
         "large": [
           {
-            "side": "left",
             "y": 213,
             "from": -88,
             "stop": -50
           },
           {
-            "side": "right",
             "y": 213,
             "from": 88,
             "stop": 50
           },
           {
-            "side": "left",
             "y": 218,
             "from": -88,
             "stop": -14

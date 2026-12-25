@@ -1,9 +1,11 @@
 import { View } from "react-native";
 import { div, gte, toNumber } from "@/game/big";
+import { config } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { buysAlone } from "@/game/systems";
 import { demandCost } from "@/game/view";
 import { useT } from "@/i18n/language";
+import { lowerFirst } from "@/i18n/lowerFirst";
 import { fulfilDemand } from "@/play";
 import { useGame } from "@/store/game";
 import { AutoTag } from "./AutoTag";
@@ -29,9 +31,9 @@ export function DemandCard() {
           <PixelText className={affordable ? undefined : "text-level"}>{t.demand.title}</PixelText>
           {auto && <AutoTag />}
         </View>
-        <PixelText>{fulfilled < list.length ? wish : again(wish)}</PixelText>
+        <PixelText>{fulfilled < list.length ? wish : again(lowerFirst(wish))}</PixelText>
         <PixelText className={affordable ? undefined : "text-faded"}>
-          {affordable ? t.demand.payable : t.demand.effect}
+          {affordable ? t.demand.payable : t.demand.effect(config.demand.multiplier)}
         </PixelText>
         <PixelBar part={saved} tone="mint" height={6} back={TONES.paper.lip} />
       </View>

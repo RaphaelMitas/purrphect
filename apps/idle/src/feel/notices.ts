@@ -1,6 +1,6 @@
+import { observable } from "@purrphect/ui/lib/observable";
 import { useSyncExternalStore } from "react";
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
-import { observable } from "@/lib/observable";
 import type { Reset } from "@/scene/reset";
 
 export type Notice =

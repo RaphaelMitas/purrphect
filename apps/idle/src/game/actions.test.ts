@@ -7,6 +7,7 @@ import {
   canEvolve,
   currentPlace,
   demandCost,
+  demandsOpen,
   evolutionGoal,
   followerCost,
   followerUnlocked,
@@ -16,6 +17,7 @@ import {
   multipliers,
   newUniverseGain,
   nextLifeGain,
+  nextMilestoneMultiplier,
   powerForTreats,
   secondsUntilNextLife,
   totalMultiplier,
@@ -60,6 +62,21 @@ describe("buying", () => {
     expect(followerUnlocked(secondLife, "dog")).toBe(true);
     expect(followerUnlocked(secondLife, "rabbit")).toBe(false);
     expect(followerUnlocked({ ...secondLife, treatsEver: big(1e18) }, "rabbit")).toBe(true);
+  });
+});
+
+describe("what the player sees", () => {
+  it("opens demands at a tenth of the first price and never closes them again", () => {
+    expect(demandsOpen(gameWith({ treatsEver: big(2499) }))).toBe(false);
+    const open = gameWith({ ...lifeWorth(big(1e15)), treats: ZERO });
+    expect(demandsOpen(gameWith({ treatsEver: big(2500) }))).toBe(true);
+    expect(demandsOpen(nextLife(open))).toBe(true);
+  });
+
+  it("announces four times the income for every hundredth level", () => {
+    const multiplierAt = (mouse: number) =>
+      nextMilestoneMultiplier(gameWith({ followers: { ...newGame(0).followers, mouse } }), "mouse");
+    expect([0, 9, 10, 74, 75, 99, 100].map(multiplierAt)).toEqual([2, 2, 2, 2, 4, 4, 2]);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   affordableCount,
   levelIncome,
   milestoneAfter,
+  milestonesReached,
   starMultiplierDigits,
   totalCost,
   treatDigitsPerMultiplierDigit,
@@ -24,6 +25,11 @@ const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.1;
 export type BuyAmount = 1 | 10 | "milestone" | "max";
 
 export const currentPath = (state: GameState): PathId | null => config.forms[state.form].path;
+
+export const nextForms = (form: FormId) => {
+  const { path, stage } = config.forms[form];
+  return formIds.filter((id) => config.forms[id].stage === stage + 1 && (!path || config.forms[id].path === path));
+};
 
 export const currentPlace = (state: GameState): PlaceId =>
   placeIds.findLast((id) => gte(state.treatsEver, big(config.places[id]))) ?? "alley";
@@ -51,8 +57,8 @@ export function multipliers(state: GameState, permanent = 1) {
 export const totalMultiplier = (state: GameState, permanent = 1) =>
   Object.values(multipliers(state, permanent)).reduce(mul);
 
-export const followerIncome = (state: GameState, id: FollowerId, permanent = 1) =>
-  mul(levelIncome(id, state.followers[id]), totalMultiplier(state, permanent));
+export const followerIncome = (state: GameState, id: FollowerId, level: number, permanent = 1) =>
+  mul(levelIncome(id, level), totalMultiplier(state, permanent));
 
 export const plainIncome = (state: GameState) =>
   followerIds.reduce((sum, id) => add(sum, levelIncome(id, state.followers[id])), ZERO);
@@ -62,12 +68,21 @@ export const income = (state: GameState, permanent = 1) => mul(plainIncome(state
 export const zoomiesMultiplier = (state: GameState) =>
   currentPath(state) === "wild" ? config.paths.wild.zoomiesMultiplier : config.zoomies.multiplier;
 
+export const zoomiesBoost = (state: GameState) => (state.zoomiesSeconds > 0 ? zoomiesMultiplier(state) : 1);
+
+export const currentIncome = (state: GameState, permanent = 1) =>
+  mul(income(state, permanent), big(zoomiesBoost(state)));
+
 export function followerUnlocked(state: GameState, id: FollowerId) {
   const { lives, place } = config.followers[id].needs;
   return state.livesFinished >= lives && gte(state.treatsEver, big(config.places[place]));
 }
 
 export const nextMilestone = (state: GameState, id: FollowerId) => milestoneAfter(state.followers[id]);
+
+export const nextMilestoneMultiplier = (state: GameState, id: FollowerId) =>
+  config.milestones.multiplier **
+  (milestonesReached(nextMilestone(state, id)) - milestonesReached(state.followers[id]));
 
 export const followerPrice = (id: FollowerId) => ({
   firstDigits: Math.log10(config.followers[id].cost),

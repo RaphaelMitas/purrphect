@@ -70,10 +70,10 @@ function rainTreats(world: World, resetting: Resetting) {
   }
 }
 
-export function stepReset(world: World, ms: number): { revealed: boolean; clatters: boolean } {
+export function stepReset(world: World, ms: number) {
   "worklet";
   const { resetting, still } = world;
-  if (!resetting) return { revealed: false, clatters: false };
+  if (!resetting) return { revealed: false, clatters: false, settled: false };
   const before = resetting.time;
   resetting.time += ms;
   const passes = (moment: number) => {
@@ -84,11 +84,13 @@ export function stepReset(world: World, ms: number): { revealed: boolean; clatte
   if (!still && resetting.time < burst) rainTreats(world, resetting);
   const revealed = passes(burst);
   if (revealed) world.form = "kitten";
-  if (resetting.time >= (still ? CALM.end : burst + clipLength(LIGHT) - startOf(LIGHT, LIGHT_BURST_FRAME))) {
+  const settled = resetting.time >= (still ? CALM.end : burst + clipLength(LIGHT) - startOf(LIGHT, LIGHT_BURST_FRAME));
+  if (settled) {
     world.resetting = null;
     world.actionTime = 0;
   }
-  return { revealed, clatters: !revealed && passes((still ? burst : STRIKE_MS) - CLATTER_STARTS_IN_SOUND_MS) };
+  const clatters = !revealed && passes((still ? burst : STRIKE_MS) - CLATTER_STARTS_IN_SOUND_MS);
+  return { revealed, clatters, settled };
 }
 
 export function resettingCat(world: World, { time }: Resetting): Frame {

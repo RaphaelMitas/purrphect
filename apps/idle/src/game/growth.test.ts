@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { big, fromLog10, gte, log10 } from "./big";
 import { config, followerIds } from "./config";
-import { affordableCount, levelIncome, milestonesReached, starMultiplierDigits, totalCost } from "./growth";
+import {
+  affordableCount,
+  levelIncome,
+  milestoneProgress,
+  milestonesReached,
+  starMultiplierDigits,
+  totalCost,
+} from "./growth";
 import { newGame } from "./state";
 import { demandPrice, followerPrice } from "./view";
 
@@ -20,6 +27,10 @@ describe("growth", () => {
 
   it("doubles at 10 and every 25 levels, and twice on every hundredth", () => {
     expect([9, 10, 24, 25, 99, 100, 125].map(milestonesReached)).toEqual([0, 1, 1, 2, 4, 6, 7]);
+  });
+
+  it("measures the way from the last milestone to the next", () => {
+    expect([0, 5, 10, 13, 25, 975, 990].map(milestoneProgress)).toEqual([0, 0.5, 0, 0.2, 0, 0, 0.6]);
   });
 
   it("prices a bulk purchase like single purchases", () => {

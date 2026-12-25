@@ -11,6 +11,12 @@ export function milestoneAfter(level: number) {
   return level < first ? first : (Math.floor(level / every) + 1) * every;
 }
 
+export function milestoneProgress(level: number) {
+  const { first, every } = config.milestones;
+  const last = level < first ? 0 : Math.max(first, Math.floor(level / every) * every);
+  return (level - last) / (milestoneAfter(level) - last);
+}
+
 export const levelIncome = (id: FollowerId, level: number): Big =>
   fromLog10(
     Math.log10(level * config.followers[id].treatsPerSecond) +

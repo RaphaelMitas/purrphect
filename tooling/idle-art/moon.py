@@ -4,9 +4,7 @@ from palette import DUSK, RAMPS
 from props import cushion, lantern, moon_rock
 from scene import SEAT, Layer
 
-BUTTER, PINK, MINT, CREAM, LAVENDER, SKY, STEEL = (
-    RAMPS[name] for name in ("butter", "pink", "mint", "cream", "lavender", "sky", "steel")
-)
+MINT, CREAM, LAVENDER, SKY, STEEL = (RAMPS[name] for name in ("mint", "cream", "lavender", "sky", "steel"))
 
 
 def stars(layer, rng, count, bottom):

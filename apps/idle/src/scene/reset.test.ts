@@ -7,6 +7,7 @@ import { newWorld, petted, startEvolution, step, type World } from "./world";
 
 const FRAME = 16;
 const LONG_ENOUGH = 6000;
+const REACH = 60;
 
 function run(world: World, ms: number, watch: (world: World) => void = () => {}) {
   let reveals = 0;
@@ -28,7 +29,7 @@ describe.each(["nextLife", "newUniverse"] as const)("the start of a %s", (kind) 
     const world = resetting(kind, form);
     const reveals = run(world, LONG_ENOUGH, () => {
       expect(drawCat(world)).toHaveLength(1);
-      expect(drawEffects(world).length).toBeLessThanOrEqual(120);
+      expect(drawEffects(world, REACH).length).toBeLessThanOrEqual(120);
     });
     expect(reveals).toBe(1);
     expect(world).toMatchObject({ form: "kitten", resetting: null, particles: [] });
@@ -54,7 +55,7 @@ describe.each(["nextLife", "newUniverse"] as const)("the start of a %s", (kind) 
 
   it("shows the pile and then the kitten with reduced motion", () => {
     const world = { ...resetting(kind), still: true };
-    expect(drawEffects(world)).toHaveLength(1);
+    expect(drawEffects(world, REACH)).toHaveLength(1);
     const reveals = run(world, 1100, () => {
       expect([shakeOf(world), placeFall(world)]).toEqual([0, 0]);
       expect(drawLight(world)).toEqual([]);

@@ -1,7 +1,7 @@
-import { Text } from "@purrphect/ui/text";
 import { type Notice, useNotice } from "@/feel/notices";
 import type { Messages } from "@/i18n/en";
 import { useT } from "@/i18n/language";
+import { BodyText } from "./BodyText";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 
@@ -21,10 +21,10 @@ export function NoticePanel() {
       accessible
       accessibilityLiveRegion="polite"
       accessibilityLabel={`${name}. ${line}`}
-      className="flex-none px-3 pb-2.5 pt-1.5"
+      className="px-3 pb-2.5 pt-1.5"
     >
       <PixelText className="text-level">{name}</PixelText>
-      <Text className="text-sm leading-5">{line}</Text>
+      <BodyText className="text-sm leading-5">{line}</BodyText>
     </PixelPanel>
   );
 }

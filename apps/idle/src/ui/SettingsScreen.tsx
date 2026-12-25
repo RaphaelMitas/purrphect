@@ -1,11 +1,13 @@
+import { LANGUAGE_OPTIONS, type LanguagePreference } from "@purrphect/ui/lib/language";
+import { useStored } from "@purrphect/ui/lib/stored-state";
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { type Preference, speak, usePreference, useT } from "@/i18n/language";
-import { flip, type Switch, useSwitch } from "@/store/settings";
-import { PixelButton } from "./PixelButton";
+import { preference, useT } from "@/i18n/language";
+import { switches } from "@/store/settings";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
+import { TextButton } from "./TextButton";
 
 interface Choice<T> {
   value: T;
@@ -28,25 +30,23 @@ function Choices<T extends string>({
       <PixelText>{title}</PixelText>
       <View accessibilityRole="radiogroup" accessibilityLabel={title} className="flex-row flex-wrap gap-1">
         {options.map(({ value, label }) => (
-          <PixelButton
+          <TextButton
             key={value}
             role="radio"
+            text={label}
             label={`${title}: ${label}`}
             selected={value === chosen}
             tone={value === chosen ? "pink" : "paper"}
-            style={{ flexGrow: 1, minWidth: 80, height: 44 }}
-            className="items-center justify-center px-2 pb-1"
+            style={{ flexGrow: 1, minWidth: 80 }}
             onPress={() => onChoose(value)}
-          >
-            <PixelText>{label}</PixelText>
-          </PixelButton>
+          />
         ))}
       </View>
     </PixelPanel>
   );
 }
 
-function SwitchChoices({ name }: { name: Switch }) {
+function SwitchChoices({ name }: { name: keyof typeof switches }) {
   const { settings } = useT();
   return (
     <Choices
@@ -55,32 +55,22 @@ function SwitchChoices({ name }: { name: Switch }) {
         { value: "on", label: settings.on },
         { value: "off", label: settings.off },
       ]}
-      chosen={useSwitch(name) ? "on" : "off"}
-      onChoose={(value) => flip(name, value === "on")}
+      chosen={useStored(switches[name]) ? "on" : "off"}
+      onChoose={(value) => switches[name].update(() => value === "on")}
     />
   );
 }
 
 export function SettingsScreen() {
   const { settings, back } = useT();
-  const languages: Choice<Preference>[] = [
-    { value: "system", label: settings.system },
-    { value: "en", label: "English" },
-    { value: "de", label: "Deutsch" },
-    { value: "fr", label: "Français" },
-  ];
   return (
     <SafeAreaView className="flex-1 bg-page">
-      <View className="flex-row items-center gap-3 px-2.5 py-2">
-        <PixelButton
-          label={back}
+      <View className="flex-row flex-wrap items-center gap-3 px-2.5 py-2">
+        <TextButton
+          text={back}
           tone="paper"
-          style={{ height: 44 }}
-          className="items-center justify-center px-3 pb-1"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-        >
-          <PixelText>{back}</PixelText>
-        </PixelButton>
+        />
         <PixelText big accessibilityRole="header">
           {settings.title}
         </PixelText>
@@ -88,7 +78,12 @@ export function SettingsScreen() {
       <ScrollView contentContainerClassName="mx-auto w-full max-w-xl gap-2 px-2.5 pb-6">
         <SwitchChoices name="sound" />
         <SwitchChoices name="haptics" />
-        <Choices title={settings.language} options={languages} chosen={usePreference()} onChoose={speak} />
+        <Choices<LanguagePreference>
+          title={settings.language}
+          options={[{ value: "system", label: settings.system }, ...LANGUAGE_OPTIONS]}
+          chosen={useStored(preference)}
+          onChoose={(next) => preference.update(() => next)}
+        />
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,4 +1,5 @@
 import type { FollowerId, FormId, PathId, PlaceId } from "@/game/config";
+import type { TimeUnits } from "./timeAway";
 
 interface Named {
   name: string;
@@ -29,14 +30,16 @@ const demands = [
   "A glass, close to the edge",
   "Another glass",
   "A softer moon",
-  "A second sun, for the other side",
+  "A second sun, for her other side",
   "Nothing. She forgot.",
 ];
+
+const treats = (amount: string) => (amount === "1" ? "1 treat" : `${amount} treats`);
 
 export const en = {
   locale: "en",
   back: "Back",
-  treats: (amount: string) => `${amount} treats`,
+  treats,
   perSecond: (amount: string) => `+${amount} per second`,
   each: (amount: string) => `+${amount} / s`,
   pet: "Pet Mimi",
@@ -63,7 +66,7 @@ export const en = {
     max: "Max",
     levels: (levels: string) => `×${levels}`,
     label: (name: string, levels: string, cost: string) => `${name}, buy ${levels} for ${cost}`,
-    toMilestone: (level: number) => `Doubles at level ${level}`,
+    toMilestone: (multiplier: number, level: number) => `×${multiplier} at level ${level}`,
   },
 
   followerShort: {
@@ -93,7 +96,7 @@ export const en = {
       line: "It is three in the morning. She is expected at the other end of the hall.",
     },
     lynx: { name: "Curtain Climber", line: "The curtain has been informed." },
-    firemane: { name: "House Tiger", line: "Still not allowed outside." },
+    firemane: { name: "Living Room Tiger", line: "Still not allowed outside." },
     oracle: { name: "Wall Watcher", line: "There is nothing there. She disagrees." },
     comet: { name: "Shadow with Eyes", line: "Turning on the light did not help." },
     eclipse: { name: "Moon Cat", line: "The tide now asks her first." },
@@ -102,7 +105,7 @@ export const en = {
   places: {
     alley: { name: "Back Alley", line: "Quiet area. Good boxes." },
     livingRoom: { name: "Someone's Living Room", line: "Nobody objected in time." },
-    rooftop: { name: "The Rooftop", line: "Warm tiles. The neighbours are below." },
+    rooftop: { name: "The Rooftop", line: "Warm tiles. The neighbours are beneath her." },
     hall: { name: "Hall of Cushions", line: "There are 400 cushions. She sits on the floor." },
     moon: { name: "The Moon", line: "Empty. Finally." },
     galaxy: { name: "The Galaxy", line: "It will do for now." },
@@ -110,19 +113,25 @@ export const en = {
 
   evolution: {
     will: "She will evolve",
-    at: (amount: string) => `at ${amount} treats`,
+    at: (amount: string) => `at ${treats(amount)}`,
     ready: "She is ready",
     go: "Evolve",
+    busy: "She is busy",
+    busyLine: "Do not rush her.",
     finished: "Fully grown",
     finishedLine: "She has no further plans.",
     chooseTitle: "What will she become?",
     chooseLine: "Every path is right. She will not discuss it.",
     choose: (path: string) => `Choose ${path}`,
+    chooseFirst: "Pick one. She will wait.",
+    become: (form: string) => `Become ${form}`,
+    later: "Later",
     paths: { cosy: "Cosy", wild: "Wild", mystic: "Mystic" } satisfies Record<PathId, string>,
     effects: {
       cosy: ({ away }: PathNumbers) => `Followers bring ${away}% more while you are away.`,
-      wild: ({ pets, zoomies }: PathNumbers) => `Petting is worth ${pets} times as much, and Zoomies ${zoomies} times.`,
-      mystic: ({ discount }: PathNumbers) => `Demands cost ${discount} times less.`,
+      wild: ({ pets, usualZoomies, zoomies }: PathNumbers) =>
+        `Petting is worth ${pets} times as much, and Zoomies go from ×${usualZoomies} to ×${zoomies}.`,
+      mystic: ({ discount }: PathNumbers) => `Demands cost only 1/${discount}.`,
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
 
@@ -169,33 +178,44 @@ export const en = {
     line: "The universe goes off the table too. A slower start than today, but the Stars make up for it.",
     bulk: "From the first Star on, followers buy as many levels at once as they like.",
     go: "Off with the universe",
-    needs: (treats: string) => `The next Star needs ${treats} treats in one life`,
+    needs: (amount: string) => `The next Star needs ${treats(amount)} in one life`,
     begun: { name: "New Universe", line: "The old one had a draught." },
   },
 
   demand: {
     title: "She demands:",
-    again: (demand: string) => `Again: ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
-    effect: "Doubles everything.",
-    payable: "You can pay for this now.",
-    fulfil: "Fulfil",
+    again: (demand: string) => `Again: ${demand}`,
+    effect: (multiplier: number) => `×${multiplier} on everything.`,
+    payable: "You can afford this now.",
+    fulfil: "Give in",
     list: demands,
   },
 
   away: {
     title: "While you were away",
     line: (time: string) => `You were gone for ${time}. She did not notice.`,
-    brought: (amount: string) => `Your followers brought ${amount} treats.`,
+    brought: (amount: string) => `Your followers brought ${treats(amount)}.`,
     collect: "Good cat",
-    time: ({ days, hours, minutes }: Duration) =>
-      days > 0 ? `${days} d ${hours} h` : hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`,
+    units: {
+      days: (count: number) => `${count} d`,
+      hours: (count: number) => `${count} h`,
+      minutes: (count: number) => `${count} min`,
+    } satisfies TimeUnits,
   },
 
   trouble: {
-    newerTitle: "Update needed",
-    newerLine: "This save comes from a newer version of the game. Nothing is changed or saved until you update.",
-    damagedTitle: "She knocked your save off the table",
-    damagedLine: "Your saved game could not be read, and neither could the backups. A copy was kept. You start again.",
+    newer: {
+      title: "Update needed",
+      line: "This save comes from a newer version of the game. Nothing is changed or saved until you update.",
+    },
+    unreachable: {
+      title: "She is sitting on your save",
+      line: "Your saved game cannot be opened right now. Nothing was changed. Close the game, free some storage and open it again.",
+    },
+    damaged: {
+      title: "She knocked your save off the table",
+      line: "Your saved game could not be read, and neither could the backups. A copy was kept. You start again.",
+    },
     startAgain: "Start again",
   },
 
@@ -213,14 +233,9 @@ export const en = {
 export interface PathNumbers {
   away: number;
   pets: number;
+  usualZoomies: number;
   zoomies: number;
   discount: number;
-}
-
-export interface Duration {
-  days: number;
-  hours: number;
-  minutes: number;
 }
 
 export type Messages = typeof en;

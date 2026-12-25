@@ -1,22 +1,20 @@
-import { useState } from "react";
 import { View } from "react-native";
 import { log10 } from "@/game/big";
-import { config, formIds } from "@/game/config";
 import { formatBig } from "@/game/format";
 import type { GameState } from "@/game/state";
-import { canEvolve, currentPath, evolutionGoal } from "@/game/view";
+import { canEvolve, currentPath, evolutionGoal, nextForms } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { evolveMimi } from "@/play";
+import { useMoment } from "@/scene/scene";
 import { useGame } from "@/store/game";
-import { PathSheet } from "./PathSheet";
 import { PixelBar } from "./PixelBar";
-import { PixelButton } from "./PixelButton";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 import { Silhouette } from "./Silhouette";
+import { TextButton } from "./TextButton";
 import { TONES } from "./tones";
 
-const SHAPES_WIDTH = 186;
+const SHAPES_WIDTH = 144;
 
 function progress(state: GameState) {
   const goal = evolutionGoal(state);
@@ -25,9 +23,8 @@ function progress(state: GameState) {
   return Math.floor(share * 100) / 100;
 }
 
-export function EvolutionCard() {
+export function EvolutionCard({ onChoosePath }: { onChoosePath: () => void }) {
   const t = useT();
-  const [choosing, setChoosing] = useState(false);
   const form = useGame((state) => state.form);
   const path = useGame(currentPath);
   const ready = useGame(canEvolve);
@@ -36,47 +33,38 @@ export function EvolutionCard() {
     const treats = evolutionGoal(state);
     return treats && formatBig(treats, t.locale);
   });
-  const stage = config.forms[form].stage + 1;
-  const next = formIds.filter((id) => config.forms[id].stage === stage && (!path || config.forms[id].path === path));
+  const busy = useMoment() !== null;
+  const next = nextForms(form);
+  const waiting = goal
+    ? { heading: t.evolution.will, line: t.evolution.at(goal) }
+    : { heading: t.evolution.finished, line: t.evolution.finishedLine };
+  const { heading, line } = busy ? { heading: t.evolution.busy, line: t.evolution.busyLine } : waiting;
 
   return (
-    <PixelPanel tone="plum" className="min-h-[92px] flex-row items-center gap-3 px-2 pb-2 pt-1.5">
+    <PixelPanel tone="plum" className="min-h-[66px] flex-row items-center gap-3 px-2 pb-1.5 pt-1">
       {next.length > 0 && (
         <View className="flex-row" style={{ width: SHAPES_WIDTH }}>
           {next.map((id) => (
-            <Silhouette key={id} form={id} width={SHAPES_WIDTH / next.length - 4} height={74} />
+            <Silhouette key={id} form={id} width={SHAPES_WIDTH / next.length - 4} height={50} />
           ))}
         </View>
       )}
-      <View className="flex-1 gap-1">
-        <PixelText className="text-white">
-          {goal ? (ready ? t.evolution.ready : t.evolution.will) : t.evolution.finished}
-        </PixelText>
-        {ready ? (
-          <PixelButton
-            label={t.evolution.go}
+      {ready && !busy ? (
+        <View className="flex-1 flex-row flex-wrap items-center gap-x-3">
+          <PixelText className="text-white">{t.evolution.ready}</PixelText>
+          <TextButton
+            text={t.evolution.go}
             tone="butter"
-            style={{ height: 44 }}
-            className="items-center justify-center pb-1"
-            onPress={() => (path ? evolveMimi() : setChoosing(true))}
-          >
-            <PixelText>{t.evolution.go}</PixelText>
-          </PixelButton>
-        ) : (
-          <>
-            <PixelText className="text-glow">{goal ? t.evolution.at(goal) : t.evolution.finishedLine}</PixelText>
-            {goal && <PixelBar part={part} tone="butter" height={12} back={TONES.plum.lip} />}
-          </>
-        )}
-      </View>
-      {choosing && (
-        <PathSheet
-          onClose={() => setChoosing(false)}
-          onChoose={(chosen) => {
-            setChoosing(false);
-            evolveMimi(chosen);
-          }}
-        />
+            style={{ flexGrow: 1 }}
+            onPress={() => (path ? evolveMimi() : onChoosePath())}
+          />
+        </View>
+      ) : (
+        <View className="flex-1 gap-0.5">
+          <PixelText className="text-white">{heading}</PixelText>
+          <PixelText className="text-glow">{line}</PixelText>
+          {goal && !busy && <PixelBar part={part} tone="butter" height={8} back={TONES.plum.lip} />}
+        </View>
       )}
     </PixelPanel>
   );

@@ -27,7 +27,9 @@ export function Silhouette({ form, width, height }: { form: FormId; width: numbe
           />
         ))}
         <Picture name={name} points={points} color={TONES.plum.edge} style={size} />
-        <PixelText className="absolute bottom-1 self-center text-glow">?</PixelText>
+        <PixelText allowFontScaling={false} className="absolute bottom-1 self-center text-glow">
+          ?
+        </PixelText>
       </View>
     </View>
   );

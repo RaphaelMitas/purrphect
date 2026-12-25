@@ -8,6 +8,8 @@ export const albumOpen = (state: GameState) =>
 
 export const nextLifeOpen = (state: GameState) => state.livesFinished > 0 || canStartNextLife(state);
 
+export const tabsOpen = (state: GameState) => albumOpen(state) || nextLifeOpen(state);
+
 export const newUniverseOpen = (state: GameState) =>
   state.stars > 0 ||
   (state.livesFinished > 0 && gte(state.treatsThisUniverse, fromLog10(config.universe.firstStarDigits)));

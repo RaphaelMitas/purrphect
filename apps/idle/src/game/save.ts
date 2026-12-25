@@ -4,7 +4,7 @@ import { type GameState, newGame } from "./state";
 
 type Migration = (saved: unknown) => unknown;
 
-export type Decoded = { status: "ok"; state: GameState } | { status: "newer"; version: number } | { status: "damaged" };
+export type Decoded = { status: "ok"; state: GameState } | { status: "newer" | "damaged" };
 
 const migrations: Migration[] = [];
 
@@ -82,7 +82,7 @@ export function decode(text: string, steps = migrations): Decoded {
   try {
     const { version, checksum: expected, body } = record(JSON.parse(text));
     if (typeof version !== "number" || !Number.isInteger(version) || version < 1) return { status: "damaged" };
-    if (version > steps.length + 1) return { status: "newer", version };
+    if (version > steps.length + 1) return { status: "newer" };
     if (typeof body !== "string" || checksum(body) !== expected) return { status: "damaged" };
     const migrated = steps.slice(version - 1).reduce((saved, step) => step(saved), JSON.parse(body));
     return { status: "ok", state: parseState(migrated) };

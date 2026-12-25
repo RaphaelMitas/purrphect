@@ -3,8 +3,7 @@ import { View } from "react-native";
 import { followerIds } from "@/game/config";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
 import { session } from "@/store/game";
-import { PixelButton } from "@/ui/PixelButton";
-import { PixelText } from "@/ui/PixelText";
+import { TextButton } from "@/ui/TextButton";
 
 const FOUR_HOURS = 14_400;
 const TWO_DAYS = 172_800;
@@ -38,18 +37,15 @@ function Shortcuts() {
   return (
     <View className="flex-1 justify-center gap-4 px-10">
       {Object.entries(SHORTCUTS).map(([name, take]) => (
-        <PixelButton
+        <TextButton
           key={name}
-          label={name}
+          text={name}
           style={{ height: 88 }}
-          className="items-center justify-center"
           onPress={() => {
             take();
             router.replace("/");
           }}
-        >
-          <PixelText>{name}</PixelText>
-        </PixelButton>
+        />
       ))}
     </View>
   );
