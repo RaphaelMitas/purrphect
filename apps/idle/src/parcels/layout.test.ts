@@ -40,3 +40,10 @@ it.each(cases)("fits $count cards on $name with text at $text", ({ area, count, 
     }
   }
 });
+
+it("leaves the golden light of a legendary room beside the other cards on a wide screen", () => {
+  const area = { width: 1366, height: 1024, top: 24, bottom: 20, density: 2 };
+  const [, second, third] = arrange(area, [72, 72, 120], 90, area.density).cards;
+  const lightWidth = 106;
+  expect((third?.x ?? 0) - (second?.x ?? 0)).toBeGreaterThan(((CARD.width + lightWidth) / 2) * (third?.points ?? 0));
+});

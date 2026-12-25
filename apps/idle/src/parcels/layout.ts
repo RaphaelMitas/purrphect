@@ -30,28 +30,31 @@ const HALO = 20;
 const EDGE = 3;
 const GAP = 12;
 const MARGIN = 14;
-const WIDEST = 900;
+const HERO_COLUMN = 1.7;
+const WIDEST = 1100;
 
 interface Row {
   cards: number[];
+  lastColumn: number;
   scale: number;
   halo: number;
 }
 
 const whole = (points: number, density: number) => Math.max(1, Math.floor(points * density)) / density;
 
-export function rowsFor(count: number, isWide: boolean): Row[] {
+function rowsFor(count: number, isWide: boolean): Row[] {
   const inOrder = Array.from({ length: count }, (_, i) => i);
   if (count <= 3) {
-    if (isWide) return [{ cards: inOrder, scale: 1, halo: HALO }];
+    if (isWide) return [{ cards: inOrder, lastColumn: HERO_COLUMN, scale: 1, halo: HALO }];
     return [
-      { cards: inOrder.slice(0, -1), scale: 1, halo: 0 },
-      { cards: inOrder.slice(-1), scale: HERO, halo: HALO },
+      { cards: inOrder.slice(0, -1), lastColumn: 1, scale: 1, halo: 0 },
+      { cards: inOrder.slice(-1), lastColumn: 1, scale: HERO, halo: HALO },
     ];
   }
   const columns = isWide ? Math.ceil(count / 2) : 3;
   return Array.from({ length: Math.ceil(count / columns) }, (_, row) => ({
     cards: inOrder.slice(row * columns, (row + 1) * columns),
+    lastColumn: 1,
     scale: 1,
     halo: EDGE,
   }));
@@ -67,12 +70,11 @@ export function arrange(area: Area, labelHeights: number[], footHeight: number, 
   const rows = rowsFor(labelHeights.length, isWide(area));
   const labelOf = (row: Row) => Math.max(0, ...row.cards.map((card) => labelHeights[card] ?? 0));
   const usableWidth = Math.min(width, WIDEST) - 2 * MARGIN;
+  const columnOf = ({ cards, lastColumn }: Row) => usableWidth / (cards.length - 1 + lastColumn);
   const texts = rows.reduce((sum, row) => sum + labelOf(row) + 2 * GAP, 0);
   const forCards = height - top - bottom - footHeight - 2 * MARGIN - texts;
   const tallest = forCards / rows.reduce((sum, { scale, halo }) => sum + scale * (CARD.height + 2 * halo), 0);
-  const widest = Math.min(
-    ...rows.map(({ cards, scale }) => usableWidth / cards.length / (scale * (CARD.width + GAP / 2))),
-  );
+  const widest = Math.min(...rows.map((row) => columnOf(row) / (row.scale * (CARD.width + GAP / 2))));
   const base = Math.max(SMALLEST_CARD, Math.min(LARGEST_CARD, tallest, widest));
   const used = rows.reduce((sum, row) => sum + whole(base * row.scale, density) * (CARD.height + 2 * row.halo), texts);
 
@@ -81,10 +83,11 @@ export function arrange(area: Area, labelHeights: number[], footHeight: number, 
   let y = top + MARGIN + Math.max(0, (height - top - bottom - footHeight - 2 * MARGIN - used) / 2);
   for (const row of rows) {
     const points = whole(base * row.scale, density);
-    const column = usableWidth / row.cards.length;
     y += points * row.halo;
     row.cards.forEach((card, i) => {
-      const x = (width - usableWidth) / 2 + column * (i + 0.5);
+      const before = columnOf(row) * i;
+      const column = i === row.cards.length - 1 ? columnOf(row) * row.lastColumn : columnOf(row);
+      const x = (width - usableWidth) / 2 + before + column / 2;
       cards[card] = { x, y: y + points * CARD.height, points };
       labels[card] = {
         left: x - (column - GAP) / 2,
