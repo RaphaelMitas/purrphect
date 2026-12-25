@@ -32,12 +32,12 @@ def lit_window(layer, x, y, width, height, lit=True, watcher=False):
     layer.rect(x - 3, y + height + 1, x + width + 3, y + height + 3, DUSK[4])
 
 
-def bricks(layer, mask, base, light, rng, chance=0.30):
+def bricks(layer, mask, base, light, rng):
     layer.fill(mask, base)
     for row in range(0, HEIGHT, 5):
         for column in range(-190, 180, 9):
             x = column + (row // 5 % 2) * 4
-            if rng.random() < chance:
+            if rng.random() < 0.30:
                 layer.fill(mask & (layer.x >= x) & (layer.x < x + 8) & (layer.y >= row) & (layer.y < row + 4), light)
 
 

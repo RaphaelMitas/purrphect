@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { big, fromLog10, gte, log10 } from "./big";
 import { config, followerIds } from "./config";
-import { affordableCount, levelIncome, milestonesReached, slack, starMultiplierDigits, totalCost } from "./growth";
+import { affordableCount, levelIncome, milestonesReached, starMultiplierDigits, totalCost } from "./growth";
 import { newGame } from "./state";
 import { demandPrice, followerPrice } from "./view";
 
@@ -11,8 +11,10 @@ describe("growth", () => {
     const levelCostDigits = levels * Math.log10(config.followerCostGrowth);
     const fromLevels = (log10(levelIncome("mouse", levels)) - Math.log10(levels)) / levelCostDigits;
     const fromDemands = Math.log10(config.demand.multiplier) / Math.log10(config.demand.costGrowth);
-    expect(slack).toBeCloseTo(1 - fromLevels - fromDemands - config.nextLife.powerExponent, 4);
-    expect(starMultiplierDigits).toBeCloseTo(slack * config.universe.digitsPerStar, 10);
+    expect(starMultiplierDigits / config.universe.digitsPerStar).toBeCloseTo(
+      1 - fromLevels - fromDemands - config.nextLife.powerExponent,
+      4,
+    );
     expect(10 ** starMultiplierDigits).toBeCloseTo(8.225, 2);
   });
 

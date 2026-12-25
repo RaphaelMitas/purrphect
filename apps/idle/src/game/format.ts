@@ -1,4 +1,4 @@
-import { type Big, toNumber } from "./big";
+import { type Big, big, toNumber } from "./big";
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 const SUFFIXES = ["", "K", "M", "B", "T", ...[...LETTERS].flatMap((a) => [...LETTERS].map((b) => a + b))];
@@ -21,5 +21,5 @@ export function formatBig(value: Big, locale: string): string {
   const leading = value.e % 3;
   if (suffix) return decimal(value.m * 10 ** leading, 2 - leading, locale) + suffix;
   if (value.e < SHORTEST_EXPONENT_ONLY) return `${decimal(value.m, 1, locale)}e${value.e}`;
-  return `e${formatBig({ m: value.e / 10 ** Math.floor(Math.log10(value.e)), e: Math.floor(Math.log10(value.e)) }, locale)}`;
+  return `e${formatBig(big(value.e), locale)}`;
 }

@@ -13,7 +13,6 @@ GAP = 2
 class Animation:
     frames: tuple[str, ...]
     ms: tuple[int, ...]
-    loop: bool
 
 
 def trimmed(frame):
@@ -51,9 +50,7 @@ def write_atlas(folder, frames, animations):
     keys = ("x", "y", "w", "h", "anchorX", "anchorY")
     data = {
         "frames": {name: dict(zip(keys, placed[name])) for name in sorted(placed)},
-        "animations": {
-            name: {"frames": list(a.frames), "ms": list(a.ms), "loop": a.loop} for name, a in sorted(animations.items())
-        },
+        "animations": {name: {"frames": list(a.frames), "ms": list(a.ms)} for name, a in sorted(animations.items())},
     }
     (folder / "atlas.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     return sheet.size

@@ -80,11 +80,9 @@ def purr():
         np.sin(2 * np.pi * 26 * k * t + rng.uniform(0, 2 * np.pi)) * np.exp(-(((26 * k - 230) / 190) ** 2))
         for k in range(2, 26)
     )
-    spectrum = np.zeros(len(t) // 2 + 1, complex)
-    bins = np.arange(len(spectrum)) / 4
+    bins = np.arange(len(t) // 2 + 1) / 4
     band = np.exp(-(((bins - 420) / 260) ** 2))
-    spectrum[:] = band * np.exp(1j * rng.uniform(0, 2 * np.pi, len(spectrum)))
-    breath = np.fft.irfft(spectrum, len(t))
+    breath = np.fft.irfft(band * np.exp(1j * rng.uniform(0, 2 * np.pi, len(bins))), len(t))
     flutter = (0.5 + 0.5 * np.cos(2 * np.pi * 26 * t)) ** 3
     breathing = 0.62 + 0.38 * np.cos(2 * np.pi * t / 2) + 0.10 * np.cos(2 * np.pi * t)
     return (rumble / rumble.std() + 1.6 * breath / breath.std() * flutter) * breathing

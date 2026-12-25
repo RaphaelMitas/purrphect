@@ -16,10 +16,10 @@ def portrait(whiskered=True):
     return s
 
 
-def centred(size, image, factor, lift=0):
-    canvas = Image.new("RGBA", (size, size))
+def centred(image, factor):
+    canvas = Image.new("RGBA", (SIZE, SIZE))
     cropped = scaled(image.crop(image.getbbox()), factor)
-    canvas.paste(cropped, ((size - cropped.width) // 2, (size - cropped.height) // 2 - lift), cropped)
+    canvas.paste(cropped, ((SIZE - cropped.width) // 2, (SIZE - cropped.height) // 2), cropped)
     return canvas
 
 
@@ -31,7 +31,7 @@ def rays(base, light):
 
 
 def on_background(background):
-    face = centred(SIZE, portrait(whiskered=False).frame(TOAST).image, 25)
+    face = centred(portrait(whiskered=False).frame(TOAST).image, 25)
     background.paste(face, (0, 0), face)
     return background
 
@@ -41,19 +41,14 @@ def monochrome():
     features = np.isin(s.material, ("iris", "mouth", "nose", "line")) & ((s.tone == OUTLINE) | (s.material == "nose"))
     pixels = np.zeros((s.height, s.width, 4), np.uint8)
     pixels[s.filled & ~features] = (*rgb(WHITE), 255)
-    return centred(SIZE, Image.fromarray(pixels), 16)
-
-
-def favicon():
-    return centred(48, portrait(whiskered=False).frame(TOAST).image, 1).copy()
+    return centred(Image.fromarray(pixels), 16)
 
 
 APP_ICONS = {
     "icon": lambda: on_background(rays(MINT[2], MINT[3])),
     "icon-dark": lambda: on_background(rays(PLUM[0], PLUM[1])),
     "android-icon-background": lambda: rays(MINT[2], MINT[3]),
-    "android-icon-foreground": lambda: centred(SIZE, portrait(whiskered=False).frame(TOAST).image, 16),
+    "android-icon-foreground": lambda: centred(portrait(whiskered=False).frame(TOAST).image, 16),
     "android-icon-monochrome": monochrome,
-    "splash-icon": lambda: centred(SIZE, portrait().frame(TOAST).image, 22),
-    "favicon": favicon,
+    "splash-icon": lambda: centred(portrait().frame(TOAST).image, 22),
 }

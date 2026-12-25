@@ -12,22 +12,22 @@ const MAX_EXPONENT = 1e9;
 const MAX_COUNT = 1e12;
 const LATEST_DATE = 8.64e15;
 
-class DamagedSave extends Error {}
-
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 function record(value: unknown) {
-  if (!isRecord(value)) throw new DamagedSave("Expected an object");
+  if (!isRecord(value)) throw new Error("Expected an object");
   return value;
 }
 
 function numberUpTo(max: number, value: unknown) {
-  if (typeof value !== "number" || !(value >= 0 && value <= max)) throw new DamagedSave(`Bad number ${value}`);
+  if (typeof value !== "number" || !(value >= 0 && value <= max)) throw new Error(`Bad number ${value}`);
   return value;
 }
 
+const cappedAt = (max: number, value: unknown) => Math.min(max, numberUpTo(Number.MAX_VALUE, value));
+
 function count(value: unknown) {
-  if (!Number.isInteger(value)) throw new DamagedSave(`Bad count ${value}`);
+  if (!Number.isInteger(value)) throw new Error(`Bad count ${value}`);
   return numberUpTo(MAX_COUNT, value);
 }
 
@@ -35,7 +35,7 @@ function amount(value: unknown): Big {
   const { m, e } = record(value);
   if (m === 0 && e === 0) return ZERO;
   const valid = typeof m === "number" && typeof e === "number" && Number.isInteger(e);
-  if (!valid || !(m >= 1 && m < 10 && Math.abs(e) <= MAX_EXPONENT)) throw new DamagedSave("Bad amount");
+  if (!valid || !(m >= 1 && m < 10 && Math.abs(e) <= MAX_EXPONENT)) throw new Error("Bad amount");
   return { m, e };
 }
 
@@ -44,7 +44,7 @@ function parseState(value: unknown): GameState {
   const savedFollowers = record(saved.followers);
   const savedLives = record(saved.livesAsForm);
   const form = formIds.find((id) => id === saved.form);
-  if (!form) throw new DamagedSave("Unknown form");
+  if (!form) throw new Error("Unknown form");
   const state = newGame(numberUpTo(LATEST_DATE, saved.seenAt));
   for (const id of followerIds) state.followers[id] = count(savedFollowers[id]);
   for (const id of formIds) state.livesAsForm[id] = count(savedLives[id]);
@@ -60,10 +60,10 @@ function parseState(value: unknown): GameState {
     stars: count(saved.stars),
     livesFinished: count(saved.livesFinished),
     secondsThisLife: numberUpTo(LATEST_DATE, saved.secondsThisLife),
-    purr: numberUpTo(config.zoomies.purrNeeded, saved.purr),
-    zoomiesSeconds: numberUpTo(config.zoomies.seconds, saved.zoomiesSeconds),
-    petsAllowed: numberUpTo(config.petting.maxPerSecond, saved.petsAllowed),
-    autoBuyInSeconds: numberUpTo(config.autoBuy.everySeconds, saved.autoBuyInSeconds),
+    purr: cappedAt(config.zoomies.purrNeeded, saved.purr),
+    zoomiesSeconds: cappedAt(config.zoomies.seconds, saved.zoomiesSeconds),
+    petsAllowed: cappedAt(config.petting.maxPerSecond, saved.petsAllowed),
+    autoBuyInSeconds: cappedAt(config.autoBuy.everySeconds, saved.autoBuyInSeconds),
   };
 }
 

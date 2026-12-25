@@ -1,8 +1,6 @@
 from dataclasses import replace
 
-from PIL import Image
-
-from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, Frame, Sprite, grown, shifted
+from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, Sprite, grown, shifted
 from glyphs import GLYPHS
 
 SHAPES = {
@@ -169,8 +167,6 @@ def paw():
 
 
 def digit(char):
-    if char.isspace():
-        return Frame(Image.new("RGBA", (4, 11)), (2, 8), trim=False)
     rows = GLYPHS[char].split("/")
     s = Sprite(len(rows[0]) + 2, 11, 3)
     s.grid("\n".join(rows), 1 - s.cx, 6, {"#": ("butter", LIT)})

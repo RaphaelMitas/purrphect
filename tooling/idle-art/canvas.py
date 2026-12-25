@@ -39,11 +39,11 @@ def bezier(controls, count=24):
     return points
 
 
-def spikes(cx, cy, rx, ry, count, length, start=90, sweep=0.0):
+def spikes(cx, cy, rx, ry, count, length, start=90):
     points = []
     for i in range(count):
         valley = np.radians(start + 360 * i / count)
-        tip = np.radians(start + 360 * (i + 0.5 + sweep) / count)
+        tip = np.radians(start + 360 * (i + 0.5) / count)
         reach = length * (1 + 0.18 * ((i * 5) % 3 - 1))
         points.append((cx + rx * np.cos(valley), cy + ry * np.sin(valley)))
         points += [(cx + (rx + reach) * np.cos(tip), cy + (ry + reach) * np.sin(tip))] * 3

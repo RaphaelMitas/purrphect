@@ -43,7 +43,7 @@ const incomeGrowthInALife =
   tenfoldShare(milestones.multiplier ** milestonesPerPeriod, levelsPerPeriod * Math.log10(config.followerCostGrowth)) +
   tenfoldShare(demand.multiplier, Math.log10(demand.costGrowth));
 
-export const slack = 1 - incomeGrowthInALife - nextLife.powerExponent;
+const slack = 1 - incomeGrowthInALife - nextLife.powerExponent;
 
 export const starMultiplierDigits = slack * universe.digitsPerStar;
 

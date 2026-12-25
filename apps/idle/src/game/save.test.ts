@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { big, fromLog10 } from "./big";
+import { config } from "./config";
 import { decode, encode } from "./save";
 import { type GameState, newGame } from "./state";
 
@@ -50,10 +51,20 @@ describe("save", () => {
     ["an unnormalised amount", { treats: { m: 5e9, e: 0 } }],
     ["an absurd exponent", { treats: { m: 1, e: 1e300 } }],
     ["half a demand", { demands: 0.5 }],
-    ["endless Zoomies", { zoomiesSeconds: 1e9 }],
     ["a date beyond the calendar", { seenAt: 1e300 }],
   ])("refuses to write %s", (_, changes) => {
     expect(() => encode({ ...played, ...changes })).toThrow();
+  });
+
+  it("reports an impossible value as damaged even when the checksum fits", () => {
+    expect(decode(encode(played), [() => ({ ...played, stars: -1 })])).toEqual({ status: "damaged" });
+  });
+
+  it("keeps a save whose meters are fuller than the current limits", () => {
+    const { zoomies, petting } = config;
+    const overfull = { ...played, purr: 1e6, zoomiesSeconds: 1e6, petsAllowed: 1e6 };
+    const limits = { purr: zoomies.purrNeeded, zoomiesSeconds: zoomies.seconds, petsAllowed: petting.maxPerSecond };
+    expect(decode(encode(overfull))).toEqual({ status: "ok", state: { ...played, ...limits } });
   });
 
   it("runs every migration an old save has missed", () => {

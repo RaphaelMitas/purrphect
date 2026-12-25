@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { advance, comeBack } from "./advance";
-import { big, div, fromLog10, log10, mul, toNumber, ZERO } from "./big";
+import { big, div, fromLog10, log10, toNumber, ZERO } from "./big";
 import { config } from "./config";
 import { type GameState, newGame } from "./state";
 import { income } from "./view";
@@ -86,6 +86,6 @@ describe("coming back", () => {
     const after = advance(absurd, 60);
     expect(performance.now() - began).toBeLessThan(200);
     expect(Number.isFinite(log10(after.treats))).toBe(true);
-    expect(Number.isFinite(log10(mul(income(after), big(1))))).toBe(true);
+    expect(Number.isFinite(log10(income(after)))).toBe(true);
   });
 });

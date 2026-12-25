@@ -72,7 +72,7 @@ def silhouette(frame):
 
 
 def glowing(frame, rings):
-    halo = painted(body_mask(frame), [BUTTER[2], *[BUTTER[2]] * (rings - 1), BUTTER[3]])
+    halo = painted(body_mask(frame), [BUTTER[2]] * rings + [BUTTER[3]])
     cat = spread(frame)
     halo[cat[..., 3] > 0] = cat[cat[..., 3] > 0]
     return framed(halo)
@@ -171,36 +171,10 @@ HEART = """
 .#####.
 ..###..
 ...#..."""
-
-
-def sparkle(step):
-    s = Sprite(13, 13, 6)
-    reach = (1, 3, 5, 2)[step]
-    for i in range(1, reach + 1):
-        for dx, dy in ((i, 0), (-i, 0), (0, i), (0, -i)):
-            s.dot(dx, dy, "butter", LIT if i < 3 else BASE)
-    if step < 3:
-        s.dot(0, 0, "butter", SHINE)
-    return s.frame()
-
-
-def poof(step):
-    s = Sprite(48, 24, 2)
-    reach, size = (4, 9, 14, 17, 19)[step], (4, 5, 4.4, 3.4, 2.6)[step]
-    for side in (-1, 1):
-        s.part(s.oval(side * reach, size, size, size), "cream", radius=4)
-        s.part(s.oval(side * reach * 0.5, size + step, size * 0.8, size * 0.8), "cream", radius=4)
-    return s.frame()
-
-
-def burst(step):
-    s = Sprite(64, 64, 32)
-    near, far = ((3, 9), (8, 18), (15, 26), (23, 30))[step]
-    for i in range(8):
-        angle = np.pi * i / 4 + np.pi / 8
-        for r in range(near, far, 1 if step < 2 else 2):
-            s.dot(round(r * np.cos(angle)), round(r * np.sin(angle)), "butter", SHINE if r > far - 4 else LIT)
-    return s.frame()
+SPARK = """
+.#.
+#o#
+.#."""
 
 
 def zoomies(step):
@@ -230,7 +204,9 @@ def star():
 
 
 def spark():
-    return sparkle(0)
+    s = Sprite(5, 5, 2)
+    s.grid(SPARK, -1, 1, {"#": ("butter", LIT), "o": ("butter", SHINE)})
+    return s.frame()
 
 
 def crumb():
@@ -240,11 +216,8 @@ def crumb():
 
 
 EFFECTS = {
-    "evolveSmall": (lambda: evolution_light(20, 32, 78), EVOLVE_MS, False),
-    "evolveLarge": (lambda: evolution_light(28, 42, 102), EVOLVE_MS, False),
-    "sparkle": (lambda: [sparkle(i) for i in range(4)], (90,) * 4, False),
-    "poof": (lambda: [poof(i) for i in range(5)], (70,) * 5, False),
-    "burst": (lambda: [burst(i) for i in range(4)], (60, 70, 80, 90), False),
-    "zoomies": (lambda: [zoomies(i) for i in range(4)], (70,) * 4, True),
+    "evolveSmall": (lambda: evolution_light(20, 32, 78), EVOLVE_MS),
+    "evolveLarge": (lambda: evolution_light(28, 42, 102), EVOLVE_MS),
+    "zoomies": (lambda: [zoomies(i) for i in range(4)], (70,) * 4),
 }
 PARTICLES = {"heart": heart, "star": star, "spark": spark, "crumb": crumb}

@@ -40,10 +40,8 @@ class Layer:
                 if key == "#":
                     self.rect(x + across, y + down, x + across + 1, y + down + 1, color)
 
-    def put(self, frame, x, base, flip=False):
+    def put(self, frame, x, base):
         image, (ax, ay) = frame.image, frame.anchor
-        if flip:
-            image, ax = image.transpose(Image.FLIP_LEFT_RIGHT), image.width - ax
         whole = Image.fromarray(self.pixels)
         whole.paste(image, (CENTRE + x - ax, base - ay), image)
         self.pixels = np.array(whole)

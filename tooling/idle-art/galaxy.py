@@ -9,9 +9,8 @@ BUTTER, PINK, MINT, CREAM, LAVENDER, SKY = (
 )
 
 
-def nebula(layer, points, times=1):
-    for _ in range(times):
-        layer.brighten(layer.poly(points, 3))
+def nebula(layer, points):
+    layer.brighten(layer.poly(points, 3))
 
 
 def yarn_planet(layer, x, y, r, ramp, ring=None):

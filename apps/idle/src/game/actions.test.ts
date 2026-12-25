@@ -16,6 +16,7 @@ import {
   multipliers,
   newUniverseGain,
   nextLifeGain,
+  powerForTreats,
   secondsUntilNextLife,
   totalMultiplier,
 } from "./view";
@@ -132,6 +133,11 @@ describe("starting over", () => {
     expect(reborn.purrPower).toEqual(nextLifeGain(evolved));
     expect(currentPlace(reborn)).toBe(currentPlace(evolved));
     expect(gte(income(reborn), big(3))).toBe(true);
+  });
+
+  it("counts the power of a second life from all treats instead of adding it twice", () => {
+    const second = nextLife({ ...nextLife(grown), treatsThisUniverse: big(1e25), secondsThisLife: 1200 });
+    expect(second.purrPower).toEqual(powerForTreats(big(1e25)));
   });
 
   it("allows one life every twenty minutes", () => {

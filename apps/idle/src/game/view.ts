@@ -21,8 +21,6 @@ import type { GameState } from "./state";
 
 export type BuyAmount = 1 | 10 | "milestone" | "max";
 
-export const currentForm = (state: GameState): FormId => state.form;
-
 export const currentPath = (state: GameState): PathId | null => config.forms[state.form].path;
 
 export const currentPlace = (state: GameState): PlaceId =>
@@ -78,7 +76,7 @@ export function followerCost(state: GameState, id: FollowerId, amount: BuyAmount
   const costOf = (levels: number) => ({ levels, cost: totalCost(followerPrice(id), owned, levels) });
   if (amount === "milestone") return costOf(nextMilestone(state, id) - owned);
   if (amount !== "max") return costOf(amount);
-  const most = costOf(Math.max(1, affordableCount(followerPrice(id), owned, state.treats)));
+  const most = costOf(Math.max(1, affordableCount(followerPrice(id), owned, add(state.treats, big(1)))));
   return most.levels > 1 && !gte(state.treats, most.cost) ? costOf(most.levels - 1) : most;
 }
 

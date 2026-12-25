@@ -199,11 +199,11 @@ def face(sprite, x, y, pose, eye, gap):
     sprite.grid(mouth, x - grid_width(mouth) // 2, y - 1, FACE)
 
 
-def whiskers(sprite, x, y, half, length=5):
+def whiskers(sprite, x, y, half):
     for side in (-1, 1):
         for start, bend in ((1, 1), (-2, -1)):
-            for i in range(length):
-                sprite.dot(x + side * (half + 1 + i), y + start + (bend if i >= length // 2 else 0), "whisker", SHADOW)
+            for i in range(5):
+                sprite.dot(x + side * (half + 1 + i), y + start + (bend if i >= 2 else 0), "whisker", SHADOW)
 
 
 def head_outline(half, height, ear, spread, flick, dip):
@@ -293,12 +293,12 @@ def toes(sprite, x, material, count=2, height=2, gap=2):
             sprite.dot(x + (i * 2 - count + 1) * gap // 2, up, material, SHADOW)
 
 
-def star(sprite, x, y, big=False, material="butter"):
+def star(sprite, x, y, big=False):
     row, column = sprite.ground - y, sprite.cx + x
     if sprite.filled[max(0, row - 2) : row + 3, max(0, column - 2) : column + 3].any():
         return
-    sprite.dot(x, y, material, SHINE)
+    sprite.dot(x, y, "butter", SHINE)
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        sprite.dot(x + dx, y + dy, material, LIT if big else BASE)
+        sprite.dot(x + dx, y + dy, "butter", LIT if big else BASE)
         if big:
-            sprite.dot(x + 2 * dx, y + 2 * dy, material, BASE)
+            sprite.dot(x + 2 * dx, y + 2 * dy, "butter", BASE)

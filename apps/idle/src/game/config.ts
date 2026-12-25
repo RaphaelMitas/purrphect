@@ -24,7 +24,6 @@ export type PlaceId = (typeof placeIds)[number];
 type Follower = {
   cost: number;
   treatsPerSecond: number;
-  payoutSeconds: number;
   needs: { lives: number; place: PlaceId };
 };
 
@@ -33,12 +32,12 @@ const DAY = 24 * HOUR;
 
 export const config = {
   followers: {
-    mouse: { cost: 15, treatsPerSecond: 1, payoutSeconds: 1, needs: { lives: 0, place: "alley" } },
-    pigeon: { cost: 200, treatsPerSecond: 3, payoutSeconds: 3, needs: { lives: 0, place: "alley" } },
-    raccoon: { cost: 3e4, treatsPerSecond: 50, payoutSeconds: 6, needs: { lives: 0, place: "alley" } },
-    human: { cost: 2e7, treatsPerSecond: 3e3, payoutSeconds: 15, needs: { lives: 0, place: "alley" } },
-    dog: { cost: 1e11, treatsPerSecond: 6e4, payoutSeconds: 30, needs: { lives: 1, place: "alley" } },
-    rabbit: { cost: 1e16, treatsPerSecond: 1e7, payoutSeconds: 60, needs: { lives: 1, place: "moon" } },
+    mouse: { cost: 15, treatsPerSecond: 1, needs: { lives: 0, place: "alley" } },
+    pigeon: { cost: 200, treatsPerSecond: 3, needs: { lives: 0, place: "alley" } },
+    raccoon: { cost: 3e4, treatsPerSecond: 50, needs: { lives: 0, place: "alley" } },
+    human: { cost: 2e7, treatsPerSecond: 3e3, needs: { lives: 0, place: "alley" } },
+    dog: { cost: 1e11, treatsPerSecond: 6e4, needs: { lives: 1, place: "alley" } },
+    rabbit: { cost: 1e16, treatsPerSecond: 1e7, needs: { lives: 1, place: "moon" } },
   } satisfies Record<FollowerId, Follower>,
   followerCostGrowth: 1.1,
   milestones: { first: 10, every: 25, doubledEvery: 100, multiplier: 2 },
