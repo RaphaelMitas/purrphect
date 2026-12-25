@@ -43,6 +43,7 @@ export function startReset(world: World, kind: Reset) {
   world.actionTime = 0;
   world.popups = [];
   world.ready = false;
+  if (world.still) world.walkers = [];
   for (const walker of world.walkers) walker.phase = "out";
 }
 
