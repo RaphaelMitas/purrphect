@@ -3,12 +3,13 @@ import { useSyncExternalStore } from "react";
 import { AccessibilityInfo } from "react-native";
 import { makeMutable } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
-import type { FormId } from "@/game/config";
+import type { FollowerId, FormId } from "@/game/config";
 import { currentPlace } from "@/game/view";
 import { session } from "@/store/game";
 import { type Reset, skipReset, startReset } from "./reset";
 import {
   describe,
+  invite,
   newWorld,
   petted,
   type Surroundings,
@@ -49,6 +50,7 @@ export const endMoment = () => moment.write(null);
 
 export const scene = {
   petted: (text: string) => change(petted, text),
+  invite: (guests: FollowerId[]) => change(invite, guests),
   celebrate: (count: number) => change(sparkle, count),
   moment: moment.read,
   resetting,

@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { big } from "@/game/big";
 import { encode } from "@/game/save";
+import type { Life } from "@/game/state";
 import { followers, lifeWorth } from "@/game/testing/gameWith";
 
 const HOUR = 3_600_000;
@@ -10,6 +11,10 @@ const scene = vi.hoisted(() => {
   let moment: string | null = null;
   return {
     describe: vi.fn(),
+    invite: vi.fn(),
+    celebrate: vi.fn(),
+    petted: vi.fn(),
+    skip: vi.fn(),
     moment: () => moment,
     resetting: () => (moment === "evolution" ? null : moment),
     evolve: () => {
@@ -24,8 +29,16 @@ const scene = vi.hoisted(() => {
   };
 });
 const announce = vi.hoisted(() => vi.fn());
+const noticeShown = vi.hoisted(() => vi.fn(() => false));
+const sounds = vi.hoisted(() => ({
+  welcome: vi.fn(),
+  evolve: vi.fn(),
+  nextLife: vi.fn(),
+  zoomies: vi.fn(),
+  pet: vi.fn(),
+}));
 const disk = vi.hoisted(() => {
-  const files: Record<string, string> = {};
+  const files: Record<string, string> = { "seen.introductions": '["mouse","pigeon"]' };
   return {
     read: (key: string) => files[key] ?? null,
     write: (key: string, text: string) => {
@@ -35,19 +48,23 @@ const disk = vi.hoisted(() => {
 });
 
 vi.mock("@/scene/scene", () => ({ scene }));
-vi.mock("@/feel/notices", () => ({ announce }));
-vi.mock("@/feel/sounds", () => ({ sounds: { welcome: vi.fn(), evolve: vi.fn(), nextLife: vi.fn() } }));
-vi.mock("@/feel/touches", () => ({ touches: { evolve: vi.fn(), milestone: vi.fn() } }));
+vi.mock("@/feel/notices", () => ({ announce, noticeShown }));
+vi.mock("@/feel/sounds", () => ({ sounds }));
+vi.mock("@/feel/touches", () => ({ touches: { evolve: vi.fn(), milestone: vi.fn(), pet: vi.fn() } }));
 vi.mock("@/i18n/language", () => ({ currentMessages: () => ({ locale: "en" }) }));
 vi.mock("@/store/disk", () => ({ disk }));
+vi.mock("expo-sqlite/kv-store", () => ({ default: { getItemSync: disk.read, setItemSync: disk.write } }));
 
-async function openAfterAnHourAway(treats: number) {
+let order = 0;
+
+async function openAfterAnHourAway(treats: number, life: Partial<Life> = {}) {
   vi.resetModules();
-  announce.mockClear();
+  vi.clearAllMocks();
   scene.settle();
   vi.spyOn(Date, "now").mockReturnValue(NOW);
-  const state = lifeWorth(big(treats), { followers: followers({ mouse: 25 }) }, { seenAt: NOW - HOUR });
-  disk.write("save.a", JSON.stringify({ order: 2, at: NOW - HOUR, save: encode(state) }));
+  const state = lifeWorth(big(treats), { followers: followers({ mouse: 25 }), ...life }, { seenAt: NOW - HOUR });
+  order += 100;
+  disk.write("save.a", JSON.stringify({ order, at: NOW - HOUR, save: encode(state) }));
   const play = await import("./play");
   const { session } = await import("@/store/game");
   return { ...play, session };
@@ -99,4 +116,37 @@ it("counts an absence during the scene for the new life", async () => {
   const { state, absence } = session.read();
   expect(state.forever.livesFinished).toBe(1);
   expect(absence?.earned).toEqual(state.life.treats);
+});
+
+it("introduces every animal and pair once, a pair only when nothing else is being said", async () => {
+  const { followTheGame, session } = await openAfterAnHourAway(1e4, {
+    followers: followers({ mouse: 25, pigeon: 24 }),
+  });
+  session.welcomeBack();
+  followTheGame();
+  announce.mockClear();
+  noticeShown.mockReturnValue(true);
+  session.buyFollower("raccoon", 1);
+  session.buyFollower("pigeon", 1);
+  expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "follower", id: "raccoon" });
+  noticeShown.mockReturnValue(false);
+  session.tick(1);
+  session.tick(1);
+  expect(announce).toHaveBeenLastCalledWith({ about: "pair", id: "crumbs" });
+  expect(announce).toHaveBeenCalledTimes(2);
+  expect(scene.invite).toHaveBeenLastCalledWith(["mouse", "pigeon"]);
+});
+
+it("celebrates Zoomies the same way whoever started them", async () => {
+  const almost = { purr: 99, followers: followers({ human: 1 }) };
+  const byHuman = await openAfterAnHourAway(1e4, almost);
+  byHuman.followTheGame();
+  byHuman.session.tick(1);
+  expect(sounds.zoomies).toHaveBeenCalledOnce();
+  expect(scene.celebrate).toHaveBeenCalledOnce();
+  const byPlayer = await openAfterAnHourAway(1e4, almost);
+  byPlayer.followTheGame();
+  byPlayer.petMimi();
+  expect(sounds.zoomies).toHaveBeenCalledOnce();
+  expect(scene.celebrate).toHaveBeenCalledOnce();
 });

@@ -1,15 +1,17 @@
 import { observable } from "@purrphect/ui/lib/observable";
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/game/actions";
 import { advance, comeBack } from "@/game/advance";
-import { add, type Big, ZERO } from "@/game/big";
+import { add, type Big, big, div, mul, ZERO } from "@/game/big";
 import type { FollowerId, PathId } from "@/game/config";
+import { levelIncome } from "@/game/growth";
 import { type GameState, newGame } from "@/game/state";
-import { type BuyAmount, currentPlace } from "@/game/view";
+import { type BuyAmount, currentPlace, plainIncome, roleMultiplier, works } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
 
 export interface Absence {
   seconds: number;
   earned: Big;
+  byRaccoons: Big;
 }
 
 interface Session {
@@ -21,6 +23,17 @@ interface Session {
 const SECONDS_BETWEEN_SAVES = 10;
 const SECONDS_TO_SAVE_AFTER_ACTION = 1;
 const SECONDS_WORTH_REPORTING = 60;
+
+function broughtByRaccoons(state: GameState, earned: Big) {
+  if (!works(state, "raccoon")) return ZERO;
+  const brought = mul(
+    levelIncome("raccoon", state.life.followers.raccoon),
+    big(roleMultiplier(state, "raccoon", true)),
+  );
+  return mul(earned, div(brought, plainIncome(state, true)));
+}
+
+const NO_ABSENCE: Absence = { seconds: 0, earned: ZERO, byRaccoons: ZERO };
 
 export function createSession({ disk, now }: { disk: Disk; now: () => number }) {
   const saves = createSaves(disk);
@@ -57,8 +70,12 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   const returnFromAbsence = () => {
     if (locked) return;
     const { state: next, away, earned } = comeBack(state(), now());
-    const { seconds, earned: uncollected } = session.read().absence ?? { seconds: 0, earned: ZERO };
-    const absence = { seconds: seconds + away, earned: add(uncollected, earned) };
+    const uncollected = session.read().absence ?? NO_ABSENCE;
+    const absence = {
+      seconds: uncollected.seconds + away,
+      earned: add(uncollected.earned, earned),
+      byRaccoons: add(uncollected.byRaccoons, broughtByRaccoons(next, earned)),
+    };
     const worthReporting = absence.seconds >= SECONDS_WORTH_REPORTING && absence.earned.m > 0;
     update({ state: next, absence: worthReporting ? absence : null });
   };

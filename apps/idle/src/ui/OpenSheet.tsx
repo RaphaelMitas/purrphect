@@ -51,6 +51,7 @@ export function OpenSheet({
       <Sheet title={t.away.title} onClose={collect} actions={<TextButton text={t.away.collect} onPress={collect} />}>
         <BodyText>{t.away.line(timeAway(absence.seconds, t.away.units))}</BodyText>
         <BodyText className="font-nunito-bold">{t.away.brought(formatBig(absence.earned, t.locale))}</BodyText>
+        {absence.byRaccoons.m > 0 && <BodyText>{t.away.byRaccoons(formatBig(absence.byRaccoons, t.locale))}</BodyText>}
       </Sheet>
     );
   }

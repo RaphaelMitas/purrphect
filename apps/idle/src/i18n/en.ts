@@ -1,4 +1,4 @@
-import type { FollowerId, FormId, PathId, PlaceId } from "@/game/config";
+import type { FollowerId, FormId, PairId, PathId, PlaceId } from "@/game/config";
 import type { TimeUnits } from "./timeAway";
 
 interface Named {
@@ -41,7 +41,7 @@ export const en = {
   back: "Back",
   treats,
   perSecond: (amount: string) => `+${amount} per second`,
-  each: (amount: string) => `+${amount} / s`,
+  each: (amount: string) => `+${amount}/s`,
   pet: "Pet Mimi",
   purr: "Purr",
   zoomies: (seconds: number) => `Zoomies! ${seconds} s`,
@@ -85,6 +85,27 @@ export const en = {
     dog: { name: "Dog, Changed Sides", line: "Would rather not talk about it." },
     rabbit: { name: "Moon Rabbit", line: "Travelled 384,000 kilometres. Was not thanked." },
   } satisfies Record<FollowerId, Named>,
+
+  roles: {
+    mouse: ({ others, each, together }: RoleNumbers) =>
+      others === 0
+        ? `×${each} per other kind of animal`
+        : `×${together} from ${others} other ${others === 1 ? "kind" : "kinds"}`,
+    pigeon: () => "Her demands cost half",
+    raccoon: ({ away }: RoleNumbers) => `×${away} while you are away`,
+    human: () => "Pats her once a second",
+    dog: ({ neighbours }: RoleNumbers) => `×${neighbours} for Human and Moon rabbit`,
+    rabbit: ({ longer }: RoleNumbers) => `Zoomies last ${longer} s longer`,
+  } satisfies Record<FollowerId, (numbers: RoleNumbers) => string>,
+  pairs: {
+    crumbs: { name: "Crumbs", line: "Every other kind now helps the pigeon too, not just the mouse." },
+    backDoor: {
+      name: "The Back Door",
+      line: "The human leaves it open. The night shift now also comes during Zoomies.",
+    },
+    chase: { name: "The Chase", line: "Dog and moon rabbit bring double during Zoomies. Nobody gets caught." },
+  } satisfies Record<PairId, Named>,
+  almostPaired: (level: number, partner: string) => `Level ${level}: a pair with ${partner}`,
 
   forms: {
     kitten: { name: "Small Kitten", line: "She has done nothing so far. It is going well." },
@@ -188,8 +209,7 @@ export const en = {
   demand: {
     title: "She demands:",
     again: (demand: string) => `Again: ${demand}`,
-    effect: (multiplier: number) => `×${multiplier} on everything.`,
-    payable: "You can afford this now.",
+    effect: (multiplier: number) => `×${multiplier} on everything`,
     fulfil: "Give in",
     list: demands,
   },
@@ -198,6 +218,7 @@ export const en = {
     title: "While you were away",
     line: (time: string) => `You were gone for ${time}. She did not notice.`,
     brought: (amount: string) => `Your followers brought ${treats(amount)}.`,
+    byRaccoons: (amount: string) => `${amount} of that is from the raccoons' night shift. No receipts.`,
     collect: "Good cat",
     units: {
       days: (count: number) => `${count} d`,
@@ -239,6 +260,15 @@ export interface PathNumbers {
   usualZoomies: number;
   zoomies: number;
   discount: number;
+}
+
+export interface RoleNumbers {
+  others: number;
+  each: string;
+  together: string;
+  away: number;
+  neighbours: number;
+  longer: number;
 }
 
 export type Messages = typeof en;

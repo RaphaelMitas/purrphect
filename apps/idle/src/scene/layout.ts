@@ -2,7 +2,7 @@ import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
 import { LARGE_LIGHT } from "./light";
 import { fallingThings, resetLight, resettingCat } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
-import { CALM_EVOLUTION_MS, HAND_OVER_MS, type Walker, type World } from "./world";
+import { CALM_EVOLUTION_MS, feelsHisHand, HAND_OVER_MS, isPatting, PAT_CLIP, type Walker, type World } from "./world";
 
 export interface Drawn {
   frame: Frame;
@@ -30,6 +30,7 @@ function catFrame(world: World): Frame {
   }
   if (evolving) return frameAt(`cat/${evolving.to}/evolve`, evolving.time);
   if (action !== "idle") return frameAt(`cat/${form}/${action}`, actionTime);
+  if (!ready && feelsHisHand(world)) return frameNamed(`cat/${form}/pet/0`);
   return frameAt(`cat/${form}/${ready ? "ready" : "idle"}`, still ? 0 : actionTime);
 }
 
@@ -64,16 +65,19 @@ function hasDelivered({ phase, age }: Walker): boolean {
   return phase === "out" || (phase === "waiting" && age >= HAND_OVER_MS);
 }
 
+function walkerFrame(walker: Walker, still: boolean): Frame {
+  "worklet";
+  if (isPatting(walker)) return still ? frameNamed(`${PAT_CLIP}/2`) : frameAt(PAT_CLIP, walker.age - HAND_OVER_MS);
+  const walked = walker.phase === "waiting" ? 0 : Math.abs(walker.x - walker.stop);
+  return frameAt(`follower/${walker.id}/${hasDelivered(walker) ? "leave" : "carry"}`, walked * MS_PER_STEP);
+}
+
 export function drawWalkers(world: World, direction: 1 | -1): Drawn[] {
   "worklet";
   return world.walkers
     .filter((walker) => faces(walker) === direction)
     .sort((a, b) => a.y - b.y)
-    .map((walker) => {
-      const walked = walker.phase === "waiting" ? 0 : Math.abs(walker.x - walker.stop);
-      const clip = hasDelivered(walker) ? "leave" : "carry";
-      return standing(frameAt(`follower/${walker.id}/${clip}`, walked * MS_PER_STEP), walker.x * direction, walker.y);
-    });
+    .map((walker) => standing(walkerFrame(walker, world.still), walker.x * direction, walker.y));
 }
 
 function rise(age: number): number {

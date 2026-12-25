@@ -1,8 +1,8 @@
-import type { FollowerId, FormId, PlaceId } from "@/game/config";
-import { clipLength } from "./atlas";
+import { config, type FollowerId, type FormId, type PairId, type PlaceId } from "@/game/config";
+import { clipLength, startOf } from "./atlas";
 import { LIGHT_BURSTS_AT } from "./light";
 import { type Resetting, stepReset } from "./reset";
-import { catSpot, openLanes } from "./scenery";
+import { catSpot, type Lane, laneBesideHer, openLanes } from "./scenery";
 
 export interface Walker {
   id: FollowerId;
@@ -15,7 +15,7 @@ export interface Walker {
   age: number;
 }
 
-export type Surroundings = Pick<World, "place" | "crew" | "delivery" | "zoomies" | "ready" | "cosmic">;
+export type Surroundings = Pick<World, "place" | "crew" | "pairs" | "delivery" | "zoomies" | "ready" | "cosmic">;
 
 interface Popup {
   text: string;
@@ -43,6 +43,8 @@ export interface World {
   untouched: number;
   habitAfter: number;
   crew: FollowerId[];
+  pairs: PairId[];
+  invited: FollowerId[];
   walkers: Walker[];
   walkerDue: number;
   delivery: string;
@@ -60,6 +62,10 @@ export interface World {
 const ART_PIXELS_PER_MS = 0.024;
 const WAIT_MS = 1100;
 export const HAND_OVER_MS = 350;
+export const PAT_CLIP = "follower/human/pat";
+const HAND_ON_HER = { from: startOf(PAT_CLIP, 2), until: startOf(PAT_CLIP, 3) };
+const LANE_BESIDE_HER = -1;
+const GUESTS_WAIT_FOR_THE_NOTICE_MS = 2700;
 const POPUP_MS = 600;
 const MAX_POPUPS = 8;
 const MAX_PARTICLES = 40;
@@ -75,6 +81,8 @@ export function newWorld(place: PlaceId, form: FormId, seed: number): World {
     untouched: 0,
     habitAfter: 20_000,
     crew: [],
+    pairs: [],
+    invited: [],
     walkers: [],
     walkerDue: 400,
     delivery: "",
@@ -135,6 +143,12 @@ export function sparkle(world: World, count: number) {
   }
 }
 
+function sendHeart(world: World, x: number, y: number) {
+  "worklet";
+  if (world.still || world.particles.length >= MAX_PARTICLES) return;
+  world.particles.push({ sprite: "fx/heart", x, y, vx: 0, vy: -0.018, weight: 0, age: 0, life: 700 });
+}
+
 export function petted(world: World, text: string) {
   "worklet";
   if (world.evolving || world.resetting) return;
@@ -146,17 +160,7 @@ export function petted(world: World, text: string) {
   world.untouched = 0;
   const cat = catSpot(world.place, world.form);
   pop(world, text, cat.x + random(world, 24, 34), cat.y - random(world, 40, 52));
-  if (world.still || world.particles.length >= MAX_PARTICLES) return;
-  world.particles.push({
-    sprite: "fx/heart",
-    x: cat.x + random(world, -26, 20),
-    y: cat.y - random(world, 26, 40),
-    vx: 0,
-    vy: -0.018,
-    weight: 0,
-    age: 0,
-    life: 700,
-  });
+  sendHeart(world, cat.x + random(world, -26, 20), cat.y - random(world, 26, 40));
 }
 
 export function startEvolution(world: World, to: FormId) {
@@ -207,29 +211,65 @@ function stepCat(world: World, ms: number) {
   world.habitAfter = random(world, 40_000, 90_000);
 }
 
+export function invite(world: World, guests: FollowerId[]) {
+  "worklet";
+  world.invited = guests;
+  world.walkerDue = GUESTS_WAIT_FOR_THE_NOTICE_MS;
+}
+
+function enter(world: World, id: FollowerId, index: number, { y, from, stop }: Lane) {
+  "worklet";
+  const { still } = world;
+  world.walkers.push({
+    id,
+    lane: index,
+    y,
+    from,
+    stop,
+    x: still ? stop : from,
+    phase: still ? "waiting" : "in",
+    age: 0,
+  });
+}
+
 function sendWalker(world: World) {
   "worklet";
   const lanes = openLanes(world.place, world.form).map((lane, index) => ({ ...lane, index }));
   const free = lanes.filter(({ index }) => world.walkers.every((walker) => walker.lane !== index));
-  const idle = world.crew.filter((id) => world.walkers.every((walker) => walker.id !== id));
+  const idle = world.crew.filter((id) => id !== "human" && world.walkers.every((walker) => walker.id !== id));
   const lane = free[Math.floor(random(world, 0, free.length))];
-  const id = idle[Math.floor(random(world, 0, idle.length))];
+  const guest = world.invited.find((id) => idle.includes(id));
+  const id = guest ?? idle[Math.floor(random(world, 0, idle.length))];
   if (!lane || !id) return;
-  world.walkers.push({
-    id,
-    lane: lane.index,
-    y: lane.y,
-    from: lane.from,
-    stop: lane.stop,
-    x: world.still ? lane.stop : lane.from,
-    phase: world.still ? "waiting" : "in",
-    age: 0,
+  world.invited = world.invited.filter((other) => other !== id);
+  enter(world, id, lane.index, lane);
+}
+
+function friendIsHere(world: World, id: FollowerId): boolean {
+  "worklet";
+  return world.pairs.some((pair) => {
+    const friends: FollowerId[] = config.pairs.animals[pair];
+    return friends.includes(id) && world.walkers.some((other) => other.id !== id && friends.includes(other.id));
   });
+}
+
+export function isPatting({ id, phase, age }: Walker): boolean {
+  "worklet";
+  return id === "human" && phase === "waiting" && age >= HAND_OVER_MS;
+}
+
+export function feelsHisHand({ walkers, still }: World): boolean {
+  "worklet";
+  const human = walkers.find(isPatting);
+  if (!human || still) return false;
+  const time = (human.age - HAND_OVER_MS) % clipLength(PAT_CLIP);
+  return time >= HAND_ON_HER.from && time < HAND_ON_HER.until;
 }
 
 function handOver(world: World, walker: Walker) {
   "worklet";
   pop(world, world.delivery, walker.x, walker.y - 28);
+  if (friendIsHere(world, walker.id)) sendHeart(world, walker.x + Math.sign(walker.from) * 12, walker.y - 20);
   if (world.still || world.particles.length >= MAX_PARTICLES) return;
   const cat = catSpot(world.place, world.form);
   const flight = 500;
@@ -262,13 +302,15 @@ function stepWalker(world: World, walker: Walker, ms: number) {
   const before = walker.age;
   walker.age += ms;
   if (before < HAND_OVER_MS && walker.age >= HAND_OVER_MS) handOver(world, walker);
-  if (walker.age < WAIT_MS) return;
+  if (walker.age < WAIT_MS || walker.id === "human") return;
   if (world.still) walker.age = -2000;
   else walker.phase = "out";
 }
 
 function stepWalkers(world: World, ms: number) {
   "worklet";
+  if (world.crew.includes("human") && world.walkers.every(({ id }) => id !== "human"))
+    enter(world, "human", LANE_BESIDE_HER, laneBesideHer(world.place, world.form));
   world.walkerDue -= ms;
   if (world.walkerDue <= 0) {
     sendWalker(world);
