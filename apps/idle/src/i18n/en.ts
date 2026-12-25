@@ -178,7 +178,7 @@ export const en = {
 
   newUniverse: {
     title: "New Universe",
-    line: "The universe goes too. The start is slower than today, but a Star raises your income for good, and Purr Power grows back. Then every goal comes faster.",
+    line: "The universe goes too. The start is slower than today, but a Star raises your income for good, and Purr Power grows back.",
     bulk: "From the first Star on, followers buy as many levels at once as they like.",
     go: "Off with the universe",
     needs: (earned: string, goal: string) => `Next Star: ${earned} of ${goal} treats in this life`,

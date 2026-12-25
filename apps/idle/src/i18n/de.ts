@@ -144,7 +144,7 @@ export const de: Messages = {
 
   newUniverse: {
     title: "Neues Universum",
-    line: "Das Universum fliegt mit. Erst langsamer, dann jedes Ziel schneller: Der Stern zählt für immer, und Schnurrkraft wächst nach.",
+    line: "Das Universum fliegt mit. Der Anfang wird langsamer als heute, aber der Stern zählt für immer, und Schnurrkraft wächst nach.",
     bulk: "Ab dem ersten Stern kaufen deine Helfer so viele Level auf einmal, wie sie wollen.",
     go: "Weg mit dem Universum",
     needs: (earned, goal) => `Nächster Stern: ${earned} von ${goal} Leckerlis in diesem Leben`,

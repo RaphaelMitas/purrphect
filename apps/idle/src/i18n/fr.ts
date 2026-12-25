@@ -147,7 +147,7 @@ export const fr: Messages = {
 
   newUniverse: {
     title: "Nouvel univers",
-    line: "L'univers tombe aussi. Le début sera plus lent, mais une étoile augmente tes revenus pour toujours et la force ronron revient. Ensuite, chaque objectif arrive plus vite.",
+    line: "L'univers tombe aussi. Le début sera plus lent, mais une étoile augmente tes revenus pour toujours et la force ronron revient.",
     bulk: "Dès la première étoile, ton équipe achète autant de niveaux d'un coup qu'elle veut.",
     go: "Faire tomber l'univers",
     needs: (earned, goal) => `Prochaine étoile\u00a0: ${earned} friandises sur ${goal} dans cette vie`,

@@ -38,8 +38,6 @@ function burstOf({ resetting, still }: World): number {
 
 export function startReset(world: World, kind: Reset) {
   "worklet";
-  if (world.evolving) world.form = world.evolving.to;
-  world.evolving = null;
   world.resetting = { kind, time: 0, dropped: 0, revealed: false };
   world.action = "idle";
   world.actionTime = 0;

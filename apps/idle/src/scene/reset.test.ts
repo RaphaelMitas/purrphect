@@ -3,7 +3,7 @@ import { formIds } from "@/game/config";
 import { drawCat, drawEffects, drawLight } from "./layout";
 import { placeFall, type Reset, shakeOf, skipReset, startReset } from "./reset";
 import { VIEW } from "./scenery";
-import { newWorld, petted, setStill, startEvolution, step, type World } from "./world";
+import { newWorld, petted, setStill, step, type World } from "./world";
 
 const FRAME = 16;
 const LONG_ENOUGH = 6000;
@@ -87,14 +87,6 @@ it("drops the place only for a new universe and puts it back", () => {
   };
   expect(lowest("nextLife")).toBe(0);
   expect(lowest("newUniverse")).toBe(VIEW.height);
-});
-
-it("finishes an evolution that was still running", () => {
-  const world = newWorld("hall", "duvet", 7);
-  startEvolution(world, "household");
-  startReset(world, "nextLife");
-  expect(world).toMatchObject({ form: "household", evolving: null });
-  expect(run(world, LONG_ENOUGH)).toBe(1);
 });
 
 it("ignores petting until it is over", () => {
