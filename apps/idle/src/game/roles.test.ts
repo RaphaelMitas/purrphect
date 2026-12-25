@@ -61,14 +61,19 @@ describe("pairs", () => {
     expect(ratio(pigeons(level), pigeons(level - 1))).toBeCloseTo(config.roles.mousePerOtherKind ** 2, 9);
   });
 
-  it("bring raccoons, dogs and rabbits out during Zoomies", () => {
-    const some = { raccoon: level, human: level, dog: level, rabbit: level };
+  it("bring raccoons, dogs and rabbits out during Zoomies once both reach the level", () => {
+    const boosts = (raccoon: number, human: number, dog: number, rabbit: number) => {
+      const some = { mouse: 1, pigeon: 1, raccoon, human, dog, rabbit };
+      return followerIds.map((id) =>
+        ratio(followerIncome(team(some, 5), id, some[id]), followerIncome(team(some), id, some[id])),
+      );
+    };
     const { raccoonAway } = config.roles;
     const { chaseMultiplier } = config.pairs;
-    const boosts = followerIds.map((id) =>
-      toNumber(div(followerIncome(team(some, 5), id, level), followerIncome(team(some), id, level))),
-    );
-    expect(boosts).toEqual([1, 1, raccoonAway, 1, chaseMultiplier, chaseMultiplier].map((x) => expect.closeTo(x, 9)));
+    const close = (values: number[]) => values.map((value) => expect.closeTo(value, 9));
+    expect(boosts(level, level, level, level)).toEqual(close([1, 1, raccoonAway, 1, chaseMultiplier, chaseMultiplier]));
+    expect(boosts(level - 1, level, level - 1, level)).toEqual(close([1, 1, 1, 1, 1, 1]));
+    expect(boosts(level, level - 1, level, level - 1)).toEqual(close([1, 1, 1, 1, 1, 1]));
   });
 });
 

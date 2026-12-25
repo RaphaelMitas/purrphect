@@ -3,7 +3,8 @@ import { config } from "./config";
 import type { GameState } from "./state";
 import { canStartNextLife, evolutionGoal, formsFound } from "./view";
 
-const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.1;
+const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.025;
+const DIGITS_BEFORE_THE_FIRST_STAR = 2;
 
 export const demandsOpen = (state: GameState) =>
   gte(state.forever.treatsEver, big(config.demand.cost * SHARE_OF_PRICE_THAT_OPENS_DEMANDS));
@@ -18,6 +19,6 @@ export const tabsOpen = (state: GameState) => albumOpen(state) || nextLifeOpen(s
 export const newUniverseOpen = (state: GameState) =>
   state.forever.stars > 0 ||
   (state.forever.livesFinished > 0 &&
-    gte(state.forever.treatsThisUniverse, fromLog10(config.universe.firstStarDigits)));
+    gte(state.forever.treatsThisUniverse, fromLog10(config.universe.firstStarDigits - DIGITS_BEFORE_THE_FIRST_STAR)));
 
 export const buysAlone = (state: GameState) => state.forever.livesFinished >= config.autoBuy.lives;
