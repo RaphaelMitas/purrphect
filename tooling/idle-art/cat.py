@@ -13,6 +13,8 @@ class Pose:
     eyes: str = "open"
     mouth: str = "smile"
     act: float = 0
+    reach: float = 0
+    push: int = 0
     beat: int = 0
 
 
@@ -178,18 +180,26 @@ FACE = {
 }
 
 
+def aside(art):
+    return "\n".join(row[2:] + row[-1] * 2 if row[0] in "oS" else row for row in art.split("\n"))
+
+
 def grid_width(art):
     return len(art.strip("\n").split("\n")[0])
 
 
 def face(sprite, x, y, pose, eye, gap):
-    awake = pose.eyes == "open"
+    awake = pose.eyes in ("open", "aside")
     size = "Large" if eye.endswith("Large") else ""
     art = (EYES[eye] if awake else EYES[pose.eyes + size]).strip("\n")
     width, top = grid_width(art), y + art.count("\n")
     left, right = x - gap // 2 - width, x + gap // 2 + 1
+    mirrored = awake and eye.startswith("sly")
+    other = "\n".join(row[::-1] for row in art.split("\n")) if mirrored else art
+    if pose.eyes == "aside":
+        art, other = aside(art), aside(other)
     sprite.grid(art, left, top, FACE)
-    sprite.grid(art, right, top, FACE, flip=awake and eye.startswith("sly"))
+    sprite.grid(other, right, top, FACE)
     for start in (left - 1, right + width - 2):
         for i in range(3):
             for down in (1, 2):

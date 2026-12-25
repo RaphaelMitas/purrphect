@@ -3,7 +3,7 @@ from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, Frame, Sprite, bezier
 BOB = (0, 1, 0, 1)
 STRIDE = (2, 0, -2, 0)
 HOP = (0, 3, 1, 0)
-CARRY_MS = 120
+STEP_MS = 120
 
 FISH = """
 .kkkk..kk
@@ -42,7 +42,7 @@ def eye(s, x, y):
     s.dot(x - 1, y + 1, "cream", SHINE)
 
 
-def mouse(step):
+def mouse(step, loaded=True):
     s = Sprite(28, 24, 2)
     b = BOB[step]
     legs(s, (-5, 1), step, "pink")
@@ -57,11 +57,12 @@ def mouse(step):
     eye(s, 5, 6 + b)
     s.dot(9, 5 + b, "pink", BASE)
     s.dot(10, 5 + b, "pink", BASE)
-    s.grid(FISH, -8, 14 + b, TREAT)
+    if loaded:
+        s.grid(FISH, -8, 14 + b, TREAT)
     return s.frame()
 
 
-def pigeon(step):
+def pigeon(step, loaded=True):
     s = Sprite(32, 24, 2)
     b = BOB[step]
     nod = (0, 2, 2, 0)[step]
@@ -84,11 +85,15 @@ def pigeon(step):
     s.dot(5 + nod, 15, "plum", OUTLINE)
     s.dot(8 + nod, 14, "steel", SHINE)
     s.dot(8 + nod, 13, "steel", SHADOW)
-    s.grid(CRUMB, 8 + nod, 14, TREAT)
+    if loaded:
+        s.grid(CRUMB, 8 + nod, 14, TREAT)
+    else:
+        s.dot(9 + nod, 14, "steel", LIT)
+        s.dot(9 + nod, 13, "steel", SHADOW)
     return s.frame()
 
 
-def raccoon(step):
+def raccoon(step, loaded=True):
     s = Sprite(42, 28, 2)
     b = BOB[step]
     curve = bezier([(-6, 6), (-15, 3), (-18, 10 + b), (-14, 17)], 18)
@@ -100,14 +105,15 @@ def raccoon(step):
             s.poly([(x - 1.4 + swing, 0), (x + 2.6 + swing, 0), (x + 1.8, 5), (x - 1.4, 5)], 0), "steel", tone=SHADOW
         )
     s.part(s.poly([(-8, 4 + b), (5, 4 + b), (7, 8 + b), (4, 13 + b), (-5, 13 + b), (-9, 9 + b)]), "steel", radius=6)
-    s.part(
-        s.poly([(-9, 12 + b), (-1, 12 + b), (0, 17 + b), (-3, 21 + b), (-7, 21 + b), (-10, 17 + b)]),
-        "brown",
-        radius=4,
-        cast=1,
-    )
-    s.part(s.tube([(-7, 21.6 + b), (-3, 21.6 + b)], [0.8]), "butter", tone=BASE)
-    s.grid(".b.b\n.bbb\nbbbb\n.bbb", -7, 18 + b, TREAT)
+    if loaded:
+        s.part(
+            s.poly([(-9, 12 + b), (-1, 12 + b), (0, 17 + b), (-3, 21 + b), (-7, 21 + b), (-10, 17 + b)]),
+            "brown",
+            radius=4,
+            cast=1,
+        )
+        s.part(s.tube([(-7, 21.6 + b), (-3, 21.6 + b)], [0.8]), "butter", tone=BASE)
+        s.grid(".b.b\n.bbb\nbbbb\n.bbb", -7, 18 + b, TREAT)
     skull = [
         (1, 8),
         (13, 8),
@@ -137,7 +143,7 @@ def raccoon(step):
     return s.frame()
 
 
-def human(step):
+def human(step, loaded=True):
     s = Sprite(32, 48, 2)
     b = BOB[step]
     for side, x in ((1, -2), (-1, 2)):
@@ -148,7 +154,12 @@ def human(step):
             tone=SHADOW if side > 0 else BASE,
         )
         s.part(s.poly([(foot - 2, 0), (foot + 4, 0), (foot + 3, 2), (foot - 2, 2)], 0), "cream", tone=BASE)
-    s.part(s.tube([(4, 16 + b), (9, 21 + b), (8, 27 + b)], [1.6]), "mint", radius=3)
+    swing = STRIDE[step]
+    if loaded:
+        s.part(s.tube([(4, 16 + b), (9, 21 + b), (8, 27 + b)], [1.6]), "mint", radius=3)
+    else:
+        s.part(s.oval(6 + swing, 8 + b, 1.6, 1.4), "skin", tone=BASE)
+        s.part(s.tube([(4, 16 + b), (7, 13 + b), (6 + swing, 10 + b)], [1.6]), "mint", radius=3)
     s.part(s.poly([(-5, 8 + b), (5, 8 + b), (6, 13 + b), (4, 19 + b), (-4, 19 + b), (-6, 13 + b)]), "mint", radius=6)
     s.part(
         s.poly([(-7, 19 + b), (7, 19 + b), (8.4, 24 + b), (7, 30 + b), (0, 32 + b), (-7, 30 + b), (-8.4, 24 + b)]),
@@ -164,6 +175,10 @@ def human(step):
     s.dot(1, 21 + b, "pink", LIT)
     s.dot(7, 21 + b, "pink", LIT)
     s.dot(4, 21 + b, "skin", OUTLINE)
+    if not loaded:
+        s.part(s.oval(-4 - swing, 8 + b, 1.6, 1.4), "skin", tone=LIT)
+        s.part(s.tube([(-4, 16 + b), (-5, 13 + b), (-4 - swing, 10 + b)], [1.6]), "mint", radius=3)
+        return s.frame()
     s.part(s.tube([(-4, 16 + b), (-9, 21 + b), (-8, 27 + b), (-7, 35 + b)], [1.6]), "mint", radius=3)
     s.part(s.oval(-6.6, 35 + b, 1.6, 1.4), "skin", tone=LIT)
     s.part(s.oval(8, 35 + b, 1.6, 1.4), "skin", tone=BASE)
@@ -173,7 +188,7 @@ def human(step):
     return s.frame()
 
 
-def dog(step):
+def dog(step, loaded=True):
     s = Sprite(42, 28, 2)
     b = BOB[step]
     s.part(s.tube(bezier([(-9, 11 + b), (-15, 13 + b), (-13 - step % 2 * 2, 20)]), [1.5, 1]), "toast", radius=3)
@@ -189,11 +204,12 @@ def dog(step):
         s.dot(x, y + b, "plum", OUTLINE)
     s.part(s.tube([(1, 10 + b), (7, 9.6 + b)], [0.9]), "pink", tone=BASE)
     s.dot(4, 8 + b, "butter", LIT)
-    s.grid(FISH, 10, 12 + b, TREAT)
+    if loaded:
+        s.grid(FISH, 10, 12 + b, TREAT)
     return s.frame()
 
 
-def rabbit(step):
+def rabbit(step, loaded=True):
     s = Sprite(34, 36, 2)
     b = HOP[step]
     lean = -2 if b > 1 else 0
@@ -217,9 +233,10 @@ def rabbit(step):
     s.dot(3, 14 + b, "pink", BASE)
     s.dot(-2, 13 + b, "pink", LIT)
     s.dot(6, 13 + b, "pink", LIT)
-    s.part(s.poly([(1, 7 + b), (13, 7 + b), (13, 9 + b), (1, 9 + b)], 0), "brown", tone=BASE)
-    for x, y in ((4, 11), (10, 11), (7, 14)):
-        s.part(s.oval(x, y + b, 2.4, 2), "butter", radius=3)
+    if loaded:
+        s.part(s.poly([(1, 7 + b), (13, 7 + b), (13, 9 + b), (1, 9 + b)], 0), "brown", tone=BASE)
+        for x, y in ((4, 11), (10, 11), (7, 14)):
+            s.part(s.oval(x, y + b, 2.4, 2), "butter", radius=3)
     return s.frame()
 
 
