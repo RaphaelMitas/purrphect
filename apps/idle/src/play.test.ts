@@ -95,3 +95,16 @@ it("starts one life however often it is confirmed, and sells nothing while the p
   clattered();
   expect(session.read().state.livesFinished).toBe(1);
 });
+
+it("counts an absence during the scene for the new life", async () => {
+  const { startOver, finishReset, revealed, session } = await openAfterAnHourAway(1e15);
+  session.welcomeBack();
+  startOver("nextLife");
+  finishReset();
+  vi.spyOn(Date, "now").mockReturnValue(NOW + HOUR);
+  session.returnFromAbsence();
+  revealed();
+  const { state, absence } = session.read();
+  expect(state.livesFinished).toBe(1);
+  expect(absence?.earned).toEqual(state.treats);
+});

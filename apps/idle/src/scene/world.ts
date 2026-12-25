@@ -1,5 +1,6 @@
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
-import { clipLength, startOf } from "./atlas";
+import { clipLength } from "./atlas";
+import { LIGHT_BURSTS_AT } from "./light";
 import { type Resetting, stepReset } from "./reset";
 import { catSpot, openLanes } from "./scenery";
 
@@ -63,7 +64,6 @@ const POPUP_MS = 600;
 const MAX_POPUPS = 8;
 const MAX_PARTICLES = 40;
 const SPARKLES = ["fx/spark", "fx/star"];
-const BURST_FRAME = 7;
 export const CALM_EVOLUTION_MS = 300;
 
 export function newWorld(place: PlaceId, form: FormId, seed: number): World {
@@ -168,7 +168,7 @@ export function startEvolution(world: World, to: FormId) {
 
 function burstTime(world: World): number {
   "worklet";
-  return world.still ? CALM_EVOLUTION_MS / 2 : startOf("fx/evolveLarge", BURST_FRAME);
+  return world.still ? CALM_EVOLUTION_MS / 2 : LIGHT_BURSTS_AT;
 }
 
 export function skipToBurst(world: World) {
@@ -295,9 +295,7 @@ export function step(world: World, ms: number) {
   "worklet";
   const evolution = stepEvolution(world, ms);
   const reset = stepReset(world, ms);
-  if (world.resetting) {
-    for (const walker of world.walkers) stepWalker(world, walker, ms);
-  } else if (!world.evolving) {
+  if (!world.evolving && !world.resetting) {
     stepCat(world, ms);
     stepWalkers(world, ms);
   }

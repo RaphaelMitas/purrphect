@@ -41,7 +41,7 @@ appId: com.purrphect.idle
     text: "Off the table"
     waitToSettleTimeoutMs: 500
 - tapOn:
-    text: "Yes, all of it"
+    text: "Yes, push"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "They have learned"
@@ -54,6 +54,7 @@ appId: com.purrphect.idle
     notVisible: "They have learned"
     timeout: 10000
 - assertVisible: "Auto"
+- assertVisible: "Income ×.*\\. Thanks to .* Purr Power\\."
 - assertVisible: "She will evolve"
 - tapOn:
     text: "Mimi"
@@ -83,7 +84,7 @@ appId: com.purrphect.idle
     text: "Off with the universe"
     waitToSettleTimeoutMs: 500
 - tapOn:
-    text: "Yes, all of it"
+    text: "Yes, push"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "She will evolve"

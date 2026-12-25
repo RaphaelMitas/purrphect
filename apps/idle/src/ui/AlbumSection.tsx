@@ -1,6 +1,6 @@
 import { toNumber } from "@/game/big";
 import { formIds } from "@/game/config";
-import { multipliers } from "@/game/view";
+import { formsFound, multipliers } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { useGame } from "@/store/game";
 import { AlbumRow } from "./AlbumRow";
@@ -10,7 +10,7 @@ import { PixelText } from "./PixelText";
 export function AlbumSection() {
   const t = useT();
   const percent = useGame((state) => Math.round((toNumber(multipliers(state).album) - 1) * 100));
-  const found = useGame((state) => formIds.filter((form) => state.livesAsForm[form] > 0).length);
+  const found = useGame(formsFound);
   return (
     <>
       <PixelPanel tone="plum" className="px-3 pb-3 pt-2">

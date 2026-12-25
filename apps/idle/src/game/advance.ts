@@ -3,6 +3,7 @@ import { type Big, big, mul, sub, ZERO } from "./big";
 import { config, followerIds } from "./config";
 import { affordableCount } from "./growth";
 import type { GameState } from "./state";
+import { buysAlone } from "./systems";
 import { currentIncome, currentPath, demandPrice, followerPrice, followerUnlocked } from "./view";
 
 const LIVE = [{ seconds: Infinity, share: 1 }];
@@ -30,7 +31,7 @@ function autoBuy(state: GameState): GameState {
 
 export function advance(state: GameState, seconds: number, permanent = 1, away = false): GameState {
   if (!(seconds > 0 && seconds < Infinity)) return state;
-  const buys = !away && state.livesFinished >= config.autoBuy.lives;
+  const buys = !away && buysAlone(state);
   const awayShare = currentPath(state) === "cosy" ? config.paths.cosy.awayMultiplier : 1;
   let next = state;
   let unpaid = seconds;

@@ -14,13 +14,13 @@ export const de: Messages = {
   zoomies: (seconds) => `Rennanfall! ${seconds}\u00a0s`,
   level: (level) => `Lv ${level}`,
 
-  tabs: { cat: "Katze", mimi: "Mimi", finds: "Funde" },
+  tabs: { team: "Team", mimi: "Mimi", finds: "Funde" },
   somethingNew: (tab) => `${tab}, etwas Neues`,
 
   helpers: {
     title: "Sie haben dazugelernt",
     line: (percent) =>
-      `Deine Helfer kaufen ab jetzt selbst Level und erfüllen Forderungen, solange etwas höchstens ${percent}\u00a0% deiner Leckerlis kostet.`,
+      `Solange das Spiel offen ist, kaufen deine Helfer ab jetzt selbst Level und erfüllen Forderungen, wenn etwas höchstens ${percent}\u00a0% deiner Leckerlis kostet.`,
     ownLine: "Du kannst weiterhin alles selbst kaufen. Niemand hält dich auf.",
     tag: "Auto",
     tagLine: "Dieses Zeichen haben alle, die allein einkaufen.",
@@ -85,8 +85,6 @@ export const de: Messages = {
     go: "Entwickeln",
     busy: "Sie ist beschäftigt",
     busyLine: "Bitte nicht drängeln.",
-    finished: "Ausgewachsen",
-    finishedLine: "Sie hat keine weiteren Pläne.",
     chooseTitle: "Was wird aus ihr?",
     chooseLine: "Jeder Weg ist richtig. Darüber diskutiert sie nicht.",
     choose: (path) => `Weg wählen: ${path}`,
@@ -108,7 +106,7 @@ export const de: Messages = {
     unknown: "???",
     hint: (path, stage) => `Weg: ${path}. ${["Einmal", "Zweimal", "Dreimal"][stage - 1]} entwickeln.`,
     rank: (rank, ranks) => `Rang ${rank} von ${ranks}`,
-    livesLeft: (lives) => `Nächster Stern in ${lives} Leben`,
+    livesLeft: (lives) => `Nächster Rang: noch ${lives} Leben in dieser Form`,
     cosmic: "Kosmisch. Sie hat nichts anderes erwartet.",
   },
 
@@ -118,9 +116,10 @@ export const de: Messages = {
     power: (amount) => `${amount} Schnurrkraft`,
     stars: (amount) => (amount === "1" ? "1 Stern" : `${amount} Sterne`),
     income: (factor) => `Einkommen ×${factor}`,
+    thanks: (sources) => `Grund: ${sources}.`,
     settling: (time) => `Sie sitzt gerade erst. Noch ${time}`,
-    sure: "Wirklich alles? Zurück geht es nicht.",
-    yes: "Ja, alles",
+    sure: "Was fällt, klettert nicht wieder hoch.",
+    yes: "Ja, schubsen",
     notYet: "Noch nicht",
     stays: "Bleibt",
     goes: "Kommt weg",
@@ -128,24 +127,27 @@ export const de: Messages = {
     places: (places) => (places === 1 ? "1 Ort" : `${places} Orte`),
     levels: (levels) => `${levels} Level`,
     allPower: "Die ganze Schnurrkraft",
-    mostPower: "Fast die ganze Schnurrkraft",
+    mostPower: "Fast alle Schnurrkraft, vorerst",
     demands: (demands) => (demands === "1" ? "1 Forderung" : `${demands} Forderungen`),
+    waitingStars: (stars) => (stars === 1 ? "Der wartende Stern" : `${stars} wartende Sterne`),
+    waitingEvolution: "Die wartende Entwicklung",
   },
 
   nextLife: {
     title: "Nächstes Leben",
     line: "Alles vom Tisch, dann von vorn. Nur stärker.",
     go: "Runter vom Tisch",
-    needs: (power, needed) => `${power} von ${needed} Schnurrkraft`,
+    helpers: "Von da an kaufen deine Helfer auch von selbst ein.",
+    needs: (earned, goal) => `${earned} von ${goal} Leckerlis verdient`,
     begun: { name: "Nächstes Leben", line: "Es stand im Weg." },
   },
 
   newUniverse: {
     title: "Neues Universum",
-    line: "Auch das Universum fliegt vom Tisch. Der Anfang wird langsamer als jetzt, aber die Sterne machen das wett.",
+    line: "Das Universum fliegt mit. Erst langsamer, dann jedes Ziel schneller: Der Stern zählt für immer, und Schnurrkraft wächst nach.",
     bulk: "Ab dem ersten Stern kaufen deine Helfer so viele Level auf einmal, wie sie wollen.",
     go: "Weg mit dem Universum",
-    needs: (amount) => `Nächster Stern: ${treats(amount)} in einem Leben`,
+    needs: (earned, goal) => `Nächster Stern: ${earned} von ${goal} Leckerlis in diesem Leben`,
     begun: { name: "Neues Universum", line: "Im alten hat es gezogen." },
   },
 

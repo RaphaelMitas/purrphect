@@ -3,7 +3,7 @@ import { formIds } from "@/game/config";
 import { drawCat, drawEffects, drawLight } from "./layout";
 import { placeFall, type Reset, shakeOf, skipReset, startReset } from "./reset";
 import { VIEW } from "./scenery";
-import { newWorld, petted, startEvolution, step, type World } from "./world";
+import { newWorld, petted, setStill, startEvolution, step, type World } from "./world";
 
 const FRAME = 16;
 const LONG_ENOUGH = 6000;
@@ -64,6 +64,15 @@ describe.each(["nextLife", "newUniverse"] as const)("the start of a %s", (kind) 
     expect(reveals).toBe(1);
     expect(world.resetting).toBeNull();
   });
+});
+
+it.each([true, false])("still turns her into a kitten once when reduced motion becomes %s halfway", (still) => {
+  const world = resetting("nextLife");
+  setStill(world, !still);
+  run(world, still ? 2000 : 500);
+  setStill(world, still);
+  expect(run(world, LONG_ENOUGH)).toBe(1);
+  expect(world).toMatchObject({ form: "kitten", resetting: null });
 });
 
 it("drops the place only for a new universe and puts it back", () => {

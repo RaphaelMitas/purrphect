@@ -6,12 +6,12 @@ import { TONES } from "./tones";
 
 const RANKS = config.album.livesForRank.length;
 
-export function RankStars({ rank }: { rank: number }) {
+export function Ranks({ rank }: { rank: number }) {
   const t = useT();
   return (
-    <View accessible accessibilityLabel={t.album.rank(rank, RANKS)} className="flex-row gap-0.5">
+    <View accessible accessibilityLabel={t.album.rank(rank, RANKS)} className="flex-row gap-1">
       {config.album.livesForRank.map((lives, index) => (
-        <Picture key={lives} name="icon/star" points={1} color={index < rank ? undefined : TONES.asleep.lip} />
+        <Picture key={lives} name="icon/cat" points={1} color={index < rank ? undefined : TONES.asleep.lip} />
       ))}
     </View>
   );

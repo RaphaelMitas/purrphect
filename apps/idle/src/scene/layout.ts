@@ -1,4 +1,5 @@
 import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
+import { LARGE_LIGHT } from "./light";
 import { fallingThings, resetLight, resettingCat } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
 import { CALM_EVOLUTION_MS, HAND_OVER_MS, type Walker, type World } from "./world";
@@ -43,7 +44,7 @@ export function drawLight(world: World): Drawn[] {
   if (world.still) return [];
   const { x, y } = catSpot(world.place, world.form);
   if (world.evolving) {
-    const light = sizeOf(world.evolving.to) === "large" ? "fx/evolveLarge" : "fx/evolveSmall";
+    const light = sizeOf(world.evolving.to) === "large" ? LARGE_LIGHT : "fx/evolveSmall";
     return [standing(frameAt(light, world.evolving.time), x, y)];
   }
   if (world.resetting) {

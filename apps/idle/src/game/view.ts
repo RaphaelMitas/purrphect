@@ -20,8 +20,6 @@ import {
 } from "./growth";
 import type { GameState } from "./state";
 
-const SHARE_OF_PRICE_THAT_OPENS_DEMANDS = 0.1;
-
 export type BuyAmount = 1 | 10 | "milestone" | "max";
 
 export const currentPath = (state: GameState): PathId | null => config.forms[state.form].path;
@@ -38,6 +36,8 @@ export const formRank = (state: GameState, form: FormId) =>
   config.album.livesForRank.filter((lives) => state.livesAsForm[form] >= lives).length;
 
 export const isCosmic = (state: GameState, form: FormId) => formRank(state, form) === config.album.livesForRank.length;
+
+export const formsFound = (state: GameState) => formIds.filter((form) => state.livesAsForm[form] > 0).length;
 
 const powerMultiplier = (state: GameState) => add(big(1), mul(state.purrPower, big(config.nextLife.bonusPerPower)));
 
@@ -107,9 +107,6 @@ export const demandPrice = (state: GameState) => ({
 
 export const demandCost = (state: GameState) => totalCost(demandPrice(state), state.demands, 1);
 
-export const demandsOpen = (state: GameState) =>
-  gte(state.treatsEver, big(config.demand.cost * SHARE_OF_PRICE_THAT_OPENS_DEMANDS));
-
 export function evolutionGoal(state: GameState): Big | null {
   const { firstLifeGoals, laterGoals, youngLifeDiscount, digitsForHigherLevels } = config.evolution;
   const goal = (state.livesFinished === 0 ? firstLifeGoals : laterGoals)[config.forms[state.form].stage];
@@ -138,13 +135,17 @@ export const treatsForPower = (power: Big) =>
 export const secondsUntilNextLife = (state: GameState) =>
   state.livesFinished === 0 ? 0 : Math.max(0, config.nextLife.minSeconds - state.secondsThisLife);
 
-export function nextLifeGain(state: GameState): Big {
-  const gain = sub(powerForTreats(state.treatsThisUniverse), state.purrPower);
-  return gain.m > 0 ? gain : ZERO;
-}
-
 export const nextLifePower = ({ purrPower }: GameState) =>
   purrPower.m === 0 ? big(config.nextLife.firstPower) : ceil(mul(purrPower, big(config.nextLife.minPowerGrowth)));
+
+export function powerAfterLife(state: GameState): Big {
+  const reached = powerForTreats(state.treatsThisUniverse);
+  const least = nextLifePower(state);
+  return gte(reached, least) ? reached : least;
+}
+
+export const nextLifeTreats = (state: GameState) =>
+  sub(treatsForPower(nextLifePower(state)), sub(state.treatsThisUniverse, state.treatsThisLife));
 
 export const canStartNextLife = (state: GameState) =>
   secondsUntilNextLife(state) === 0 && gte(powerForTreats(state.treatsThisUniverse), nextLifePower(state));

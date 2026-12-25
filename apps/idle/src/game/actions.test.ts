@@ -3,11 +3,11 @@ import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "./ac
 import { type Big, big, fromLog10, gte, log10, mul, toNumber, ZERO } from "./big";
 import { config } from "./config";
 import { type GameState, newGame } from "./state";
+import { demandsOpen } from "./systems";
 import {
   canEvolve,
   currentPlace,
   demandCost,
-  demandsOpen,
   evolutionGoal,
   followerCost,
   followerUnlocked,
@@ -16,7 +16,6 @@ import {
   isCosmic,
   multipliers,
   newUniverseGain,
-  nextLifeGain,
   nextMilestoneMultiplier,
   powerForTreats,
   secondsUntilNextLife,
@@ -147,7 +146,7 @@ describe("starting over", () => {
     expect(reborn).toMatchObject({ treats: ZERO, demands: 0, form: "kitten", livesFinished: 1, secondsThisLife: 0 });
     expect(reborn.followers).toEqual({ ...newGame(0).followers, mouse: 1 });
     expect(reborn.livesAsForm).toMatchObject({ kitten: 2, loaf: 1 });
-    expect(reborn.purrPower).toEqual(nextLifeGain(evolved));
+    expect(reborn.purrPower).toEqual(powerForTreats(evolved.treatsThisUniverse));
     expect(currentPlace(reborn)).toBe(currentPlace(evolved));
     expect(gte(income(reborn), big(3))).toBe(true);
   });
@@ -175,6 +174,6 @@ describe("starting over", () => {
     const reborn = newUniverse(state);
     expect(reborn.stars).toBe(3);
     expect(log10(reborn.purrPower)).toBeCloseTo(3, 9);
-    expect(nextLifeGain(reborn).m).toBe(0);
+    expect(powerForTreats(reborn.treatsThisUniverse)).toEqual(reborn.purrPower);
   });
 });

@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { div, gte, toNumber } from "@/game/big";
+import { gte, shareOf } from "@/game/big";
 import { config } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { buysAlone } from "@/game/systems";
@@ -20,7 +20,7 @@ export function DemandCard() {
   const fulfilled = useGame((state) => state.demands);
   const cost = useGame((state) => formatBig(demandCost(state), t.locale));
   const affordable = useGame((state) => gte(state.treats, demandCost(state)));
-  const saved = useGame((state) => Math.floor(toNumber(div(state.treats, demandCost(state))) * 100) / 100);
+  const saved = useGame((state) => shareOf(state.treats, demandCost(state)));
   const auto = useGame(buysAlone);
   const { list, again } = t.demand;
   const wish = list[fulfilled % list.length] ?? "";

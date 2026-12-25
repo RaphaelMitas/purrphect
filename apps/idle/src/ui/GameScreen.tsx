@@ -2,8 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { tabsOpen } from "@/game/systems";
-import { type BuyAmount, currentPlace, demandsOpen } from "@/game/view";
+import { demandsOpen, tabsOpen } from "@/game/systems";
+import { type BuyAmount, currentPlace } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { clattered, evolveMimi, petMimi, revealed } from "@/play";
 import { Stage } from "@/scene/Stage";
@@ -17,14 +17,17 @@ import { EvolutionCard } from "./EvolutionCard";
 import { FollowerList } from "./FollowerList";
 import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
-import { OpenSheet } from "./OpenSheet";
+import { OpenSheet, type Question } from "./OpenSheet";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
 import { SaveLocked } from "./SaveLocked";
+import { StarCount } from "./StarCount";
 import { type Tab, TabBar } from "./TabBar";
+import { WhyFaster } from "./WhyFaster";
 
 const STAGE_SHARE = 0.492;
 const SIDE_WIDTH = 400;
+const SHADE_BEHIND_CLOCK = "linear-gradient(#21143FB0, #21143F00)";
 
 function Theatre() {
   const t = useT();
@@ -33,6 +36,11 @@ function Theatre() {
   return (
     <View className="flex-1 overflow-hidden bg-night">
       <Stage place={place} onReveal={revealed} onClatter={clattered} />
+      <View
+        pointerEvents="none"
+        className="absolute inset-x-0 top-0"
+        style={{ height: top * 1.5, backgroundImage: SHADE_BEHIND_CLOCK }}
+      />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t.pet}
@@ -42,6 +50,7 @@ function Theatre() {
         accessibilityActions={[{ name: "activate", label: t.pet }]}
         onAccessibilityAction={petMimi}
       />
+      <StarCount top={top + 6} />
       <PixelButton
         label={t.settings.title}
         tone="paper"
@@ -58,17 +67,19 @@ function Theatre() {
   );
 }
 
-function Desk({ beside, onChoosePath }: { beside: boolean; onChoosePath: () => void }) {
-  const [tab, setTab] = useState<Tab>("cat");
+function Desk({ beside }: { beside: boolean }) {
+  const [tab, setTab] = useState<Tab>("team");
+  const [asked, setAsked] = useState<Question | null>(null);
   const [amount, setAmount] = useState<BuyAmount>(1);
   const { top, bottom } = useSafeAreaInsets();
   const tabbed = useGame(tabsOpen);
   const demanding = useGame(demandsOpen);
   const resetting = useResetting();
   const open = (next: Tab) => {
-    for (const visited of [tab, next]) if (visited !== "cat") markSeen(visited);
+    for (const visited of [tab, next]) markSeen(visited);
     setTab(next);
   };
+  const close = () => setAsked(null);
   return (
     <View
       pointerEvents={resetting ? "none" : "auto"}
@@ -81,17 +92,30 @@ function Desk({ beside, onChoosePath }: { beside: boolean; onChoosePath: () => v
         contentContainerClassName="mx-auto w-full max-w-xl gap-1 px-2.5 pt-1"
         contentContainerStyle={{ paddingBottom: tabbed ? 12 : Math.max(bottom, 12) }}
       >
-        {tab === "cat" && (
+        {tab === "team" && (
           <>
-            <EvolutionCard onChoosePath={onChoosePath} />
+            <WhyFaster />
+            <EvolutionCard onChoosePath={() => setAsked("path")} onNextLife={() => open("mimi")} />
             {demanding && <DemandCard />}
             <FollowerList amount={amount} onAmount={setAmount} />
           </>
         )}
-        {tab === "mimi" && <NextLifeSection onStart={() => open("cat")} />}
+        {tab === "mimi" && <NextLifeSection onAsk={setAsked} />}
         {tab === "finds" && <AlbumSection />}
       </ScrollView>
       {tabbed && <TabBar open={tab} onOpen={open} />}
+      <OpenSheet
+        asked={asked}
+        onChoose={(path) => {
+          close();
+          evolveMimi(path);
+        }}
+        onStartOver={() => {
+          close();
+          open("team");
+        }}
+        onClose={close}
+      />
     </View>
   );
 }
@@ -99,7 +123,6 @@ function Desk({ beside, onChoosePath }: { beside: boolean; onChoosePath: () => v
 export function GameScreen() {
   const { width, height } = useWindowDimensions();
   const sideBySide = width > height;
-  const [choosing, setChoosing] = useState(false);
   const trouble = useTrouble();
   if (trouble && trouble !== "damaged") return <SaveLocked trouble={trouble} />;
   return (
@@ -107,14 +130,7 @@ export function GameScreen() {
       <View style={sideBySide ? { flex: 1 } : { height: Math.round(height * STAGE_SHARE) }}>
         <Theatre />
       </View>
-      <Desk beside={sideBySide} onChoosePath={() => setChoosing(true)} />
-      <OpenSheet
-        choosing={choosing}
-        onChoose={(path) => {
-          setChoosing(false);
-          if (path) evolveMimi(path);
-        }}
-      />
+      <Desk beside={sideBySide} />
     </View>
   );
 }

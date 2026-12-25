@@ -51,7 +51,6 @@ def build_sheet():
         sheet.frames[f"digit/{char}"] = digit(char)
     for name, (draw, ms) in EFFECTS.items():
         sheet.add(f"fx/{name}", draw(), ms)
-    sheet.frames["fx/pile"] = pile(0)
     sheet.animate("fx/pile", pile, SLIDE)
     sheet.add("fx/pileFall", pile_fall(SLIDE[-1][0]), FALL_MS)
     sheet.add("fx/dust", dust(), DUST_MS)

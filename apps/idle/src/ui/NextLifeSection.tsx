@@ -9,7 +9,7 @@ import { StaysAndGoes } from "./StaysAndGoes";
 
 const CARDS = { nextLife: NextLifeCard, newUniverse: NewUniverseCard };
 
-export function NextLifeSection({ onStart }: { onStart: () => void }) {
+export function NextLifeSection({ onAsk }: { onAsk: (kind: Reset) => void }) {
   const universeOpen = useGame(newUniverseOpen);
   const universeReady = useGame(canStartNewUniverse);
   const kinds: Reset[] = universeReady ? ["newUniverse", "nextLife"] : ["nextLife", "newUniverse"];
@@ -19,7 +19,7 @@ export function NextLifeSection({ onStart }: { onStart: () => void }) {
       const Card = CARDS[kind];
       return (
         <Fragment key={kind}>
-          <Card onStart={onStart} />
+          <Card onAsk={() => onAsk(kind)} />
           <StaysAndGoes kind={kind} />
         </Fragment>
       );

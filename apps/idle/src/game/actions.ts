@@ -15,8 +15,8 @@ import {
   newUniverseGain,
   nextForms,
   plainIncome,
+  powerAfterLife,
   powerAfterUniverse,
-  powerForTreats,
   totalMultiplier,
   treatsForPower,
   zoomiesBoost,
@@ -95,7 +95,7 @@ function bornAgain(state: GameState): GameState {
 
 export function nextLife(state: GameState): GameState {
   if (!canStartNextLife(state)) return state;
-  return bornAgain({ ...state, purrPower: powerForTreats(state.treatsThisUniverse) });
+  return bornAgain({ ...state, purrPower: powerAfterLife(state) });
 }
 
 export function newUniverse(state: GameState): GameState {

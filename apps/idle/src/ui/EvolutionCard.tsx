@@ -1,12 +1,12 @@
 import { View } from "react-native";
-import { log10 } from "@/game/big";
+import { shareOf } from "@/game/big";
 import { formatBig } from "@/game/format";
-import type { GameState } from "@/game/state";
 import { canEvolve, currentPath, evolutionGoal, nextForms } from "@/game/view";
 import { useT } from "@/i18n/language";
 import { evolveMimi } from "@/play";
 import { useMoment } from "@/scene/scene";
 import { useGame } from "@/store/game";
+import { NextLifeRoad } from "./NextLifeRoad";
 import { PixelBar } from "./PixelBar";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
@@ -16,29 +16,23 @@ import { TONES } from "./tones";
 
 const SHAPES_WIDTH = 144;
 
-function progress(state: GameState) {
-  const goal = evolutionGoal(state);
-  if (!goal) return 1;
-  const share = 10 ** (log10(state.treatsThisLife) - log10(goal));
-  return Math.floor(share * 100) / 100;
-}
-
-export function EvolutionCard({ onChoosePath }: { onChoosePath: () => void }) {
+export function EvolutionCard({ onChoosePath, onNextLife }: { onChoosePath: () => void; onNextLife: () => void }) {
   const t = useT();
   const form = useGame((state) => state.form);
   const path = useGame(currentPath);
   const ready = useGame(canEvolve);
-  const part = useGame(progress);
+  const part = useGame((state) => {
+    const treats = evolutionGoal(state);
+    return treats && shareOf(state.treatsThisLife, treats);
+  });
   const goal = useGame((state) => {
     const treats = evolutionGoal(state);
     return treats && formatBig(treats, t.locale);
   });
   const busy = useMoment() !== null;
   const next = nextForms(form);
-  const waiting = goal
-    ? { heading: t.evolution.will, line: t.evolution.at(goal) }
-    : { heading: t.evolution.finished, line: t.evolution.finishedLine };
-  const { heading, line } = busy ? { heading: t.evolution.busy, line: t.evolution.busyLine } : waiting;
+  const waiting = goal !== null && part !== null && !busy;
+  if (!waiting && !busy) return <NextLifeRoad onOpen={onNextLife} />;
 
   return (
     <PixelPanel tone="plum" className="min-h-[66px] flex-row items-center gap-3 px-2 pb-1.5 pt-1">
@@ -49,7 +43,7 @@ export function EvolutionCard({ onChoosePath }: { onChoosePath: () => void }) {
           ))}
         </View>
       )}
-      {ready && !busy ? (
+      {ready && waiting ? (
         <View className="flex-1 flex-row flex-wrap items-center gap-x-3">
           <PixelText className="text-white">{t.evolution.ready}</PixelText>
           <TextButton
@@ -61,9 +55,9 @@ export function EvolutionCard({ onChoosePath }: { onChoosePath: () => void }) {
         </View>
       ) : (
         <View className="flex-1 gap-0.5">
-          <PixelText className="text-white">{heading}</PixelText>
-          <PixelText className="text-glow">{line}</PixelText>
-          {goal && !busy && <PixelBar part={part} tone="butter" height={8} back={TONES.plum.lip} />}
+          <PixelText className="text-white">{waiting ? t.evolution.will : t.evolution.busy}</PixelText>
+          <PixelText className="text-glow">{waiting ? t.evolution.at(goal) : t.evolution.busyLine}</PixelText>
+          {waiting && <PixelBar part={part} tone="butter" height={8} back={TONES.plum.lip} />}
         </View>
       )}
     </PixelPanel>

@@ -4,20 +4,34 @@ import { formatBig } from "@/game/format";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
 import { collect } from "@/play";
+import type { Reset } from "@/scene/reset";
 import { useMoment } from "@/scene/scene";
 import { session, useAbsence, useTrouble } from "@/store/game";
-import { useHelpersAreNew } from "@/store/news";
+import { useIsNew } from "@/store/news";
 import { BodyText } from "./BodyText";
 import { HelpersSheet } from "./HelpersSheet";
 import { PathSheet } from "./PathSheet";
+import { ResetSheet } from "./ResetSheet";
 import { Sheet } from "./Sheet";
 import { TextButton } from "./TextButton";
 
-export function OpenSheet({ choosing, onChoose }: { choosing: boolean; onChoose: (path?: PathId) => void }) {
+export type Question = "path" | Reset;
+
+export function OpenSheet({
+  asked,
+  onChoose,
+  onStartOver,
+  onClose,
+}: {
+  asked: Question | null;
+  onChoose: (path: PathId) => void;
+  onStartOver: () => void;
+  onClose: () => void;
+}) {
   const t = useT();
   const trouble = useTrouble();
   const absence = useAbsence();
-  const helpersAreNew = useHelpersAreNew();
+  const helpersAreNew = useIsNew("helpers");
   const moment = useMoment();
   const notice = useNotice();
 
@@ -32,7 +46,7 @@ export function OpenSheet({ choosing, onChoose }: { choosing: boolean; onChoose:
       </Sheet>
     );
   }
-  if (absence) {
+  if (absence && !moment) {
     return (
       <Sheet title={t.away.title} onClose={collect} actions={<TextButton text={t.away.collect} onPress={collect} />}>
         <BodyText>{t.away.line(timeAway(absence.seconds, t.away.units))}</BodyText>
@@ -40,6 +54,7 @@ export function OpenSheet({ choosing, onChoose }: { choosing: boolean; onChoose:
       </Sheet>
     );
   }
-  if (choosing) return <PathSheet onChoose={onChoose} />;
+  if (asked === "path") return <PathSheet onChoose={onChoose} onClose={onClose} />;
+  if (asked) return <ResetSheet kind={asked} onStart={onStartOver} onClose={onClose} />;
   return helpersAreNew && !moment && !notice ? <HelpersSheet /> : null;
 }

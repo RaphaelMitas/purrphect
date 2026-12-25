@@ -71,25 +71,32 @@ export function evolveMimi(path?: PathId) {
   if (!scene.moment() && session.evolve(path)) scene.evolve(session.read().state.form);
 }
 
-const mayStartOver = { nextLife: canStartNextLife, newUniverse: canStartNewUniverse };
+export const mayStartOver = { nextLife: canStartNextLife, newUniverse: canStartNewUniverse };
+
+let unfinished: Reset | null = null;
+
+export function finishReset() {
+  if (unfinished) session[unfinished]();
+  unfinished = null;
+}
 
 export function startOver(kind: Reset) {
   if (scene.moment() || !mayStartOver[kind](session.read().state)) return;
+  unfinished = kind;
   touches.milestone();
   scene.reset(kind);
 }
 
 export function clattered() {
-  const kind = scene.resetting();
-  if (!kind) return;
+  if (!scene.resetting()) return;
   sounds.nextLife();
-  session[kind]();
+  finishReset();
 }
 
 export function revealed() {
   const reset = scene.resetting();
   if (reset) {
-    session[reset]();
+    finishReset();
     touches.evolve();
     announce({ about: "reset", id: reset });
     return;

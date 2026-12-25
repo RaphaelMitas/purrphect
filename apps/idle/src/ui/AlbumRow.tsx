@@ -8,7 +8,7 @@ import { BodyText } from "./BodyText";
 import { CatPicture } from "./CatPicture";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
-import { RankStars } from "./RankStars";
+import { Ranks } from "./Ranks";
 import { Silhouette } from "./Silhouette";
 import { TONES } from "./tones";
 
@@ -41,7 +41,7 @@ export function AlbumRow({ form }: { form: FormId }) {
         {path && <PixelText className="text-level">{t.evolution.paths[path]}</PixelText>}
         <PixelText>{shown ? name : t.album.unknown}</PixelText>
         {shown && <BodyText className="text-sm leading-5 text-faded">{line}</BodyText>}
-        {rank > 0 && <RankStars rank={rank} />}
+        {rank > 0 && <Ranks rank={rank} />}
         <BodyText className="font-nunito-bold text-sm leading-5">
           {rank === 0 && path && t.album.hint(t.evolution.paths[path], stage)}
           {rank > 0 && (cosmic ? t.album.cosmic : t.album.livesLeft(livesLeft))}

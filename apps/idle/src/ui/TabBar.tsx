@@ -4,19 +4,23 @@ import type { GameState } from "@/game/state";
 import { albumOpen, nextLifeOpen } from "@/game/systems";
 import { useT } from "@/i18n/language";
 import { useGame } from "@/store/game";
-import { useNews } from "@/store/news";
+import { useIsNew } from "@/store/news";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
 import { PixelText } from "./PixelText";
 import { TONES } from "./tones";
 
-const TABS = ["cat", "mimi", "finds"] as const;
+const TABS = ["team", "mimi", "finds"] as const;
 export type Tab = (typeof TABS)[number];
 
-const ICONS = { cat: "icon/cat", mimi: "icon/nextLife", finds: "icon/album" } satisfies Record<Tab, string>;
+const ICONS = {
+  team: { name: "follower/mouse/portrait", points: 1 },
+  mimi: { name: "icon/nextLife", points: 1.5 },
+  finds: { name: "icon/album", points: 1.5 },
+} satisfies Record<Tab, { name: string; points: number }>;
 
 const OPENS: Record<Tab, (state: GameState) => boolean> = {
-  cat: () => true,
+  team: () => true,
   mimi: nextLifeOpen,
   finds: albumOpen,
 };
@@ -47,7 +51,7 @@ function TabButton({
       onPress={onOpen}
     >
       <View className="h-5 justify-end">
-        <Picture name={ICONS[tab]} points={1.5} />
+        <Picture {...ICONS[tab]} />
       </View>
       <PixelText className={selected ? "text-ink" : "text-faded"}>{name}</PixelText>
       {isNew && (
@@ -62,7 +66,9 @@ function TabButton({
 
 export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void }) {
   const { bottom } = useSafeAreaInsets();
-  const news = useNews();
+  const mimiHasNews = useIsNew("mimi");
+  const findsHaveNews = useIsNew("finds");
+  const urgent = mimiHasNews ? "mimi" : findsHaveNews && "finds";
   return (
     <View
       accessibilityRole="tablist"
@@ -74,7 +80,7 @@ export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void
           key={tab}
           tab={tab}
           selected={tab === open}
-          isNew={tab === news && tab !== open}
+          isNew={tab === urgent && tab !== open}
           onOpen={() => onOpen(tab)}
         />
       ))}
