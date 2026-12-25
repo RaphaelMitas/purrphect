@@ -4,6 +4,7 @@ from pathlib import Path
 from app_icon import APP_ICONS
 from atlas import write_atlas
 from parcel_sheet import build_parcel_sheet
+from parcel_sounds import PARCEL_SOUNDS
 from places import PLACES, layout
 from sounds import SOUNDS, write_sound
 from sprites import build_sheet
@@ -29,7 +30,7 @@ def main():
     write_places(ASSETS / "places")
     for name, draw in APP_ICONS.items():
         draw().save(ASSETS / f"{name}.png", optimize=True)
-    for name, (make, peak) in SOUNDS.items():
+    for name, (make, peak) in {**SOUNDS, **PARCEL_SOUNDS}.items():
         write_sound(ASSETS / "sounds" / f"{name}.wav", make(), peak)
 
 

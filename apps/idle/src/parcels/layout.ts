@@ -1,0 +1,111 @@
+export interface Area {
+  width: number;
+  height: number;
+  top: number;
+  bottom: number;
+}
+
+export interface Slot {
+  x: number;
+  y: number;
+  points: number;
+}
+
+export interface Layout {
+  width: number;
+  height: number;
+  parcel: Slot;
+  cards: Slot[];
+  labels: { left: number; top: number; width: number }[];
+  footTop: number;
+}
+
+export const CARD = { width: 58, height: 78 };
+const PARCEL = { width: 78, height: 43 };
+const LARGEST_PARCEL = 8;
+const LARGEST_CARD = 7;
+const SMALLEST_CARD = 1;
+const HERO = 4 / 3;
+const HALO = 15;
+const GAP = 12;
+const MARGIN = 14;
+const WIDEST = 900;
+
+interface Row {
+  cards: number[];
+  scale: number;
+  halo: number;
+}
+
+const whole = (points: number, density: number) => Math.max(1, Math.floor(points * density)) / density;
+
+export function rowsFor(count: number, isWide: boolean): Row[] {
+  const inOrder = Array.from({ length: count }, (_, i) => i);
+  if (count <= 3) {
+    if (isWide) return [{ cards: inOrder, scale: 1, halo: HALO }];
+    return [
+      { cards: inOrder.slice(0, -1), scale: 1, halo: 0 },
+      { cards: inOrder.slice(-1), scale: HERO, halo: HALO },
+    ];
+  }
+  const columns = isWide ? Math.ceil(count / 2) : 3;
+  return Array.from({ length: Math.ceil(count / columns) }, (_, row) => ({
+    cards: inOrder.slice(row * columns, (row + 1) * columns),
+    scale: 1,
+    halo: 0,
+  }));
+}
+
+export const isWide = ({ width, height }: Area) => width > height;
+
+export const isCramped = ({ height, top, bottom }: Area, textScale: number, many: boolean) =>
+  (height - top - bottom) / textScale < (many ? 560 : 480);
+
+export function arrange(area: Area, labelHeights: number[], footHeight: number, density: number): Layout {
+  const { width, height, top, bottom } = area;
+  const rows = rowsFor(labelHeights.length, isWide(area));
+  const labelOf = (row: Row) => Math.max(0, ...row.cards.map((card) => labelHeights[card] ?? 0));
+  const usableWidth = Math.min(width, WIDEST) - 2 * MARGIN;
+  const texts = rows.reduce((sum, row) => sum + labelOf(row) + 2 * GAP, 0);
+  const forCards = height - top - bottom - footHeight - 2 * MARGIN - texts;
+  const tallest = forCards / rows.reduce((sum, { scale, halo }) => sum + scale * (CARD.height + 2 * halo), 0);
+  const widest = Math.min(
+    ...rows.map(({ cards, scale }) => usableWidth / cards.length / (scale * (CARD.width + GAP / 2))),
+  );
+  const base = Math.max(SMALLEST_CARD, Math.min(LARGEST_CARD, tallest, widest));
+  const used = rows.reduce((sum, row) => sum + whole(base * row.scale, density) * (CARD.height + 2 * row.halo), texts);
+
+  const cards: Slot[] = [];
+  const labels: Layout["labels"] = [];
+  let y = top + MARGIN + Math.max(0, (height - top - bottom - footHeight - 2 * MARGIN - used) / 2);
+  for (const row of rows) {
+    const points = whole(base * row.scale, density);
+    const column = usableWidth / row.cards.length;
+    y += points * row.halo;
+    row.cards.forEach((card, i) => {
+      const x = (width - usableWidth) / 2 + column * (i + 0.5);
+      cards[card] = { x, y: y + points * CARD.height, points };
+      labels[card] = {
+        left: x - (column - GAP) / 2,
+        top: y + points * (CARD.height + row.halo) + GAP / 2,
+        width: column - GAP,
+      };
+    });
+    y += points * (CARD.height + row.halo) + labelOf(row) + 2 * GAP;
+  }
+
+  const parcelPoints = Math.min(
+    LARGEST_PARCEL,
+    (width * 0.8) / PARCEL.width,
+    ((height - top - bottom) * 0.42) / PARCEL.height,
+  );
+  const points = whole(parcelPoints, density);
+  return {
+    width,
+    height,
+    parcel: { x: width / 2, y: top + (height - top - bottom) * 0.5 + (PARCEL.height * points) / 2, points },
+    cards,
+    labels,
+    footTop: height - bottom - MARGIN - footHeight,
+  };
+}
