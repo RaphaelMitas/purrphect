@@ -1,5 +1,6 @@
 from dataclasses import dataclass, replace
 
+import numpy as np
 from PIL import Image
 
 from canvas import Frame, Sprite
@@ -10,6 +11,7 @@ from parcel import TEAR_LOW, open_back, open_front
 SIZE, FOOT = 220, 180
 BOX_BELOW_CAT = -14
 RIM = BOX_BELOW_CAT + TEAR_LOW
+MARK = (255, 0, 255, 255)
 
 
 @dataclass(frozen=True)
@@ -111,14 +113,36 @@ def paw(form, pose):
     return s.frame(colors)
 
 
-def climbing(form):
+def as_it_is(frame):
+    return frame
+
+
+def marked(frame):
+    image = frame.image.copy()
+    image.paste(MARK, mask=frame.image.getchannel("A").point(lambda alpha: 255 * (alpha > 0)))
+    return replace(frame, image=image)
+
+
+def coat(form):
+    whole, cat_marked = climbing(form), climbing(form, marked)
+
+    def draw(step):
+        frame = whole(step)
+        pixels = np.array(frame.image)
+        pixels[(np.array(cat_marked(step).image) != MARK).any(axis=2)] = 0
+        return replace(frame, image=Image.fromarray(pixels))
+
+    return draw
+
+
+def climbing(form, seen=as_it_is):
     box = -8 if form in PAWS else 0
     aside = BESIDE.get(form, 0)
     back, front = open_back(lit=False, lid=False).frame(), open_front().frame()
 
     def draw(step):
         whole = Image.new("RGBA", (SIZE, SIZE))
-        cat = FORMS[form](replace(step.pose, reach=0, push=0))
+        cat = seen(FORMS[form](replace(step.pose, reach=0, push=0)))
         if step.place == "inside":
             paste(whole, back, box, BOX_BELOW_CAT)
             paste(whole, cat, aside, step.up, above=RIM)
@@ -132,7 +156,7 @@ def climbing(form):
         paste(whole, cat, aside, step.up)
         paste(whole, back, box, BOX_BELOW_CAT)
         if step.pose.reach:
-            paste(whole, paw(form, step.pose), 0, 0)
+            paste(whole, seen(paw(form, step.pose)), 0, 0)
         paste(whole, front, box, BOX_BELOW_CAT)
         return Frame(whole, (SIZE // 2, FOOT))
 

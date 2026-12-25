@@ -12,7 +12,7 @@ from card_light import (
     legendary_halo,
 )
 from cards import EDGE_MS, STYLES, TURN_MS, back, edge, front, pip, turning
-from climb import CLIMBS, climbing
+from climb import CLIMBS, climbing, coat
 from finds import pictures
 from followers import FOLLOWERS, STEP_MS
 from parcel import (
@@ -55,6 +55,7 @@ def add_parcel(sheet):
         sheet.animate(f"follower/{name}/deliver", partial(draw, load="parcel"), steps)
     for form, steps in CLIMBS.items():
         sheet.animate(f"cat/{form}/climb", climbing(form), steps)
+        sheet.animate(f"cat/{form}/coat", coat(form), steps)
 
 
 def add_cards(sheet):
