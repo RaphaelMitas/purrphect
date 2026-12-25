@@ -1,11 +1,10 @@
 import { observable } from "@purrphect/ui/lib/observable";
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/game/actions";
 import { advance, comeBack } from "@/game/advance";
-import { add, type Big, big, div, mul, ZERO } from "@/game/big";
+import { add, type Big, div, mul, ZERO } from "@/game/big";
 import type { FollowerId, PathId } from "@/game/config";
-import { levelIncome } from "@/game/growth";
 import { type GameState, newGame } from "@/game/state";
-import { type BuyAmount, currentPlace, plainIncome, roleMultiplier, works } from "@/game/view";
+import { type BuyAmount, baseIncome, currentPlace, plainIncome, works } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
 
 export interface Absence {
@@ -26,11 +25,7 @@ const SECONDS_WORTH_REPORTING = 60;
 
 function broughtByRaccoons(state: GameState, earned: Big) {
   if (!works(state, "raccoon")) return ZERO;
-  const brought = mul(
-    levelIncome("raccoon", state.life.followers.raccoon),
-    big(roleMultiplier(state, "raccoon", true)),
-  );
-  return mul(earned, div(brought, plainIncome(state, true)));
+  return mul(earned, div(baseIncome(state, "raccoon", true), plainIncome(state, true)));
 }
 
 const NO_ABSENCE: Absence = { seconds: 0, earned: ZERO, byRaccoons: ZERO };

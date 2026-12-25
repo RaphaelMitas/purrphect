@@ -214,6 +214,7 @@ function stepCat(world: World, ms: number) {
 export function invite(world: World, guests: FollowerId[]) {
   "worklet";
   world.invited = guests;
+  if (world.still) world.walkers = world.walkers.filter(({ id }) => id === "human");
   world.walkerDue = GUESTS_WAIT_FOR_THE_NOTICE_MS;
 }
 

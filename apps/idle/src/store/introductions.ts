@@ -5,8 +5,8 @@ const introduced = storedState("seen.introductions", (raw): string[] => {
   return Array.isArray(names) ? names.map(String) : [];
 });
 
-export function newestStranger<T extends string>(present: T[]): T | undefined {
-  const strangers = present.filter((name) => !introduced.read().includes(name));
-  if (strangers.length > 0) introduced.update((known) => [...known, ...strangers]);
-  return strangers.at(-1);
+export function nextStranger<T extends string>(present: T[]): T | undefined {
+  const stranger = present.find((name) => !introduced.read().includes(name));
+  if (stranger) introduced.update((known) => [...known, stranger]);
+  return stranger;
 }

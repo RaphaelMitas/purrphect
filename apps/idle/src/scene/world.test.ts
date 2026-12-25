@@ -149,6 +149,15 @@ describe("followers", () => {
     expect(hearts).toBeGreaterThan(0);
   });
 
+  it("let invited guests take over the lanes when nobody may walk", () => {
+    const world = { ...start(), still: true };
+    world.crew = ["mouse", "pigeon", "raccoon", "human", "dog", "rabbit"];
+    run(world, 20_000);
+    invite(world, ["dog", "rabbit"]);
+    run(world, 20_000);
+    expect(world.walkers.map(({ id }) => id)).toEqual(expect.arrayContaining(["human", "dog", "rabbit"]));
+  });
+
   it("stand still with reduced motion", () => {
     const world = { ...start(), still: true };
     world.crew = ["mouse"];

@@ -1,4 +1,6 @@
+import { router } from "expo-router";
 import { announce, noticeShown } from "@/feel/notices";
+import { questionOpen } from "@/feel/question";
 import { sounds } from "@/feel/sounds";
 import { touches } from "@/feel/touches";
 import { config, type FollowerId, followerIds, formIds, type PathId, pairIds } from "@/game/config";
@@ -21,7 +23,7 @@ import type { Reset } from "@/scene/reset";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
-import { newestStranger } from "@/store/introductions";
+import { nextStranger } from "@/store/introductions";
 
 const PURRS_PER_METER = 4;
 
@@ -118,13 +120,16 @@ function surroundings(state: GameState): Surroundings {
   };
 }
 
-function introduceNewcomers({ crew, pairs }: Surroundings) {
-  const follower = newestStranger(crew);
+const playerIsLooking = () => !scene.moment() && !noticeShown() && !questionOpen() && !router.canGoBack();
+
+function introduceNewcomer({ crew, pairs }: Surroundings) {
+  const follower = nextStranger(crew);
   if (follower) {
     announce({ about: "follower", id: follower });
     scene.invite([follower]);
+    return;
   }
-  const pair = noticeShown() ? undefined : newestStranger(pairs);
+  const pair = nextStranger(pairs);
   if (!pair) return;
   announce({ about: "pair", id: pair });
   sounds.welcome();
@@ -152,7 +157,7 @@ export function followTheGame() {
       feel("evolve", "evolve");
       announce({ about: "place", id: place });
     }
-    if (!scene.moment()) introduceNewcomers(now);
+    if (playerIsLooking()) introduceNewcomer(now);
   };
   follow();
   session.subscribe(follow);

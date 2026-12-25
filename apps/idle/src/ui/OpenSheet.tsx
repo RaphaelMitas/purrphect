@@ -1,10 +1,10 @@
 import { useNotice } from "@/feel/notices";
+import { ask, useQuestion } from "@/feel/question";
 import type { PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
-import { collect } from "@/play";
-import type { Reset } from "@/scene/reset";
+import { collect, evolveMimi } from "@/play";
 import { useMoment } from "@/scene/scene";
 import { session, useAbsence, useTrouble } from "@/store/game";
 import { useIsNew } from "@/store/news";
@@ -15,20 +15,16 @@ import { ResetSheet } from "./ResetSheet";
 import { Sheet } from "./Sheet";
 import { TextButton } from "./TextButton";
 
-export type Question = "path" | Reset;
+const close = () => ask(null);
 
-export function OpenSheet({
-  asked,
-  onChoose,
-  onStartOver,
-  onClose,
-}: {
-  asked: Question | null;
-  onChoose: (path: PathId) => void;
-  onStartOver: () => void;
-  onClose: () => void;
-}) {
+function choose(path: PathId) {
+  close();
+  evolveMimi(path);
+}
+
+export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const t = useT();
+  const asked = useQuestion();
   const trouble = useTrouble();
   const absence = useAbsence();
   const helpersAreNew = useIsNew("helpers");
@@ -55,7 +51,18 @@ export function OpenSheet({
       </Sheet>
     );
   }
-  if (asked === "path") return <PathSheet onChoose={onChoose} onClose={onClose} />;
-  if (asked) return <ResetSheet kind={asked} onStart={onStartOver} onClose={onClose} />;
+  if (asked === "path") return <PathSheet onChoose={choose} onClose={close} />;
+  if (asked) {
+    return (
+      <ResetSheet
+        kind={asked}
+        onStart={() => {
+          close();
+          onStartOver();
+        }}
+        onClose={close}
+      />
+    );
+  }
   return helpersAreNew && !moment && !notice ? <HelpersSheet /> : null;
 }
