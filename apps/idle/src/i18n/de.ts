@@ -110,6 +110,9 @@ export const de: Messages = {
     stars: (amount) => (amount === "1" ? "1 Stern" : `${amount} Sterne`),
     income: (factor) => `Einkommen ×${factor}`,
     settling: (time) => `Sie sitzt gerade erst. Erlaubt in ${time}`,
+    sure: "Wirklich alles? Es gibt kein Zurück.",
+    yes: "Ja, alles",
+    notYet: "Noch nicht",
     stays: "Bleibt",
     goes: "Geht",
     album: (forms) => (forms === 1 ? "Album, 1 Form" : `Album, ${forms} Formen`),
@@ -141,6 +144,7 @@ export const de: Messages = {
     title: "Sie verlangt:",
     again: (demand) => `Noch einmal: ${demand}`,
     effect: "Verdoppelt alles.",
+    payable: "Das kannst du jetzt bezahlen.",
     fulfil: "Erfüllen",
     list: [
       "Einen etwas wärmeren Karton",

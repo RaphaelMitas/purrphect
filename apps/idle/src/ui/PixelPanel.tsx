@@ -18,7 +18,7 @@ export function PixelPanel({
       <View className="absolute inset-[2px]" style={{ backgroundColor: fill }} />
       {!pressed && <View className="absolute inset-x-[2px] bottom-[2px] h-1" style={{ backgroundColor: lip }} />}
       {light && <View className="absolute inset-x-1 top-[2px] h-[2px]" style={{ backgroundColor: light }} />}
-      <View className={cn("flex-1", className)}>{children}</View>
+      <View className={cn("grow", className)}>{children}</View>
     </View>
   );
 }

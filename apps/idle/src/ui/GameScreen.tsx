@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { currentPlace, demandsOpen } from "@/game/view";
 import { useT } from "@/i18n/language";
-import { clattered, petMimi, revealed } from "@/play";
+import { clattered, petMimi, revealed, useResetting } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useGame, useTrouble } from "@/store/game";
 import { markSeen } from "@/store/news";
@@ -61,6 +61,7 @@ function Theatre() {
 
 function Desk({ beside }: { beside: boolean }) {
   const [tab, setTab] = useState<Tab>("cat");
+  const resetting = useResetting();
   const demanding = useGame(demandsOpen);
   const open = (next: Tab) => {
     markSeen(tab);
@@ -68,7 +69,11 @@ function Desk({ beside }: { beside: boolean }) {
     setTab(next);
   };
   return (
-    <View className="bg-page" style={beside ? { width: SIDE_WIDTH } : { flex: 1 }}>
+    <View
+      pointerEvents={resetting ? "none" : "auto"}
+      className="bg-page"
+      style={beside ? { width: SIDE_WIDTH } : { flex: 1 }}
+    >
       <View className="z-10 items-center" style={{ marginTop: beside ? 24 : -14, marginBottom: 4 }}>
         <PurrTag />
       </View>

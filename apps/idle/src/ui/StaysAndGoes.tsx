@@ -11,7 +11,7 @@ import { PixelText } from "./PixelText";
 
 function Things({ title, icon, things }: { title: string; icon: string; things: string[] }) {
   return (
-    <PixelPanel style={{ flex: 1 }} className="flex-none gap-0.5 px-2.5 pb-3 pt-2">
+    <PixelPanel style={{ flex: 1 }} className="gap-0.5 px-2.5 pb-3 pt-2">
       <View className="flex-row items-center gap-1.5">
         <Picture name={icon} points={1.5} />
         <PixelText className="text-level">{title}</PixelText>

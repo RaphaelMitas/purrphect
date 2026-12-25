@@ -42,8 +42,8 @@ function TabButton({
       label={isNew ? t.somethingNew(name) : name}
       selected={selected}
       tone={selected ? "pink" : "paper"}
-      style={{ flex: 1, height: 50 }}
-      className="items-center justify-center pb-1"
+      style={{ flex: 1, minHeight: 50 }}
+      className="items-center justify-center py-1"
       onPress={onOpen}
     >
       <View className="h-5 justify-end">

@@ -33,8 +33,15 @@ appId: com.purrphect.idle
 - tapOn:
     text: "Mimi"
     waitToSettleTimeoutMs: 500
+- doubleTapOn: "Off the table"
+- tapOn:
+    text: "Not yet"
+    waitToSettleTimeoutMs: 500
 - tapOn:
     text: "Off the table"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Yes, all of it"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "They have learned"
@@ -74,6 +81,9 @@ appId: com.purrphect.idle
 - takeScreenshot: e2e/results/new-universe
 - tapOn:
     text: "Off with the universe"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Yes, all of it"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "She will evolve"

@@ -110,6 +110,9 @@ export const fr: Messages = {
     stars: (amount) => (amount === "1" || amount === "0" ? `${amount} étoile` : `${amount} étoiles`),
     income: (factor) => `Revenus ×${factor}`,
     settling: (time) => `Elle vient de s'asseoir. Possible dans ${time}`,
+    sure: "Vraiment tout ? Pas de retour en arrière.",
+    yes: "Oui, tout",
+    notYet: "Pas encore",
     stays: "Reste",
     goes: "Part",
     album: (forms) => (forms === 1 ? "Album, 1 forme" : `Album, ${forms} formes`),
@@ -141,6 +144,7 @@ export const fr: Messages = {
     title: "Elle exige :",
     again: (demand) => `Encore : ${demand.charAt(0).toLowerCase()}${demand.slice(1)}`,
     effect: "Double tout.",
+    payable: "Tu peux payer maintenant.",
     fulfil: "Satisfaire",
     list: [
       "Un carton un peu plus chaud",

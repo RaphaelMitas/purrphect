@@ -50,6 +50,7 @@ export function petMimi() {
 }
 
 export function hire(id: FollowerId, amount: BuyAmount) {
+  if (resetting.read()) return;
   const before = session.read().state.followers[id];
   if (!session.buyFollower(id, amount)) return;
   const level = session.read().state.followers[id];
@@ -66,7 +67,7 @@ export function collect() {
 }
 
 export function fulfilDemand() {
-  if (!session.buyDemand()) return;
+  if (resetting.read() || !session.buyDemand()) return;
   feel("milestone", "milestone");
   scene.celebrate(12);
 }

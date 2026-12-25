@@ -26,7 +26,7 @@ export function PriceButton({
     <PixelButton
       label={label}
       disabled={!affordable}
-      style={{ height: 46, ...style }}
+      style={style}
       className="flex-row items-center justify-between gap-1 pb-1 pl-1.5 pr-2"
       onPress={onPress}
     >
@@ -34,7 +34,7 @@ export function PriceButton({
       {verb && <PixelText className={cn("flex-1", ink)}>{verb}</PixelText>}
       <View className="items-end">
         <PixelText className={ink}>{cost}</PixelText>
-        {note && <PixelText style={{ fontSize: 14, lineHeight: 13 }}>{note}</PixelText>}
+        {note && <PixelText style={{ fontSize: 14, lineHeight: 14 }}>{note}</PixelText>}
       </View>
     </PixelButton>
   );

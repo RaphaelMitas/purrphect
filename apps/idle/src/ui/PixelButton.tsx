@@ -30,11 +30,11 @@ export function PixelButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
-      style={style}
+      style={[{ minHeight: 44 }, style]}
       onPress={onPress}
     >
       {({ pressed }) => (
-        <PixelPanel tone={disabled ? "asleep" : tone} pressed={pressed} className={className} style={{ flex: 1 }}>
+        <PixelPanel tone={disabled ? "asleep" : tone} pressed={pressed} className={className} style={{ flexGrow: 1 }}>
           {children}
         </PixelPanel>
       )}

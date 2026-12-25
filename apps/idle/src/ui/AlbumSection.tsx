@@ -13,7 +13,7 @@ export function AlbumSection() {
   const found = useGame((state) => formIds.filter((form) => state.livesAsForm[form] > 0).length);
   return (
     <>
-      <PixelPanel tone="plum" className="flex-none px-3 pb-3 pt-2">
+      <PixelPanel tone="plum" className="px-3 pb-3 pt-2">
         <PixelText className="text-white">{t.album.found(found, formIds.length)}</PixelText>
         <PixelText className="text-glow">{t.album.bonus(String(percent))}</PixelText>
       </PixelPanel>
