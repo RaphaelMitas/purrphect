@@ -1,19 +1,9 @@
-import { useSyncExternalStore } from "react";
-import { storedState } from "@/lib/storedState";
+import { storedSwitch, useStored } from "@purrphect/ui/lib/stored-state";
 
-const enabledUnlessOff = (raw: string | null) => raw !== "false";
-const stores = {
-  knock: storedState("sound.knock", enabledUnlessOff),
-  caller: storedState("sound.caller", enabledUnlessOff),
-};
+const switches = { knock: storedSwitch("sound.knock"), caller: storedSwitch("sound.caller") };
 
-export type SoundKind = keyof typeof stores;
+export type SoundKind = keyof typeof switches;
 
-export function useSoundEnabled(kind: SoundKind): boolean {
-  const store = stores[kind];
-  return useSyncExternalStore(store.subscribe, store.read);
-}
+export const useSoundEnabled = (kind: SoundKind) => useStored(switches[kind]);
 
-export function setSoundEnabled(kind: SoundKind, enabled: boolean) {
-  stores[kind].update(() => enabled);
-}
+export const setSoundEnabled = (kind: SoundKind, enabled: boolean) => switches[kind].update(() => enabled);

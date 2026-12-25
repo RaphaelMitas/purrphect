@@ -44,5 +44,27 @@
         "noNonNullAssertion": "error"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/idle/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect", "default", "*"],
+                    "message": "Read outside state with useSyncExternalStore, act in the event handler, start and stop per screen with useFocusEffect, reset with a key."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

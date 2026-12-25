@@ -33,6 +33,7 @@
   "peerDependencies": {
     "@callstack/slider": "catalog:",
     "expo-router": "catalog:",
+    "expo-sqlite": "catalog:",
     "lucide-react-native": "catalog:",
     "nativewind": "catalog:",
     "react": "catalog:",
@@ -48,6 +49,7 @@
     "@types/react": "catalog:",
     "expo": "catalog:",
     "expo-router": "catalog:",
+    "expo-sqlite": "catalog:",
     "lucide-react-native": "catalog:",
     "nativewind": "catalog:",
     "react": "catalog:",

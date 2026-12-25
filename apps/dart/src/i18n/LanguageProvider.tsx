@@ -1,9 +1,13 @@
+import { type Language, type LanguagePreference, localeTag, resolveLanguage } from "@purrphect/ui/lib/language";
 import { useLocales } from "expo-localization";
 import { useSQLiteContext } from "expo-sqlite";
 import { createContext, type ReactNode, use, useEffect, useMemo, useState } from "react";
 import { getLanguage, setLanguage } from "@/db/repo";
+import { de } from "./de";
 import { en, type Messages } from "./en";
-import { type LanguagePreference, localeTag, MESSAGES, resolveLanguage } from "./language";
+import { fr } from "./fr";
+
+const MESSAGES = { en, de, fr } satisfies Record<Language, Messages>;
 
 interface LanguageState {
   t: Messages;

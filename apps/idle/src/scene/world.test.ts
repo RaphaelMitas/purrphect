@@ -1,0 +1,147 @@
+import { describe, expect, it } from "vitest";
+import { followerIds, formIds } from "@/game/config";
+import { clipLength } from "./atlas";
+import { cameraFor } from "./camera";
+import { drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
+import { VIEW } from "./scenery";
+import { describe as describeWorld, newWorld, petted, skipToBurst, startEvolution, step, type World } from "./world";
+
+const start = () => newWorld("alley", "kitten", 7);
+
+function run(world: World, ms: number, moment: "revealed" | "settled" = "revealed") {
+  let times = 0;
+  for (let time = 0; time < ms; time += 16) if (step(world, 16)[moment]) times++;
+  return times;
+}
+
+describe("the evolution", () => {
+  const moment = clipLength("cat/loaf/evolve");
+
+  it("reveals the new form exactly once and then ends", () => {
+    const world = start();
+    startEvolution(world, "loaf");
+    expect(run(world, moment + 200)).toBe(1);
+    expect(world.form).toBe("loaf");
+    expect(world.evolving).toBeNull();
+  });
+
+  it("settles once, also after a tap skipped to the burst", () => {
+    const world = start();
+    startEvolution(world, "loaf");
+    run(world, 100);
+    skipToBurst(world);
+    expect(run(world, moment, "settled")).toBe(1);
+  });
+
+  it("shows the light behind her only while it lasts", () => {
+    const world = start();
+    startEvolution(world, "loaf");
+    run(world, 500);
+    expect(drawLight(world)).toHaveLength(1);
+    run(world, moment);
+    expect(drawLight(world)).toHaveLength(0);
+  });
+
+  it.each(formIds)("draws %s in every pose", (form) => {
+    const world = newWorld("moon", form, 7);
+    for (const action of ["idle", "pet", "habit"] as const) expect(drawCat({ ...world, action })).toHaveLength(1);
+  });
+
+  it("keeps glowing afterwards when the next goal is already reached", () => {
+    const world = start();
+    describeWorld(world, { place: "alley", crew: [], delivery: "", zoomies: false, ready: true });
+    startEvolution(world, "loaf");
+    run(world, moment + 200);
+    expect(world.ready).toBe(true);
+  });
+
+  it("jumps to the burst when tapped", () => {
+    const world = start();
+    startEvolution(world, "loaf");
+    run(world, 100);
+    skipToBurst(world);
+    expect(run(world, 200)).toBe(1);
+  });
+
+  it("is a short fade with reduced motion", () => {
+    const world = { ...start(), still: true };
+    startEvolution(world, "loaf");
+    expect(run(world, 400)).toBe(1);
+    expect(world.evolving).toBeNull();
+  });
+});
+
+describe("followers", () => {
+  it("walk in, hand over what they carry, and leave", () => {
+    const world = start();
+    world.crew = ["mouse"];
+    world.delivery = "+12";
+    const seen = new Set<string>();
+    let popups = 0;
+    for (let time = 0; time < 15_000; time += 16) {
+      step(world, 16);
+      for (const { phase } of world.walkers) seen.add(phase);
+      popups = Math.max(popups, world.popups.length);
+    }
+    expect([...seen].toSorted()).toEqual(["in", "out", "waiting"]);
+    expect(popups).toBe(1);
+  });
+
+  it.each(followerIds)("%s faces the way it walks, in and out", (id) => {
+    const world = start();
+    world.crew = [id];
+    while (world.walkers.length === 0) step(world, 16);
+    const inwards = (world.walkers[0]?.from ?? 0) < 0 ? 1 : -1;
+    const outwards = inwards === 1 ? -1 : 1;
+    expect(drawWalkers(world, inwards)).toHaveLength(1);
+    expect(drawWalkers(world, outwards)).toHaveLength(0);
+    while (world.walkers[0]?.phase !== "out") step(world, 16);
+    expect(drawWalkers(world, inwards)).toHaveLength(0);
+    expect(drawWalkers(world, outwards)).toHaveLength(1);
+  });
+
+  it("stand still with reduced motion", () => {
+    const world = { ...start(), still: true };
+    world.crew = ["mouse"];
+    run(world, 3000);
+    const before = world.walkers[0]?.x;
+    run(world, 3000);
+    expect(before).toBeDefined();
+    expect(world.walkers[0]?.x).toBe(before);
+  });
+});
+
+it("never shows more than eight popups however fast she is petted", () => {
+  const world = start();
+  for (let i = 0; i < 30; i++) petted(world, "+1");
+  expect(world.popups).toHaveLength(8);
+  expect(drawEffects(world, 50).length).toBeLessThanOrEqual(120);
+});
+
+it("keeps long popups between the edges of the screen", () => {
+  const world = start();
+  petted(world, "+7.8e3092");
+  const reach = 50;
+  for (const { frame, left } of drawEffects(world, reach).filter(({ frame }) => frame.h < 20)) {
+    expect(left).toBeGreaterThanOrEqual(-reach);
+    expect(left + frame.w).toBeLessThanOrEqual(reach);
+  }
+});
+
+it.each([1, 1.5, 2, 2.625, 3, 3.5])("lands on whole physical pixels at density %s", (density) => {
+  for (const [width, height] of [
+    [390, 458],
+    [411, 520],
+    [320, 308],
+    [1024, 742],
+    [683, 1024],
+    [1366, 556],
+  ] as const) {
+    for (const form of ["kitten", "eclipse"] as const) {
+      const { scale, x, y } = cameraFor(form, width, height, density);
+      for (const value of [scale, x, y]) expect(value * density).toBeCloseTo(Math.round(value * density), 6);
+      expect(VIEW.width * scale).toBeGreaterThanOrEqual(width);
+      expect(VIEW.bottom * scale).toBeGreaterThanOrEqual(height);
+    }
+  }
+});

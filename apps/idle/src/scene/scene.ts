@@ -1,0 +1,58 @@
+import { observable } from "@purrphect/ui/lib/observable";
+import { useSyncExternalStore } from "react";
+import { AccessibilityInfo } from "react-native";
+import { makeMutable } from "react-native-reanimated";
+import { scheduleOnUI } from "react-native-worklets";
+import type { FormId } from "@/game/config";
+import { currentPlace } from "@/game/view";
+import { session } from "@/store/game";
+import {
+  describe,
+  newWorld,
+  petted,
+  type Surroundings,
+  setStill,
+  skipToBurst,
+  sparkle,
+  startEvolution,
+  type World,
+} from "./world";
+
+const { state } = session.read();
+
+export const world = makeMutable<World>(newWorld(currentPlace(state), state.form, 1 + (Date.now() % 100_000)));
+
+function change<Args extends unknown[]>(edit: (current: World, ...args: Args) => void, ...args: Args) {
+  scheduleOnUI(() => {
+    "worklet";
+    world.modify((current) => {
+      "worklet";
+      edit(current, ...args);
+      return current;
+    });
+  });
+}
+
+const evolving = observable(false);
+
+export const useEvolving = () => useSyncExternalStore(evolving.subscribe, evolving.read);
+
+export const endEvolution = () => evolving.write(false);
+
+export const scene = {
+  petted: (text: string) => change(petted, text),
+  celebrate: (count: number) => change(sparkle, count),
+  isEvolving: evolving.read,
+  evolve: (to: FormId) => {
+    evolving.write(true);
+    change(startEvolution, to);
+  },
+  skip: () => change(skipToBurst),
+  describe: (surroundings: Surroundings) => change(describe, surroundings),
+};
+
+export function followReduceMotion() {
+  const holdStill = (still: boolean) => change(setStill, still);
+  AccessibilityInfo.isReduceMotionEnabled().then(holdStill).catch(console.error);
+  AccessibilityInfo.addEventListener("reduceMotionChanged", holdStill);
+}
