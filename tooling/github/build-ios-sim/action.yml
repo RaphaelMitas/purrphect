@@ -1,5 +1,10 @@
 name: "Build iOS simulator app"
-description: "Prebuild apps/dart and build a Release .app for the iOS simulator. Run ./tooling/github/setup first; env from the calling step reaches the JS bundle."
+description: "Prebuild an app and build a Release .app for the iOS simulator. Run ./tooling/github/setup first; env from the calling step reaches the JS bundle."
+
+inputs:
+  app:
+    description: "App folder name under apps/"
+    required: true
 
 outputs:
   app-path:
@@ -11,6 +16,8 @@ runs:
   steps:
     - id: build
       shell: bash
+      env:
+        APP: ${{ inputs.app }}
       run: |
-        APP=$(bash tooling/e2e/build-ios-sim.sh)
-        echo "app-path=$APP" >> "$GITHUB_OUTPUT"
+        APP_PATH=$(bash tooling/e2e/build-ios-sim.sh "$APP")
+        echo "app-path=$APP_PATH" >> "$GITHUB_OUTPUT"

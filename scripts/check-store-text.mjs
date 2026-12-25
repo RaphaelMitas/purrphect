@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const storeDir = fileURLToPath(new URL("../apps/dart/store/", import.meta.url));
+const appsDir = fileURLToPath(new URL("../apps/", import.meta.url));
 
 const limits = {
   "release_notes.txt": 500,
@@ -18,20 +18,23 @@ const limits = {
 };
 
 const errors = [];
-const locales = readdirSync(storeDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name);
-if (locales.length === 0) errors.push(`${storeDir} has no locales`);
-for (const locale of locales) {
-  for (const [file, limit] of Object.entries(limits)) {
-    const path = `${storeDir}${locale}/${file}`;
-    if (!existsSync(path)) {
-      errors.push(`${locale}/${file} is missing`);
-      continue;
+for (const app of readdirSync(appsDir).filter((name) => existsSync(`${appsDir}${name}/store`))) {
+  const locales = readdirSync(`${appsDir}${app}/store`, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  if (locales.length === 0) errors.push(`${app}/store has no locales`);
+  for (const locale of locales) {
+    for (const [file, limit] of Object.entries(limits)) {
+      const name = `${app}/store/${locale}/${file}`;
+      const path = `${appsDir}${name}`;
+      if (!existsSync(path)) {
+        errors.push(`${name} is missing`);
+        continue;
+      }
+      const length = [...readFileSync(path, "utf8").replace(/\n+$/, "")].length;
+      if (length === 0) errors.push(`${name} is empty`);
+      if (length > limit) errors.push(`${name} has ${length} characters, limit ${limit}`);
     }
-    const length = [...readFileSync(path, "utf8").replace(/\n+$/, "")].length;
-    if (length === 0) errors.push(`${locale}/${file} is empty`);
-    if (length > limit) errors.push(`${locale}/${file} has ${length} characters, limit ${limit}`);
   }
 }
 

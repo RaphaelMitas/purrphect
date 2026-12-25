@@ -1,5 +1,10 @@
 name: "Build Android APK"
-description: "Prebuild apps/dart and build a debug-signed x86_64 release APK. Run ./tooling/github/setup first; env from the calling step reaches the JS bundle."
+description: "Prebuild an app and build a debug-signed x86_64 release APK. Run ./tooling/github/setup first; env from the calling step reaches the JS bundle."
+
+inputs:
+  app:
+    description: "App folder name under apps/"
+    required: true
 
 outputs:
   apk-path:
@@ -14,7 +19,8 @@ runs:
     - id: build
       shell: bash
       env:
+        APP: ${{ inputs.app }}
         GRADLE_OPTS: -Dorg.gradle.caching=true
       run: |
-        APK=$(bash tooling/e2e/build-android-apk.sh)
+        APK=$(bash tooling/e2e/build-android-apk.sh "$APP")
         echo "apk-path=$APK" >> "$GITHUB_OUTPUT"
