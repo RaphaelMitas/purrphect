@@ -71,7 +71,12 @@ function purchases(state: GameState, petsPerSecond: number, permanent = 1): Purc
     });
   if (state.life.followers.mouse === 0) return followers;
   const demand = rated(
-    { name: "demand", levels: state.life.demands + 1, cost: demandCost(state), buy: buyDemand },
+    {
+      name: "demand",
+      levels: state.life.demands + 1,
+      cost: demandCost(state),
+      buy: (current) => buyDemand(current, permanent),
+    },
     perSecond,
   );
   return [...followers, demand];

@@ -1,5 +1,6 @@
 import { big, gte } from "./big";
-import { config, type FindId, findIds, type Rarity, rarities } from "./config";
+import { config, type FindId, type FollowerId, findIds, type Rarity, rarities } from "./config";
+import { nextRoom, roomOpen } from "./rooms";
 import type { Forever, GameState } from "./state";
 
 export type Find = { id: FindId; rarity: Rarity };
@@ -14,7 +15,7 @@ export type OpenedFind = Find & {
 
 export type Guarantees = { untilEpic: number | null; untilLegendary: number | null };
 
-export type OpenedParcel = Guarantees & { number: number; finds: OpenedFind[] };
+export type OpenedParcel = Guarantees & { number: number; finds: OpenedFind[]; room: FollowerId | null };
 
 type Finds = Forever["finds"];
 
@@ -150,5 +151,14 @@ export function openParcel(state: GameState): { state: GameState; opened: Opened
       sinceLegendary: found("legendary") ? 0 : forever.sinceLegendary + 1,
     },
   };
-  return { state: next, opened: { number: next.forever.parcelsOpened, finds: opened, ...guarantees(next) } };
+  const room = nextRoom(state);
+  return {
+    state: next,
+    opened: {
+      number: next.forever.parcelsOpened,
+      finds: opened,
+      room: room && roomOpen(next, room) ? room : null,
+      ...guarantees(next),
+    },
+  };
 }

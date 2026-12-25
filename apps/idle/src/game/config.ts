@@ -45,6 +45,14 @@ export const findIds = {
     "human/pen",
     "human/mug",
     "human/remoteControl",
+    "dog/stick",
+    "dog/tennisBall",
+    "dog/otherStick",
+    "dog/lead",
+    "rabbit/moonPebble",
+    "rabbit/riceCake",
+    "rabbit/carrot",
+    "rabbit/smallFlag",
   ],
   rare: [
     "mouse/tinyUmbrella",
@@ -55,9 +63,27 @@ export const findIds = {
     "raccoon/toaster",
     "human/readingGlasses",
     "human/housePlant",
+    "dog/bone",
+    "dog/postmansHat",
+    "rabbit/astronautsGlove",
+    "rabbit/smallCrater",
   ],
-  epic: ["mouse/dollsArmchair", "pigeon/streetSign", "raccoon/shoppingTrolley", "human/goodChair"],
-  legendary: ["mouse/entireCheese", "pigeon/stationClock", "raccoon/safe", "human/catTree"],
+  epic: [
+    "mouse/dollsArmchair",
+    "pigeon/streetSign",
+    "raccoon/shoppingTrolley",
+    "human/goodChair",
+    "dog/kennel",
+    "rabbit/satellite",
+  ],
+  legendary: [
+    "mouse/entireCheese",
+    "pigeon/stationClock",
+    "raccoon/safe",
+    "human/catTree",
+    "dog/largerStick",
+    "rabbit/spareMoon",
+  ],
 } as const satisfies Record<Rarity, readonly `${FollowerId}/${string}`[]>;
 export type FindId = (typeof findIds)[Rarity][number];
 
@@ -151,6 +177,15 @@ export const config = {
     bonusForRank: [0.02, 0.01, 0.005, 0.005],
     bonusFactor: { common: 1, rare: 2, epic: 4, legendary: 8 } satisfies Record<Rarity, number>,
   },
+  rooms: {
+    opensAfterParcels: { pigeon: 12, mouse: 20, raccoon: 32, human: 48, dog: 66, rabbit: 88 } satisfies Record<
+      FollowerId,
+      number
+    >,
+    roleFactor: 2,
+    secondsPaidPerDemand: 300,
+    strongerZoomies: 2,
+  },
   nextLife: {
     treatsPerPower: 1.5e10,
     powerExponent: 1 / 3,
@@ -159,7 +194,7 @@ export const config = {
     minPowerGrowth: 1.2,
     minSeconds: 20 * 60,
   },
-  universe: { firstStarDigits: 22, digitsPerStar: 6, powerDigitsLost: 3 },
+  universe: { firstStarDigits: 23, digitsPerStar: 6, powerDigitsLost: 3 },
   autoBuy: { everySeconds: 1, shareOfTreats: 0.05, lives: 1, levelsPerTurn: 10, demandsPerTurn: 1, bulkStars: 1 },
   places: {
     alley: 0,

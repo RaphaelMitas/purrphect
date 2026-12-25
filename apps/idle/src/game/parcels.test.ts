@@ -5,6 +5,7 @@ import { big, div, toNumber } from "./big";
 import { config, type Rarity } from "./config";
 import {
   allFinds,
+  type Find,
   findProgress,
   findsBonus,
   findsOwned,
@@ -198,8 +199,8 @@ describe("a full collection", () => {
   it("is reached without wasting a find, after which a parcel is only a box", () => {
     expect(history.flatMap(({ finds }) => finds)).toHaveLength(copies);
     expect(allFinds.every((find) => findProgress(state, find).rank === 4)).toBe(true);
-    expect(findsOwned(state)).toBe(32);
-    expect(findsBonus(state)).toBeCloseTo(4.2, 6);
+    expect(findsOwned(state)).toBe(48);
+    expect(findsBonus(state)).toBeCloseTo(5.8, 6);
     expect(history.at(-1)).toMatchObject({ finds: [], untilEpic: null, untilLegendary: null });
   });
 
@@ -213,6 +214,23 @@ describe("a full collection", () => {
     );
     expect(withEpic.length / 200).toBeCloseTo(config.parcels.lastFind.epic + config.parcels.lastFind.legendary, 1);
   });
+});
+
+it("goes on for somebody who had completed the first four sets, with both guarantees due at once", () => {
+  const isNewSet = ({ id }: Find) => id.startsWith("dog/") || id.startsWith("rabbit/");
+  const finds = Object.fromEntries(
+    allFinds
+      .filter((find) => !isNewSet(find))
+      .map(({ id, rarity }) => [id, config.finds.copiesForRank[rarity].at(-1) ?? 0]),
+  );
+  let state = change(newGame(0, 1), {}, { finds, parcelsOpened: 300, sinceEpic: 40, sinceLegendary: 90 });
+  expect(guarantees(state)).toEqual({ untilEpic: 1, untilLegendary: 1 });
+  for (const best of ["legendary", undefined, undefined] as const) {
+    const { state: after, opened } = opening(change(state, {}, { parcelsWaiting: 1 }));
+    expect(opened.finds.every(isNewSet)).toBe(true);
+    if (best) expect(has(opened, best)).toBe(true);
+    state = after;
+  }
 });
 
 it("finds raise the income at once, but never the goal of the life that is running", () => {
