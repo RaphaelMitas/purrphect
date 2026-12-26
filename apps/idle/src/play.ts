@@ -10,8 +10,7 @@ import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
 import { allFinds, findProgress, parcelsSeen, unseenParcels, waitingParcels } from "@/game/parcels";
 import type { GameState } from "@/game/state";
-import { tricksOpen } from "@/game/systems";
-import { hasRoomForTrick, knownTricks } from "@/game/tricks";
+import { canLearn, hasRoomForTrick, knownTricks } from "@/game/tricks";
 import {
   type BuyAmount,
   basksInSunbeam,
@@ -224,7 +223,7 @@ function introduceNewcomer({ crew, pairs }: Surroundings) {
     scene.invite(config.pairs.animals[pair]);
     return;
   }
-  if (tricksOpen(session.read().state) && !isNew("helpers") && nextStranger(["tricks"])) {
+  if (canLearn(session.read().state) && !isNew("helpers") && nextStranger(["tricks"])) {
     announce({ about: "tricks" });
     sounds.welcome();
   }

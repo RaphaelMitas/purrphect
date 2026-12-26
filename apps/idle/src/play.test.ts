@@ -266,9 +266,19 @@ it("opens a room right after the parcel that brought it, and after a restart if 
 
 const fiveForms = () => ({ ...newGame(0, 1).forever.livesAsForm, kitten: 5, loaf: 1, duvet: 1, household: 1 });
 
+it("does not mention Tricks before she can learn one", async () => {
+  const { followTheGame, session } = await openAfterAnHourAway(1e4, {}, { livesFinished: 1 });
+  const { markSeen } = await import("@/store/news");
+  session.welcomeBack();
+  markSeen("helpers");
+  followTheGame();
+  session.tick(1);
+  expect(announce).not.toHaveBeenCalledWith({ about: "tricks" });
+});
+
 it("mentions Tricks once in the second life, but not while the helpers explain themselves", async () => {
   disk.write("seen.helpers", "null");
-  const { followTheGame, session } = await openAfterAnHourAway(1e4, {}, { livesFinished: 1 });
+  const { followTheGame, session } = await openAfterAnHourAway(1e4, {}, { livesFinished: 1, livesAsForm: fiveForms() });
   const { markSeen } = await import("@/store/news");
   session.welcomeBack();
   followTheGame();
