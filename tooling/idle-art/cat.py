@@ -15,6 +15,7 @@ class Pose:
     act: float = 0
     reach: float = 0
     push: int = 0
+    knead: float = 0
     beat: int = 0
 
 
@@ -178,6 +179,10 @@ FACE = {
     "t": ("mouth", BASE),
     "n": ("nose", BASE),
 }
+
+
+def treading(pose, side, height):
+    return max(0, pose.knead * side) * height
 
 
 def aside(art):

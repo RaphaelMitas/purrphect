@@ -8,6 +8,7 @@ from parcel_sheet import build_parcel_sheet
 from places import PLACES, layout
 from sounds import SOUNDS, write_sound
 from sprites import build_sheet
+from trick_sheet import build_trick_sheet
 
 ASSETS = Path(__file__).parents[2] / "apps" / "idle" / "assets"
 
@@ -24,7 +25,14 @@ def write_places(folder):
 
 
 def main():
-    for folder, sheet in (("sprites", build_sheet()), ("parcels", build_parcel_sheet()), ("rooms", build_home_sheet())):
+    sheets = {
+        "sprites": build_sheet,
+        "parcels": build_parcel_sheet,
+        "rooms": build_home_sheet,
+        "tricks": build_trick_sheet,
+    }
+    for folder, build in sheets.items():
+        sheet = build()
         size = write_atlas(ASSETS / folder, sheet.frames, sheet.animations)
         print(f"{folder}: {len(sheet.frames)} frames, {len(sheet.animations)} animations, atlas {size[0]}x{size[1]}")
     (ASSETS / "rooms" / "rooms.json").write_text(json.dumps(plan(), indent=2) + "\n")

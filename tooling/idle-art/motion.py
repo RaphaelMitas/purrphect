@@ -153,6 +153,19 @@ SWIPE = [
 ]
 STRIKE = next(i for i, (pose, _) in enumerate(SWIPE) if pose.push > 10)
 SLIDE = [(max(pose.push for pose, _ in SWIPE[: i + 1]), ms) for i, (_, ms) in enumerate(SWIPE[:STRIKE])]
+DROWSY = Pose(eyes="half", mouth="flat")
+PRESS = replace(DROWSY, nod=-1, breathe=1, tail=2)
+LEFT_PAW, RIGHT_PAW = replace(DROWSY, knead=-1, turn=1, tail=1), replace(DROWSY, knead=1, turn=-1, tail=3)
+KNEAD = [
+    (LEFT_PAW, 440),
+    (PRESS, 220),
+    (RIGHT_PAW, 440),
+    (PRESS, 220),
+    (replace(LEFT_PAW, eyes="shut"), 520),
+    (replace(PRESS, eyes="shut"), 260),
+    (replace(RIGHT_PAW, eyes="shut"), 520),
+    (PRESS, 260),
+]
 
 HABITS = {
     "kitten": LICK,
