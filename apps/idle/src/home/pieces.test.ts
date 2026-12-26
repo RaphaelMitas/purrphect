@@ -41,6 +41,15 @@ describe("her home", () => {
     }
   });
 
+  it("leaves out a paw nobody could make out", () => {
+    const pawsIn = (form: FormId) =>
+      placesForMimi(home(form))
+        .filter(({ picture }) => picture.endsWith("/paw"))
+        .map(({ room }) => room);
+    expect(pawsIn("lynx")).toEqual(roomIds);
+    expect(pawsIn("firemane")).toEqual(roomIds.filter((id) => id !== "human"));
+  });
+
   it("counts every room she lies in as another place she is in", () => {
     const placesAtRank = (rank: number, forever: Partial<Forever> = {}) =>
       placesSheIsIn(home("lynx", { finds: everyFindAtRank(rank), ...forever }));

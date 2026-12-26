@@ -450,6 +450,84 @@
       "y": 319
     }
   ],
+  "inside": {
+    "household": {
+      "face": {
+        "x": 0,
+        "y": 0,
+        "layer": "wall",
+        "notIn": []
+      },
+      "paw": {
+        "x": 0,
+        "y": 0,
+        "layer": "front",
+        "notIn": []
+      }
+    },
+    "lynx": {
+      "face": {
+        "x": 0,
+        "y": 0,
+        "layer": "wall",
+        "notIn": []
+      },
+      "paw": {
+        "x": 0,
+        "y": 0,
+        "layer": "front",
+        "notIn": []
+      }
+    },
+    "firemane": {
+      "face": {
+        "x": 0,
+        "y": 0,
+        "layer": "wall",
+        "notIn": []
+      },
+      "paw": {
+        "x": 0,
+        "y": 0,
+        "layer": "front",
+        "notIn": [
+          "human"
+        ]
+      }
+    },
+    "comet": {
+      "face": {
+        "x": 0,
+        "y": 0,
+        "layer": "wall",
+        "notIn": []
+      },
+      "paw": {
+        "x": 0,
+        "y": 0,
+        "layer": "front",
+        "notIn": [
+          "rabbit"
+        ]
+      }
+    },
+    "eclipse": {
+      "face": {
+        "x": 0,
+        "y": 0,
+        "layer": "wall",
+        "notIn": []
+      },
+      "paw": {
+        "x": 0,
+        "y": 0,
+        "layer": "front",
+        "notIn": [
+          "rabbit"
+        ]
+      }
+    }
+  },
   "outside": {
     "kitten": [
       {
