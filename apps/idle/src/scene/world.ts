@@ -58,6 +58,7 @@ export interface World {
   courier: FollowerId | null;
   shelf: Belonging[];
   missing: string[];
+  untidy: boolean;
   popups: Popup[];
   particles: Particle[];
   evolving: { to: FormId; time: number } | null;
@@ -102,6 +103,7 @@ export function newWorld(place: PlaceId, form: FormId, seed: number): World {
     courier: null,
     shelf: [],
     missing: [],
+    untidy: false,
     popups: [],
     particles: [],
     evolving: null,
@@ -316,7 +318,7 @@ function stepWalker(world: World, walker: Walker, ms: number) {
   "worklet";
   if (walker.phase !== "waiting") {
     const target = walker.phase === "out" ? walker.from : walker.stop;
-    const stride = ART_PIXELS_PER_MS * ms * (world.zoomies ? 2 : 1);
+    const stride = ART_PIXELS_PER_MS * ms * (world.zoomies || world.missing.length > 0 ? 2 : 1);
     const left = target - walker.x;
     walker.x = Math.abs(left) <= stride ? target : walker.x + Math.sign(left) * stride;
     if (walker.x === walker.stop && walker.phase === "in") {
@@ -371,10 +373,13 @@ export function step(world: World, ms: number) {
     stepWalkers(world, ms);
   }
   stepEffects(world, ms);
+  const tidied = world.untidy && !world.resetting && world.missing.length === 0;
+  if (tidied) world.untidy = false;
   return {
     revealed: evolution.revealed || reset.revealed,
     settled: evolution.settled || reset.settled,
     clatters: reset.clatters,
+    tidied,
     delivered: !world.still && (world.stacked ?? 0) > stacked,
   };
 }

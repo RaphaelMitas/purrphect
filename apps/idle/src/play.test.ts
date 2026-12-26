@@ -16,6 +16,7 @@ const scene = vi.hoisted(() => {
     petted: vi.fn(),
     skip: vi.fn(),
     pause: vi.fn(),
+    tidying: () => false,
     inFront: vi.fn(() => true),
     moment: () => moment,
     resetting: () => (moment === "evolution" ? null : moment),

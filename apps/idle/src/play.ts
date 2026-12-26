@@ -171,7 +171,7 @@ function surroundings(state: GameState): Surroundings {
 }
 
 const playerIsLooking = () =>
-  scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !openingShown();
+  scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !openingShown() && !scene.tidying();
 
 function introduceNewcomer({ crew, pairs, waiting }: Surroundings) {
   if (waiting > 0 && nextStranger(["parcel"])) {

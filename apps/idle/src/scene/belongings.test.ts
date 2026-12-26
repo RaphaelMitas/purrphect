@@ -87,6 +87,19 @@ describe("the finds beside her", () => {
     expect(shown(world)).toBe(2);
   });
 
+  it("are reported as back exactly once, also when motion is reduced on the way", () => {
+    for (const calmAfter of [Number.POSITIVE_INFINITY, 1, 7]) {
+      const world = start({ shelf: [SAFE, ARMCHAIR], crew: ["mouse"] });
+      startReset(world, "nextLife");
+      let tidied = 0;
+      for (let time = 0; time < 50_000; time += 16) {
+        if (Math.abs(time - calmAfter * 1000) < 8) setStill(world, true);
+        if (step(world, 16).tidied) tidied++;
+      }
+      expect(tidied).toBe(1);
+    }
+  });
+
   it("stay in sight beside every form on a phone", () => {
     for (const form of formIds) {
       const half = 402 / 2 / cameraFor(form, 402, 430, 3).scale;

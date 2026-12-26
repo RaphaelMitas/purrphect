@@ -6,7 +6,7 @@ import { formatBig } from "@/game/format";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
 import { collect, evolveMimi } from "@/play";
-import { useMoment } from "@/scene/scene";
+import { useMoment, useTidying } from "@/scene/scene";
 import { session, useAbsence, useTrouble } from "@/store/game";
 import { useIsNew } from "@/store/news";
 import { BodyText } from "./BodyText";
@@ -33,6 +33,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const helpersAreNew = useIsNew("helpers");
   const moment = useMoment();
   const notice = useNotice();
+  const tidying = useTidying();
   const opening = useOpening();
 
   if (trouble === "damaged") {
@@ -71,5 +72,5 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
       />
     );
   }
-  return helpersAreNew && !moment && !notice ? <HelpersSheet /> : null;
+  return helpersAreNew && !moment && !notice && !tidying ? <HelpersSheet /> : null;
 }

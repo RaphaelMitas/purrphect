@@ -55,9 +55,10 @@ appId: com.purrphect.idle
     visible: "An epic find within 8 parcels"
     timeout: 10000
 - tapOn: "Good to know"
-- extendedWaitUntil:
-    visible: "Doll's Armchair, Epic, Rank 1, 1 of 3 for rank 2"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Doll's Armchair, Epic, Rank 1, 1 of 3 for rank 2"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Doll's Armchair, Epic, Rank 1, 1 of 3 for rank 2"
 - extendedWaitUntil:
     visible: "The doll has been informed."

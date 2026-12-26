@@ -44,6 +44,7 @@ export function startReset(world: World, kind: Reset) {
   world.popups = [];
   world.ready = false;
   world.walkers = [];
+  world.untidy = world.shelf.length > 0;
 }
 
 export function skipReset(world: World) {

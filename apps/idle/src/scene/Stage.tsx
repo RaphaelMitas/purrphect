@@ -30,7 +30,7 @@ import {
   drawWalkers,
 } from "./layout";
 import { isDark, placeFall, shakeOf } from "./reset";
-import { endMoment, paused, showStage, world } from "./scene";
+import { endMoment, endTidying, paused, showStage, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
@@ -94,11 +94,12 @@ export function Stage({
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      const { revealed, settled, clatters, delivered } = step(current, ms);
+      const { revealed, settled, clatters, delivered, tidied } = step(current, ms);
       if (revealed) scheduleOnRN(onReveal);
       if (clatters) scheduleOnRN(onClatter);
       if (delivered) scheduleOnRN(onDelivery);
       if (settled) scheduleOnRN(endMoment);
+      if (tidied) scheduleOnRN(endTidying);
       return current;
     });
   }, false);

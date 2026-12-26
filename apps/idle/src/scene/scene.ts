@@ -52,6 +52,12 @@ const resetting = () => {
 
 export const useResetting = () => useSyncExternalStore(moment.subscribe, resetting);
 
+const tidying = observable(false);
+
+export const useTidying = () => useSyncExternalStore(tidying.subscribe, tidying.read);
+
+export const endTidying = () => tidying.write(false);
+
 export const endMoment = () => moment.write(null);
 
 export const scene = {
@@ -61,12 +67,14 @@ export const scene = {
   inFront: inFront.read,
   moment: moment.read,
   resetting,
+  tidying: tidying.read,
   evolve: (to: FormId) => {
     moment.write("evolution");
     change(startEvolution, to);
   },
   reset: (kind: Reset) => {
     moment.write(kind);
+    tidying.write(world.get().shelf.length > 0);
     change(startReset, kind);
   },
   skip: () => {
