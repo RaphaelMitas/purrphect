@@ -18,6 +18,8 @@ function decimal(value: number, decimals: number, locale: string) {
 export const formatFactor = (value: Big, locale: string) =>
   value.e < 2 ? decimal(toNumber(value), 1, locale) : formatBig(value, locale);
 
+export const formatShare = (value: number, locale: string) => decimal(value, 2, locale);
+
 export function formatBig(value: Big, locale: string): string {
   if (value.e < 3) return decimal(toNumber(value), 0, locale);
   const suffix = SUFFIXES[Math.floor(value.e / 3)];

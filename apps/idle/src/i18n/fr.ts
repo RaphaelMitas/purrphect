@@ -1,6 +1,7 @@
 import type { Messages } from "./en";
 import { finds } from "./finds/fr";
 import { lowerFirst } from "./lowerFirst";
+import { tricks } from "./tricks/fr";
 
 const isSingular = (amount: string) => amount === "0" || amount === "1";
 
@@ -11,6 +12,7 @@ const WORDS: Record<number, string> = { 2: "deux", 3: "trois", 4: "quatre" };
 export const fr: Messages = {
   locale: "fr",
   finds,
+  tricks,
   back: "Retour",
   treats,
   perSecond: (amount) => `+${amount} par seconde`,
@@ -126,11 +128,14 @@ export const fr: Messages = {
       cosy: ({ away }) => `Tout le monde rapporte ${away}\u00a0% de plus en ton absence.`,
       wild: ({ pets, usualZoomies, zoomies }) =>
         `Les caresses rapportent ${pets} fois plus, et le quart d'heure de folie passe de ×${usualZoomies} à ×${zoomies}.`,
-      mystic: ({ discount }) => `Les exigences coûtent ${discount} fois moins.`,
+      mystic: ({ cheaper }) => `Les exigences coûtent ${cheaper}\u00a0% de moins.`,
     },
   },
 
   album: {
+    ranksTeach: (ranks) => `Les rangs lui apprennent des tours. ${ranks} à dépenser.`,
+    ranksWillTeach: "Les rangs lui apprendront des tours, dès la prochaine vie.",
+    ranksAreDone: "Les rangs lui ont appris tous les tours. Le reste, c'est pour faire joli.",
     found: (found, all) => `Album\u00a0: ${found} formes sur ${all}`,
     unknown: "???",
     hint: (path, stage) =>

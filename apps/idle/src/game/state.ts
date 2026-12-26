@@ -1,5 +1,5 @@
 import { type Big, ZERO } from "./big";
-import { config, type FindId, type FollowerId, type FormId } from "./config";
+import { config, type FindId, type FollowerId, type FormId, type PathId } from "./config";
 
 export type Life = {
   treats: Big;
@@ -14,6 +14,9 @@ export type Life = {
   purr: number;
   zoomiesSeconds: number;
   autoBuyInSeconds: number;
+  tricks: string[];
+  oldPath: PathId | null;
+  secondsWithoutPet: number;
 };
 
 export type Forever = {
@@ -36,6 +39,9 @@ export type Forever = {
   discoveriesGranted: number;
   sinceEpic: number;
   sinceLegendary: number;
+  learned: string[];
+  worn: string[];
+  favourite: FollowerId;
 };
 
 export type GameState = { life: Life; forever: Forever };
@@ -53,6 +59,9 @@ export const newLife = (mice: number): Life => ({
   purr: 0,
   zoomiesSeconds: 0,
   autoBuyInSeconds: config.autoBuy.everySeconds,
+  tricks: [],
+  oldPath: null,
+  secondsWithoutPet: 0,
 });
 
 export const newGame = (now: number, seed: number): GameState => ({
@@ -88,5 +97,8 @@ export const newGame = (now: number, seed: number): GameState => ({
     discoveriesGranted: 0,
     sinceEpic: 0,
     sinceLegendary: 0,
+    learned: [],
+    worn: [],
+    favourite: "mouse",
   },
 });

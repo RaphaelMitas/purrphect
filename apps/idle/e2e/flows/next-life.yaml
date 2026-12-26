@@ -60,7 +60,19 @@ appId: com.purrphect.idle
 - assertVisible: "Income ×.*\\. Thanks to .* Purr Power\\."
 - assertVisible: "She will evolve"
 - tapOn:
-    text: "Mimi"
+    text: "Mimi, something new"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "4 ranks to spend"
+- assertVisible: "Next life: Nothing"
+- tapOn:
+    text: "Sunbeam\\. Teach her for 4 ranks"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "Next life: Sunbeam"
+- assertVisible: "This life: Nothing"
+- takeScreenshot: e2e/results/tricks
+- tapOn:
+    text: "Next Life"
+    index: 0
     waitToSettleTimeoutMs: 500
 - assertVisible: "She has only just sat down. Allowed in .*"
 - assertNotVisible: "Off the table"
@@ -86,14 +98,20 @@ appId: com.purrphect.idle
 - tapOn:
     text: "Off with the universe"
     waitToSettleTimeoutMs: 500
+- assertVisible: "Next life she wears: .*, .*"
 - tapOn:
     text: "Yes, push"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "She will evolve"
     timeout: 20000
+- assertVisible: "She wears .*, .*"
 - tapOn:
-    text: "Mimi"
+    text: "Mimi.*"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Next Life"
+    index: 0
     waitToSettleTimeoutMs: 500
 - repeat:
     while:

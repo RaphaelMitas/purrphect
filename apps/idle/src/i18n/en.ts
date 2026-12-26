@@ -1,6 +1,7 @@
 import type { FollowerId, FormId, PairId, PathId, PlaceId, Rarity } from "@/game/config";
 import { finds } from "./finds/en";
 import type { TimeUnits } from "./timeAway";
+import { tricks } from "./tricks/en";
 
 interface Named {
   name: string;
@@ -42,6 +43,7 @@ const WORDS: Record<number, string> = { 2: "two", 3: "three", 4: "four" };
 export const en = {
   locale: "en",
   finds,
+  tricks,
   back: "Back",
   treats,
   perSecond: (amount: string) => `+${amount} per second`,
@@ -154,11 +156,14 @@ export const en = {
       cosy: ({ away }: PathNumbers) => `Followers bring ${away}% more while you are away.`,
       wild: ({ pets, usualZoomies, zoomies }: PathNumbers) =>
         `Petting is worth ${pets} times as much, and Zoomies go from ×${usualZoomies} to ×${zoomies}.`,
-      mystic: ({ discount }: PathNumbers) => `Demands cost only 1/${discount}.`,
+      mystic: ({ cheaper }: PathNumbers) => `Demands cost ${cheaper}% less.`,
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
 
   album: {
+    ranksTeach: (ranks: number) => `Ranks teach her Tricks. ${ranks} to spend.`,
+    ranksWillTeach: "Ranks will teach her Tricks, from her next life on.",
+    ranksAreDone: "Ranks taught her every Trick. The rest is for show.",
     found: (found: number, all: number) => `Album: ${found} of ${all} forms`,
     unknown: "???",
     hint: (path: string, stage: number) => `Choose ${path}, evolve ${["once", "twice", "three times"][stage - 1]}.`,
@@ -356,11 +361,11 @@ export const en = {
 };
 
 export interface PathNumbers {
-  away: number;
-  pets: number;
+  away: string;
+  pets: string;
   usualZoomies: number;
   zoomies: number;
-  discount: number;
+  cheaper: string;
 }
 
 export interface RoomNumbers {

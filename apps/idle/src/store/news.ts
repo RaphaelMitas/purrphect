@@ -1,5 +1,6 @@
 import { storedState, useStored } from "@purrphect/ui/lib/stored-state";
 import { type FindsSide, showFindsSide, shownFindsSide, visitRoom } from "@/feel/findsSide";
+import { type MimiSide, showMimiSide, shownMimiSide } from "@/feel/mimiSide";
 import { shownTab, showTab, type Tab } from "@/feel/tab";
 import type { FollowerId } from "@/game/config";
 import { latestNews, type Topic } from "@/game/news";
@@ -11,6 +12,7 @@ const storedNews = (topic: Topic) =>
 const seen = {
   team: storedNews("team"),
   mimi: storedNews("mimi"),
+  tricks: storedNews("tricks"),
   forms: storedNews("forms"),
   finds: storedNews("finds"),
   home: storedNews("home"),
@@ -27,17 +29,29 @@ export function useIsNew(topic: Topic) {
   return useGame((state) => isNews(latestNews[topic](state), known));
 }
 
-const isNew = (topic: Topic) => isNews(latestNews[topic](session.read().state), seen[topic].read());
+export const isNew = (topic: Topic) => isNews(latestNews[topic](session.read().state), seen[topic].read());
 
-function visitFinds() {
-  const side = (["home", "finds", "forms"] as const).find(isNew);
-  if (side) showFindsSide(side);
-  markSeen(shownFindsSide());
-}
+const TOPICS = { nextLife: "mimi", tricks: "tricks" } satisfies Record<MimiSide, Topic>;
 
-function leaveTab() {
-  const tab = shownTab();
-  markSeen(tab === "finds" ? shownFindsSide() : tab);
+const shownTopic = {
+  team: () => "team",
+  mimi: () => TOPICS[shownMimiSide()],
+  finds: shownFindsSide,
+} satisfies Record<Tab, () => Topic>;
+
+const visit = {
+  team: () => markSeen("team"),
+  mimi: () => chooseMimiSide((["nextLife", "tricks"] as const).find((side) => isNew(TOPICS[side])) ?? shownMimiSide()),
+  finds: () => chooseFindsSide((["home", "finds", "forms"] as const).find(isNew) ?? shownFindsSide()),
+} satisfies Record<Tab, () => void>;
+
+const leaveTab = () => markSeen(shownTopic[shownTab()]());
+
+export function openTab(next: Tab) {
+  leaveTab();
+  visit[next]();
+  visitRoom(null);
+  showTab(next);
 }
 
 export function openRoom(id: FollowerId) {
@@ -47,16 +61,19 @@ export function openRoom(id: FollowerId) {
   showTab("finds");
 }
 
-export function openTab(next: Tab) {
+export function openNextLife() {
   leaveTab();
-  if (next === "finds") visitFinds();
-  else markSeen(next);
-  visitRoom(null);
-  showTab(next);
+  chooseMimiSide("nextLife");
+  showTab("mimi");
 }
 
 export function chooseFindsSide(side: FindsSide) {
   showFindsSide(side);
   visitRoom(null);
   markSeen(side);
+}
+
+export function chooseMimiSide(side: MimiSide) {
+  showMimiSide(side);
+  markSeen(TOPICS[side]);
 }

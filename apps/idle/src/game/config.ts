@@ -24,6 +24,9 @@ export type PlaceId = (typeof placeIds)[number];
 export const pairIds = ["crumbs", "backDoor", "chase"] as const;
 export type PairId = (typeof pairIds)[number];
 
+export const trickIds = ["sunbeam", "kneading", "longLunch", "impulseBuyer", "favourite", "oldHabits"] as const;
+export type TrickId = (typeof trickIds)[number];
+
 export const rarities = ["common", "rare", "epic", "legendary"] as const;
 export type Rarity = (typeof rarities)[number];
 
@@ -93,6 +96,8 @@ type Follower = {
   needs: { lives: number; place: PlaceId };
 };
 
+type AwayPhase = { seconds: number; share: number };
+
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 
@@ -148,12 +153,23 @@ export const config = {
     multiplier: 2,
     firstLifeGoals: [1.5e5, 5e9, 6e13],
     startingGoalDigits: [6, 10, 11.7],
-    shareOfLife: [0.1, 0.35, 0.65],
+    shareOfLife: [0.1, 0.4, 0.75],
     learning: 0.5,
     digitsLostWhenMissed: 0.7,
     smallestStepDigits: 0.3,
   },
   album: { livesForRank: [1, 5, 15, 35] },
+  tricks: {
+    mostWorn: 2,
+    opensAfterLives: 1,
+    ranksForNext: [4, 4, 5, 5, 5, 5],
+    sunbeam: { secondsWithoutPet: 10, multiplier: 2 },
+    kneading: { multiplier: 2 },
+    longLunch: { seconds: HOUR, share: 7 },
+    impulseBuyer: { discount: 2 },
+    favourite: { multiplier: 3, others: 0.75 },
+    oldHabits: { shareOfGift: 0.5 },
+  },
   parcels: {
     firstAfterSeconds: 10 * 60,
     everySeconds: 6 * HOUR,
@@ -209,6 +225,6 @@ export const config = {
   away: [
     { seconds: 12 * HOUR, share: 1 },
     { seconds: 7 * DAY - 12 * HOUR, share: 0.2 },
-  ],
+  ] satisfies [AwayPhase, ...AwayPhase[]],
   wrongClockSeconds: DAY,
 };

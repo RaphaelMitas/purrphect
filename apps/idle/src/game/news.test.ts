@@ -5,6 +5,7 @@ import { config } from "./config";
 import { latestNews } from "./news";
 import type { GameState } from "./state";
 import { change, gameWith } from "./testing/gameWith";
+import { learnTrick } from "./tricks";
 
 it("announces a new universe again after another life was chosen instead", () => {
   const far = (state: GameState, digits: number) =>
@@ -30,4 +31,16 @@ it("keeps news about her forms and about parcels apart", () => {
   const [forms, finds] = news(grown);
   expect(news(formAgain)[0]).not.toBe(forms);
   expect(news(parcelAgain)).toEqual([forms, expect.not.stringMatching(`^${finds}$`)]);
+});
+
+it("calls every Trick she could learn news of its own", () => {
+  const ranks = (lives: number) => {
+    const { livesAsForm } = gameWith({}).forever;
+    return { livesAsForm: { ...livesAsForm, kitten: lives, loaf: lives, duvet: lives } };
+  };
+  const poor = gameWith({}, { livesFinished: 1, ...ranks(1) });
+  const able = change(poor, {}, ranks(15));
+  const taught = learnTrick(able, "sunbeam");
+  expect([poor, able, taught].map(latestNews.tricks)).toEqual([null, "trick 1", "trick 2"]);
+  expect(latestNews.tricks(change(able, {}, { livesFinished: 0 }))).toBeNull();
 });

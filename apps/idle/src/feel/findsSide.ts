@@ -1,16 +1,11 @@
 import { observable } from "@purrphect/ui/lib/observable";
 import { useSyncExternalStore } from "react";
 import type { FollowerId } from "@/game/config";
+import { sideOf } from "./sideOf";
 
 export type FindsSide = "forms" | "finds" | "home";
 
-const side = observable<FindsSide>("finds");
-
-export const showFindsSide = side.write;
-
-export const shownFindsSide = side.read;
-
-export const useFindsSide = () => useSyncExternalStore(side.subscribe, side.read);
+export const { show: showFindsSide, shown: shownFindsSide, useShown: useFindsSide } = sideOf<FindsSide>("finds");
 
 const visited = observable<FollowerId | null>(null);
 

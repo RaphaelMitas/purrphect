@@ -1,47 +1,26 @@
 import { useState } from "react";
-import { View } from "react-native";
 import type { FindId } from "@/game/config";
-import { allFinds, type Find, findProgress, isFullBesideHer } from "@/game/parcels";
+import { allFinds, findProgress, isFullBesideHer } from "@/game/parcels";
 import { useT } from "@/i18n/language";
 import { findPicture } from "@/parcels/artwork";
 import { session, useGame } from "@/store/game";
 import { FindPicture } from "./FindPicture";
-import { PixelButton } from "./PixelButton";
-import { PixelText } from "./PixelText";
-import { Sheet } from "./Sheet";
 import { TextButton } from "./TextButton";
+import { WhoMakesRoom } from "./WhoMakesRoom";
 
-function Neighbour({ find, onChoose }: { find: Find; onChoose: () => void }) {
-  const t = useT();
-  const rank = useGame((state) => findProgress(state, find).rank);
-  const [name] = t.finds[find.id];
-  return (
-    <PixelButton label={name} tone="paper" className="flex-row items-center gap-3 px-3 pb-2 pt-1" onPress={onChoose}>
-      <FindPicture name={findPicture(find.id, rank)} width={64} height={56} largest={1} />
-      <PixelText className="flex-1">{name}</PixelText>
-    </PixelButton>
-  );
-}
-
-function WhoMakesRoom({ onChoose, onClose }: { onChoose: (id: FindId) => void; onClose: () => void }) {
-  const { collection } = useT();
-  const beside = session.read().state.forever.findsBesideHer;
-  return (
-    <Sheet
-      title={collection.whoMakesRoom}
-      closesOutside
-      onClose={onClose}
-      actions={<TextButton text={collection.nobody} tone="paper" onPress={onClose} />}
-    >
-      <View className="gap-2">
-        {allFinds
-          .filter(({ id }) => beside.includes(id))
-          .map((find) => (
-            <Neighbour key={find.id} find={find} onChoose={() => onChoose(find.id)} />
-          ))}
-      </View>
-    </Sheet>
-  );
+function WhichFindMakesRoom({ onChoose, onClose }: { onChoose: (id: FindId) => void; onClose: () => void }) {
+  const { finds } = useT();
+  const { state } = session.read();
+  const rows = allFinds
+    .filter(({ id }) => state.forever.findsBesideHer.includes(id))
+    .map((find) => ({
+      id: find.id,
+      name: finds[find.id][0],
+      picture: (
+        <FindPicture name={findPicture(find.id, findProgress(state, find).rank)} width={64} height={56} largest={1} />
+      ),
+    }));
+  return <WhoMakesRoom rows={rows} onChoose={onChoose} onClose={onClose} />;
 }
 
 export function BesideHerButton({ id, onPlaced }: { id: FindId; onPlaced?: () => void }) {
@@ -61,7 +40,7 @@ export function BesideHerButton({ id, onPlaced }: { id: FindId; onPlaced?: () =>
         label={`${name}. ${collection.putBesideHer}`}
         onPress={() => (isFull ? setAsks(true) : put())}
       />
-      {asks && <WhoMakesRoom onChoose={put} onClose={() => setAsks(false)} />}
+      {asks && <WhichFindMakesRoom onChoose={put} onClose={() => setAsks(false)} />}
     </>
   );
 }

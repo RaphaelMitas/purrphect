@@ -20,7 +20,18 @@ export interface Walker {
 
 export type Surroundings = Pick<
   World,
-  "place" | "crew" | "pairs" | "delivery" | "zoomies" | "ready" | "cosmic" | "waiting" | "courier" | "shelf"
+  | "place"
+  | "crew"
+  | "pairs"
+  | "delivery"
+  | "zoomies"
+  | "ready"
+  | "cosmic"
+  | "waiting"
+  | "courier"
+  | "shelf"
+  | "sunny"
+  | "kneads"
 >;
 
 interface Popup {
@@ -44,7 +55,7 @@ interface Particle {
 export interface World {
   place: PlaceId;
   form: FormId;
-  action: "idle" | "pet" | "habit";
+  action: "idle" | "pet" | "knead" | "habit";
   actionTime: number;
   untouched: number;
   habitAfter: number;
@@ -58,6 +69,8 @@ export interface World {
   stacked: number | null;
   courier: FollowerId | null;
   shelf: Belonging[];
+  sunny: boolean;
+  kneads: boolean;
   missing: string[];
   untidy: boolean;
   popups: Popup[];
@@ -80,6 +93,7 @@ const LANE_BESIDE_HER = -1;
 const LANE_OF_PORTERS = -2;
 const GUESTS_WAIT_FOR_THE_NOTICE_MS = 2700;
 const POPUP_MS = 600;
+const KNEADS_ON_MS = 1200;
 const MAX_POPUPS = 8;
 const MAX_PARTICLES = 40;
 const SPARKLES = ["fx/spark", "fx/star"];
@@ -103,6 +117,8 @@ export function newWorld(place: PlaceId, form: FormId, seed: number): World {
     stacked: null,
     courier: null,
     shelf: [],
+    sunny: false,
+    kneads: false,
     missing: [],
     untidy: false,
     popups: [],
@@ -168,8 +184,9 @@ export function petted(world: World, text: string) {
   "worklet";
   if (world.evolving || world.resetting) return;
   const stillHappy = world.action === "pet" && world.actionTime < clipLength(`cat/${world.form}/pet`) * 0.6;
-  if (!stillHappy) {
-    world.action = "pet";
+  const goesOn = world.kneads ? world.action === "knead" : stillHappy;
+  if (!goesOn) {
+    world.action = world.kneads ? "knead" : "pet";
     world.actionTime = 0;
   }
   world.untouched = 0;
@@ -211,11 +228,17 @@ function stepEvolution(world: World, ms: number): { revealed: boolean; settled: 
   return { revealed, settled };
 }
 
+function isDone({ form, action, actionTime, untouched }: World): boolean {
+  "worklet";
+  if (action === "idle") return false;
+  return action === "knead" ? untouched >= KNEADS_ON_MS : actionTime >= clipLength(`cat/${form}/${action}`);
+}
+
 function stepCat(world: World, ms: number) {
   "worklet";
   world.untouched += ms;
   world.actionTime += ms * (world.zoomies && world.action === "idle" ? 3 : 1);
-  if (world.action !== "idle" && world.actionTime >= clipLength(`cat/${world.form}/${world.action}`)) {
+  if (isDone(world)) {
     world.action = "idle";
     world.actionTime = 0;
   }
@@ -381,5 +404,5 @@ export function step(world: World, ms: number) {
 export function isLively(world: World): boolean {
   "worklet";
   if (world.evolving || world.resetting) return true;
-  return world.popups.length > 0 || world.particles.length > 0 || world.action === "pet";
+  return world.popups.length > 0 || world.particles.length > 0 || world.action === "pet" || world.action === "knead";
 }

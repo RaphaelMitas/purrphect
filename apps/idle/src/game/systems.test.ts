@@ -3,11 +3,11 @@ import { evolve, newUniverse, nextLife } from "./actions";
 import { big, fromLog10 } from "./big";
 import { config } from "./config";
 import { type GameState, newGame } from "./state";
-import { albumOpen, buysAlone, demandsOpen, newUniverseOpen, nextLifeOpen } from "./systems";
+import { albumOpen, buysAlone, demandsOpen, newUniverseOpen, nextLifeOpen, tricksOpen } from "./systems";
 import { change, lifeWorth } from "./testing/gameWith";
 
 const openIn = (state: GameState) =>
-  Object.entries({ demandsOpen, albumOpen, nextLifeOpen, buysAlone, newUniverseOpen })
+  Object.entries({ demandsOpen, albumOpen, nextLifeOpen, buysAlone, tricksOpen, newUniverseOpen })
     .filter(([, opens]) => opens(state))
     .map(([name]) => name);
 
@@ -24,6 +24,6 @@ it("opens one system after the other and never closes one again", () => {
   expect(openIn(lifeWorth(big(config.demand.cost)))).toEqual(["demandsOpen"]);
   expect(openIn(evolved)).toEqual(["demandsOpen", "albumOpen"]);
   for (const state of [adult, grown]) expect(openIn(state)).toEqual(["demandsOpen", "albumOpen", "nextLifeOpen"]);
-  expect(openIn(second)).toEqual(["demandsOpen", "albumOpen", "nextLifeOpen", "buysAlone"]);
-  for (const state of [late, newUniverse(ready)]) expect(openIn(state)).toHaveLength(5);
+  expect(openIn(second)).toEqual(["demandsOpen", "albumOpen", "nextLifeOpen", "buysAlone", "tricksOpen"]);
+  for (const state of [late, newUniverse(ready)]) expect(openIn(state)).toHaveLength(6);
 });

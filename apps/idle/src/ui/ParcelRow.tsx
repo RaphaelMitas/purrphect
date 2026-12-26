@@ -48,7 +48,7 @@ export function ParcelRow() {
           )}
         </View>
       )}
-      <TextButton text={t.parcels.howTheyWork} tone="paper" onPress={() => ask("odds")} />
+      <TextButton text={t.parcels.howTheyWork} tone="paper" onPress={() => ask({ about: "odds" })} />
     </PixelPanel>
   );
 }

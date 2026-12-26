@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { big } from "@/game/big";
 import { encode } from "@/game/save";
-import type { Forever, Life } from "@/game/state";
+import { type Forever, type Life, newGame } from "@/game/state";
 import { followers, lifeWorth } from "@/game/testing/gameWith";
 
 const HOUR = 3_600_000;
@@ -42,6 +42,7 @@ const sounds = vi.hoisted(() => ({
   welcome: vi.fn(),
   evolve: vi.fn(),
   nextLife: vi.fn(),
+  milestone: vi.fn(),
   zoomies: vi.fn(),
   pet: vi.fn(),
 }));
@@ -261,6 +262,58 @@ it("opens a room right after the parcel that brought it, and after a restart if 
   expect(revealShown()).toBe(false);
   again.followTheGame();
   expect(revealShown()).toBe(false);
+});
+
+const fiveForms = () => ({ ...newGame(0, 1).forever.livesAsForm, kitten: 5, loaf: 1, duvet: 1, household: 1 });
+
+it("does not mention Tricks before she can learn one", async () => {
+  const { followTheGame, session } = await openAfterAnHourAway(1e4, {}, { livesFinished: 1 });
+  const { markSeen } = await import("@/store/news");
+  session.welcomeBack();
+  markSeen("helpers");
+  followTheGame();
+  session.tick(1);
+  expect(announce).not.toHaveBeenCalledWith({ about: "tricks" });
+});
+
+it("mentions Tricks once in the second life, but not while the helpers explain themselves", async () => {
+  disk.write("seen.helpers", "null");
+  const { followTheGame, session } = await openAfterAnHourAway(1e4, {}, { livesFinished: 1, livesAsForm: fiveForms() });
+  const { markSeen } = await import("@/store/news");
+  session.welcomeBack();
+  followTheGame();
+  announce.mockClear();
+  session.tick(1);
+  expect(announce).not.toHaveBeenCalled();
+  markSeen("helpers");
+  session.tick(1);
+  session.tick(1);
+  expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "tricks" });
+});
+
+it("puts a new Trick on for the next life while there is room, and never swaps one by itself", async () => {
+  const livesAsForm = { ...fiveForms(), scruff: 5, oracle: 5, lynx: 5, comet: 5 };
+  const { teach, session } = await openAfterAnHourAway(1e4, {}, { livesFinished: 5, livesAsForm });
+  for (const trick of ["oldHabits", "sunbeam", "kneading"] as const) teach(trick);
+  const { life, forever } = session.read().state;
+  expect(forever.learned).toEqual(["oldHabits", "sunbeam", "kneading"]);
+  expect(forever.worn).toEqual(["sunbeam", "oldHabits"]);
+  expect(life.tricks).toEqual([]);
+});
+
+it("opens the Mimi tab where something is new, and keeps one marker from hiding the other", async () => {
+  const forever = { livesFinished: 1, livesAsForm: fiveForms() };
+  const { session } = await openAfterAnHourAway(1e4, {}, forever);
+  const { isNew, openTab, chooseMimiSide } = await import("@/store/news");
+  const { shownMimiSide } = await import("@/feel/mimiSide");
+  openTab("mimi");
+  expect(shownMimiSide()).toBe("tricks");
+  expect(isNew("tricks")).toBe(false);
+  chooseMimiSide("nextLife");
+  openTab("mimi");
+  expect(shownMimiSide()).toBe("nextLife");
+  session.learnTrick("sunbeam");
+  expect(isNew("tricks")).toBe(false);
 });
 
 it.each(["6", "null", '"broken"'])(

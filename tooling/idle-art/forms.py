@@ -14,7 +14,7 @@ from canvas import (
     spikes,
     tidy,
 )
-from cat import face, head, head_outline, star, toes
+from cat import face, head, head_outline, star, toes, treading
 from pile import RIGHT_EDGE
 
 TOAST = {
@@ -66,6 +66,10 @@ kabbbk
 ..kkkk"""
 
 
+def footed(points, up):
+    return [(x, y + up if y < 10 else y) for x, y in points]
+
+
 def pushing_hand(pose, size):
     x = RIGHT_EDGE + size - pose.push
     return x + size * 1.6 * (1 - pose.reach), size - 1 + size * 5 * (1 - pose.reach)
@@ -97,10 +101,13 @@ def kitten(pose):
     for side in (-1, 1):
         if side > 0 and (lift or pose.reach):
             continue
-        leg = s.poly([(side * 0.6, 0), (side * 5.6, 0), (side * 6, 2), (side * 5, 5), (side * 5, 12), (side * 0.6, 12)])
-        s.part(leg, "body", radius=4, line="soft")
-        s.paint(s.oval(side * 3, 1, 4.4, 3.4) & leg, "paw")
-        toes(s, round(side * 3.2), "paw", 1)
+        up = treading(pose, side, 4)
+        points = [(0.6, 0), (5.6, 0), (6, 2), (5, 5), (5, 12), (0.6, 12)]
+        leg = s.poly([(side * x, y) for x, y in footed(points, up)])
+        s.part(leg, "body", radius=4, line="full" if up else "soft")
+        s.paint(s.oval(side * 3, up + 1, 4.4, 3.4) & leg, "paw")
+        if not up:
+            toes(s, round(side * 3.2), "paw", 1)
     s.match_outline()
     _, x, y = head(s, 0, round(12 - pose.breathe), 15, 17, 7.5, pose, eye="kitten", cap="mark")
     if lift:
@@ -172,8 +179,10 @@ def loaf(pose):
     for x, down, tone in ((17, 2, BASE), (17, 3, SHADOW), (12, 2, BASE)):
         s.dot(x, y - down, "butter", tone)
     for x in (-13,) if pose.reach else (-13, -4):
-        s.part(s.oval(x, 1.9, 3.8 + melt / 4, 2), "paw", radius=3, line="full")
-        toes(s, x, "paw", 2, 1)
+        up = treading(pose, 1 if x > -8 else -1, 4)
+        s.part(s.oval(x, up + 1.9, 3.8 + melt / 4, 2), "paw", radius=3, line="full")
+        if not up:
+            toes(s, x, "paw", 2, 1)
     if pose.reach:
         pushing_arm(s, (6, 9), pose, 2.8)
     head(s, -8, round(8 - pose.breathe - melt), 16, 18, 7.5, pose, cap="mark")
@@ -241,7 +250,8 @@ def duvet(pose):
         s.part(tidy(pulled), "mint", radius=6, line="full")
         s.paint(pulled & (s.y >= y - 5 + rise), "pink", BASE)
     for side in (-1,) if pose.reach else (-1, 1):
-        s.part(s.oval(x + side * 5, y - 3 + rise, 3.4, 2.4), "paw", radius=3, line="full")
+        tread = treading(pose, side, 3) - treading(pose, -side, 2)
+        s.part(s.oval(x + side * 5, y - 3 + rise + tread, 3.4, 2.4), "paw", radius=3, line="full")
     if pose.reach:
         pushing_arm(s, (10, 15), pose, 3.2)
     return s.frame(TOAST)
@@ -295,8 +305,10 @@ def household(pose):
     tail = s.part(s.tube(curl, [5, 4]), "body", line="full", radius=6)
     s.paint(s.tube(curl[14:], [5.4]) & tail, "mark")
     for x in (-33, -17):
-        s.part(s.oval(x, 4, 7, 4.4), "paw", line="full", radius=6)
-        toes(s, x, "paw", 2, 3, gap=4)
+        up = treading(pose, 1 if x > -25 else -1, 6)
+        s.part(s.oval(x, up + 4, 7, 4.4), "paw", line="full", radius=6)
+        if not up:
+            toes(s, x, "paw", 2, 3, gap=4)
     s.match_outline()
     head(s, -24, round(12 - b), 24, 27, 12, pose, eye="calmLarge", gap=9, cap="mark", nose=9)
     return s.frame(TOAST)
@@ -331,14 +343,15 @@ def scruff(pose):
     for side in (-1, 1):
         s.part(s.oval(side * 9.4, 5, 4, 4.8), "body", radius=5, line="soft")
     for side in (-1, 1):
-        leg = s.poly(
-            [(side * 0.6, 0), (side * 6.4, 0), (side * 6.8, 3), (side * 5.4, 6), (side * 5.4, 15), (side * 0.6, 15)]
-        )
         if side > 0 and pose.reach:
             continue
-        s.part(leg, "body", radius=5, line="soft")
-        s.paint(s.oval(side * 3.5, 1.4, 4.4, 3.4) & leg, "paw")
-        toes(s, round(side * 3.6), "paw", 2)
+        up = treading(pose, side, 5)
+        points = [(0.6, 0), (6.4, 0), (6.8, 3), (5.4, 6), (5.4, 15), (0.6, 15)]
+        leg = s.poly([(side * x, y) for x, y in footed(points, up)])
+        s.part(leg, "body", radius=5, line="full" if up else "soft")
+        s.paint(s.oval(side * 3.5, up + 1.4, 4.4, 3.4) & leg, "paw")
+        if not up:
+            toes(s, round(side * 3.6), "paw", 2)
     bib = [
         (-8, 22 - b),
         (8, 22 - b),
@@ -409,18 +422,18 @@ def lynx(pose):
     s.part(s.poly(spikes(42, 36 + pose.tail * 0.6 + 4 * bow, 4, 4.4, 9, 5)), "stripe", line="full", radius=5)
     for x, front in ((24, False),) if pose.reach else ((-2, True), (24, False)):
         if front:
-            reach = 13 * bow
-            leg = s.poly(
-                [
-                    (x - 5 - reach, 0),
-                    (x + 5 - reach, 0),
-                    (x + 6 - reach, 4),
-                    (x + 6, 22 - drop),
-                    (x - 6, 22 - drop),
-                    (x - 6 - reach, 4),
-                ]
-            )
+            reach, up = 13 * bow, treading(pose, 1, 6)
+            points = [
+                (x - 5 - reach, 0),
+                (x + 5 - reach, 0),
+                (x + 6 - reach, 4),
+                (x + 6, 22 - drop),
+                (x - 6, 22 - drop),
+                (x - 6 - reach, 4),
+            ]
+            leg = s.poly(footed(points, up) if up else points)
         else:
+            up = 0
             leg = s.poly(
                 [
                     (x - 7, 24),
@@ -436,7 +449,7 @@ def lynx(pose):
             )
         s.part(leg, "body", line="full", radius=6)
         s.tone[leg & (s.tone > SHADOW)] = SHADOW
-        s.paint(leg & (s.y < 4), "paw", SHADOW)
+        s.paint(leg & (s.y < up + 4), "paw", SHADOW)
     torso = [
         (-22, 20),
         (-18, 12),
@@ -466,22 +479,22 @@ def lynx(pose):
     toes(s, 31, "paw", 2, 2, gap=4)
     shoulder = lowered(-12, 26)
     s.part(s.oval(*shoulder, 11, 12 - 3 * bow), "body", radius=9, line="soft")
-    x, reach = -19, 17 * bow
-    leg = s.poly(
-        [
-            (x - 7 - reach, 0),
-            (x + 6 - reach, 0),
-            (x + 7 - reach, 4),
-            (x + 5 - reach * 0.7, 9),
-            (x + 9, 24 - drop),
-            (x - 5, 24 - drop),
-            (x - 6 - reach * 0.7, 9),
-            (x - 8 - reach, 4),
-        ]
-    )
+    x, reach, up = -19, 17 * bow, treading(pose, -1, 6)
+    points = [
+        (x - 7 - reach, 0),
+        (x + 6 - reach, 0),
+        (x + 7 - reach, 4),
+        (x + 5 - reach * 0.7, 9),
+        (x + 9, 24 - drop),
+        (x - 5, 24 - drop),
+        (x - 6 - reach * 0.7, 9),
+        (x - 8 - reach, 4),
+    ]
+    leg = s.poly(footed(points, up) if up else points)
     s.part(leg, "body", line="full", radius=7)
-    s.paint(leg & (s.y < 6), "paw")
-    toes(s, round(x - 0.5 - reach), "paw", 3, 2, gap=3)
+    s.paint(leg & (s.y < up + 6), "paw")
+    if not up:
+        toes(s, round(x - 0.5 - reach), "paw", 3, 2, gap=3)
     if pose.reach:
         pushing_arm(s, (0, 21), pose, 5)
     s.match_outline()
@@ -567,10 +580,13 @@ def firemane(pose):
         s.part(s.oval(side * 24, 3.4, 9, 4), "paw", line="full", radius=5)
         toes(s, side * 25, "paw", 2, 2, gap=4)
     for side in (-1,) if pose.reach else (-1, 1):
-        leg = s.poly([(side * 1, 0), (side * 14, 0), (side * 15, 4), (side * 12.6, 9), (side * 14, 40), (side * 1, 40)])
-        s.part(leg, "body", line="soft")
-        s.paint(s.oval(side * 7.5, 2.4, 9.4, 5.4) & leg, "paw")
-        toes(s, side * 7, "paw", 3, 2, gap=3)
+        up = treading(pose, side, 7)
+        points = [(1, 0), (14, 0), (15, 4), (12.6, 9), (14, 40), (1, 40)]
+        leg = s.poly([(side * x, y) for x, y in footed(points, up)])
+        s.part(leg, "body", line="full" if up else "soft")
+        s.paint(s.oval(side * 7.5, up + 2.4, 9.4, 5.4) & leg, "paw")
+        if not up:
+            toes(s, side * 7, "paw", 3, 2, gap=3)
     if pose.reach:
         pushing_arm(s, (10, 34), pose, 6)
     s.match_outline()
@@ -644,15 +660,11 @@ def oracle(pose):
         s.part(s.oval(side * 8.8, 5.4 + up, 4, 5.4), "body", radius=5, line="soft")
         if side > 0 and pose.reach:
             continue
-        leg = s.part(
-            s.poly(
-                at([(side * 0.5, 0), (side * 5, 0), (side * 5.6, 2), (side * 4, 5), (side * 4, 22), (side * 0.5, 22)])
-            ),
-            "body",
-            radius=4,
-            line="soft",
-        )
-        s.paint(leg & (s.y < up + 4), "paw")
+        tread = treading(pose, side, 5)
+        points = [(0.5, 0), (5, 0), (5.6, 2), (4, 5), (4, 22), (0.5, 22)]
+        leg = s.poly(at([(side * x, y) for x, y in footed(points, tread)]))
+        s.part(leg, "body", radius=4, line="full" if tread else "soft")
+        s.paint(leg & (s.y < up + tread + 4), "paw")
     sway = pose.tail
     curve = bezier(at([(10, 5), (21, 8), (24, 0), (24, 14), (14 + sway, 18), (24 + sway, 27)]))
     tail = s.part(s.tube(curve, [2.6, 2]), "body", line="full")
@@ -713,7 +725,8 @@ def comet(pose):
     for x, y in ((27, 20), (33, 30), (24, 31), (30, 40), (22, 44), (38, 36), (28, 13)):
         s.dot(x, y + up, "butter", LIT + (x + pose.beat) % 2, only_inside=True)
     for x, y in ((-17, 2),) if pose.reach else ((-17, 2), (-6, 3)):
-        s.part(s.oval(x, y + up, 3.8, 3.1), "paw", radius=3, line="full")
+        tread = treading(pose, 1 if x > -10 else -1, 3) - treading(pose, -1 if x > -10 else 1, 2)
+        s.part(s.oval(x, y + up + tread, 3.8, 3.1), "paw", radius=3, line="full")
     if pose.reach:
         pushing_arm(s, (-3, 9 + up), pose, 3.4, drift)
     _, x, y = head(s, -14, 8 + up, 17, 19, 11, pose, eye="glow", spread=2.0)
@@ -754,25 +767,12 @@ def eclipse(pose):
         s.part(s.oval(2 + lean + side * 18, seat + 9.4, 8, 9.4), "body", line="soft")
         if side > 0 and pose.reach:
             continue
-        leg = s.part(
-            s.poly(
-                at(
-                    [
-                        (side * 0.8, 0),
-                        (side * 9.6, 0),
-                        (side * 10.2, 3),
-                        (side * 8, 8),
-                        (side * 8, 34),
-                        (side * 0.8, 34),
-                    ]
-                )
-            ),
-            "body",
-            line="soft",
-            radius=7,
-        )
-        s.paint(leg & (s.y < seat + 5), "paw")
-        for up in (1, 2):
+        tread = treading(pose, side, 6)
+        points = [(0.8, 0), (9.6, 0), (10.2, 3), (8, 8), (8, 34), (0.8, 34)]
+        leg = s.poly(at([(side * x, y) for x, y in footed(points, tread)]))
+        s.part(leg, "body", line="full" if tread else "soft", radius=7)
+        s.paint(leg & (s.y < seat + tread + 5), "paw")
+        for up in (1, 2) if not tread else ():
             s.dot(2 + lean + side * 4, seat + up, "paw", SHADOW)
             s.dot(2 + lean + side * 7, seat + up, "paw", SHADOW)
     rng = np.random.default_rng(5)

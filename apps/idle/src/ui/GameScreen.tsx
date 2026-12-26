@@ -13,13 +13,14 @@ import { clattered, petMimi, revealed, stacked } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
-import { openTab } from "@/store/news";
+import { openNextLife, openTab } from "@/store/news";
+import { MimiSection } from "@/tricks/MimiSection";
+import { WornTricks } from "@/tricks/WornTricks";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
 import { FindsSection } from "./FindsSection";
 import { FollowerList } from "./FollowerList";
-import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
 import { OpenSheet } from "./OpenSheet";
 import { ParcelScene } from "./ParcelScene";
@@ -61,6 +62,7 @@ function Theatre() {
       />
       <ParcelStack {...size} />
       <StarCount top={top + 6} />
+      <WornTricks top={top + 6} />
       <PixelButton
         label={t.settings.title}
         tone="paper"
@@ -105,12 +107,12 @@ function Desk({ beside }: { beside: boolean }) {
         {tab === "team" && (
           <>
             <WhyFaster />
-            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={() => openTab("mimi")} />
+            <EvolutionCard onChoosePath={() => ask({ about: "path" })} onNextLife={openNextLife} />
             {demanding && <DemandCard />}
             <FollowerList amount={amount} onAmount={setAmount} />
           </>
         )}
-        {tab === "mimi" && <NextLifeSection onAsk={ask} />}
+        {tab === "mimi" && <MimiSection />}
         {tab === "finds" && <FindsSection scrollTo={(y) => content.current?.scrollTo({ y, animated: false })} />}
       </ScrollView>
       {tabbed && <TabBar open={tab} onOpen={openTab} />}

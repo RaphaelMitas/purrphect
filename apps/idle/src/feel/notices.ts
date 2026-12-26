@@ -9,6 +9,7 @@ export type Notice =
   | { about: "form"; id: FormId }
   | { about: "place"; id: PlaceId }
   | { about: "parcel" }
+  | { about: "tricks" }
   | { about: "reset"; id: Reset };
 
 const SHOWN_MS = 5000;

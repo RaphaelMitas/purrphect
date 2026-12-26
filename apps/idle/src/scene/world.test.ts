@@ -4,6 +4,7 @@ import { clipLength, frameNamed } from "./atlas";
 import { cameraFor } from "./camera";
 import { drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
 import { VIEW } from "./scenery";
+import { drawKneading, drawPawprint, drawSunbeam, drawSunOnTheFloor } from "./wearing";
 import {
   describe as describeWorld,
   invite,
@@ -69,6 +70,8 @@ describe("the evolution", () => {
       waiting: 0,
       courier: null,
       shelf: [],
+      sunny: false,
+      kneads: false,
     });
     startEvolution(world, "loaf");
     run(world, moment + 200);
@@ -88,6 +91,45 @@ describe("the evolution", () => {
     startEvolution(world, "loaf");
     expect(run(world, 400)).toBe(1);
     expect(world.evolving).toBeNull();
+  });
+});
+
+describe("what she wears", () => {
+  it("kneads without starting over for as long as she is petted, and then stops", () => {
+    const world = { ...start(), kneads: true };
+    for (let i = 0; i < 8; i++) {
+      petted(world, "+1");
+      run(world, 900);
+      expect(world.action).toBe("knead");
+    }
+    expect(world.actionTime).toBeGreaterThan(7000);
+    run(world, 1000);
+    expect(world.action).toBe("idle");
+  });
+
+  it("holds still while kneading with reduced motion", () => {
+    const world = { ...start(), kneads: true, still: true };
+    petted(world, "+1");
+    const first = drawKneading(world);
+    run(world, 500);
+    expect(first).toHaveLength(1);
+    expect(drawKneading(world)).toEqual(first);
+  });
+
+  it.each(formIds)("shows %s once, kneading or not, with pawprints where her own paws hardly show", (form) => {
+    const world = { ...newWorld("hall", form, 7), kneads: true };
+    expect([drawCat(world).length, drawKneading(world).length]).toEqual([1, 0]);
+    petted(world, "+1");
+    expect([drawCat(world).length, drawKneading(world).length]).toEqual([0, 1]);
+    expect(drawPawprint(world)).toHaveLength(form === "loaf" || form === "household" ? 1 : 0);
+  });
+
+  it("has no sunbeam on her while she changes", () => {
+    const world = { ...start(), sunny: true };
+    const sun = () => [...drawSunbeam(world), ...drawSunOnTheFloor(world)];
+    expect(sun()).toHaveLength(2);
+    startEvolution(world, "loaf");
+    expect(sun()).toEqual([]);
   });
 });
 

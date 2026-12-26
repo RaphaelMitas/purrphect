@@ -1,6 +1,7 @@
 import type { Messages } from "./en";
 import { finds } from "./finds/de";
 import { lowerFirst } from "./lowerFirst";
+import { tricks } from "./tricks/de";
 
 const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
 
@@ -9,6 +10,7 @@ const WORDS: Record<number, string> = { 2: "zwei", 3: "drei", 4: "vier" };
 export const de: Messages = {
   locale: "de",
   finds,
+  tricks,
   back: "Zurück",
   treats,
   perSecond: (amount) => `+${amount} pro Sekunde`,
@@ -124,11 +126,14 @@ export const de: Messages = {
       cosy: ({ away }) => `Wenn du weg bist, bringen alle ${away}\u00a0% mehr.`,
       wild: ({ pets, usualZoomies, zoomies }) =>
         `Streicheln bringt ${pets}-mal so viel, Rennanfälle ×${zoomies} statt ×${usualZoomies}.`,
-      mystic: ({ discount }) => `Forderungen kosten nur 1/${discount}.`,
+      mystic: ({ cheaper }) => `Forderungen kosten ${cheaper}\u00a0% weniger.`,
     },
   },
 
   album: {
+    ranksTeach: (ranks) => `Ränge bringen ihr Tricks bei. ${ranks} übrig.`,
+    ranksWillTeach: "Ränge bringen ihr Tricks bei, ab dem nächsten Leben.",
+    ranksAreDone: "Die Ränge haben ihr alle Tricks beigebracht. Der Rest ist Zierde.",
     found: (found, all) => `Album: ${found} von ${all} Formen`,
     unknown: "???",
     hint: (path, stage) => `Weg: ${path}. ${["Einmal", "Zweimal", "Dreimal"][stage - 1]} entwickeln.`,
