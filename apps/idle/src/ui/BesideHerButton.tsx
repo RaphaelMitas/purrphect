@@ -45,7 +45,8 @@ function WhoMakesRoom({ onChoose, onClose }: { onChoose: (id: FindId) => void; o
 }
 
 export function BesideHerButton({ id, onPlaced }: { id: FindId; onPlaced?: () => void }) {
-  const { collection } = useT();
+  const { collection, finds } = useT();
+  const [name] = finds[id];
   const isFull = useGame(isFullBesideHer);
   const [asks, setAsks] = useState(false);
   const put = (insteadOf?: FindId) => {
@@ -55,7 +56,11 @@ export function BesideHerButton({ id, onPlaced }: { id: FindId; onPlaced?: () =>
   };
   return (
     <>
-      <TextButton text={collection.putBesideHer} onPress={() => (isFull ? setAsks(true) : put())} />
+      <TextButton
+        text={collection.putBesideHer}
+        label={`${name}. ${collection.putBesideHer}`}
+        onPress={() => (isFull ? setAsks(true) : put())}
+      />
       {asks && <WhoMakesRoom onChoose={put} onClose={() => setAsks(false)} />}
     </>
   );
