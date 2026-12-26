@@ -5,7 +5,7 @@ import { createSession } from "./session";
 
 type Primitive = string | number | boolean | null;
 
-export const session = createSession({ disk, now: Date.now });
+export const session = createSession({ disk, now: Date.now, random: Math.random });
 
 export const useGame = <T extends Primitive>(select: (state: GameState) => T): T =>
   useSyncExternalStore(session.subscribe, () => select(session.read().state));

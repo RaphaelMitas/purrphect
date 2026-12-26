@@ -2,7 +2,8 @@ import { observable } from "@purrphect/ui/lib/observable";
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/game/actions";
 import { advance, comeBack } from "@/game/advance";
 import { add, type Big, div, mul, ZERO } from "@/game/big";
-import type { FollowerId, PathId } from "@/game/config";
+import type { FindId, FollowerId, PathId } from "@/game/config";
+import { openParcel, putAway, putBesideHer, revealSeen } from "@/game/parcels";
 import { type GameState, newGame } from "@/game/state";
 import { type BuyAmount, baseIncome, currentPlace, plainIncome, works } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
@@ -22,6 +23,7 @@ interface Session {
 const SECONDS_BETWEEN_SAVES = 10;
 const SECONDS_TO_SAVE_AFTER_ACTION = 1;
 const SECONDS_WORTH_REPORTING = 60;
+const SEEDS = 2 ** 32;
 
 function broughtByRaccoons(state: GameState, earned: Big) {
   if (!works(state, "raccoon")) return ZERO;
@@ -30,11 +32,12 @@ function broughtByRaccoons(state: GameState, earned: Big) {
 
 const NO_ABSENCE: Absence = { seconds: 0, earned: ZERO, byRaccoons: ZERO };
 
-export function createSession({ disk, now }: { disk: Disk; now: () => number }) {
-  const saves = createSaves(disk);
+export function createSession({ disk, now, random }: { disk: Disk; now: () => number; random: () => number }) {
+  const newSeed = Math.floor(random() * SEEDS);
+  const saves = createSaves(disk, newSeed);
   const loaded = saves.load();
   const session = observable<Session>({
-    state: loaded.status === "ok" ? loaded.state : newGame(now()),
+    state: loaded.status === "ok" ? loaded.state : newGame(now(), newSeed),
     absence: null,
     trouble: loaded.status === "ok" || loaded.status === "empty" ? null : loaded.status,
   });
@@ -45,15 +48,19 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
   const placeBeforeAbsence = currentPlace(state());
   const update = (change: Partial<Session>) => session.write({ ...session.read(), ...change });
 
-  const save = () => {
-    if (locked) return;
+  const write = (next: GameState) => {
+    if (locked) return false;
     secondsToSave = SECONDS_BETWEEN_SAVES;
     try {
-      saves.save(state(), now());
+      saves.save(next, now());
+      return true;
     } catch (error) {
       console.error(error);
+      return false;
     }
   };
+
+  const save = () => write(state());
 
   const act = (next: GameState) => {
     if (locked || next === state()) return false;
@@ -98,6 +105,15 @@ export function createSession({ disk, now }: { disk: Disk; now: () => number }) 
     buyFollower: (id: FollowerId, amount: BuyAmount) => act(buyFollower(state(), id, amount)),
     buyDemand: () => act(buyDemand(state())),
     evolve: (path?: PathId) => act(evolve(state(), path)),
+    openParcel: () => {
+      const result = openParcel(state());
+      if (!result || !write(result.state)) return null;
+      update({ state: result.state });
+      return result.opened;
+    },
+    revealSeen: () => act(revealSeen(state())),
+    putBesideHer: (id: FindId, insteadOf?: FindId) => act(putBesideHer(state(), id, insteadOf)),
+    putAway: (id: FindId) => act(putAway(state(), id)),
     nextLife: () => act(nextLife(state())),
     newUniverse: () => act(newUniverse(state())),
   };

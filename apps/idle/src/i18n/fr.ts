@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { finds } from "./finds/fr";
 import { lowerFirst } from "./lowerFirst";
 
 const isSingular = (amount: string) => amount === "0" || amount === "1";
@@ -7,6 +8,7 @@ const treats = (amount: string) => (isSingular(amount) ? `${amount} friandise` :
 
 export const fr: Messages = {
   locale: "fr",
+  finds,
   back: "Retour",
   treats,
   perSecond: (amount) => `+${amount} par seconde`,
@@ -127,7 +129,6 @@ export const fr: Messages = {
   },
 
   album: {
-    bonus: (percent) => `L'album rapporte ${percent}\u00a0% de plus sur tout.`,
     found: (found, all) => `Album\u00a0: ${found} formes sur ${all}`,
     unknown: "???",
     hint: (path, stage) =>
@@ -135,6 +136,64 @@ export const fr: Messages = {
     rank: (rank, ranks) => `Rang ${rank} sur ${ranks}`,
     livesLeft: (lives) => `Prochain rang\u00a0: encore ${lives} ${lives === 1 ? "vie" : "vies"} sous cette forme`,
     cosmic: "Cosmique. Elle n'en attendait pas moins.",
+  },
+
+  parcels: {
+    closed: (count) => (count === 1 ? "Un colis" : `${count} colis`),
+    tear: "Déchire-le",
+    isNew: "Nouveau",
+    complete: "Complet",
+    rank: (rank) => `Rang ${rank}`,
+    copies: (copies, needed) => `${copies} sur ${needed}`,
+    rarities: { common: "Commun", rare: "Rare", epic: "Épique", legendary: "Légendaire" },
+    untilEpic: (parcels) =>
+      parcels === 1
+        ? "Trouvaille épique ou mieux dans le prochain colis"
+        : `Trouvaille épique ou mieux d'ici ${parcels} colis`,
+    untilLegendary: (parcels) =>
+      parcels === 1 ? "Trouvaille légendaire dans le prochain colis" : `Trouvaille légendaire d'ici ${parcels} colis`,
+    goOn: "Touche l'écran pour continuer",
+    gain: (percent) => `Revenus +${percent}\u00a0%`,
+    onlyABox: "Cette fois, juste un carton. Son cadeau préféré.",
+    arrived: { name: "Un colis", line: "Pour elle, apparemment. Touche-le pour l'ouvrir." },
+    waiting: (parcels) => (parcels === 1 ? "1 colis attend" : `${parcels} colis attendent`),
+    open: "Ouvrir",
+    openMany: (parcels) => `En ouvrir ${parcels} d'un coup`,
+    next: (time) => `Le prochain colis arrive dans ${time}.`,
+    enough: "Elle a assez de cartons pour l'instant.",
+    howTheyWork: "Qu'y a-t-il dans un colis\u00a0?",
+  },
+
+  odds: {
+    line: (hours, most) =>
+      `Trois trouvailles. Un colis arrive toutes les ${hours} heures, jeu ouvert ou non, jusqu'à ce que ${most} attendent. Certains lieux et certaines formes en apportent un de plus. Les colis ne se vendent pas.`,
+    chance: (percent) => `${percent}\u00a0%`,
+    usual: "Première et deuxième trouvaille",
+    last: "Troisième trouvaille",
+    epicPromise: (parcels) => `Une trouvaille épique ou mieux arrive après ${parcels} colis au plus.`,
+    legendaryPromise: (parcels) => `Une trouvaille légendaire arrive après ${parcels} colis au plus.`,
+    first: "Le premier colis contient toujours les trois mêmes trouvailles, dont une épique.",
+    complete: "Elle a tout ce qui existe. Les colis arrivent quand même. Elle garde les cartons.",
+    fair: "Les nouvelles trouvailles épiques et légendaires passent avant les doubles. Ce qui est complet ne revient plus.",
+    close: "Bon à savoir",
+  },
+
+  collection: {
+    sides: "Que regarder",
+    forms: "Formes",
+    finds: "Trouvailles",
+    besideHer: "C'est à côté d'elle, maintenant.",
+    whoMakesRoom: "Qui laisse sa place\u00a0?",
+    nobody: "Personne",
+    found: (found, all) => `Trouvailles\u00a0: ${found} sur ${all}`,
+    bonus: (percent) => `Toutes les trouvailles\u00a0: revenus +${percent}\u00a0%`,
+    unknown: "???",
+    notFound: (rarity) => `Pas encore trouvé, ${rarity}`,
+    toNextRank: (copies, needed, rank) => `${copies} sur ${needed} pour le rang ${rank}`,
+    partsLeft: (parts) => (parts === 1 ? "Il reste une partie." : `Il reste ${parts} parties.`),
+    putBesideHer: "Mettre à côté d'elle",
+    putAway: "Ranger",
+    close: "Fermer",
   },
 
   reset: {
@@ -145,7 +204,7 @@ export const fr: Messages = {
     income: (factor) => `Revenus ×${factor}`,
     thanks: (sources) => `Grâce à ${sources}.`,
     settling: (time) => `Elle vient de s'asseoir. Encore ${time}`,
-    sure: "Ce qui tombe ne remonte pas.",
+    sure: "Tout passe par-dessus bord. Ce qui est à côté d'elle est rapporté.",
     yes: "Oui, pousser",
     notYet: "Pas encore",
     stays: "Reste",
@@ -158,6 +217,8 @@ export const fr: Messages = {
     demands: (demands) => (isSingular(demands) ? `${demands} exigence` : `${demands} exigences`),
     waitingStars: (stars) => (stars === 1 ? "L'étoile en attente" : `${stars} étoiles en attente`),
     waitingEvolution: "L'évolution en attente",
+    finds: (finds) => (finds === 1 ? "1 trouvaille" : `${finds} trouvailles`),
+    nothingLost: "Rien n'a été perdu. Elle a vérifié.",
   },
 
   nextLife: {

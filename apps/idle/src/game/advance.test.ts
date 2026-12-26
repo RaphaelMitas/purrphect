@@ -10,7 +10,7 @@ const HOUR = 3600;
 const DAY = 24 * HOUR;
 const start = 1_800_000_000_000;
 
-const working = change(newGame(start), { followers: followers({ mouse: 40, pigeon: 12 }) });
+const working = change(newGame(start, 1), { followers: followers({ mouse: 40, pigeon: 12 }) });
 const secondsPaid = (before: GameState, after: GameState) => toNumber(div(after.life.treats, income(before)));
 const later = (seconds: number) => start + seconds * 1000;
 

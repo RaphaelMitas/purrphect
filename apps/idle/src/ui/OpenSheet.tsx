@@ -1,15 +1,18 @@
 import { useNotice } from "@/feel/notices";
 import { ask, useQuestion } from "@/feel/question";
+import { useReveal } from "@/feel/reveal";
 import type { PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
 import { collect, evolveMimi } from "@/play";
-import { useMoment } from "@/scene/scene";
+import { useMoment, useTidying } from "@/scene/scene";
 import { session, useAbsence, useTrouble } from "@/store/game";
 import { useIsNew } from "@/store/news";
 import { BodyText } from "./BodyText";
+import { FindSheet } from "./FindSheet";
 import { HelpersSheet } from "./HelpersSheet";
+import { OddsSheet } from "./OddsSheet";
 import { PathSheet } from "./PathSheet";
 import { ResetSheet } from "./ResetSheet";
 import { Sheet } from "./Sheet";
@@ -30,6 +33,8 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const helpersAreNew = useIsNew("helpers");
   const moment = useMoment();
   const notice = useNotice();
+  const tidying = useTidying();
+  const reveal = useReveal();
 
   if (trouble === "damaged") {
     return (
@@ -42,6 +47,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
       </Sheet>
     );
   }
+  if (reveal) return null;
   if (absence && !moment) {
     return (
       <Sheet title={t.away.title} onClose={collect} actions={<TextButton text={t.away.collect} onPress={collect} />}>
@@ -52,6 +58,8 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
     );
   }
   if (asked === "path") return <PathSheet onChoose={choose} onClose={close} />;
+  if (asked === "odds") return <OddsSheet onClose={close} />;
+  if (typeof asked === "object" && asked) return <FindSheet find={asked} onClose={close} />;
   if (asked) {
     return (
       <ResetSheet
@@ -64,5 +72,5 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
       />
     );
   }
-  return helpersAreNew && !moment && !notice ? <HelpersSheet /> : null;
+  return helpersAreNew && !moment && !notice && !tidying ? <HelpersSheet /> : null;
 }

@@ -52,9 +52,10 @@ export function catSpot(place: PlaceId, form: FormId): Spot {
   return LAYOUTS[place].cat[sizeOf(form)];
 }
 
-export function openLanes(place: PlaceId, form: FormId): Lane[] {
+export function openLanes(place: PlaceId, form: FormId, parcelsWait: boolean): Lane[] {
   "worklet";
-  return LAYOUTS[place].lanes[sizeOf(form)];
+  const lanes = LAYOUTS[place].lanes[sizeOf(form)];
+  return parcelsWait ? lanes.filter(({ from }) => from > 0) : lanes;
 }
 
 export function laneBesideHer(place: PlaceId, form: FormId): Lane {

@@ -26,3 +26,5 @@ export function formatBig(value: Big, locale: string): string {
   if (value.e < SHORTEST_EXPONENT_ONLY) return `${decimal(value.m, 1, locale)}e${value.e}`;
   return `e${formatBig(big(value.e), locale)}`;
 }
+
+export const formatPercent = (share: number, locale: string) => decimal(share * 100, 1, locale);

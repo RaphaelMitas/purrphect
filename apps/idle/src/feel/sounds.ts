@@ -9,7 +9,7 @@ import purr from "../../assets/sounds/purr.wav";
 import welcome from "../../assets/sounds/return.wav";
 import zoomies from "../../assets/sounds/zoomies.wav";
 
-function pool(source: number, voices: number) {
+export function pool(source: number, voices: number) {
   const players = Array.from({ length: voices }, () => createAudioPlayer(source));
   let next = 0;
   return () => {

@@ -163,6 +163,173 @@ def next_life():
     )
 
 
+def between(sound, low, high):
+    hertz = np.fft.rfftfreq(len(sound), 1 / RATE)
+    keeps = 1 / (1 + (low / np.maximum(hertz, 1)) ** 6) / (1 + (hertz / high) ** 6)
+    kept = np.fft.irfft(np.fft.rfft(sound) * keeps, len(sound))
+    return kept / np.abs(kept).max()
+
+
+def paper(length, low, high, seed, crackles=0):
+    rng = np.random.default_rng(seed)
+    hiss = rng.uniform(-1, 1, round(length * RATE))
+    grain = np.full(len(hiss), 0.25 if crackles else 1.0)
+    for at in rng.integers(0, len(hiss), crackles):
+        fade = np.exp(-np.arange(len(hiss) - at) / RATE / 0.004)
+        grain[at:] = np.maximum(grain[at:], fade * rng.uniform(0.5, 1))
+    return between(hiss * grain, low, high)
+
+
+def thump(start, end, length):
+    t = seconds(length)
+    low = np.sin(2 * np.pi * np.cumsum(end + (start - end) * np.exp(-t / 0.018)) / RATE)
+    return (0.55 * low + 0.45 * np.tanh(5 * low)) * np.exp(-t / (length / 4))
+
+
+def bell(note, length, gain=1.0):
+    t = seconds(length)
+    partials = ((1, 1, 1), (2, 0.5, 0.6), (3.01, 0.22, 0.35), (4.98, 0.12, 0.2))
+    rings = sum(loud * np.sin(2 * np.pi * pitch(note) * k * t) * np.exp(-t * 4 / (length * lasts)) for k, loud, lasts in partials)
+    return shaped(gain * rings, attack=0.002, decay=length, sustain=1, release=length / 4)
+
+
+def rumbling(length):
+    t = seconds(length)
+    rolls = 0.35 + 0.65 * np.maximum(0, np.sin(2 * np.pi * np.cumsum(22 + 9 * t / length) / RATE)) ** 2
+    throat = sum(np.sin(2 * np.pi * 66 * k * t + k * k) / k**0.6 for k in range(1, 9))
+    breath = between(np.random.default_rng(12).uniform(-1, 1, len(t)), 250, 1400)
+    return (throat / np.abs(throat).max() + 0.7 * breath) * rolls
+
+
+def meow(length):
+    t = seconds(length)
+    way = t / length
+    hertz = 430 + 330 * np.sin(np.pi * way**0.7) + 7 * np.sin(2 * np.pi * 6 * t) * way
+    phase = np.cumsum(hertz) / RATE
+    opens = 700 + 900 * np.sin(np.pi * np.clip(way * 1.15, 0, 1))
+    voice = sum(
+        np.exp(-(((hertz * k - opens) / 420) ** 2)) * np.sin(2 * np.pi * k * phase)
+        + 0.3 * np.exp(-(((hertz * k - 2600) / 600) ** 2)) * np.sin(2 * np.pi * k * phase)
+        for k in range(1, 9)
+    )
+    return shaped(voice / np.abs(voice).max(), attack=0.05, decay=length, sustain=1, release=length / 3)
+
+
+def parcel_lands():
+    return mixed(
+        0.26,
+        [
+            (0, 0.6, thump(260, 95, 0.24)),
+            (0, 1.3, shaped(paper(0.11, 350, 1500, 4), decay=0.025, sustain=0.06)),
+            (0.045, 0.16, shaped(paper(0.12, 900, 3500, 6, crackles=5), decay=0.04, sustain=0.05)),
+        ],
+    )
+
+
+def rip(step):
+    low = 900 + 500 * step
+    return shaped(paper(0.075, low, low * 6, 20 + step, crackles=9), attack=0.002, decay=0.05, sustain=0.2, release=0.03)
+
+
+def paper_gives():
+    return mixed(
+        0.5,
+        [
+            (0, 0.6, shaped(paper(0.16, 1400, 9000, 31, crackles=30), decay=0.07, sustain=0.2, release=0.05)),
+            (0.055, 1.1, shaped(pulse(pitch("E4"), 0.13, 0.5, 14), decay=0.05, sustain=0.1, release=0.04)),
+            (0.055, 0.45, thump(260, 90, 0.3)),
+            (0.09, 0.3, shaped(paper(0.36, 300, 2600, 33, crackles=8), decay=0.12, sustain=0.1, release=0.2)),
+        ],
+    )
+
+
+def card_slides():
+    length = 0.2
+    return paper(length, 1800, 7000, 41) * np.sin(np.pi * (seconds(length) / length) ** 0.7) ** 2
+
+
+def card_turns(note):
+    return mixed(
+        0.35,
+        [
+            (0, 0.5, shaped(paper(0.05, 1500, 8000, 43), decay=0.012, sustain=0.05)),
+            (0.14, 0.35, shaped(paper(0.03, 2500, 9000, 44), decay=0.006, sustain=0)),
+            (0.14, 0.8, shaped(triangle(pitch(note), 0.2), decay=0.05, sustain=0.1, release=0.1)),
+            (0.14, 0.25, bell(note, 0.2)),
+        ],
+    )
+
+
+def swelling(sound, start=0.06):
+    way = np.linspace(0, 1, len(sound))
+    return sound * (start + (1 - start) * way**1.8) * np.clip((1 - way) * len(sound) / RATE / 0.03, 0, 1)
+
+
+def epic_waits(length):
+    t = seconds(length)
+    beats = 0.7 + 0.3 * np.sin(2 * np.pi * np.cumsum(5 + 8 * t / length) / RATE)
+    hum = 0.6 * triangle(pitch("G3"), length, 5) + 0.8 * triangle(pitch("D5"), length, 5)
+    glimmer = 0.16 * pulse(pitch("G5"), length, 0.125, 5) + 0.12 * paper(length, 4000, 9000, 51)
+    return swelling(hum * beats + glimmer * (t / length))
+
+
+def legendary_waits(length):
+    t = seconds(length)
+    warmth = triangle(pitch("C3"), length, 7) + triangle(pitch("G4"), length, 7) + 0.8 * triangle(pitch("E5"), length, 7)
+    return swelling(1.2 * rumbling(length) + 0.55 * warmth * (t / length))
+
+
+def rare_shows():
+    return mixed(0.75, [(0, 0.8, bell("G5", 0.45)), (0.075, 1, bell("C6", 0.65)), (0, 0.3, shaped(triangle(pitch("C5"), 0.3)))])
+
+
+def epic_shows():
+    return mixed(
+        1.4,
+        [
+            (0, 0.9, shaped(triangle(pitch("C3"), 0.9), decay=0.3, sustain=0.3, release=0.4)),
+            *[(i * 0.05, 0.5, bell(note, 0.8)) for i, note in enumerate(("C5", "E5", "G5", "C6"))],
+            *chord(("G4", "C5", "E5"), 0.16, 1.1, 0.16),
+            (0.26, 0.35, bell("E6", 1)),
+        ],
+    )
+
+
+def legendary_shows():
+    return mixed(
+        2.8,
+        [
+            (0, 0.5, thump(200, 80, 0.5)),
+            (0, 0.6, shaped(triangle(pitch("C3"), 2), decay=0.7, sustain=0.45, release=1)),
+            (0, 0.6, shaped(triangle(pitch("G3"), 2), decay=0.7, sustain=0.4, release=1)),
+            *chord(("C4", "E4", "G4", "C5", "E5", "G5"), 0, 2.5, 0.2),
+            *[(0.14 + i * 0.09, 0.3, bell(note, 1.1)) for i, note in enumerate(("G5", "C6", "E6", "G6"))],
+            (0.75, 0.75, meow(0.62)),
+            (1.42, 0.35, bell("C7", 0.9)),
+        ],
+    )
+
+
+def copy_counts():
+    return mixed(0.1, [(0, 1, shaped(triangle(pitch("G5"), 0.08, -2), decay=0.014, sustain=0.05)), (0, 0.4, bell("G6", 0.08))])
+
+
+def find_ranks_up():
+    return mixed(0.6, [(0, 0.8, bell("G5", 0.3)), (0.11, 1, bell("D6", 0.48)), *melody(("G5", "D6"), 0.11, gain=0.18, ring=0.1)])
+
+
+def mimi_lands():
+    return mixed(
+        0.55,
+        [
+            (0, 0.6, thump(240, 95, 0.22)),
+            (0, 1.2, shaped(paper(0.15, 300, 1300, 61), decay=0.04, sustain=0.06)),
+            (0.12, 0.22, shaped(paper(0.2, 500, 2600, 62, crackles=7), decay=0.08, sustain=0.1, release=0.1)),
+            (0.3, 0.18, shaped(rumbling(0.24), attack=0.05, decay=0.2, sustain=0.6, release=0.1)),
+        ],
+    )
+
+
 SOUNDS = {
     "pet": (pet, -9),
     "purr": (purr, -12),
@@ -172,6 +339,24 @@ SOUNDS = {
     "zoomies": (zoomies, -7),
     "return": (welcome, -7),
     "nextLife": (next_life, -5),
+    "parcel/land": (parcel_lands, -7),
+    "parcel/rip1": (lambda: rip(0), -13),
+    "parcel/rip2": (lambda: rip(1), -11.5),
+    "parcel/rip3": (lambda: rip(2), -10.5),
+    "parcel/give": (paper_gives, -5),
+    "parcel/slide": (card_slides, -16),
+    "parcel/turn": (lambda: card_turns("E5"), -10),
+    "parcel/turnHigher": (lambda: card_turns("G5"), -10),
+    "parcel/hintEpic": (lambda: epic_waits(0.64), -11),
+    "parcel/hintEpicLong": (lambda: epic_waits(1.4), -11),
+    "parcel/hintLegendary": (lambda: legendary_waits(1.15), -8),
+    "parcel/hintLegendaryLong": (lambda: legendary_waits(2.5), -8),
+    "parcel/revealRare": (rare_shows, -9),
+    "parcel/revealEpic": (epic_shows, -6),
+    "parcel/revealLegendary": (legendary_shows, -3),
+    "parcel/copy": (copy_counts, -13),
+    "parcel/rank": (find_ranks_up, -9),
+    "parcel/hop": (mimi_lands, -6),
 }
 
 

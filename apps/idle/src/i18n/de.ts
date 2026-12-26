@@ -1,10 +1,12 @@
 import type { Messages } from "./en";
+import { finds } from "./finds/de";
 import { lowerFirst } from "./lowerFirst";
 
 const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
 
 export const de: Messages = {
   locale: "de",
+  finds,
   back: "Zurück",
   treats,
   perSecond: (amount) => `+${amount} pro Sekunde`,
@@ -125,13 +127,70 @@ export const de: Messages = {
   },
 
   album: {
-    bonus: (percent) => `Das Album bringt ${percent}\u00a0% mehr von allem.`,
     found: (found, all) => `Album: ${found} von ${all} Formen`,
     unknown: "???",
     hint: (path, stage) => `Weg: ${path}. ${["Einmal", "Zweimal", "Dreimal"][stage - 1]} entwickeln.`,
     rank: (rank, ranks) => `Rang ${rank} von ${ranks}`,
     livesLeft: (lives) => `Nächster Rang: noch ${lives} Leben in dieser Form`,
     cosmic: "Kosmisch. Sie hat nichts anderes erwartet.",
+  },
+
+  parcels: {
+    closed: (count) => (count === 1 ? "Ein Päckchen" : `${count} Päckchen`),
+    tear: "Reiß es auf",
+    isNew: "Neu",
+    complete: "Vollständig",
+    rank: (rank) => `Rang ${rank}`,
+    copies: (copies, needed) => `${copies} von ${needed}`,
+    rarities: { common: "Gewöhnlich", rare: "Selten", epic: "Episch", legendary: "Legendär" },
+    untilEpic: (parcels) =>
+      parcels === 1
+        ? "Epischer Fund oder besser im nächsten Päckchen"
+        : `Epischer Fund oder besser in spätestens ${parcels} Päckchen`,
+    untilLegendary: (parcels) =>
+      parcels === 1 ? "Legendärer Fund im nächsten Päckchen" : `Legendärer Fund in spätestens ${parcels} Päckchen`,
+    goOn: "Zum Weitermachen tippen",
+    gain: (percent) => `Einkommen +${percent}\u00a0%`,
+    onlyABox: "Diesmal nur ein Karton. Ihr liebstes Geschenk.",
+    arrived: { name: "Ein Päckchen", line: "Offenbar für sie. Tipp es an, um es zu öffnen." },
+    waiting: (parcels) => (parcels === 1 ? "1 Päckchen wartet" : `${parcels} Päckchen warten`),
+    open: "Öffnen",
+    openMany: (parcels) => `${parcels} auf einmal öffnen`,
+    next: (time) => `Das nächste Päckchen kommt in ${time}.`,
+    enough: "Sie hat vorerst genug Kartons.",
+    howTheyWork: "Was ist in einem Päckchen?",
+  },
+
+  odds: {
+    line: (hours, most) =>
+      `Drei Funde. Alle ${hours} Stunden kommt ein Päckchen, ob das Spiel offen ist oder nicht, bis ${most} warten. Manche Orte und Formen bringen ein zusätzliches. Päckchen kann man nicht kaufen.`,
+    chance: (percent) => `${percent}\u00a0%`,
+    usual: "Erster und zweiter Fund",
+    last: "Dritter Fund",
+    epicPromise: (parcels) => `Ein epischer oder besserer Fund kommt nach höchstens ${parcels} Päckchen.`,
+    legendaryPromise: (parcels) => `Ein legendärer Fund kommt nach höchstens ${parcels} Päckchen.`,
+    first: "Im ersten Päckchen sind immer dieselben drei Funde, einer davon episch.",
+    complete: "Sie hat alles, was es gibt. Päckchen kommen trotzdem. Sie behält die Kartons.",
+    fair: "Neue epische und legendäre Funde kommen vor Wiederholungen. Was vollständig ist, kommt nicht mehr.",
+    close: "Gut zu wissen",
+  },
+
+  collection: {
+    sides: "Was du ansehen willst",
+    forms: "Formen",
+    finds: "Funde",
+    besideHer: "Steht jetzt neben ihr.",
+    whoMakesRoom: "Wer macht Platz?",
+    nobody: "Niemand",
+    found: (found, all) => `Funde: ${found} von ${all}`,
+    bonus: (percent) => `Alle Funde zusammen: Einkommen +${percent}\u00a0%`,
+    unknown: "???",
+    notFound: (rarity) => `Noch nicht gefunden, ${rarity}`,
+    toNextRank: (copies, needed, rank) => `${copies} von ${needed} für Rang ${rank}`,
+    partsLeft: (parts) => (parts === 1 ? "Es gibt noch einen Teil." : `Es gibt noch ${parts} Teile.`),
+    putBesideHer: "Neben sie stellen",
+    putAway: "Wegräumen",
+    close: "Schließen",
   },
 
   reset: {
@@ -142,7 +201,7 @@ export const de: Messages = {
     income: (factor) => `Einkommen ×${factor}`,
     thanks: (sources) => `Grund: ${sources}.`,
     settling: (time) => `Sie sitzt gerade erst. Noch ${time}`,
-    sure: "Was fällt, klettert nicht wieder hoch.",
+    sure: "Alles geht über die Kante. Was neben ihr steht, wird zurückgetragen.",
     yes: "Ja, schubsen",
     notYet: "Noch nicht",
     stays: "Bleibt",
@@ -155,6 +214,8 @@ export const de: Messages = {
     demands: (demands) => (demands === "1" ? "1 Forderung" : `${demands} Forderungen`),
     waitingStars: (stars) => (stars === 1 ? "Der wartende Stern" : `${stars} wartende Sterne`),
     waitingEvolution: "Die wartende Entwicklung",
+    finds: (finds) => (finds === 1 ? "1 Fund" : `${finds} Funde`),
+    nothingLost: "Nichts ging verloren. Sie hat nachgesehen.",
   },
 
   nextLife: {

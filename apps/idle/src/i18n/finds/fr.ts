@@ -1,0 +1,63 @@
+import type { FindWords } from "./en";
+
+export const finds: FindWords = {
+  "mouse/button": ["Bouton", "Il va avec quelque chose. Il ne dira pas quoi."],
+  "mouse/crumb": ["Miette", "Servie sur un coussin. Prière de ne pas toucher."],
+  "mouse/thimble": ["Dé à coudre", "Un seau, quand on voit loin."],
+  "mouse/cork": ["Bouchon", "La bouteille n'a pas été consultée."],
+  "mouse/tinyUmbrella": ["Tout petit parapluie", "Il vient d'un cocktail. Il a des responsabilités, maintenant."],
+  "mouse/keyToNothing": ["Clé de rien", "Elle va parfaitement."],
+  "mouse/dollsArmchair": ["Fauteuil de poupée", "La poupée est au courant."],
+  "mouse/entireCheese": [
+    "Le fromage entier",
+    "Personne n'a cru la souris.",
+    "Il en manque un morceau. La souris aide à le chercher.",
+    "Il a une porte et une cheminée. Le loyer se paie en fromage.",
+    "Plus de fromage. Juste une souris très calme.",
+  ],
+
+  "pigeon/crust": ["Croûton", "Il y en avait plus. Le pigeon ne fait pas de commentaire."],
+  "pigeon/busTicket": ["Ticket de bus", "Valable jusqu'à hier. Le pigeon a volé quand même."],
+  "pigeon/paperClip": ["Trombone", "Il retenait quelque chose d'important. Avant."],
+  "pigeon/feather": ["Plume (pas la sienne)", "Il y a eu une discussion."],
+  "pigeon/someonesLetter": ["Lettre de quelqu'un", "Distribuée. Pas à la bonne personne."],
+  "pigeon/weatherVane": ["Girouette", "Elle indique où le pigeon était assis."],
+  "pigeon/streetSign": ["Panneau de rue", "La rue est ailleurs, maintenant."],
+  "pigeon/stationClock": [
+    "L'horloge de la gare",
+    "Les trains font au mieux.",
+    "Elle retarde. La cause est assise sur l'aiguille.",
+    "Quelqu'un a emménagé et sort quand ça lui va.",
+    "Hors service. Il y a des œufs.",
+  ],
+
+  "raccoon/tinCan": ["Boîte de conserve", "Vide. Il a vérifié deux fois, avec toute la tête."],
+  "raccoon/leftShoe": ["Chaussure gauche", "La droite est encore portée."],
+  "raccoon/bottleCap": ["Capsule de bouteille", "Il a une méthode."],
+  "raccoon/halfAPizza": ["Moitié de pizza", "L'autre moitié, c'était la livraison."],
+  "raccoon/gardenGnome": ["Nain de jardin", "Il était de service. Il a suivi."],
+  "raccoon/toaster": ["Grille-pain", "Encore chaud. Pas de questions."],
+  "raccoon/shoppingTrolley": ["Chariot de supermarché", "Une roue a ses propres projets."],
+  "raccoon/safe": [
+    "Un coffre-fort (fermé)",
+    "Personne ne sait ce qu'il contient. Tout le monde a une théorie.",
+    "La souris écoute depuis des jours. Elle ne dit rien.",
+    "Il est ouvert. Dedans, il y a un coffre-fort.",
+    "C'était un lit, depuis le début.",
+  ],
+
+  "human/sock": ["Chaussette", "On ne parle pas de l'autre."],
+  "human/pen": ["Stylo", "Tombé quatre fois de la table. Avec de l'aide."],
+  "human/mug": ["Tasse", "Elle était près du bord. Mimi n'en sait pas plus."],
+  "human/remoteControl": ["Télécommande", "Il la cherche depuis mardi. Mimi est assise dessus."],
+  "human/readingGlasses": ["Lunettes de lecture", "Sans elles, il ne les trouve pas."],
+  "human/housePlant": ["Plante verte", "Elle en a vu. Il lui manque une feuille."],
+  "human/goodChair": ["Le bon fauteuil", "Il était à lui. Un temps."],
+  "human/catTree": [
+    "Arbre à chat hors de prix (neuf)",
+    "Quatre heures de montage. Elle l'a regardé une fois.",
+    "Il sert, finalement. Pour le linge.",
+    "La souris et le pigeon ont emménagé. Il y a une liste d'attente.",
+    "Elle préfère le carton.",
+  ],
+};

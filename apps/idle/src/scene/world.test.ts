@@ -66,6 +66,9 @@ describe("the evolution", () => {
       zoomies: false,
       ready: true,
       cosmic: [],
+      waiting: 0,
+      courier: null,
+      shelf: [],
     });
     startEvolution(world, "loaf");
     run(world, moment + 200);

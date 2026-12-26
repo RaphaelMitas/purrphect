@@ -1,5 +1,6 @@
 import { big, fromLog10, gte } from "./big";
 import { config } from "./config";
+import { parcelsSeen } from "./parcels";
 import type { GameState } from "./state";
 import { canStartNextLife, evolutionGoal, formsFound } from "./view";
 
@@ -11,10 +12,12 @@ export const demandsOpen = (state: GameState) =>
 
 export const albumOpen = (state: GameState) => formsFound(state) > 1;
 
+export const findsOpen = (state: GameState) => albumOpen(state) || parcelsSeen(state) > 0;
+
 export const nextLifeOpen = (state: GameState) =>
   state.forever.livesFinished > 0 || evolutionGoal(state) === null || canStartNextLife(state);
 
-export const tabsOpen = (state: GameState) => albumOpen(state) || nextLifeOpen(state);
+export const tabsOpen = (state: GameState) => findsOpen(state) || nextLifeOpen(state);
 
 export const newUniverseOpen = (state: GameState) =>
   state.forever.stars > 0 ||

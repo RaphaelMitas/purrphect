@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import type { FormId } from "@/game/config";
+import { frameNamed } from "@/scene/atlas";
 import { fitted } from "./fitting";
 import { Picture } from "./Picture";
 import { PixelText } from "./PixelText";
@@ -13,7 +14,7 @@ const RIM = [
 
 export function Silhouette({ form, width, height }: { form: FormId; width: number; height: number }) {
   const name = `cat/${form}/silhouette`;
-  const { points, size } = fitted(name, width, height);
+  const { points, size } = fitted(frameNamed(name), width, height);
   return (
     <View className="items-center justify-end" style={{ width, height }}>
       <View style={{ paddingHorizontal: 2, paddingTop: 2 }}>

@@ -26,7 +26,7 @@ describe("roles", () => {
   });
 
   it("make demands cheaper with a pigeon and Zoomies longer with a rabbit", () => {
-    expect(ratio(demandCost(newGame(0)), demandCost(household))).toBeCloseTo(config.roles.pigeonDiscount, 9);
+    expect(ratio(demandCost(newGame(0, 1)), demandCost(household))).toBeCloseTo(config.roles.pigeonDiscount, 9);
     expect(zoomiesLength(household) - zoomiesLength(without("rabbit"))).toBe(config.roles.rabbitZoomiesSeconds);
   });
 

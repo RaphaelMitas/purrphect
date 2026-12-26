@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { GameState } from "@/game/state";
-import { albumOpen, nextLifeOpen } from "@/game/systems";
+import { findsOpen, nextLifeOpen } from "@/game/systems";
 import { useT } from "@/i18n/language";
 import { useGame } from "@/store/game";
 import { useIsNew } from "@/store/news";
@@ -22,7 +22,7 @@ const ICONS = {
 const OPENS: Record<Tab, (state: GameState) => boolean> = {
   team: () => true,
   mimi: nextLifeOpen,
-  finds: albumOpen,
+  finds: findsOpen,
 };
 
 function TabButton({
@@ -67,8 +67,9 @@ function TabButton({
 export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void }) {
   const { bottom } = useSafeAreaInsets();
   const mimiHasNews = useIsNew("mimi");
-  const findsHaveNews = useIsNew("finds");
-  const urgent = mimiHasNews ? "mimi" : findsHaveNews && "finds";
+  const formsAreNew = useIsNew("forms");
+  const findsAreNew = useIsNew("finds");
+  const urgent = mimiHasNews ? "mimi" : (formsAreNew || findsAreNew) && "finds";
   return (
     <View
       accessibilityRole="tablist"

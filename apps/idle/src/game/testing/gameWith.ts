@@ -7,9 +7,9 @@ export const change = (state: GameState, life: Partial<Life>, forever: Partial<F
   forever: { ...state.forever, ...forever },
 });
 
-export const gameWith = (life: Partial<Life>, forever: Partial<Forever> = {}) => change(newGame(0), life, forever);
+export const gameWith = (life: Partial<Life>, forever: Partial<Forever> = {}) => change(newGame(0, 1), life, forever);
 
-export const followers = (some: Partial<Record<FollowerId, number>>) => ({ ...newGame(0).life.followers, ...some });
+export const followers = (some: Partial<Record<FollowerId, number>>) => ({ ...newGame(0, 1).life.followers, ...some });
 
 export const lifeWorth = (treats: Big, life: Partial<Life> = {}, forever: Partial<Forever> = {}) =>
   gameWith({ treats, treatsThisLife: treats, ...life }, { treatsThisUniverse: treats, treatsEver: treats, ...forever });

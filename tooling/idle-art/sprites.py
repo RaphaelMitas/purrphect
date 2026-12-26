@@ -43,7 +43,7 @@ def build_sheet():
     for name, draw in FOLLOWERS.items():
         steps = [(step, STEP_MS) for step in range(4)]
         sheet.animate(f"follower/{name}/carry", draw, steps)
-        sheet.animate(f"follower/{name}/leave", partial(draw, loaded=False), steps)
+        sheet.animate(f"follower/{name}/leave", partial(draw, load=None), steps)
         sheet.frames[f"follower/{name}/portrait"] = portrait(name)
     sheet.animate("follower/human/pat", human_patting, PAT)
     for name, draw in ICONS.items():

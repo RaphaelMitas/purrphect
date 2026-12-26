@@ -1,4 +1,5 @@
-import type { FollowerId, FormId, PairId, PathId, PlaceId } from "@/game/config";
+import type { FollowerId, FormId, PairId, PathId, PlaceId, Rarity } from "@/game/config";
+import { finds } from "./finds/en";
 import type { TimeUnits } from "./timeAway";
 
 interface Named {
@@ -38,6 +39,7 @@ const treats = (amount: string) => (amount === "1" ? "1 treat" : `${amount} trea
 
 export const en = {
   locale: "en",
+  finds,
   back: "Back",
   treats,
   perSecond: (amount: string) => `+${amount} per second`,
@@ -155,7 +157,6 @@ export const en = {
   },
 
   album: {
-    bonus: (percent: string) => `The album adds ${percent}% to everything.`,
     found: (found: number, all: number) => `Album: ${found} of ${all} forms`,
     unknown: "???",
     hint: (path: string, stage: number) => `Choose ${path}, evolve ${["once", "twice", "three times"][stage - 1]}.`,
@@ -163,6 +164,62 @@ export const en = {
     livesLeft: (lives: number) =>
       lives === 1 ? "Next rank: 1 more life in this form" : `Next rank: ${lives} more lives in this form`,
     cosmic: "Cosmic. She expected nothing less.",
+  },
+
+  parcels: {
+    closed: (count: number) => (count === 1 ? "A parcel" : `${count} parcels`),
+    tear: "Tear it open",
+    isNew: "New",
+    complete: "Complete",
+    rank: (rank: number) => `Rank ${rank}`,
+    copies: (copies: number, needed: number) => `${copies} of ${needed}`,
+    rarities: { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" } satisfies Record<Rarity, string>,
+    untilEpic: (parcels: number) =>
+      parcels === 1 ? "An epic find or better in the next parcel" : `An epic find or better within ${parcels} parcels`,
+    untilLegendary: (parcels: number) =>
+      parcels === 1 ? "A legendary find in the next parcel" : `A legendary find within ${parcels} parcels`,
+    goOn: "Tap to carry on",
+    gain: (percent: string) => `Income +${percent}%`,
+    onlyABox: "Only a box this time. Her favourite.",
+    arrived: { name: "A Parcel", line: "For her, apparently. Tap it to open it." },
+    waiting: (parcels: number) => (parcels === 1 ? "1 parcel is waiting" : `${parcels} parcels are waiting`),
+    open: "Open",
+    openMany: (parcels: number) => `Open ${parcels} at once`,
+    next: (time: string) => `The next parcel comes in ${time}.`,
+    enough: "She has enough boxes for now.",
+    howTheyWork: "What is in a parcel?",
+  },
+
+  odds: {
+    line: (hours: number, most: number) =>
+      `Three finds. A parcel comes every ${hours} hours, open app or not, until ${most} are waiting. Some places and forms bring an extra one. Parcels are not for sale.`,
+    chance: (percent: string) => `${percent}%`,
+    usual: "First and second find",
+    last: "Third find",
+    epicPromise: (parcels: number) => `An epic find or better comes after ${parcels} parcels at most.`,
+    legendaryPromise: (parcels: number) => `A legendary find comes after ${parcels} parcels at most.`,
+    first: "The first parcel always holds the same three finds, one of them epic.",
+    complete: "She has everything there is. Parcels still come. She keeps the boxes.",
+    fair: "New epic and legendary finds come before repeats. What is complete does not come again.",
+    close: "Good to know",
+  },
+
+  collection: {
+    sides: "What to look at",
+    forms: "Forms",
+    finds: "Finds",
+    besideHer: "It stands beside her now.",
+    whoMakesRoom: "Who makes room?",
+    nobody: "Nobody",
+    found: (found: number, all: number) => `Finds: ${found} of ${all}`,
+    bonus: (percent: string) => `All finds together: income +${percent}%`,
+    unknown: "???",
+    notFound: (rarity: string) => `Not found yet, ${rarity}`,
+    toNextRank: (copies: number, needed: number, rank: number) => `${copies} of ${needed} for rank ${rank}`,
+    partsLeft: (parts: number) => (parts === 1 ? "There is one more part." : `There are ${parts} more parts.`),
+    putBesideHer: "Put it beside her",
+    putAway: "Put it away",
+    close: "Close",
   },
 
   reset: {
@@ -173,7 +230,7 @@ export const en = {
     income: (factor: string) => `Income ×${factor}`,
     thanks: (sources: string) => `Thanks to ${sources}.`,
     settling: (time: string) => `She has only just sat down. Allowed in ${time}`,
-    sure: "What falls does not climb back up.",
+    sure: "Everything goes over the edge. What stands beside her is carried back.",
     yes: "Yes, push",
     notYet: "Not yet",
     stays: "Stays",
@@ -186,6 +243,8 @@ export const en = {
     demands: (demands: string) => (demands === "1" ? "1 demand" : `${demands} demands`),
     waitingStars: (stars: number) => (stars === 1 ? "The waiting Star" : `${stars} waiting Stars`),
     waitingEvolution: "The waiting evolution",
+    finds: (finds: number) => (finds === 1 ? "1 find" : `${finds} finds`),
+    nothingLost: "Nothing was lost. She checked.",
   },
 
   nextLife: {

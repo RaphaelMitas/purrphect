@@ -1,5 +1,5 @@
 import { type Big, ZERO } from "./big";
-import { formIds } from "./config";
+import { findIds, formIds, rarities } from "./config";
 
 const MAX_EXPONENT = 1e9;
 const MAX_COUNT = 1e12;
@@ -32,6 +32,9 @@ export function countEach<Id extends string>(before: Record<Id, number>, value: 
   return counted;
 }
 
+export const countsById = (value: unknown) =>
+  Object.fromEntries(Object.entries(record(value)).map(([id, counted]) => [id, count(counted)]));
+
 export function amount(value: unknown): Big {
   const { m, e } = record(value);
   if (m === 0 && e === 0) return ZERO;
@@ -49,4 +52,9 @@ export function form(value: unknown) {
 export function each<T>(read: (value: unknown) => T, value: unknown) {
   if (!Array.isArray(value)) throw new Error("Expected a list");
   return value.map(read);
+}
+
+export function knownFinds(value: unknown) {
+  const known = rarities.flatMap((rarity) => [...findIds[rarity]]);
+  return each((saved) => known.filter((id) => id === saved), value).flat();
 }

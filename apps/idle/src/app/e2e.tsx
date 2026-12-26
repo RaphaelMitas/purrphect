@@ -1,6 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { View } from "react-native";
-import { followerIds } from "@/game/config";
+import { config, followerIds } from "@/game/config";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
 import { session } from "@/store/game";
 import { TextButton } from "@/ui/TextButton";
@@ -12,6 +12,8 @@ const MOST_STEPS = 500;
 function playUntil(goal: () => boolean) {
   for (let step = 0; step < MOST_STEPS && !goal(); step++) {
     while (session.pet());
+    while (session.openParcel());
+    session.revealSeen();
     for (const id of followerIds) session.buyFollower(id, "max");
     session.buyDemand();
     session.tick(ONE_HOUR);
@@ -23,6 +25,13 @@ const nextLifeReady = () => canStartNextLife(session.read().state);
 const newUniverseReady = () => canStartNewUniverse(session.read().state);
 
 const SHORTCUTS = {
+  "Wait for the first parcel": () => {
+    while (!session.buyFollower("mouse", 1)) {
+      session.pet();
+      session.tick(1);
+    }
+    session.tick(config.parcels.firstAfterSeconds);
+  },
   "Skip two days": () => session.tick(TWO_DAYS),
   "Play until the next life": () => playUntil(nextLifeReady),
   "Play until the new universe": () => {

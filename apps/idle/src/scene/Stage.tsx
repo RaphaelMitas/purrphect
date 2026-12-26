@@ -19,9 +19,10 @@ import type { PlaceId } from "@/game/config";
 import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
 import { cosmicColours, PLAIN_COLOURS } from "./cosmic";
-import { type Drawn, drawCat, drawEffects, drawLight, drawWalkers } from "./layout";
+import type { Drawn } from "./drawn";
+import { drawBefore, drawBehind, drawCat, drawEffects, drawLight, drawPorters, drawWalkers } from "./layout";
 import { isDark, placeFall, shakeOf } from "./reset";
-import { endMoment, showStage, world } from "./scene";
+import { endMoment, endTidying, paused, showStage, world } from "./scene";
 import { VIEW } from "./scenery";
 import { isLively, step } from "./world";
 
@@ -59,25 +60,42 @@ function Scenery({ image }: { image: SkImage }) {
   );
 }
 
-export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal: () => void; onClatter: () => void }) {
-  const { atlas, places } = useArtwork();
+export function Stage({
+  place,
+  onReveal,
+  onClatter,
+  onStack,
+}: {
+  place: PlaceId;
+  onReveal: () => void;
+  onClatter: () => void;
+  onStack: (parcels: number) => void;
+}) {
+  const { atlas, parcels, places } = useArtwork();
   const size = useSharedValue({ width: 0, height: 0 });
   const waited = useSharedValue(0);
+  const reported = useSharedValue(-1);
   const [visit, setVisit] = useState(0);
   const density = PixelRatio.get();
 
   const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
     "worklet";
+    if (paused.value) return;
     waited.value += Math.min(timeSincePreviousFrame ?? 0, LONGEST_STEP_MS);
     if (!isLively(world.value) && waited.value < QUIET_STEP_MS) return;
     const ms = waited.value;
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      const { revealed, settled, clatters } = step(current, ms);
+      const { revealed, settled, clatters, stacked, tidied } = step(current, ms);
       if (revealed) scheduleOnRN(onReveal);
       if (clatters) scheduleOnRN(onClatter);
+      if (stacked !== reported.value) {
+        reported.value = stacked;
+        scheduleOnRN(onStack, stacked);
+      }
       if (settled) scheduleOnRN(endMoment);
+      if (tidied) scheduleOnRN(endTidying);
       return current;
     });
   }, false);
@@ -105,6 +123,10 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
   const cat = useDerivedValue(() => drawCat(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
   const leftwards = useDerivedValue(() => drawWalkers(world.value, -1));
+  const behind = useDerivedValue(() => drawBehind(world.value));
+  const before = useDerivedValue(() => drawBefore(world.value));
+  const cargoRightwards = useDerivedValue(() => drawPorters(world.value, 1));
+  const cargoLeftwards = useDerivedValue(() => drawPorters(world.value, -1));
   const effects = useDerivedValue(() =>
     drawEffects(world.value, Math.floor(size.value.width / 2 / camera.value.scale) - POPUP_MARGIN),
   );
@@ -133,15 +155,19 @@ export function Stage({ place, onReveal, onClatter }: { place: PlaceId; onReveal
         <Group transform={transform}>
           <Group transform={fall}>{layers && <Scenery image={layers.back} />}</Group>
           <Rect x={-VIEW.originX} y={0} width={VIEW.width} height={VIEW.height} color={NIGHT} opacity={dim} />
+          <Sprites image={parcels} drawn={behind} most={2} />
           <Sprites image={atlas} drawn={light} most={1} />
           <Group>
             <ColorMatrix matrix={colours} />
             <Sprites image={atlas} drawn={cat} most={1} />
           </Group>
           <Sprites image={atlas} drawn={rightwards} most={5} />
+          <Sprites image={parcels} drawn={cargoRightwards} most={1} />
           <Group transform={[{ scaleX: -1 }]}>
             <Sprites image={atlas} drawn={leftwards} most={5} />
+            <Sprites image={parcels} drawn={cargoLeftwards} most={1} />
           </Group>
+          <Sprites image={parcels} drawn={before} most={7} />
           <Group opacity={undimmed} transform={fall}>
             {layers && <Scenery image={layers.front} />}
           </Group>

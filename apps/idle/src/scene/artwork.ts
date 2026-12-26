@@ -2,6 +2,7 @@ import { use } from "react";
 import { PixelRatio } from "react-native";
 import { BlendMode, FilterMode, loadData, MipmapMode, type SkImage, Skia } from "react-native-skia";
 import { type PlaceId, placeIds } from "@/game/config";
+import parcelsSource from "../../assets/parcels/atlas.png";
 import alleyBack from "../../assets/places/alley-back.png";
 import alleyFront from "../../assets/places/alley-front.png";
 import galaxyBack from "../../assets/places/galaxy-back.png";
@@ -15,7 +16,7 @@ import moonFront from "../../assets/places/moon-front.png";
 import rooftopBack from "../../assets/places/rooftop-back.png";
 import rooftopFront from "../../assets/places/rooftop-front.png";
 import atlasSource from "../../assets/sprites/atlas.png";
-import { frameNamed } from "./atlas";
+import type { Frame } from "./atlas";
 
 export const NEAREST = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
 
@@ -40,8 +41,12 @@ async function layersOf(id: PlaceId) {
 }
 
 async function load() {
-  const [atlas, ...places] = await Promise.all([decoded(atlasSource), ...placeIds.map(layersOf)]);
-  return { atlas, places };
+  const [atlas, parcels, ...places] = await Promise.all([
+    decoded(atlasSource),
+    decoded(parcelsSource),
+    ...placeIds.map(layersOf),
+  ]);
+  return { atlas, parcels, places };
 }
 
 const artwork = load();
@@ -50,12 +55,18 @@ export const useArtwork = () => use(artwork);
 
 const pictures = new Map<string, { uri: string; width: number; height: number }>();
 
-export function pictureOf(atlas: SkImage, name: string, points: number, color?: string, matrix?: number[]) {
+export function pictureOf(
+  atlas: SkImage,
+  name: string,
+  { x, y, w, h }: Frame,
+  points: number,
+  color?: string,
+  matrix?: number[],
+) {
   const pixels = Math.max(1, Math.round(points * PixelRatio.get()));
   const key = `${name} ${pixels} ${color} ${matrix}`;
   const known = pictures.get(key);
   if (known) return known;
-  const { x, y, w, h } = frameNamed(name);
   const surface = Skia.Surface.Make(w * pixels, h * pixels);
   if (!surface) throw new Error(`No surface for ${name}`);
   const paint = Skia.Paint();

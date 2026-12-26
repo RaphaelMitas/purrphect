@@ -20,7 +20,7 @@ it("opens one system after the other and never closes one again", () => {
   const late = change(second, {}, { treatsThisUniverse: fromLog10(config.universe.firstStarDigits - 2) });
   const ready = change(late, { treatsThisLife: starry, secondsThisLife: config.nextLife.minSeconds });
 
-  expect(openIn(newGame(0))).toEqual([]);
+  expect(openIn(newGame(0, 1))).toEqual([]);
   expect(openIn(lifeWorth(big(config.demand.cost)))).toEqual(["demandsOpen"]);
   expect(openIn(evolved)).toEqual(["demandsOpen", "albumOpen"]);
   for (const state of [adult, grown]) expect(openIn(state)).toEqual(["demandsOpen", "albumOpen", "nextLifeOpen"]);

@@ -41,7 +41,7 @@ describe("growth", () => {
   });
 
   it("finds the exact number of affordable levels, also for thousands at once", () => {
-    for (const price of [...followerIds.map(followerPrice), demandPrice(newGame(0))])
+    for (const price of [...followerIds.map(followerPrice), demandPrice(newGame(0, 1))])
       for (const owned of [0, 80, 9000])
         for (const digits of [3, 17, 400, 1e5]) {
           const budget = fromLog10(price.firstDigits + owned * Math.log10(price.growth) + digits);

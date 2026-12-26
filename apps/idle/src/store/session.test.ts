@@ -4,6 +4,7 @@ import { config } from "@/game/config";
 import { decode, encode } from "@/game/save";
 import { newGame } from "@/game/state";
 import { change, followers } from "@/game/testing/gameWith";
+import { saveOfVersion2 } from "@/game/testing/saveOfVersion2";
 import { createSession } from "./session";
 
 const HOUR = 3_600_000;
@@ -16,7 +17,7 @@ function world(files: Record<string, string> = {}) {
       files[key] = text;
     },
   };
-  return { files, clock, open: () => createSession({ disk, now: () => clock.now }) };
+  return { files, clock, open: () => createSession({ disk, now: () => clock.now, random: () => 0.5 }) };
 }
 
 function played(minutes = 1) {
@@ -73,7 +74,7 @@ describe("saving", () => {
     expect(session.read().trouble).toBe("damaged");
     session.save();
     for (const key of ["save.hourly", "save.daily"]) {
-      expect(decode(JSON.parse(files[key] ?? "").save).status).toBe("ok");
+      expect(decode(JSON.parse(files[key] ?? "").save, 1).status).toBe("ok");
       expect(files[`${key}.damaged`]).toBe(damaged[key]);
     }
   });
@@ -99,7 +100,7 @@ describe("saving", () => {
     read.mockImplementationOnce(() => {
       throw new Error("The database cannot be opened");
     });
-    const session = createSession({ disk: { read, write }, now: () => 1_800_000_000_000 });
+    const session = createSession({ disk: { read, write }, now: () => 1_800_000_000_000, random: () => 0.5 });
     session.pet();
     session.tick(60);
     session.save();
@@ -127,7 +128,11 @@ describe("saving", () => {
     const refuse = () => {
       throw new Error("The disk is full");
     };
-    const session = createSession({ disk: { read: () => null, write: refuse }, now: () => 1_800_000_000_000 });
+    const session = createSession({
+      disk: { read: () => null, write: refuse },
+      now: () => 1_800_000_000_000,
+      random: () => 0.5,
+    });
     session.pet();
     session.save();
     expect(report).toHaveBeenCalledOnce();
@@ -156,7 +161,7 @@ describe("coming back", () => {
   it("knows what the raccoons brought, also when an absence was not collected yet", () => {
     const { files, open, clock } = world();
     const team = followers({ mouse: 1, raccoon: 1 });
-    const state = change(newGame(clock.now), { followers: team });
+    const state = change(newGame(clock.now, 0), { followers: team });
     files["save.a"] = JSON.stringify({ order: 1, at: clock.now, save: encode(state) });
     clock.now += HOUR;
     const session = open();
@@ -188,9 +193,75 @@ describe("coming back", () => {
   });
 });
 
+describe("opening a parcel", () => {
+  function withParcels() {
+    const files: Record<string, string> = {};
+    const phone = { full: false, refusesBackups: false, luck: 0.25 };
+    const clock = { now: 1_800_000_000_000 };
+    const disk = {
+      read: (key: string) => files[key] ?? null,
+      write: (key: string, text: string) => {
+        const isBackup = key === "save.hourly" || key === "save.daily";
+        if (phone.full || (isBackup && phone.refusesBackups)) throw new Error("The disk is full");
+        files[key] = text;
+      },
+    };
+    const open = () => createSession({ disk, now: () => clock.now, random: () => phone.luck });
+    const session = open();
+    session.tick(7 * 3600);
+    session.save();
+    return { phone, clock, open, session };
+  }
+
+  it("is saved before anything is shown", () => {
+    const { open, session } = withParcels();
+    expect(session.openParcel()?.number).toBe(1);
+    expect(open().read().state).toEqual(session.read().state);
+  });
+
+  it("neither loses nor opens the parcel when it cannot be saved, and finds the same things later", () => {
+    const report = vi.spyOn(console, "error").mockReturnValue();
+    const { phone, open, session } = withParcels();
+    session.openParcel();
+    const before = session.read().state;
+    phone.full = true;
+    expect(session.openParcel()).toBeNull();
+    expect(session.read().state).toBe(before);
+    phone.full = false;
+    phone.luck = 0.75;
+    const restarted = open();
+    const opened = session.openParcel();
+    expect(opened?.number).toBe(2);
+    expect(restarted.openParcel()).toEqual(opened);
+    expect(restarted.openParcel()).toBeNull();
+    report.mockRestore();
+  });
+
+  it("counts as opened when only the backups cannot be written", () => {
+    const report = vi.spyOn(console, "error").mockReturnValue();
+    const { phone, clock, open, session } = withParcels();
+    phone.refusesBackups = true;
+    clock.now += 2 * HOUR;
+    expect(session.openParcel()?.number).toBe(1);
+    expect(report).toHaveBeenCalled();
+    expect(open().read().state.forever.parcelsOpened).toBe(1);
+    report.mockRestore();
+  });
+
+  it("depends on the seed a player got at the first start", () => {
+    const { files, open } = world({ "save.a": JSON.stringify({ order: 1, at: 0, save: saveOfVersion2 }) });
+    const session = open();
+    expect(session.read().state.forever.seed).toBe(2 ** 31);
+    session.save();
+    const disk = { read: (key: string) => files[key] ?? null, write: vi.fn() };
+    const next = createSession({ disk, now: () => 1_800_000_000_000, random: () => 0.1 });
+    expect(next.read().state.forever.seed).toBe(2 ** 31);
+  });
+});
+
 it("opens a save written by the game core", () => {
   const { files, clock, open } = world();
-  const state = change(newGame(clock.now), { demands: 3 });
+  const state = change(newGame(clock.now, 1), { demands: 3 });
   files["save.a"] = JSON.stringify({ order: 7, at: clock.now, save: encode(state) });
   expect(open().read().state.life.demands).toBe(3);
 });

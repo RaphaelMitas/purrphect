@@ -2,6 +2,7 @@ import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "../a
 import { advance, comeBack } from "../advance";
 import { add, type Big, big, div, gte, log10, mul, sub, toNumber } from "../big";
 import { type FollowerId, followerIds, formIds, type PathId, pathIds } from "../config";
+import { openParcel, revealSeen } from "../parcels";
 import { type GameState, newGame } from "../state";
 import {
   canEvolve,
@@ -19,6 +20,7 @@ import {
 const DAY = 86_400;
 const HOUR = 3600;
 const HAND_SECONDS = 1.5;
+const OPENING_SECONDS = 6;
 
 type Session = { hour: number; minutes: number };
 const sessions = (hours: number[], minutes: number): Session[] => hours.map((hour) => ({ hour, minutes }));
@@ -82,6 +84,7 @@ export type Player = {
   path: PathId | "rotate";
   resetWhenPaybackSeconds: number;
   permanentFromDay: number;
+  seed: number;
 };
 
 const usualPlayer: Player = {
@@ -89,6 +92,7 @@ const usualPlayer: Player = {
   path: "rotate",
   resetWhenPaybackSeconds: 900,
   permanentFromDay: Infinity,
+  seed: 1,
 };
 
 const lastForms = { cosy: "household", wild: "firemane", mystic: "eclipse" } as const;
@@ -99,7 +103,7 @@ type Life = { activeMinutes: number; minutes: number; day: number; evolvedAtMinu
 
 export function play(profile: Profile, days: number, changes: Partial<Player> = {}) {
   const player = { ...usualPlayer, ...changes };
-  let state = newGame(0);
+  let state = newGame(0, 1);
   let now = 0;
   let activeSeconds = 0;
   let lifeStartedAt = 0;
@@ -130,6 +134,13 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
     }
   };
 
+  const unpack = () => {
+    for (let result = openParcel(state); result; result = openParcel(state)) {
+      state = revealSeen(result.state);
+      wait(OPENING_SECONDS);
+    }
+  };
+
   const startOver = () => {
     const reborn = canStartNewUniverse(state) ? newUniverse(state) : nextLife(state);
     lives.push({
@@ -149,13 +160,14 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
     if (day >= player.permanentFromDay) permanent = 2;
     for (const { hour, minutes } of sessionsOn(profile, day)) {
       const arrival = day * DAY + hour * HOUR;
-      if (activeSeconds === 0) state = newGame(arrival * 1000);
+      if (activeSeconds === 0) state = newGame(arrival * 1000, player.seed);
       state = comeBack(state, arrival * 1000, permanent).state;
       now = arrival;
       const visit = { day, purchases: 0, evolutions: 0 };
       const end = activeSeconds + minutes * 60;
       while (activeSeconds < end - 0.01) {
         grow(visit);
+        unpack();
         const offers = purchases(state, player.petsPerSecond, permanent);
         const best = bestOf(offers);
         const mayStartOver = canStartNewUniverse(state) || canStartNextLife(state);
@@ -189,7 +201,7 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
 export function openingMinutes(minutes: number, petsPerSecond: number, path: PathId, buys = true) {
   const TICK = 0.1;
   const PATIENCE_SECONDS = 10;
-  let state = newGame(0);
+  let state = newGame(0, 1);
   let handsFreeAt = 3;
   let pets = 0;
   const moments: { at: number; name: string }[] = [];
@@ -209,6 +221,13 @@ export function openingMinutes(minutes: number, petsPerSecond: number, path: Pat
       continue;
     }
     if (!buys) continue;
+    const unpacked = openParcel(state);
+    if (unpacked) {
+      state = revealSeen(unpacked.state);
+      moments.push({ at, name: `parcel ${unpacked.opened.number}` });
+      handsFreeAt = at + OPENING_SECONDS;
+      continue;
+    }
     const offers = purchases(state, petsPerSecond);
     const goal = bestOf(offers);
     const small = offers.filter((offer) => gte(goal.cost, mul(offer.cost, big(5))) && offer.waitSeconds === 0);

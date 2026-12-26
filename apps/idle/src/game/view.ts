@@ -19,6 +19,7 @@ import {
   totalCost,
   treatDigitsPerMultiplierDigit,
 } from "./growth";
+import { findsBonus } from "./parcels";
 import type { GameState } from "./state";
 
 export type BuyAmount = 1 | 10 | "milestone" | "max";
@@ -49,7 +50,7 @@ export function multipliers(state: GameState, permanent = 1) {
   return {
     demands: fromLog10(state.life.demands * Math.log10(config.demand.multiplier)),
     evolution: big(config.evolution.multiplier ** config.forms[state.life.form].stage),
-    album: big(1 + albumRanks(state) * config.album.bonusPerRank),
+    finds: big(findsBonus(state)),
     purrPower: powerMultiplier(state),
     stars: fromLog10(state.forever.stars * starMultiplierDigits),
     permanent: big(permanent),
@@ -60,8 +61,8 @@ export const totalMultiplier = (state: GameState, permanent = 1) =>
   Object.values(multipliers(state, permanent)).reduce(mul);
 
 export function strengthDigits(state: GameState) {
-  const { album, purrPower, stars } = multipliers(state);
-  return log10(mul(mul(album, purrPower), stars));
+  const { finds, purrPower, stars } = multipliers(state);
+  return log10(mul(mul(finds, purrPower), stars));
 }
 
 export const works = ({ life }: GameState, id: FollowerId) => life.followers[id] > 0;
