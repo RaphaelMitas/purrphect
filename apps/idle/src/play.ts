@@ -27,7 +27,7 @@ import type { Reset } from "@/scene/reset";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
-import { nextStranger } from "@/store/introductions";
+import { markRoomShown, nextStranger, roomToShow } from "@/store/introductions";
 
 const PURRS_PER_METER = 4;
 
@@ -89,22 +89,33 @@ export function openParcels(most: number) {
   if (scene.moment() || revealShown()) return;
   let left = most;
   while (left > 0 && session.openParcel()) left--;
-  showUnseen();
+  showWhatIsNew();
 }
 
-function showUnseen() {
+function showWhatIsNew() {
   const { state } = session.read();
   const [first, ...others] = unseenParcels(state);
-  if (!first) return;
-  if ([first, ...others].some(({ finds }) => finds.some(({ isNew }) => isNew))) showFindsSide("finds");
-  scene.pause(true);
-  showReveal({ opened: [first, ...others], broughtBy: courierOf(state, first.number) ?? "mouse" });
+  const room = roomToShow(state);
+  if (first) {
+    if ([first, ...others].some(({ finds }) => finds.some(({ isNew }) => isNew))) showFindsSide("finds");
+    showReveal({ opened: [first, ...others], broughtBy: courierOf(state, first.number) ?? "mouse" });
+  } else if (room) {
+    showFindsSide("home");
+    showReveal({ room });
+  } else {
+    showReveal(null);
+  }
+  scene.pause(revealShown());
 }
 
 export function finishReveal() {
   session.revealSeen();
-  showReveal(null);
-  scene.pause(false);
+  showWhatIsNew();
+}
+
+export function finishRoom(id: FollowerId) {
+  markRoomShown(id);
+  showWhatIsNew();
 }
 
 export function stacked(parcels: number) {
@@ -221,7 +232,7 @@ export function followTheGame() {
     }
     if (playerIsLooking()) introduceNewcomer(now);
   };
-  showUnseen();
+  showWhatIsNew();
   follow();
   session.subscribe(follow);
 }

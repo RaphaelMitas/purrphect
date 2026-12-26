@@ -1,9 +1,10 @@
 import { parcelsSeen } from "./parcels";
+import { openRooms } from "./rooms";
 import type { GameState } from "./state";
 import { albumOpen, buysAlone } from "./systems";
 import { albumRanks, canStartNewUniverse, canStartNextLife } from "./view";
 
-export type Topic = "team" | "mimi" | "forms" | "finds" | "helpers";
+export type Topic = "team" | "mimi" | "forms" | "finds" | "home" | "helpers";
 
 export const latestNews: Record<Topic, (state: GameState) => string | null> = {
   team: ({ life, forever }) =>
@@ -14,5 +15,9 @@ export const latestNews: Record<Topic, (state: GameState) => string | null> = {
   },
   forms: (state) => (albumOpen(state) ? `ranks ${albumRanks(state)}` : null),
   finds: (state) => (parcelsSeen(state) > 0 ? `parcels ${parcelsSeen(state)}` : null),
+  home: (state) => {
+    const open = openRooms(state).length;
+    return open > 0 ? `rooms ${open}` : null;
+  },
   helpers: (state) => (buysAlone(state) ? "learned" : null),
 };

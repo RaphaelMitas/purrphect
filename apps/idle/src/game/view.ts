@@ -20,6 +20,7 @@ import {
   treatDigitsPerMultiplierDigit,
 } from "./growth";
 import { findsBonus } from "./parcels";
+import { roomOpen } from "./rooms";
 import type { GameState } from "./state";
 
 export type BuyAmount = 1 | 10 | "milestone" | "max";
@@ -70,8 +71,22 @@ export const works = ({ life }: GameState, id: FollowerId) => life.followers[id]
 export const paired = ({ life }: GameState, pair: PairId) =>
   config.pairs.animals[pair].every((id) => life.followers[id] >= config.pairs.level);
 
+const roomFactor = (state: GameState, id: FollowerId) => (roomOpen(state, id) ? config.rooms.roleFactor : 1);
+
+export const roomHelps = (state: GameState, id: FollowerId) => works(state, id) && roomOpen(state, id);
+
+export function currentRoles(state: GameState) {
+  const { mousePerOtherKind, raccoonAway, dogNeighbours, humanPatsPerSecond } = config.roles;
+  return {
+    mousePerOtherKind: 1 + (mousePerOtherKind - 1) * roomFactor(state, "mouse"),
+    raccoonAway: raccoonAway * roomFactor(state, "raccoon"),
+    dogNeighbours: dogNeighbours * roomFactor(state, "dog"),
+    humanPatsPerSecond: humanPatsPerSecond * roomFactor(state, "human"),
+  };
+}
+
 export function roleMultiplier(state: GameState, id: FollowerId, away = false): number {
-  const { mousePerOtherKind, raccoonAway, dogNeighbours } = config.roles;
+  const { mousePerOtherKind, raccoonAway, dogNeighbours } = currentRoles(state);
   const zooming = state.life.zoomiesSeconds > 0;
   const company = mousePerOtherKind ** followerIds.filter((other) => other !== "mouse" && works(state, other)).length;
   const guarded = works(state, "dog") ? dogNeighbours : 1;
@@ -104,23 +119,21 @@ export const plainIncome = (state: GameState, away = false) =>
 export const income = (state: GameState, permanent = 1, away = false) =>
   mul(plainIncome(state, away), totalMultiplier(state, permanent));
 
-export const humanPats = (state: GameState) => (works(state, "human") ? config.roles.humanPatsPerSecond : 0);
+export const humanPats = (state: GameState) => (works(state, "human") ? currentRoles(state).humanPatsPerSecond : 0);
 
 export const zoomiesLength = (state: GameState) =>
   config.zoomies.seconds + (works(state, "rabbit") ? config.roles.rabbitZoomiesSeconds : 0);
 
-export const zoomiesMultiplier = (state: GameState) =>
-  currentPath(state) === "wild" ? config.paths.wild.zoomiesMultiplier : config.zoomies.multiplier;
+export const zoomiesOnPath = (state: GameState, path: PathId | null) =>
+  (path === "wild" ? config.paths.wild.zoomiesMultiplier : config.zoomies.multiplier) +
+  (roomHelps(state, "rabbit") ? config.rooms.strongerZoomies : 0);
+
+export const zoomiesMultiplier = (state: GameState) => zoomiesOnPath(state, currentPath(state));
 
 export const zoomiesBoost = (state: GameState) => (state.life.zoomiesSeconds > 0 ? zoomiesMultiplier(state) : 1);
 
 export const currentIncome = (state: GameState, permanent = 1, away = false) =>
   mul(income(state, permanent, away), big(zoomiesBoost(state)));
-
-export function followerUnlocked(state: GameState, id: FollowerId) {
-  const { lives, place } = config.followers[id].needs;
-  return state.forever.livesFinished >= lives && gte(state.forever.treatsEver, big(config.places[place]));
-}
 
 export const nextMilestone = (state: GameState, id: FollowerId) => milestoneAfter(state.life.followers[id]);
 

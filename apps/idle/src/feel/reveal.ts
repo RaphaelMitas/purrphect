@@ -3,10 +3,8 @@ import { useSyncExternalStore } from "react";
 import type { FollowerId } from "@/game/config";
 import type { OpenedParcel } from "@/game/parcels";
 
-export interface Reveal {
-  opened: readonly [OpenedParcel, ...OpenedParcel[]];
-  broughtBy: FollowerId;
-}
+export type Reveal =
+  { opened: readonly [OpenedParcel, ...OpenedParcel[]]; broughtBy: FollowerId } | { room: FollowerId };
 
 const reveal = observable<Reveal | null>(null);
 

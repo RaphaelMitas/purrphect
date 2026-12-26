@@ -7,29 +7,32 @@ import { chooseFindsSide } from "@/store/news";
 import { AlbumSection } from "./AlbumSection";
 import { Choices } from "./Choices";
 import { CollectionSection } from "./CollectionSection";
+import { HomeSection } from "./HomeSection";
 import { ParcelRow } from "./ParcelRow";
-
-const SIDES: FindsSide[] = ["forms", "finds"];
 
 export function FindsSection() {
   const { collection } = useT();
   const hasForms = useGame(albumOpen);
   const hasParcels = useGame((state) => parcelsSeen(state) > 0);
   const wanted = useFindsSide();
-  const side = hasForms && hasParcels ? wanted : hasForms ? "forms" : "finds";
+  const sides: FindsSide[] = [
+    ...(hasForms ? (["forms"] as const) : []),
+    ...(hasParcels ? (["finds", "home"] as const) : []),
+  ];
+  const side = sides.find((each) => each === wanted) ?? sides[0];
   return (
     <>
-      {hasForms && hasParcels && (
+      {sides.length > 1 && side && (
         <Choices
           label={collection.sides}
-          choices={SIDES.map((choice) => ({ choice, text: collection[choice] }))}
+          choices={sides.map((choice) => ({ choice, text: collection[choice] }))}
           chosen={side}
           onChoose={chooseFindsSide}
         />
       )}
-      {side === "forms" ? (
-        <AlbumSection />
-      ) : (
+      {side === "forms" && <AlbumSection />}
+      {side === "home" && <HomeSection />}
+      {side === "finds" && (
         <>
           <ParcelRow />
           <CollectionSection />

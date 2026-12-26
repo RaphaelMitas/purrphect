@@ -1,7 +1,7 @@
 import numpy as np
 
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, bezier
-from finds_kit import block, dots, ellipse, rect, stamp, stroke, turned
+from finds_kit import beat, block, dots, ellipse, rect, stamp, stroke, turned
 from little import little_pigeon, place
 
 
@@ -118,13 +118,13 @@ def clock(s, hours, minutes, face="cream"):
 
 
 def clock_on_time(s):
-    clock(s, 0.83, 0.17)
+    clock(s, 0.83, 0.17 + beat(s, 0, 0.05, 0.1, 0.05))
     s.part(ellipse(s, -0.5, 45, 2.4, 2.2), "butter", radius=2)
 
 
 def clock_running_late(s):
-    clock(s, 0.0, 0.29)
-    little_pigeon(s, 0, 27)
+    clock(s, 0.0, 0.29 + beat(s, 0, 0.03, 0.03, 0))
+    little_pigeon(s, 0, 27 - beat(s, 0, 2, 2, 0))
 
 
 def clock_moved_into(s):
@@ -132,7 +132,7 @@ def clock_moved_into(s):
     s.part(ellipse(s, -0.5, 26, 7.6, 8.6), "plum", tone=OUTLINE, line="full")
     s.part(rect(s, 7, 17, 11, 34), "butter", radius=3, line="full")
     s.dot(8, 25, "plum", OUTLINE)
-    little_pigeon(s, -6, 19, left=True)
+    little_pigeon(s, -6 - beat(s, 0, 4, 4, 0), 19, left=True)
     s.part(rect(s, -9, 16, 7, 18), "butter", tone=LIT, line="full")
 
 
@@ -147,12 +147,19 @@ def clock_out_of_service(s):
     clock(s, 0.5, 0.5)
     for x, y in ((-8, 43), (-4, 42), (0, 43), (4, 42), (8, 43)):
         s.part(s.tube([(x - 6, y - 1), (x + 6, y + 2)], [1]), "card", radius=2, line="full")
-    little_pigeon(s, -10, 45)
+    little_pigeon(s, -10, 45 + beat(s, 0, 2, 0, 0))
     for x in (6, 9):
         place(s, EGG, x, 45, k=("cream", OUTLINE), w=("cream", SHINE))
     s.part(rect(s, -10, 16, 9, 22), "pink", tone=BASE, line="full", cast=2)
     for x in (-7, 2):
-        stamp(s, "####\n..#.\n.#..\n####", x, 20, "cream", SHINE)
+        stamp(
+            s,
+            "####\n..#.\n.#..\n####",
+            x,
+            20 + (beat(s, 0, 2, 0, -2) if x < 0 else beat(s, 0, 0, 2, 0)) * (s.beat > 0),
+            "cream",
+            SHINE,
+        )
 
 
 PIGEON = {

@@ -1,14 +1,15 @@
 import numpy as np
 
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, bezier
-from finds_kit import block, dots, ellipse, rect, stamp, stroke, turned
+from finds_kit import beat, block, dots, ellipse, rect, stamp, stroke, turned
 from little import little_dog, little_pigeon
 
 
 def bark(s, mask, ramp="brown"):
-    for i, (y, x) in enumerate(zip(*np.nonzero(mask))):
-        if (x * 7 + y * 13) % 23 == 0:
-            s.dot(x - s.cx, s.ground - y, ramp, SHADOW)
+    for row, column in zip(*np.nonzero(mask)):
+        x, y = column - s.cx, s.ground - row
+        if (x * 7 - y * 13 + 21) % 23 == 0:
+            s.dot(x, y, ramp, SHADOW)
 
 
 def leaf(s, x, y, side=1):
@@ -119,7 +120,7 @@ def much_larger_stick(s):
     bark(s, mask)
     for x, y, r in ((-10, 37, 8), (17, 38, 7), (5, 29, 4.4)):
         s.part(ellipse(s, x, y, r + 1, r), "mint", radius=6)
-    little_pigeon(s, -1, 34)
+    little_pigeon(s, -1, 34 + beat(s, 0, 2, 0, 0))
     s.part(ellipse(s, 26, 17, 2.6, 3), "card", tone=LIT, line="full")
     little_dog(s, -28, 1)
 
@@ -132,6 +133,8 @@ def entire_tree(s):
         s.part(ellipse(s, x, y, r + 1.4, r), "mint", radius=9)
     for x, y in ((-14, 38), (4, 49), (14, 34), (-3, 37)):
         s.part(ellipse(s, x, y, 2.2, 2.2), "pink", tone=BASE, line="full")
+    if s.beat:
+        s.part(ellipse(s, beat(s, 0, 12, 15, 12), beat(s, 0, 24, 16, 8), 1.8, 1.8), "pink", tone=LIT, line="none")
     little_pigeon(s, -6, 44, left=True)
     little_dog(s, 9, 3, left=True)
 
@@ -142,9 +145,11 @@ def lamp_post(s):
     s.part(rect(s, -11, 14, -4, 16), "plum", tone=BASE, line="full")
     s.part(s.tube(bezier([(-8, 44), (-8, 56), (12, 56), (12, 46)]), [1.3]), "plum", radius=3)
     s.part(s.poly([(4, 40), (20, 40), (16, 48), (8, 48)], 0), "plum", radius=4, line="full")
-    s.part(ellipse(s, 12, 39, 6, 3.6) & (s.y < 40), "butter", tone=LIT, line="full")
+    lit = s.beat % 2 == 0
+    s.part(ellipse(s, 12, 39, 6, 3.6) & (s.y < 40), "butter", tone=LIT if lit else SHADOW, line="full")
     glow = s.poly([(4, 34), (20, 34), (25, 2), (-1, 2)], 0)
-    s.part(glow, "butter", tone=SHINE, line="none")
+    if lit:
+        s.part(glow, "butter", tone=SHINE, line="none")
     s.material[(s.material == "butter") & (s.tone == OUTLINE) & (s.y < 34)] = ""
     little_dog(s, 5, 1, left=True)
 

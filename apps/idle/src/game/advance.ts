@@ -2,10 +2,11 @@ import { buyDemands, buyLevels, earn, pat } from "./actions";
 import { type Big, big, mul, sub, ZERO } from "./big";
 import { config, followerIds } from "./config";
 import { affordableCount } from "./growth";
+import { followerUnlocked } from "./hiring";
 import { parcelsAfter } from "./parcels";
 import type { GameState } from "./state";
 import { buysAlone } from "./systems";
-import { currentIncome, currentPath, demandPrice, followerPrice, followerUnlocked, humanPats } from "./view";
+import { currentIncome, currentPath, demandPrice, followerPrice, humanPats } from "./view";
 
 const LIVE = [{ seconds: Infinity, share: 1 }];
 const ROUNDING_SECONDS = 1e-6;
@@ -17,7 +18,7 @@ function earnFor(state: GameState, seconds: number, share: number, permanent: nu
   return { life: { ...life, zoomiesSeconds: secondsLeft(life.zoomiesSeconds, seconds) }, forever };
 }
 
-function autoBuy(state: GameState): GameState {
+function autoBuy(state: GameState, permanent: number): GameState {
   const { shareOfTreats, bulkStars, levelsPerTurn, demandsPerTurn } = config.autoBuy;
   const bulk = state.forever.stars >= bulkStars;
   const budget = ({ life }: GameState) => mul(life.treats, big(shareOfTreats));
@@ -27,11 +28,11 @@ function autoBuy(state: GameState): GameState {
     return buyLevels(current, id, bulk ? levels : Math.min(levels, levelsPerTurn));
   }, state);
   const demands = affordableCount(demandPrice(withFollowers), withFollowers.life.demands, budget(withFollowers));
-  return buyDemands(withFollowers, bulk ? demands : Math.min(demands, demandsPerTurn));
+  return buyDemands(withFollowers, bulk ? demands : Math.min(demands, demandsPerTurn), permanent);
 }
 
 function everySecond(state: GameState, permanent: number): GameState {
-  let next = buysAlone(state) ? autoBuy(state) : state;
+  let next = buysAlone(state) ? autoBuy(state, permanent) : state;
   for (let pats = humanPats(next); pats > 0; pats--) next = pat(next, permanent).state;
   return { ...next, life: { ...next.life, autoBuyInSeconds: config.autoBuy.everySeconds } };
 }

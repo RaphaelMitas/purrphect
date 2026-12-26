@@ -1,7 +1,7 @@
 import numpy as np
 
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, bezier
-from finds_kit import block, dots, ellipse, rect, stamp, stroke, tag, turned
+from finds_kit import beat, block, dots, ellipse, rect, stamp, stroke, tag, turned
 from little import little_mimi, little_mouse, little_pigeon
 
 
@@ -126,8 +126,9 @@ def tower(s):
 
 
 def toy(s):
-    s.part(s.tube([(8, 29), (8, 23)], [0.4]), "cream", tone=BASE, line="none")
-    s.part(ellipse(s, 8, 21, 2.2, 2.2), "pink", radius=2)
+    swing = beat(s, 0, 3, 0, -3)
+    s.part(s.tube([(8, 29), (8 + swing, 23)], [0.4]), "cream", tone=BASE, line="none")
+    s.part(ellipse(s, 8 + swing, 21, 2.2, 2.2), "pink", radius=2)
 
 
 def tree_for_sale(s):
@@ -141,7 +142,18 @@ def tree_for_sale(s):
 def tree_with_laundry(s):
     tower(s)
     s.part(s.poly([(-8, 43), (-3, 42), (-2, 27), (-9, 27), (-10, 38)], 0), "sky", radius=3)
-    shirt = [(-3, 33), (8, 33), (13, 30), (11, 25), (8, 27), (8, 16), (-2, 16), (-2, 27), (-5, 25), (-7, 30)]
+    shirt = [
+        (-3, 33),
+        (8, 33),
+        (13, 30),
+        (11, 25),
+        (8, 27),
+        (8 + beat(s, 0, 2, 3, 1), 16),
+        (-2 + beat(s, 0, 2, 3, 1), 16),
+        (-2, 27),
+        (-5, 25),
+        (-7, 30),
+    ]
     s.part(s.poly(shirt, 0), "pink", radius=5, line="full")
     s.part(s.poly([(-22, 21), (-17, 21), (-17, 12), (-12, 8), (-15, 6), (-21, 10)], 1), "mint", radius=3, line="full")
     s.part(ellipse(s, -14, 45, 6, 3.4), "cream", radius=4)
@@ -150,8 +162,8 @@ def tree_with_laundry(s):
 def tree_with_tenants(s):
     tower(s)
     toy(s)
-    little_pigeon(s, -21, 43)
-    little_mouse(s, -5, 34)
+    little_pigeon(s, -21, 43 + beat(s, 0, 2, 0, 0))
+    little_mouse(s, -5 + beat(s, 0, 0, 2, 2), 34)
     s.part(rect(s, -14, 22, -8, 24), "brown", tone=BASE)
     for x, y in ((-11, 28), (-14, 26), (-8, 26)):
         s.part(s.tube([(-11, 25), (x, y)], [0.8]), "mint", tone=BASE)

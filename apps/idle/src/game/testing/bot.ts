@@ -2,6 +2,7 @@ import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "../a
 import { advance, comeBack } from "../advance";
 import { add, type Big, big, div, gte, log10, mul, sub, toNumber } from "../big";
 import { type FollowerId, followerIds, formIds, type PathId, pathIds } from "../config";
+import { followerUnlocked } from "../hiring";
 import { openParcel, revealSeen } from "../parcels";
 import { type GameState, newGame } from "../state";
 import {
@@ -10,7 +11,6 @@ import {
   canStartNextLife,
   demandCost,
   followerCost,
-  followerUnlocked,
   formRank,
   plainIncome,
   totalMultiplier,
@@ -71,7 +71,12 @@ function purchases(state: GameState, petsPerSecond: number, permanent = 1): Purc
     });
   if (state.life.followers.mouse === 0) return followers;
   const demand = rated(
-    { name: "demand", levels: state.life.demands + 1, cost: demandCost(state), buy: buyDemand },
+    {
+      name: "demand",
+      levels: state.life.demands + 1,
+      cost: demandCost(state),
+      buy: (current) => buyDemand(current, permanent),
+    },
     perSecond,
   );
   return [...followers, demand];

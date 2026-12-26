@@ -5,6 +5,7 @@ import { big, div, toNumber } from "./big";
 import { config, type Rarity } from "./config";
 import {
   allFinds,
+  type Find,
   findProgress,
   findsBonus,
   findsOwned,
@@ -21,7 +22,7 @@ import {
   waitingParcels,
 } from "./parcels";
 import { decode, encode } from "./save";
-import { type GameState, newGame } from "./state";
+import { type Forever, type GameState, newGame } from "./state";
 import { change, followers, gameWith, lifeWorth } from "./testing/gameWith";
 import { evolutionGoal, income } from "./view";
 
@@ -34,8 +35,10 @@ function opening(state: GameState) {
   return result;
 }
 
-function openMany(seed: number, parcels: number) {
-  let state = newGame(0, seed);
+const HAS_MET_EVERYONE = { livesFinished: 1, treatsEver: big(config.places.moon) };
+
+function openMany(seed: number, parcels: number, forever: Partial<Forever> = HAS_MET_EVERYONE) {
+  let state = change(newGame(0, seed), {}, forever);
   const history: OpenedParcel[] = [];
   for (let i = 0; i < parcels; i++) {
     const result = opening(change(state, {}, { parcelsWaiting: 1 }));
@@ -204,8 +207,8 @@ describe("a full collection", () => {
   it("is reached without wasting a find, after which a parcel is only a box", () => {
     expect(history.flatMap(({ finds }) => finds)).toHaveLength(copies);
     expect(allFinds.every((find) => findProgress(state, find).rank === 4)).toBe(true);
-    expect(findsOwned(state)).toBe(32);
-    expect(findsBonus(state)).toBeCloseTo(4.2, 6);
+    expect(findsOwned(state)).toBe(48);
+    expect(findsBonus(state)).toBeCloseTo(5.8, 6);
     expect(history.at(-1)).toMatchObject({ finds: [], untilEpic: null, untilLegendary: null });
   });
 
@@ -219,6 +222,36 @@ describe("a full collection", () => {
     );
     expect(withEpic.length / 200).toBeCloseTo(config.parcels.lastFind.epic + config.parcels.lastFind.legendary, 1);
   });
+});
+
+it("goes on for somebody who had completed the first four sets, with both guarantees due at once", () => {
+  const isNewSet = ({ id }: Find) => id.startsWith("dog/") || id.startsWith("rabbit/");
+  const finds = Object.fromEntries(
+    allFinds
+      .filter((find) => !isNewSet(find))
+      .map(({ id, rarity }) => [id, config.finds.copiesForRank[rarity].at(-1) ?? 0]),
+  );
+  const before = change(newGame(0, 1), {}, { finds, parcelsOpened: 300, sinceEpic: 40, sinceLegendary: 90 });
+  expect(opening(change(before, {}, { parcelsWaiting: 1 })).opened.finds).toEqual([]);
+  let state = change(before, {}, HAS_MET_EVERYONE);
+  expect(guarantees(state)).toEqual({ untilEpic: 1, untilLegendary: 1 });
+  for (const best of ["legendary", undefined, undefined] as const) {
+    const { state: after, opened } = opening(change(state, {}, { parcelsWaiting: 1 }));
+    expect(opened.finds.every(isNewSet)).toBe(true);
+    if (best) expect(has(opened, best)).toBe(true);
+    state = after;
+  }
+});
+
+it("holds nothing of an animal that cannot be hired yet", () => {
+  const animalsIn = (forever: Partial<Forever>) => {
+    const { history } = openMany(5, 60, forever);
+    return new Set(history.flatMap(({ finds }) => finds.map(({ id }) => id.split("/")[0])));
+  };
+  const first = ["mouse", "pigeon", "raccoon", "human"];
+  expect(animalsIn({})).toEqual(new Set(first));
+  expect(animalsIn({ livesFinished: 1 })).toEqual(new Set([...first, "dog"]));
+  expect(animalsIn(HAS_MET_EVERYONE)).toEqual(new Set([...first, "dog", "rabbit"]));
 });
 
 it("finds raise the income at once, but never the goal of the life that is running", () => {

@@ -11,6 +11,7 @@ const seen = {
   mimi: storedNews("mimi"),
   forms: storedNews("forms"),
   finds: storedNews("finds"),
+  home: storedNews("home"),
   helpers: storedNews("helpers"),
 } satisfies Record<Topic, unknown>;
 
@@ -27,7 +28,7 @@ export function useIsNew(topic: Topic) {
 const isNew = (topic: Topic) => isNews(latestNews[topic](session.read().state), seen[topic].read());
 
 export function visitFinds() {
-  const side = (["finds", "forms"] as const).find(isNew);
+  const side = (["home", "finds", "forms"] as const).find(isNew);
   if (side) showFindsSide(side);
   markSeen(shownFindsSide());
 }

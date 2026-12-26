@@ -243,3 +243,22 @@ it("shows an opened parcel after a restart until it was seen, and Zoomies stay q
   again.finishReveal();
   expect(again.session.read().state.forever.unseen).toEqual([]);
 });
+
+it("opens a room right after the parcel that brought it, and after a restart if it was never seen", async () => {
+  const forever = { parcelsOpened: 11, parcelsWaiting: 1 };
+  const { openParcels, finishReveal, session } = await openAfterAnHourAway(1e4, {}, forever);
+  const reveal = await import("@/feel/reveal");
+  session.welcomeBack();
+  openParcels(1);
+  finishReveal();
+  expect(reveal.revealShown()).toBe(true);
+  const after = session.read().state.forever;
+  const again = await openAfterAnHourAway(1e4, {}, after);
+  const { revealShown } = await import("@/feel/reveal");
+  again.followTheGame();
+  expect(revealShown()).toBe(true);
+  again.finishRoom("pigeon");
+  expect(revealShown()).toBe(false);
+  again.followTheGame();
+  expect(revealShown()).toBe(false);
+});

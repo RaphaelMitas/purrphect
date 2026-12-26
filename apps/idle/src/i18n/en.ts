@@ -95,7 +95,7 @@ export const en = {
         : `×${together} from ${others} other ${others === 1 ? "kind" : "kinds"}`,
     pigeon: () => "Her demands cost half",
     raccoon: ({ away }: RoleNumbers) => `×${away} while you are away`,
-    human: () => "Pats her once a second",
+    human: ({ pats }: RoleNumbers) => (pats === 1 ? "Pats her once a second" : `Pats her ${pats} times a second`),
     dog: ({ neighbours }: RoleNumbers) => `×${neighbours} for Human and Moon rabbit`,
     rabbit: ({ longer }: RoleNumbers) => `Zoomies last ${longer} s longer`,
   } satisfies Record<FollowerId, (numbers: RoleNumbers) => string>,
@@ -208,6 +208,7 @@ export const en = {
     sides: "What to look at",
     forms: "Forms",
     finds: "Finds",
+    home: "Home",
     besideHer: "It stands beside her now.",
     whoMakesRoom: "Who makes room?",
     nobody: "Nobody",
@@ -220,6 +221,43 @@ export const en = {
     putBesideHer: "Put it beside her",
     putAway: "Put it away",
     close: "Close",
+  },
+
+  home: {
+    open: (open: number, all: number) => `Rooms: ${open} of ${all}`,
+    next: (parcels: number) =>
+      parcels === 1 ? "The next parcel opens another one." : `${parcels} more parcels open the next one.`,
+    all: "Every room is open. She uses the boxes anyway.",
+    closed: "Not open yet",
+    parcelsLeft: (parcels: number) =>
+      parcels === 1 ? "Opens with the next parcel." : `Opens after ${parcels} more parcels.`,
+    whenHired: "That counts as soon as the animal works for her.",
+    close: "Close",
+    names: {
+      pigeon: "The Loft",
+      mouse: "The Cellar",
+      raccoon: "The Kitchen",
+      human: "The Good Room",
+      dog: "The Hallway",
+      rabbit: "The Moon Room",
+    } satisfies Record<FollowerId, string>,
+    movesIn: {
+      pigeon: "The pigeon has moved in.",
+      mouse: "The mouse has moved in.",
+      raccoon: "The raccoon has moved in. By night.",
+      human: "The human may sit here now.",
+      dog: "The dog has moved in. He would rather not talk about it.",
+      rabbit: "The moon rabbit has moved in.",
+    } satisfies Record<FollowerId, string>,
+    helps: {
+      pigeon: ({ now }: RoomNumbers) => `Every demand you fulfil now pays ${now} minutes of income.`,
+      mouse: ({ before, now }: RoomNumbers) =>
+        `Every other kind of animal helps the mouse ×${now} instead of ×${before}.`,
+      raccoon: ({ before, now }: RoomNumbers) => `The night shift brings ×${now} instead of ×${before}.`,
+      human: ({ before, now }: RoomNumbers) => `${now} pats a second instead of ${before}.`,
+      dog: ({ before, now }: RoomNumbers) => `Human and Moon rabbit bring ×${now} instead of ×${before}.`,
+      rabbit: ({ before, now }: RoomNumbers) => `Zoomies count ×${now} instead of ×${before}.`,
+    } satisfies Record<FollowerId, (numbers: RoomNumbers) => string>,
   },
 
   reset: {
@@ -237,6 +275,7 @@ export const en = {
     goes: "Goes",
     album: (forms: number) => (forms === 1 ? "Album, 1 form" : `Album, ${forms} forms`),
     places: (places: number) => (places === 1 ? "1 place" : `${places} places`),
+    rooms: (rooms: number) => (rooms === 1 ? "1 room of her home" : `${rooms} rooms of her home`),
     levels: (levels: string) => (levels === "1" ? "1 follower level" : `${levels} follower levels`),
     allPower: "All Purr Power",
     mostPower: "Most Purr Power, for now",
@@ -321,12 +360,18 @@ export interface PathNumbers {
   discount: number;
 }
 
+export interface RoomNumbers {
+  before: string;
+  now: string;
+}
+
 export interface RoleNumbers {
   others: number;
   each: string;
   together: string;
   away: number;
   neighbours: number;
+  pats: number;
   longer: number;
 }
 

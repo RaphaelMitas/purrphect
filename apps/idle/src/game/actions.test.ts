@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "./actions";
 import { big, fromLog10, gte, log10, mul, toNumber, ZERO } from "./big";
 import { config } from "./config";
+import { followerUnlocked } from "./hiring";
 import { type GameState, newGame } from "./state";
 import { demandsOpen } from "./systems";
 import { change, followers, gameWith, lifeWorth } from "./testing/gameWith";
@@ -11,7 +12,6 @@ import {
   demandCost,
   evolutionGoal,
   followerCost,
-  followerUnlocked,
   formRank,
   income,
   isCosmic,

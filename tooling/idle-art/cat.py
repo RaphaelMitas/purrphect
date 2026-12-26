@@ -188,7 +188,59 @@ def grid_width(art):
     return len(art.strip("\n").split("\n")[0])
 
 
+SMALL_EYES = {
+    "open": """
+LLL
+KKw
+KKo
+SIS""",
+    "aside": """
+LLL
+Kwo
+KKo
+ISo""",
+    "half": """
+...
+LLL
+KKw
+SIS""",
+    "shut": """
+...
+...
+L.L
+.L.""",
+    "happy": """
+...
+...
+.L.
+L.L""",
+}
+SMALL_MOUTHS = {"wide": "LLL\nLtL\n.L.", "small": "L\nt", "tongue": "L\nt", "lick": "Lt", "happy": "L.L\n.L."}
+
+
+def small_face(sprite, x, y, pose, eye):
+    middle, low = round(x * sprite.scale), round(y * sprite.scale)
+    apart = max(2, round((12 if eye.endswith("Large") else 7) * sprite.scale * 0.62))
+    for side in (-1, 1):
+        rows = SMALL_EYES[pose.eyes].strip("\n").split("\n")
+        for down, row in enumerate(rows):
+            for across, key in enumerate(row):
+                if key in FACE:
+                    sprite.pixel(
+                        middle + side * apart - (3 if side < 0 else 0) + across + (side > 0), low + 3 - down, *FACE[key]
+                    )
+        sprite.pixel(middle + side * (apart + 2), low - 1, "blush", LIT, only_inside=True)
+    sprite.pixel(middle, low - 1, "nose", BASE)
+    for down, row in enumerate(SMALL_MOUTHS.get(pose.mouth, "").split("\n")):
+        for across, key in enumerate(row):
+            if key in FACE:
+                sprite.pixel(middle - len(row) // 2 + across, low - 2 - down, *FACE[key])
+
+
 def face(sprite, x, y, pose, eye, gap):
+    if sprite.scale < 1:
+        small_face(sprite, x, y, pose, eye)
+        return
     awake = pose.eyes in ("open", "aside")
     size = "Large" if eye.endswith("Large") else ""
     art = (EYES[eye] if awake else EYES[pose.eyes + size]).strip("\n")
@@ -210,6 +262,8 @@ def face(sprite, x, y, pose, eye, gap):
 
 
 def whiskers(sprite, x, y, half):
+    if sprite.scale < 1:
+        return
     for side in (-1, 1):
         for start, bend in ((1, 1), (-2, -1)):
             for i in range(5):
@@ -304,6 +358,12 @@ def toes(sprite, x, material, count=2, height=2, gap=2):
 
 
 def star(sprite, x, y, big=False):
+    if sprite.scale < 1:
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            sprite.pixel(
+                round(x * sprite.scale) + dx, round(y * sprite.scale) + dy, "butter", LIT if dx or dy else SHINE
+            )
+        return
     row, column = sprite.ground - y, sprite.cx + x
     if sprite.filled[max(0, row - 2) : row + 3, max(0, column - 2) : column + 3].any():
         return

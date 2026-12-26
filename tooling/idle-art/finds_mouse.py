@@ -1,7 +1,7 @@
 import numpy as np
 
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, bezier, mirror
-from finds_kit import block, dots, ellipse, rect, stamp, stroke, tag
+from finds_kit import beat, block, dots, ellipse, rect, stamp, stroke, tag
 from little import little_mouse
 
 
@@ -122,7 +122,7 @@ def cheese_board(s):
 
 def flag(s, x, y):
     s.part(s.tube([(x, y), (x, y + 13)], [0.5]), "brown", tone=BASE)
-    s.part(s.poly([(x + 1, y + 13), (x + 11, y + 10), (x + 1, y + 6)], 0), "mint", radius=3)
+    s.part(s.poly([(x + 1, y + 13), (x + 11, y + 10 + beat(s, 0, 2, 0, -2)), (x + 1, y + 6)], 0), "mint", radius=3)
 
 
 def cut_face(s):
@@ -149,7 +149,7 @@ def notched_cheese(s):
     holes(s, (-10, 23, 3, 1.6), (9, 24, 2.4, 1.2), (-4, 27, 2, 1))
     s.paint(ellipse(s, -5, 12, 1.4, 1.8), "butter", SHADOW)
     s.paint(ellipse(s, 9, 14, 2, 1.6), "butter", OUTLINE)
-    little_mouse(s, -2, 3)
+    little_mouse(s, -2 + beat(s, 0, 2, 2, 0), 3)
 
 
 def furnished_cheese(s):
@@ -166,15 +166,16 @@ def furnished_cheese(s):
             s.dot(x, 10 + step, "brown", OUTLINE)
     s.part(rect(s, -13, 25, -9, 33), "brown", tone=BASE)
     s.part(rect(s, -14, 33, -8, 35), "brown", tone=LIT, line="full")
-    s.part(ellipse(s, -8, 40, 2.4, 2.4) | ellipse(s, -5, 44, 3.2, 3), "cream", radius=3)
+    up = beat(s, 0, 2, 4, 6)
+    s.part(ellipse(s, -8, 40 + up, 2.4, 2.4) | ellipse(s, -5 + up / 2, 44 + up, 3.2, 3), "cream", radius=3)
 
 
 def finished_cheese(s):
     cheese_board(s)
     s.part(s.poly([(-20, 4), (-12, 3), (-12, 9), (-18, 12), (-20, 10)], 0), "pink", radius=3)
     s.part(s.poly([(20, 4), (13, 3), (14, 8), (18, 10)], 0), "pink", radius=3)
-    s.part(ellipse(s, 0, 13, 12.4, 10.4), "steel", radius=9)
-    s.part(ellipse(s, 1, 11, 7.4, 7), "cream", line="soft", tone=BASE)
+    s.part(ellipse(s, 0, 13, 12.4 + beat(s, 0, 1.6, 1.6, 0), 10.4), "steel", radius=9)
+    s.part(ellipse(s, 1, 11, 7.4 + beat(s, 0, 1.6, 1.6, 0), 7), "cream", line="soft", tone=BASE)
     s.part(ellipse(s, -8, 27, 4.4, 4.4), "steel", radius=4)
     s.part(ellipse(s, 8, 27, 4.4, 4.4), "steel", radius=4)
     s.paint(ellipse(s, -8, 27, 2.6, 2.6) | ellipse(s, 8, 27, 2.6, 2.6), "pink", LIT)

@@ -69,7 +69,8 @@ export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void
   const mimiHasNews = useIsNew("mimi");
   const formsAreNew = useIsNew("forms");
   const findsAreNew = useIsNew("finds");
-  const urgent = mimiHasNews ? "mimi" : (formsAreNew || findsAreNew) && "finds";
+  const homeIsNew = useIsNew("home");
+  const urgent = mimiHasNews ? "mimi" : (formsAreNew || findsAreNew || homeIsNew) && "finds";
   return (
     <View
       accessibilityRole="tablist"

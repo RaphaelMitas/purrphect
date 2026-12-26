@@ -15,6 +15,7 @@ import { HelpersSheet } from "./HelpersSheet";
 import { OddsSheet } from "./OddsSheet";
 import { PathSheet } from "./PathSheet";
 import { ResetSheet } from "./ResetSheet";
+import { RoomSheet } from "./RoomSheet";
 import { Sheet } from "./Sheet";
 import { TextButton } from "./TextButton";
 
@@ -59,6 +60,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   }
   if (asked === "path") return <PathSheet onChoose={choose} onClose={close} />;
   if (asked === "odds") return <OddsSheet onClose={close} />;
+  if (typeof asked === "object" && asked && "room" in asked) return <RoomSheet id={asked.room} onClose={close} />;
   if (typeof asked === "object" && asked) return <FindSheet find={asked} onClose={close} />;
   if (asked) {
     return (

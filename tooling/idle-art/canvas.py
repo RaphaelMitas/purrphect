@@ -1,4 +1,6 @@
+from contextlib import contextmanager
 from dataclasses import dataclass
+from math import ceil
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -109,21 +111,31 @@ def rasterise(width, height, draw, factor=SUPERSAMPLE):
 
 class Sprite:
     scale = 1
+    beat = 0
+    thinnest = 0.7
 
     def __init__(self, width, height, ground=3):
+        if self.scale != 1:
+            width, height, ground = (
+                ceil(width * self.scale) + 4,
+                ceil(height * self.scale) + 3,
+                ceil(ground * self.scale) + 1,
+            )
         self.width, self.height = width, height
         self.cx, self.ground = width // 2, height - ground
         self.material = np.full((height, width), "", dtype=object)
         self.tone = np.zeros((height, width), int)
         ys, xs = np.mgrid[0:height, 0:width]
         self.x, self.y = xs - self.cx, self.ground - ys
+        if self.scale != 1:
+            self.x, self.y = self.x / self.scale, self.y / self.scale
 
     @property
     def filled(self):
         return self.material != ""
 
     def pixels(self, points):
-        return [(self.cx + x, self.ground - y) for x, y in points]
+        return [(self.cx + x * self.scale, self.ground - y * self.scale) for x, y in points]
 
     def poly(self, points, smooth=2):
         outline = self.pixels(rounded(points, smooth))
@@ -137,6 +149,8 @@ class Sprite:
 
     def tube(self, points, radii):
         path = np.array(self.pixels(points), float)
+        if self.scale != 1:
+            radii = [max(self.thinnest, radius * self.scale) for radius in radii]
         radii = np.interp(np.linspace(0, 1, len(path)), np.linspace(0, 1, len(radii)), radii)
 
         def draw(d, k):
@@ -177,6 +191,8 @@ class Sprite:
         return without_specks(tones, mask)
 
     def part(self, mask, material, radius=9, line="auto", cast=0, tone=None):
+        if not mask.any():
+            return mask
         if cast:
             below = shifted(mask, 1, cast) & ~mask & self.filled & (self.tone > SHADOW)
             self.tone[below] = SHADOW
@@ -198,6 +214,9 @@ class Sprite:
             self.tone[target] = tone
 
     def dot(self, x, y, material, tone, only_inside=False):
+        self.pixel(round(x * self.scale), round(y * self.scale), material, tone, only_inside)
+
+    def pixel(self, x, y, material, tone, only_inside=False):
         column, row = self.cx + x, self.ground - y
         if not (0 <= column < self.width and 0 <= row < self.height):
             return
@@ -209,6 +228,14 @@ class Sprite:
             for across, key in enumerate(row):
                 if key in legend:
                     self.dot(x + across, y - down, *legend[key])
+
+    def whole(self, art, x, y, legend):
+        rows = art.strip("\n").split("\n")
+        middle, bottom = round((x + len(rows[0]) / 2) * self.scale), round((y - len(rows) + 1) * self.scale)
+        for down, row in enumerate(rows):
+            for across, key in enumerate(row):
+                if key in legend:
+                    self.pixel(middle - len(row) // 2 + across, bottom + len(rows) - 1 - down, *legend[key])
 
     def match_outline(self):
         inside = self.filled & (self.tone > OUTLINE)
@@ -228,6 +255,16 @@ class Sprite:
             name = self.material[row, column]
             out[row, column] = (*rgb(RAMPS[colors.get(name, name)][self.tone[row, column]]), 255)
         return Frame(Image.fromarray(out), (self.cx, self.ground))
+
+
+@contextmanager
+def drawn_at(scale, beat=0):
+    before = Sprite.scale, Sprite.beat
+    Sprite.scale, Sprite.beat = scale, beat
+    try:
+        yield
+    finally:
+        Sprite.scale, Sprite.beat = before
 
 
 def scaled(image, factor):

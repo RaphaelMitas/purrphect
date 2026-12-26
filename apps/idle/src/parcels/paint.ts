@@ -1,5 +1,5 @@
-import { type SkCanvas, type SkImage, Skia } from "react-native-skia";
-import { type Show, veiled } from "./brush";
+import type { SkCanvas, SkImage } from "react-native-skia";
+import { brushOn, type Show, veiled } from "./brush";
 import type { Opening } from "./opening";
 import { drawBox } from "./paintBox";
 import { drawCards, drawCardsInside, shakeAt } from "./paintCards";
@@ -14,9 +14,7 @@ interface Images {
 
 export function paintOpening(canvas: SkCanvas, images: Images, density: number, opening: Opening, show: Show) {
   "worklet";
-  const paint = Skia.Paint();
-  paint.setAntiAlias(false);
-  const brush = { canvas, paint, image: images.parcels, density };
+  const brush = brushOn(canvas, images.parcels, density);
   const { phase } = opening;
   canvas.save();
   canvas.translate(Math.round(shakeAt(opening, show)), 0);
