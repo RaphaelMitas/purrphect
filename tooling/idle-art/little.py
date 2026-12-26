@@ -31,6 +31,17 @@ MIMI_ASLEEP = """
 ..TccccnccccTTcccccctT.
 ..TpccccccccpTccctttT..
 ...TTTTTTTTTTTTTTTTT..."""
+MIMI_BREATHES = """
+...............TTTTT...
+...TT.....TT..TtttttT..
+..TttT...TttTTttttttT..
+..TttTTTTTttTttttttttT.
+..TttttcttttTttttttttT.
+..TtttcccctttTtcccccctT
+..TcEEcccEEccTccccccctT
+..TccccnccccTTcccccctT.
+..TpccccccccpTccctttT..
+...TTTTTTTTTTTTTTTTT..."""
 DOG = """
 ...DDDD......
 ..DTttttTT...
@@ -102,11 +113,18 @@ def little_pigeon(s, x, y, left=False):
 
 
 def little_mimi(s, x, y):
-    place(s, MIMI_ASLEEP, x, y)
+    place(s, MIMI_BREATHES if s.beat % 4 in (1, 2) else MIMI_ASLEEP, x, y)
 
 
 def little_dog(s, x, y, left=False):
-    place(s, mirrored(DOG) if left else DOG, x, y, N=("plum", OUTLINE))
+    art = DOG
+    if s.beat % 2:
+        art = (
+            DOG.replace("TTtttttttT...", ".TtttttttT...")
+            .replace("..DTTTTTT....", "T.DTTTTTT....")
+            .replace(".TttttttttT..", "TTttttttttT..", 1)
+        )
+    place(s, mirrored(art) if left else art, x, y, N=("plum", OUTLINE))
 
 
 def little_rabbit(s, x, y, left=False):

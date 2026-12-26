@@ -237,6 +237,14 @@ describe("opening a parcel", () => {
     report.mockRestore();
   });
 
+  it("is not shown again when the game is killed right after it was seen", () => {
+    const { open, session } = withParcels();
+    session.openParcel();
+    expect(open().read().state.forever.unseen).toHaveLength(1);
+    session.revealSeen();
+    expect(open().read().state.forever.unseen).toEqual([]);
+  });
+
   it("counts as opened when only the backups cannot be written", () => {
     const report = vi.spyOn(console, "error").mockReturnValue();
     const { phone, clock, open, session } = withParcels();

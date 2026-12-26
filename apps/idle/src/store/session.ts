@@ -88,6 +88,7 @@ export function createSession({ disk, now, random }: { disk: Disk; now: () => nu
     subscribe: session.subscribe,
     read: session.read,
     placeBeforeAbsence,
+    locked,
     save,
     returnFromAbsence,
     welcomeBack: () => update({ absence: null }),
@@ -111,7 +112,9 @@ export function createSession({ disk, now, random }: { disk: Disk; now: () => nu
       update({ state: result.state });
       return result.opened;
     },
-    revealSeen: () => act(revealSeen(state())),
+    revealSeen: () => {
+      if (act(revealSeen(state()))) save();
+    },
     putBesideHer: (id: FindId, insteadOf?: FindId) => act(putBesideHer(state(), id, insteadOf)),
     putAway: (id: FindId) => act(putAway(state(), id)),
     nextLife: () => act(nextLife(state())),

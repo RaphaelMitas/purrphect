@@ -1,0 +1,547 @@
+{
+  "width": 180,
+  "height": 327,
+  "skyTile": 96,
+  "room": {
+    "width": 84,
+    "height": 68
+  },
+  "behind": [
+    {
+      "sprite": "house/moon",
+      "x": -66,
+      "y": 40
+    },
+    {
+      "sprite": "house/tree",
+      "x": -126,
+      "y": 307
+    },
+    {
+      "sprite": "house/tree",
+      "x": 142,
+      "y": 305
+    }
+  ],
+  "house": [
+    {
+      "sprite": "house/smoke",
+      "x": 47,
+      "y": 51
+    },
+    {
+      "sprite": "house/shell",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "sprite": "house/vane",
+      "x": 0,
+      "y": 32
+    }
+  ],
+  "rooms": {
+    "pigeon": {
+      "x": -86,
+      "y": 76,
+      "epic": {
+        "x": 67,
+        "y": 64
+      },
+      "legendary": {
+        "x": 19,
+        "y": 63,
+        "mimiInsideAtRank": null
+      },
+      "animal": {
+        "x": 69,
+        "y": 28
+      },
+      "mimi": [
+        {
+          "pose": "loaf",
+          "x": 15,
+          "y": 21,
+          "layer": "back",
+          "needs": null
+        },
+        {
+          "pose": "away",
+          "x": 43,
+          "y": 56,
+          "layer": "back",
+          "needs": null
+        },
+        {
+          "pose": "sprawl",
+          "x": 43,
+          "y": 67,
+          "layer": "front",
+          "needs": null
+        }
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 43,
+            "y": 56,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 42,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ],
+        "large": [
+          {
+            "x": 43,
+            "y": 60,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
+    },
+    "rabbit": {
+      "x": 2,
+      "y": 76,
+      "epic": {
+        "x": 65,
+        "y": 50
+      },
+      "legendary": {
+        "x": 18,
+        "y": 60,
+        "mimiInsideAtRank": 4
+      },
+      "animal": {
+        "x": 46,
+        "y": 66
+      },
+      "mimi": [
+        {
+          "pose": "loaf",
+          "x": 64,
+          "y": 32,
+          "layer": "front",
+          "needs": "epic"
+        },
+        {
+          "pose": "peek",
+          "x": 72,
+          "y": 67,
+          "layer": "front",
+          "needs": null
+        }
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 66,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ],
+        "large": [
+          {
+            "x": 59,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ]
+      }
+    },
+    "raccoon": {
+      "x": -86,
+      "y": 149,
+      "epic": {
+        "x": 66,
+        "y": 58
+      },
+      "legendary": {
+        "x": 19,
+        "y": 58,
+        "mimiInsideAtRank": 4
+      },
+      "animal": {
+        "x": 42,
+        "y": 66
+      },
+      "mimi": [
+        {
+          "pose": "peek",
+          "x": 66,
+          "y": 40,
+          "layer": "front",
+          "needs": "epic"
+        },
+        {
+          "pose": "sit",
+          "x": 70,
+          "y": 42,
+          "layer": "back",
+          "needs": null
+        },
+        {
+          "pose": "sleep",
+          "x": 34,
+          "y": 35,
+          "layer": "back",
+          "needs": null
+        }
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 34,
+            "y": 35,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 66,
+            "y": 50,
+            "layer": "front",
+            "needs": "epic"
+          }
+        ],
+        "large": [
+          {
+            "x": 42,
+            "y": 48,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
+    },
+    "human": {
+      "x": 2,
+      "y": 149,
+      "epic": {
+        "x": 66,
+        "y": 58
+      },
+      "legendary": {
+        "x": 19,
+        "y": 58,
+        "mimiInsideAtRank": 4
+      },
+      "animal": {
+        "x": 46,
+        "y": 66
+      },
+      "mimi": [
+        {
+          "pose": "sit",
+          "x": 66,
+          "y": 50,
+          "layer": "front",
+          "needs": "epic"
+        },
+        {
+          "pose": "sleep",
+          "x": 66,
+          "y": 27,
+          "layer": "front",
+          "needs": "epic"
+        },
+        {
+          "pose": "sprawl",
+          "x": 58,
+          "y": 67,
+          "layer": "front",
+          "needs": null
+        }
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 40,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 66,
+            "y": 50,
+            "layer": "front",
+            "needs": "epic"
+          }
+        ],
+        "large": [
+          {
+            "x": 44,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
+    },
+    "mouse": {
+      "x": -86,
+      "y": 222,
+      "epic": {
+        "x": 66,
+        "y": 58
+      },
+      "legendary": {
+        "x": 19,
+        "y": 58,
+        "mimiInsideAtRank": null
+      },
+      "animal": {
+        "x": 42,
+        "y": 66
+      },
+      "mimi": [
+        {
+          "pose": "loaf",
+          "x": 19,
+          "y": 25,
+          "layer": "back",
+          "needs": null
+        },
+        {
+          "pose": "loaf",
+          "x": 67,
+          "y": 50,
+          "layer": "front",
+          "needs": "epic"
+        },
+        {
+          "pose": "away",
+          "x": 42,
+          "y": 56,
+          "layer": "back",
+          "needs": null
+        }
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 42,
+            "y": 52,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 67,
+            "y": 50,
+            "layer": "front",
+            "needs": "epic"
+          }
+        ],
+        "large": [
+          {
+            "x": 42,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
+    },
+    "dog": {
+      "x": 2,
+      "y": 222,
+      "epic": {
+        "x": 66,
+        "y": 58
+      },
+      "legendary": {
+        "x": 19,
+        "y": 58,
+        "mimiInsideAtRank": null
+      },
+      "animal": {
+        "x": 42,
+        "y": 67
+      },
+      "mimi": [
+        {
+          "pose": "peek",
+          "x": 65,
+          "y": 58,
+          "layer": "front",
+          "needs": "epic"
+        },
+        {
+          "pose": "away",
+          "x": 42,
+          "y": 54,
+          "layer": "back",
+          "needs": null
+        },
+        {
+          "pose": "sprawl",
+          "x": 24,
+          "y": 67,
+          "layer": "front",
+          "needs": null
+        }
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 42,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 22,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ],
+        "large": [
+          {
+            "x": 43,
+            "y": 52,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
+    }
+  },
+  "garden": [
+    {
+      "sprite": "house/fence",
+      "x": -118,
+      "y": 317
+    },
+    {
+      "sprite": "house/fence",
+      "x": 118,
+      "y": 317
+    },
+    {
+      "sprite": "house/path",
+      "x": 0,
+      "y": 317
+    },
+    {
+      "sprite": "house/letterbox",
+      "x": -74,
+      "y": 322
+    },
+    {
+      "sprite": "house/flowers",
+      "x": -46,
+      "y": 313
+    },
+    {
+      "sprite": "house/lantern",
+      "x": 33,
+      "y": 321
+    },
+    {
+      "sprite": "house/hedge",
+      "x": 66,
+      "y": 319
+    }
+  ],
+  "outside": {
+    "kitten": [
+      {
+        "x": -38,
+        "y": 49
+      },
+      {
+        "x": -26,
+        "y": 319
+      }
+    ],
+    "loaf": [
+      {
+        "x": -40,
+        "y": 50
+      },
+      {
+        "x": -24,
+        "y": 319
+      }
+    ],
+    "duvet": [
+      {
+        "x": -44,
+        "y": 53
+      },
+      {
+        "x": 4,
+        "y": 321
+      }
+    ],
+    "household": [
+      {
+        "x": -10,
+        "y": 323
+      }
+    ],
+    "scruff": [
+      {
+        "x": -36,
+        "y": 48
+      },
+      {
+        "x": 28,
+        "y": 317
+      }
+    ],
+    "lynx": [
+      {
+        "x": -38,
+        "y": 51
+      },
+      {
+        "x": 0,
+        "y": 321
+      }
+    ],
+    "firemane": [
+      {
+        "x": -12,
+        "y": 323
+      }
+    ],
+    "oracle": [
+      {
+        "x": -30,
+        "y": 45
+      },
+      {
+        "x": -52,
+        "y": 317
+      }
+    ],
+    "comet": [
+      {
+        "x": -52,
+        "y": 46
+      },
+      {
+        "x": 24,
+        "y": 26
+      }
+    ],
+    "eclipse": [
+      {
+        "x": -66,
+        "y": 62
+      },
+      {
+        "x": -10,
+        "y": 323
+      }
+    ]
+  }
+}

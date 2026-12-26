@@ -1,6 +1,7 @@
 import { add, type Big, big, gte, mul, sub, ZERO } from "./big";
 import { config, type FollowerId, type PathId } from "./config";
 import { totalCost } from "./growth";
+import { followerUnlocked } from "./hiring";
 import { type Forever, type GameState, newLife } from "./state";
 import {
   type BuyAmount,
@@ -11,13 +12,14 @@ import {
   demandPrice,
   followerCost,
   followerPrice,
-  followerUnlocked,
   goalsForNextLife,
+  income,
   newUniverseGain,
   nextForms,
   plainIncome,
   powerAfterLife,
   powerAfterUniverse,
+  roomHelps,
   strengthDigits,
   totalMultiplier,
   treatsForPower,
@@ -66,14 +68,16 @@ export function buyLevels(state: GameState, id: FollowerId, levels: number): Gam
 export const buyFollower = (state: GameState, id: FollowerId, amount: BuyAmount) =>
   buyLevels(state, id, followerCost(state, id, amount).levels);
 
-export function buyDemands(state: GameState, count: number): GameState {
+export function buyDemands(state: GameState, count: number, permanent = 1): GameState {
   const { life, forever } = state;
   const cost = totalCost(demandPrice(state), life.demands, count);
   if (count < 1 || !gte(life.treats, cost)) return state;
-  return { life: { ...life, treats: sub(life.treats, cost), demands: life.demands + count }, forever };
+  const fulfilled = { life: { ...life, treats: sub(life.treats, cost), demands: life.demands + count }, forever };
+  if (!roomHelps(state, "pigeon")) return fulfilled;
+  return earn(fulfilled, mul(income(state, permanent), big(count * config.rooms.secondsPaidPerDemand)));
 }
 
-export const buyDemand = (state: GameState) => buyDemands(state, 1);
+export const buyDemand = (state: GameState, permanent = 1) => buyDemands(state, 1, permanent);
 
 export function evolve(state: GameState, chosenPath?: PathId): GameState {
   const { life, forever } = state;

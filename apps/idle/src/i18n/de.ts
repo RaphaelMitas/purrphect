@@ -4,6 +4,8 @@ import { lowerFirst } from "./lowerFirst";
 
 const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
 
+const WORDS: Record<number, string> = { 2: "zwei", 3: "drei", 4: "vier" };
+
 export const de: Messages = {
   locale: "de",
   finds,
@@ -62,7 +64,7 @@ export const de: Messages = {
         : `×${together} durch ${others} andere ${others === 1 ? "Art" : "Arten"}`,
     pigeon: () => "Halbiert ihre Forderungen",
     raccoon: ({ away }) => `×${away}, wenn du weg bist`,
-    human: () => "Streichelt sie jede Sekunde",
+    human: ({ pats }) => (pats === 1 ? "Streichelt sie jede Sekunde" : `Streichelt sie ${pats}-mal pro Sekunde`),
     dog: ({ neighbours }) => `×${neighbours} für Mensch und Mondhase`,
     rabbit: ({ longer }) => `Rennanfälle dauern ${longer}\u00a0s länger`,
   },
@@ -179,6 +181,7 @@ export const de: Messages = {
     sides: "Was du ansehen willst",
     forms: "Formen",
     finds: "Funde",
+    home: "Zuhause",
     besideHer: "Steht jetzt neben ihr.",
     whoMakesRoom: "Wer macht Platz?",
     nobody: "Niemand",
@@ -191,6 +194,43 @@ export const de: Messages = {
     putBesideHer: "Neben sie stellen",
     putAway: "Wegräumen",
     close: "Schließen",
+  },
+
+  home: {
+    open: (open, all) => `Zimmer: ${open} von ${all}`,
+    next: (parcels) =>
+      parcels === 1 ? "Das nächste Paket öffnet ein Zimmer" : `Noch ${parcels} Pakete bis zum nächsten Zimmer`,
+    inPlaces: (places) => `Sie ist an ${WORDS[places] ?? places} Orten. Niemand spricht es an.`,
+    all: "Alle Zimmer sind offen. Sie nimmt trotzdem die Kartons.",
+    closed: "Noch zu",
+    parcelsLeft: (parcels) =>
+      parcels === 1 ? "Geht mit dem nächsten Paket auf." : `Geht nach ${parcels} weiteren Paketen auf.`,
+    whenHired: "Das zählt, sobald das Tier für sie arbeitet.",
+    close: "Schließen",
+    names: {
+      pigeon: "Der Dachboden",
+      mouse: "Der Keller",
+      raccoon: "Die Küche",
+      human: "Die gute Stube",
+      dog: "Der Flur",
+      rabbit: "Das Mondzimmer",
+    },
+    movesIn: {
+      pigeon: "Die Taube ist eingezogen.",
+      mouse: "Die Maus ist eingezogen.",
+      raccoon: "Der Waschbär ist eingezogen. Nachts.",
+      human: "Der Mensch darf jetzt hier sitzen.",
+      dog: "Der Hund ist eingezogen. Er möchte nicht darüber sprechen.",
+      rabbit: "Der Mondhase ist eingezogen.",
+    },
+    helps: {
+      pigeon: ({ now }) => `Jede erfüllte Forderung bringt jetzt ${now} Minuten Einkommen.`,
+      mouse: ({ before, now }) => `Jede andere Tierart hilft der Maus mit ×${now} statt ×${before}.`,
+      raccoon: ({ before, now }) => `Die Nachtschicht bringt ×${now} statt ×${before}.`,
+      human: ({ before, now }) => `${now}-mal Streicheln pro Sekunde statt ${before}-mal.`,
+      dog: ({ before, now }) => `Mensch und Mondhase bringen ×${now} statt ×${before}.`,
+      rabbit: ({ before, now }) => `Rennanfälle zählen ×${now} statt ×${before}.`,
+    },
   },
 
   reset: {
@@ -208,6 +248,7 @@ export const de: Messages = {
     goes: "Kommt weg",
     album: (forms) => (forms === 1 ? "Album, 1 Form" : `Album, ${forms} Formen`),
     places: (places) => (places === 1 ? "1 Ort" : `${places} Orte`),
+    rooms: (rooms) => (rooms === 1 ? "1 Zimmer ihres Zuhauses" : `${rooms} Zimmer ihres Zuhauses`),
     levels: (levels) => `${levels} Level`,
     allPower: "Die ganze Schnurrkraft",
     mostPower: "Fast alle Schnurrkraft, vorerst",
@@ -275,6 +316,7 @@ export const de: Messages = {
     line: (time) => `Du warst ${time} weg. Sie hat es nicht bemerkt.`,
     brought: (amount) => `Alle zusammen haben ${treats(amount)} gebracht.`,
     byRaccoons: (amount) => `Davon ${amount} aus der Nachtschicht der Waschbären. Ohne Quittung.`,
+    alreadySpent: "Einen Teil haben deine Helfer schon ausgegeben. Für sich.",
     collect: "Brave Katze",
     units: {
       days: (count) => (count === 1 ? "1\u00a0Tag" : `${count}\u00a0Tage`),

@@ -1,47 +1,20 @@
 import numpy as np
 
-from canvas import BASE, LIT, OUTLINE, SHADOW, Sprite, tidy
+from canvas import BASE, LIT, OUTLINE, SHADOW, Sprite, drawn_at, tidy
 
-SMALLEST_TUBE = 0.7
 KEPT_WHOLE = 5
+STANDING = 0.64
 
 
-class SmallBoard(Sprite):
-    scale = 0.64
-
-    def __init__(self, width, height, ground):
-        super().__init__(width, height, ground)
-        self.x, self.y = self.x / self.scale, self.y / self.scale
-
-    def pixels(self, points):
-        return super().pixels([(x * self.scale, y * self.scale) for x, y in points])
-
-    def tube(self, points, radii):
-        return super().tube(points, [max(SMALLEST_TUBE, radius * self.scale) for radius in radii])
-
-    def dot(self, x, y, material, tone, only_inside=False):
-        super().dot(round(x * self.scale), round(y * self.scale), material, tone, only_inside)
-
-    def whole(self, art, x, y, legend):
-        rows = art.strip("\n").split("\n")
-        middle = round((x + len(rows[0]) / 2) * self.scale)
-        bottom = round((y - len(rows) + 1) * self.scale)
-        for down, row in enumerate(rows):
-            for across, key in enumerate(row):
-                if key in legend:
-                    super().dot(middle - len(row) // 2 + across, bottom + len(rows) - 1 - down, *legend[key])
-
-    def grid(self, art, x, y, legend):
-        if len(art.strip("\n").split("\n")[0]) <= KEPT_WHOLE:
-            self.whole(art, x, y, legend)
-        else:
-            super().grid(art, x, y, legend)
-
-
-def drawn(draw, board=Sprite):
-    s = board(64, 66, 2)
-    draw(s)
+def drawn(draw, scale=1, beat=0):
+    with drawn_at(scale, beat):
+        s = Sprite(64, 66, 2)
+        draw(s)
     return s
+
+
+def beat(s, *offsets):
+    return offsets[s.beat % len(offsets)]
 
 
 def rect(s, left, low, right, high):
@@ -68,7 +41,9 @@ def stroke(s, points, ramp, tone=OUTLINE, width=0.6, within=None):
 
 
 def stamp(s, art, x, y, ramp, tone=OUTLINE):
-    s.grid(art, x, y, {"#": (ramp, tone)})
+    width = len(art.strip("\n").split("\n")[0])
+    put = s.whole if s.scale < 1 and width <= KEPT_WHOLE else s.grid
+    put(art, x, y, {"#": (ramp, tone)})
 
 
 def ellipse(s, x, y, rx, ry):

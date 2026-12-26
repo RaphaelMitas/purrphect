@@ -1,13 +1,15 @@
 import { useNotice } from "@/feel/notices";
 import { ask, useQuestion } from "@/feel/question";
 import { useReveal } from "@/feel/reveal";
+import { gte } from "@/game/big";
 import type { PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
+import { buysAlone } from "@/game/systems";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
 import { collect, evolveMimi } from "@/play";
 import { useMoment, useTidying } from "@/scene/scene";
-import { session, useAbsence, useTrouble } from "@/store/game";
+import { session, useAbsence, useGame, useTrouble } from "@/store/game";
 import { useIsNew } from "@/store/news";
 import { BodyText } from "./BodyText";
 import { FindSheet } from "./FindSheet";
@@ -15,6 +17,7 @@ import { HelpersSheet } from "./HelpersSheet";
 import { OddsSheet } from "./OddsSheet";
 import { PathSheet } from "./PathSheet";
 import { ResetSheet } from "./ResetSheet";
+import { RoomSheet } from "./RoomSheet";
 import { Sheet } from "./Sheet";
 import { TextButton } from "./TextButton";
 
@@ -30,6 +33,9 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const asked = useQuestion();
   const trouble = useTrouble();
   const absence = useAbsence();
+  const spentAlready = useGame(
+    (state) => absence !== null && buysAlone(state) && !gte(state.life.treats, absence.earned),
+  );
   const helpersAreNew = useIsNew("helpers");
   const moment = useMoment();
   const notice = useNotice();
@@ -54,11 +60,13 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
         <BodyText>{t.away.line(timeAway(absence.seconds, t.away.units))}</BodyText>
         <BodyText className="font-nunito-bold">{t.away.brought(formatBig(absence.earned, t.locale))}</BodyText>
         {absence.byRaccoons.m > 0 && <BodyText>{t.away.byRaccoons(formatBig(absence.byRaccoons, t.locale))}</BodyText>}
+        {spentAlready && <BodyText>{t.away.alreadySpent}</BodyText>}
       </Sheet>
     );
   }
   if (asked === "path") return <PathSheet onChoose={choose} onClose={close} />;
   if (asked === "odds") return <OddsSheet onClose={close} />;
+  if (typeof asked === "object" && asked && "room" in asked) return <RoomSheet id={asked.room} onClose={close} />;
   if (typeof asked === "object" && asked) return <FindSheet find={asked} onClose={close} />;
   if (asked) {
     return (

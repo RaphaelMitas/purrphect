@@ -1,6 +1,7 @@
 import { followerIds } from "@/game/config";
+import { followerUnlocked } from "@/game/hiring";
 import type { GameState } from "@/game/state";
-import { type BuyAmount, followerUnlocked } from "@/game/view";
+import type { BuyAmount } from "@/game/view";
 import { useGame } from "@/store/game";
 import { BuyAmounts } from "./BuyAmounts";
 import { FollowerRow } from "./FollowerRow";

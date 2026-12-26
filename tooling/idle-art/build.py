@@ -3,6 +3,7 @@ from pathlib import Path
 
 from app_icon import APP_ICONS
 from atlas import write_atlas
+from home_sheet import build_home_sheet, plan
 from parcel_sheet import build_parcel_sheet
 from places import PLACES, layout
 from sounds import SOUNDS, write_sound
@@ -23,9 +24,10 @@ def write_places(folder):
 
 
 def main():
-    for folder, sheet in (("sprites", build_sheet()), ("parcels", build_parcel_sheet())):
+    for folder, sheet in (("sprites", build_sheet()), ("parcels", build_parcel_sheet()), ("rooms", build_home_sheet())):
         size = write_atlas(ASSETS / folder, sheet.frames, sheet.animations)
         print(f"{folder}: {len(sheet.frames)} frames, {len(sheet.animations)} animations, atlas {size[0]}x{size[1]}")
+    (ASSETS / "rooms" / "rooms.json").write_text(json.dumps(plan(), indent=2) + "\n")
     write_places(ASSETS / "places")
     for name, draw in APP_ICONS.items():
         draw().save(ASSETS / f"{name}.png", optimize=True)

@@ -31,7 +31,7 @@ import { bystandersFor, spaceBeside } from "./crew";
 import { feelCue } from "./cues";
 import { bodySize, FindLabel } from "./FindLabel";
 import { findsInOrder } from "./inOrder";
-import { type Area, arrange, isCramped, MARGIN, TAPE } from "./layout";
+import { type Area, arrange, isCramped, MARGIN, TAPE, textScaleOn } from "./layout";
 import { goOn, type Opening, sealed, step, tearOpen, touchDown, touchMove, touchUp } from "./opening";
 import { paintOpening } from "./paint";
 import { guarantees, spokenFind } from "./spoken";
@@ -39,7 +39,6 @@ import { type Cue, timetableFor } from "./timing";
 
 const LONGEST_STEP_MS = 50;
 const FOOT_APPEARS_MS = 300;
-const ROOMY = 700;
 const BOW_ENDS = 47;
 const OFFER_HEIGHT = 56;
 
@@ -51,6 +50,7 @@ export function ParcelOpening({
   broughtBy,
   others,
   offer,
+  parcelsToNextRoom,
   onShown,
   onDone,
 }: {
@@ -61,6 +61,7 @@ export function ParcelOpening({
   broughtBy: FollowerId;
   others: readonly FollowerId[];
   offer: ReactNode;
+  parcelsToNextRoom: number | null;
   onShown: () => void;
   onDone: () => void;
 }) {
@@ -82,7 +83,7 @@ export function ParcelOpening({
   const isFirstEver = opened[0].number === 1;
   const timetable = timetableFor(finds, { many, isFirstEver, climb: climbMs(form) });
   const density = PixelRatio.get();
-  const textScale = Math.min(width, height) >= ROOMY ? 1.5 : 1;
+  const textScale = textScaleOn(width, height);
   const area: Area = { width, height, top, bottom };
   const cramped = isCramped(area, Math.min(fontScale, LARGEST_TEXT) * textScale, rarities, many);
   const layout = arrange(
@@ -113,7 +114,10 @@ export function ParcelOpening({
   };
   const promises = finds.length === 0 ? [t.parcels.onlyABox] : guarantees(t, newest);
   const gain = gainOf(opened);
-  const gained = gain > 0 ? [t.parcels.gain(formatPercent(gain, t.locale))] : [];
+  const gained = [
+    ...(gain > 0 ? [t.parcels.gain(formatPercent(gain, t.locale))] : []),
+    ...(parcelsToNextRoom === null ? [] : [t.home.next(parcelsToNextRoom)]),
+  ];
   const summary = [
     ...finds.map((find, i) => spokenFind(t, find, wordsFor(find), !many && i === finds.length - 1)),
     ...[...gained, ...promises].map((line) => `${line}.`),
@@ -134,6 +138,7 @@ export function ParcelOpening({
       onShown();
       AccessibilityInfo.announceForAccessibility(summary);
     }
+    if (cues.includes("boxing")) setPhase("boxing");
     if (cues.includes("done")) onDone();
   };
 

@@ -1,7 +1,7 @@
 import numpy as np
 
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, bezier, spikes
-from finds_kit import block, dots, ellipse, rect, stamp, stroke
+from finds_kit import beat, block, dots, ellipse, rect, stamp, stroke
 from little import little_mouse, sleeping_mimi
 
 FISH = """
@@ -148,7 +148,7 @@ def shut_door(s):
     for y in (12, 32):
         s.part(rect(s, -20, y - 2, -17, y + 2), "butter", tone=BASE, line="full")
     dial(s, 1, 27)
-    s.part(s.tube([(9, 14), (9, 21)], [1.4]), "butter", radius=2)
+    s.part(s.tube([(9, 14), (9 + beat(s, 0, 4, 0, 4), 21)], [1.4]), "butter", radius=2)
     for x in (-13, 12):
         for y in (11, 34):
             s.dot(x, y, "steel", OUTLINE)
@@ -163,7 +163,7 @@ def safe_listened_to(s):
     safe_body(s)
     shut_door(s)
     block(s, 11, 1, 24, 9, "card")
-    little_mouse(s, 7, 10, left=True)
+    little_mouse(s, 7, 10 + beat(s, 0, 0, 2, 0), left=True)
     s.part(s.tube(bezier([(9, 15), (2, 13), (4, 19)]), [0.5]), "pink", tone=BASE, line="none")
     s.part(ellipse(s, 3, 19, 1.6, 1.6), "steel", tone=SHINE, line="full")
 
@@ -183,7 +183,7 @@ def safe_with_a_safe(s):
     block(s, -10, 13, 10, 31, "steel")
     block(s, -7, 16, 7, 28, "steel", line="soft")
     dial(s, 0, 23, 3.6)
-    s.part(rect(s, 4, 17, 5, 20), "butter", tone=BASE, line="soft")
+    s.part(rect(s, 4 + beat(s, 0, 2, 0, 2), 17, 5 + beat(s, 0, 2, 0, 2), 20), "butter", tone=BASE, line="soft")
 
 
 def safe_slept_in(s):
@@ -191,7 +191,7 @@ def safe_slept_in(s):
     s.part(ellipse(s, 0, 12, 15.4, 3.4) & (s.x > -17) & (s.x < 16), "pink", radius=3)
     sleeping_mimi(s, 0, 13)
     for x, y, art in ((-12, 33, "###\n.#.\n###"), (-7, 36, "####\n..#.\n.#..\n####")):
-        stamp(s, art, x, y, "lavender", LIT)
+        stamp(s, art, x + beat(s, 0, 0, 2, 2), y + beat(s, 0, 1, 2, 1) * 2, "lavender", LIT)
 
 
 RACCOON = {

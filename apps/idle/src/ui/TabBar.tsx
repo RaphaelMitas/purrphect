@@ -1,5 +1,6 @@
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { Tab } from "@/feel/tab";
 import type { GameState } from "@/game/state";
 import { findsOpen, nextLifeOpen } from "@/game/systems";
 import { useT } from "@/i18n/language";
@@ -10,8 +11,7 @@ import { PixelButton } from "./PixelButton";
 import { PixelText } from "./PixelText";
 import { TONES } from "./tones";
 
-const TABS = ["team", "mimi", "finds"] as const;
-export type Tab = (typeof TABS)[number];
+const TABS: Tab[] = ["team", "mimi", "finds"];
 
 const ICONS = {
   team: { name: "follower/mouse/portrait", points: 1 },
@@ -69,7 +69,8 @@ export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void
   const mimiHasNews = useIsNew("mimi");
   const formsAreNew = useIsNew("forms");
   const findsAreNew = useIsNew("finds");
-  const urgent = mimiHasNews ? "mimi" : (formsAreNew || findsAreNew) && "finds";
+  const homeIsNew = useIsNew("home");
+  const urgent = mimiHasNews ? "mimi" : (formsAreNew || findsAreNew || homeIsNew) && "finds";
   return (
     <View
       accessibilityRole="tablist"

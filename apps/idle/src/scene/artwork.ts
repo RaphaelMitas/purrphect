@@ -15,6 +15,7 @@ import moonBack from "../../assets/places/moon-back.png";
 import moonFront from "../../assets/places/moon-front.png";
 import rooftopBack from "../../assets/places/rooftop-back.png";
 import rooftopFront from "../../assets/places/rooftop-front.png";
+import roomsSource from "../../assets/rooms/atlas.png";
 import atlasSource from "../../assets/sprites/atlas.png";
 import type { Frame } from "./atlas";
 
@@ -41,12 +42,13 @@ async function layersOf(id: PlaceId) {
 }
 
 async function load() {
-  const [atlas, parcels, ...places] = await Promise.all([
+  const [atlas, parcels, rooms, ...places] = await Promise.all([
     decoded(atlasSource),
     decoded(parcelsSource),
+    decoded(roomsSource),
     ...placeIds.map(layersOf),
   ]);
-  return { atlas, parcels, places };
+  return { atlas, parcels, rooms, places };
 }
 
 const artwork = load();

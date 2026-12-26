@@ -1,5 +1,6 @@
 import { big, gte } from "./big";
-import { config, type FindId, findIds, type Rarity, rarities } from "./config";
+import { config, type FindId, type FollowerId, findIds, followerIds, type Rarity, rarities } from "./config";
+import { followerUnlocked } from "./hiring";
 import type { Forever, GameState } from "./state";
 
 export type Find = { id: FindId; rarity: Rarity };
@@ -20,6 +21,23 @@ type Finds = Forever["finds"];
 
 export const allFinds: Find[] = rarities.flatMap((rarity) => findIds[rarity].map((id) => ({ id, rarity })));
 
+export const findsOf = (id: FollowerId) => allFinds.filter((find) => find.id.startsWith(`${id}/`));
+
+const comesLater = (id: FollowerId) => config.finds.onceHireable.some((later) => later === id);
+
+export const setsInPlay = (state: GameState) =>
+  followerIds.filter((id) => !comesLater(id) || followerUnlocked(state, id));
+
+interface Pool {
+  finds: Finds;
+  inPlay: Find[];
+}
+
+const poolOf = (state: GameState): Pool => ({
+  finds: state.forever.finds,
+  inPlay: setsInPlay(state).flatMap(findsOf),
+});
+
 function progress(finds: Finds, { id, rarity }: Find) {
   const copies = finds[id] ?? 0;
   const copiesForRank = config.finds.copiesForRank[rarity];
@@ -34,19 +52,24 @@ export const findProgress = ({ forever }: GameState, find: Find) => progress(for
 
 export const findsOwned = ({ forever }: GameState) => allFinds.filter(({ id }) => forever.finds[id]).length;
 
+const knownBonuses = new WeakMap<Finds, number>();
+
 function bonusOf(finds: Finds) {
+  const known = knownBonuses.get(finds);
+  if (known !== undefined) return known;
   const { bonusForRank, bonusFactor } = config.finds;
   let bonus = 1;
   for (const find of allFinds) {
     const { rank } = progress(finds, find);
     for (const added of bonusForRank.slice(0, rank)) bonus += added * bonusFactor[find.rarity];
   }
+  knownBonuses.set(finds, bonus);
   return bonus;
 }
 
 export const findsBonus = ({ forever }: GameState) => bonusOf(forever.finds);
 
-export function isGreat(rarity: Rarity) {
+export function isGreat(rarity: Rarity): rarity is "epic" | "legendary" {
   "worklet";
   return rarity === "epic" || rarity === "legendary";
 }
@@ -97,15 +120,16 @@ export function parcelsAfter(forever: Forever, seconds: number) {
   return { parcelInSeconds, parcelsWaiting };
 }
 
-const unfinished = (finds: Finds, rarity: Rarity) =>
-  allFinds.filter((find) => find.rarity === rarity && progress(finds, find).copiesForNextRank !== null);
+const unfinished = ({ finds, inPlay }: Pool, rarity: Rarity) =>
+  inPlay.filter((find) => find.rarity === rarity && progress(finds, find).copiesForNextRank !== null);
 
-export function guarantees({ forever }: GameState): Guarantees {
+export function guarantees(state: GameState): Guarantees {
   const { epic, legendary } = config.parcels.guaranteedWithin;
-  const { finds, sinceEpic, sinceLegendary } = forever;
+  const { sinceEpic, sinceLegendary } = state.forever;
+  const pool = poolOf(state);
   return {
-    untilEpic: unfinished(finds, "epic").length > 0 ? Math.max(1, epic - sinceEpic) : null,
-    untilLegendary: unfinished(finds, "legendary").length > 0 ? Math.max(1, legendary - sinceLegendary) : null,
+    untilEpic: unfinished(pool, "epic").length > 0 ? Math.max(1, epic - sinceEpic) : null,
+    untilLegendary: unfinished(pool, "legendary").length > 0 ? Math.max(1, legendary - sinceLegendary) : null,
   };
 }
 
@@ -119,17 +143,17 @@ function chances(seed: number, parcel: number) {
   };
 }
 
-const available = (finds: Finds, wanted: Rarity) =>
+const available = (pool: Pool, wanted: Rarity) =>
   [...rarities.slice(0, rarities.indexOf(wanted) + 1).reverse(), ...rarities].find(
-    (rarity) => unfinished(finds, rarity).length > 0,
+    (rarity) => unfinished(pool, rarity).length > 0,
   );
 
-function pick(finds: Finds, wanted: Rarity, chance: number): Find | undefined {
-  const rarity = available(finds, wanted);
+function pick(pool: Pool, wanted: Rarity, chance: number): Find | undefined {
+  const rarity = available(pool, wanted);
   if (!rarity) return undefined;
-  const pool = unfinished(finds, rarity);
-  const missing = pool.filter(({ id }) => !finds[id]);
-  const choices = isGreat(rarity) && missing.length > 0 ? missing : pool;
+  const open = unfinished(pool, rarity);
+  const missing = open.filter(({ id }) => !pool.finds[id]);
+  const choices = isGreat(rarity) && missing.length > 0 ? missing : open;
   return choices[Math.floor(chance * choices.length)];
 }
 
@@ -159,10 +183,10 @@ const rarityAt = (chances: Chances, chance: number) => {
   });
 };
 
-function whatComes(finds: Finds, wanted: Chances): Chances | null {
+function whatComes(pool: Pool, wanted: Chances): Chances | null {
   const comes: Chances = { common: 0, rare: 0, epic: 0, legendary: 0 };
   for (const rarity of rarities) {
-    const instead = available(finds, rarity);
+    const instead = available(pool, rarity);
     if (!instead) return null;
     comes[instead] += wanted[rarity];
   }
@@ -170,9 +194,9 @@ function whatComes(finds: Finds, wanted: Chances): Chances | null {
 }
 
 export function nextChances(state: GameState) {
-  const { finds } = state.forever;
-  const usual = whatComes(finds, usualChances);
-  const last = whatComes(finds, lastChances(state));
+  const pool = poolOf(state);
+  const usual = whatComes(pool, usualChances);
+  const last = whatComes(pool, lastChances(state));
   return usual && last && { usual, last };
 }
 
@@ -181,14 +205,14 @@ export const firstParcelWaits = ({ forever }: GameState) => forever.parcelsOpene
 function picksFor(state: GameState): Find[] {
   const { seed, parcelsOpened } = state.forever;
   if (firstParcelWaits(state)) return allFinds.filter(({ id }) => config.parcels.first.some((first) => first === id));
-  let { finds } = state.forever;
+  const pool = poolOf(state);
   const chance = chances(seed, parcelsOpened);
   const picks: Find[] = [];
   const wanted = [usualChances, usualChances, lastChances(state)].map((each) => rarityAt(each, chance()) ?? "common");
   for (const rarity of wanted) {
-    const find = pick(finds, rarity, chance());
+    const find = pick(pool, rarity, chance());
     if (!find) continue;
-    finds = withOneMore(finds, find);
+    pool.finds = withOneMore(pool.finds, find);
     picks.push(find);
   }
   return picks;
@@ -221,7 +245,10 @@ export function unseenParcels(state: GameState): OpenedParcel[] {
   });
 }
 
-export const revealSeen = ({ life, forever }: GameState): GameState => ({ life, forever: { ...forever, unseen: [] } });
+export function revealSeen(state: GameState): GameState {
+  const { life, forever } = state;
+  return forever.unseen.length === 0 ? state : { life, forever: { ...forever, unseen: [] } };
+}
 
 export const gainOf = (parcels: readonly OpenedParcel[]) =>
   parcels.reduce((factor, { incomeFactor }) => factor * incomeFactor, 1) - 1;

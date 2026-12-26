@@ -41,6 +41,10 @@ export const MARGIN = 14;
 const HERO_COLUMN = 1.7;
 const WIDEST = 1100;
 
+const ROOMY = 700;
+
+export const textScaleOn = (width: number, height: number) => (Math.min(width, height) >= ROOMY ? 1.5 : 1);
+
 interface Row {
   cards: number[];
   lastColumn: number;
@@ -48,7 +52,7 @@ interface Row {
   halo: number;
 }
 
-const whole = (points: number, density: number) => Math.max(1, Math.floor(points * density)) / density;
+export const whole = (points: number, density: number) => Math.max(1, Math.floor(points * density)) / density;
 
 function rowsFor(rarities: readonly Rarity[], isWide: boolean): Row[] {
   const count = rarities.length;

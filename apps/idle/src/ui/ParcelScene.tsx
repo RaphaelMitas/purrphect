@@ -1,13 +1,15 @@
 import { Modal, View } from "react-native";
-import { useReveal } from "@/feel/reveal";
+import { type Reveal, useReveal } from "@/feel/reveal";
 import { type FindId, followerIds } from "@/game/config";
 import { isGreat } from "@/game/parcels";
+import { parcelsToNextRoom } from "@/game/rooms";
 import { currentPlace, isCosmic, works } from "@/game/view";
+import { RoomOpening } from "@/home/RoomOpening";
 import { useT } from "@/i18n/language";
 import { findPicture } from "@/parcels/artwork";
 import { findsInOrder } from "@/parcels/inOrder";
 import { ParcelOpening } from "@/parcels/ParcelOpening";
-import { finishReveal } from "@/play";
+import { finishReveal, finishRoom } from "@/play";
 import { session, useGame } from "@/store/game";
 import { BesideHerButton } from "./BesideHerButton";
 import { FindPicture } from "./FindPicture";
@@ -28,26 +30,35 @@ function Offer({ id }: { id: FindId }) {
   );
 }
 
-export function ParcelScene() {
-  const reveal = useReveal();
-  if (!reveal) return null;
+function Parcels({ opened, broughtBy }: Extract<Reveal, { opened: unknown }>) {
   const { state } = session.read();
   const { form } = state.life;
-  const newest = findsInOrder(reveal.opened)
+  const newest = findsInOrder(opened)
     .filter(({ isNew, rarity }) => isNew && isGreat(rarity))
     .pop();
   return (
-    <Modal statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={finishReveal}>
-      <ParcelOpening
-        {...reveal}
-        form={form}
-        isCosmic={isCosmic(state, form)}
-        place={currentPlace(state)}
-        others={followerIds.filter((id) => works(state, id))}
-        offer={newest && <Offer id={newest.id} />}
-        onShown={session.revealSeen}
-        onDone={finishReveal}
-      />
+    <ParcelOpening
+      opened={opened}
+      broughtBy={broughtBy}
+      form={form}
+      isCosmic={isCosmic(state, form)}
+      place={currentPlace(state)}
+      others={followerIds.filter((id) => works(state, id))}
+      offer={newest && <Offer id={newest.id} />}
+      parcelsToNextRoom={parcelsToNextRoom(state)}
+      onShown={session.revealSeen}
+      onDone={finishReveal}
+    />
+  );
+}
+
+export function ParcelScene() {
+  const reveal = useReveal();
+  if (!reveal) return null;
+  const finish = () => ("room" in reveal ? finishRoom(reveal.room) : finishReveal());
+  return (
+    <Modal statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={finish}>
+      {"room" in reveal ? <RoomOpening key={reveal.room} id={reveal.room} onDone={finish} /> : <Parcels {...reveal} />}
     </Modal>
   );
 }

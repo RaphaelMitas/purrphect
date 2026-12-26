@@ -6,6 +6,8 @@ const isSingular = (amount: string) => amount === "0" || amount === "1";
 
 const treats = (amount: string) => (isSingular(amount) ? `${amount} friandise` : `${amount} friandises`);
 
+const WORDS: Record<number, string> = { 2: "deux", 3: "trois", 4: "quatre" };
+
 export const fr: Messages = {
   locale: "fr",
   finds,
@@ -64,7 +66,7 @@ export const fr: Messages = {
         : `×${together} grâce à ${others} ${others === 1 ? "autre espèce" : "autres espèces"}`,
     pigeon: () => "Ses exigences à moitié prix",
     raccoon: ({ away }) => `×${away} en ton absence`,
-    human: () => "La caresse chaque seconde",
+    human: ({ pats }) => (pats === 1 ? "La caresse chaque seconde" : `La caresse ${pats} fois par seconde`),
     dog: ({ neighbours }) => `×${neighbours} pour l'humain et le lapin`,
     rabbit: ({ longer }) => `La folie dure ${longer}\u00a0s de plus`,
   },
@@ -182,6 +184,7 @@ export const fr: Messages = {
     sides: "Que regarder",
     forms: "Formes",
     finds: "Trouvailles",
+    home: "Chez elle",
     besideHer: "C'est à côté d'elle, maintenant.",
     whoMakesRoom: "Qui laisse sa place\u00a0?",
     nobody: "Personne",
@@ -194,6 +197,43 @@ export const fr: Messages = {
     putBesideHer: "Mettre à côté d'elle",
     putAway: "Ranger",
     close: "Fermer",
+  },
+
+  home: {
+    open: (open, all) => `Pièces\u00a0: ${open} sur ${all}`,
+    next: (parcels) =>
+      parcels === 1 ? "Le prochain colis ouvre une pièce" : `Encore ${parcels} colis avant la prochaine pièce`,
+    inPlaces: (places) => `Elle est à ${WORDS[places] ?? places} endroits. Personne n'en parle.`,
+    all: "Toutes les pièces sont ouvertes. Elle garde quand même les cartons.",
+    closed: "Pas encore ouvert",
+    parcelsLeft: (parcels) =>
+      parcels === 1 ? "S'ouvre avec le prochain colis." : `S'ouvre après encore ${parcels} colis.`,
+    whenHired: "Ça compte dès que l'animal travaille pour elle.",
+    close: "Fermer",
+    names: {
+      pigeon: "Le Grenier",
+      mouse: "La Cave",
+      raccoon: "La Cuisine",
+      human: "Le Beau Salon",
+      dog: "L'Entrée",
+      rabbit: "La Chambre de lune",
+    },
+    movesIn: {
+      pigeon: "Le pigeon a emménagé.",
+      mouse: "La souris a emménagé.",
+      raccoon: "Le raton laveur a emménagé. De nuit.",
+      human: "L'humain a le droit de s'asseoir ici.",
+      dog: "Le chien a emménagé. Il préfère ne pas en parler.",
+      rabbit: "Le lapin de lune a emménagé.",
+    },
+    helps: {
+      pigeon: ({ now }) => `Chaque exigence satisfaite rapporte ${now} minutes de revenus.`,
+      mouse: ({ before, now }) => `Chaque autre espèce aide la souris ×${now} au lieu de ×${before}.`,
+      raccoon: ({ before, now }) => `L'équipe de nuit rapporte ×${now} au lieu de ×${before}.`,
+      human: ({ before, now }) => `${now} caresses par seconde au lieu de ${before}.`,
+      dog: ({ before, now }) => `L'humain et le lapin rapportent ×${now} au lieu de ×${before}.`,
+      rabbit: ({ before, now }) => `La folie compte ×${now} au lieu de ×${before}.`,
+    },
   },
 
   reset: {
@@ -211,6 +251,7 @@ export const fr: Messages = {
     goes: "S'en va",
     album: (forms) => (forms === 1 ? "Album, 1 forme" : `Album, ${forms} formes`),
     places: (places) => (places === 1 ? "1 lieu" : `${places} lieux`),
+    rooms: (rooms) => (rooms === 1 ? "1 pièce de sa maison" : `${rooms} pièces de sa maison`),
     levels: (levels) => (isSingular(levels) ? `${levels} niveau` : `${levels} niveaux`),
     allPower: "Toute la force ronron",
     mostPower: "Presque toute la force ronron, pour l'instant",
@@ -278,6 +319,7 @@ export const fr: Messages = {
     line: (time) => `${time} sans toi. Elle n'a rien remarqué.`,
     brought: (amount) => `On lui a apporté ${treats(amount)}.`,
     byRaccoons: (amount) => `Dont ${amount} grâce à l'équipe de nuit des ratons laveurs. Sans facture.`,
+    alreadySpent: "Ton équipe en a déjà dépensé une partie. Pour elle-même.",
     collect: "C'est bien, Mimi",
     units: {
       days: (count) => `${count}\u00a0j`,

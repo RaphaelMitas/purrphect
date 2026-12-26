@@ -1,8 +1,10 @@
 import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 import { config, followerIds } from "@/game/config";
+import { openRooms, parcelsToNextRoom } from "@/game/rooms";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
 import { session } from "@/store/game";
+import { markRoomShown } from "@/store/introductions";
 import { TextButton } from "@/ui/TextButton";
 
 const ONE_HOUR = 3600;
@@ -14,6 +16,7 @@ function playUntil(goal: () => boolean) {
     while (session.pet());
     while (session.openParcel());
     session.revealSeen();
+    openRooms(session.read().state).forEach(markRoomShown);
     for (const id of followerIds) session.buyFollower(id, "max");
     session.buyDemand();
     session.tick(ONE_HOUR);
@@ -31,6 +34,15 @@ const SHORTCUTS = {
       session.tick(1);
     }
     session.tick(config.parcels.firstAfterSeconds);
+  },
+  "Wait for the first room": () => {
+    SHORTCUTS["Wait for the first parcel"]();
+    while (parcelsToNextRoom(session.read().state) !== 1) {
+      session.tick(config.parcels.everySeconds);
+      session.openParcel();
+    }
+    session.revealSeen();
+    session.tick(config.parcels.everySeconds);
   },
   "Skip two days": () => session.tick(TWO_DAYS),
   "Play until the next life": () => playUntil(nextLifeReady),

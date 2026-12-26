@@ -68,7 +68,7 @@ appId: com.purrphect.idle
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "Finds"
+    visible: "Finds.*"
     timeout: 60000
 - assertNotVisible: "They have learned"
 

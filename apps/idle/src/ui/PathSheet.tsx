@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { config, type FormId, type PathId } from "@/game/config";
-import { nextForms } from "@/game/view";
+import { nextForms, zoomiesMultiplier, zoomiesOnPath } from "@/game/view";
 import { useT } from "@/i18n/language";
+import { useGame } from "@/store/game";
 import { BodyText } from "./BodyText";
 import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
@@ -11,16 +12,16 @@ import { Sheet } from "./Sheet";
 import { TextButton } from "./TextButton";
 
 const { cosy, wild, mystic } = config.paths;
-const NUMBERS = {
+const FIXED_NUMBERS = {
   away: Math.round((cosy.awayMultiplier - 1) * 100),
   pets: wild.petStrength,
-  usualZoomies: config.zoomies.multiplier,
-  zoomies: wild.zoomiesMultiplier,
   discount: mystic.demandDiscount,
 };
 
 export function PathSheet({ onChoose, onClose }: { onChoose: (path: PathId) => void; onClose: () => void }) {
   const { evolution, forms } = useT();
+  const usualZoomies = useGame(zoomiesMultiplier);
+  const zoomies = useGame((state) => zoomiesOnPath(state, "wild"));
   const [chosen, setChosen] = useState<{ path: PathId; form: FormId } | null>(null);
   return (
     <Sheet
@@ -45,7 +46,7 @@ export function PathSheet({ onChoose, onClose }: { onChoose: (path: PathId) => v
           const { path } = config.forms[form];
           if (!path) return null;
           const { name } = forms[form];
-          const effect = evolution.effects[path](NUMBERS);
+          const effect = evolution.effects[path]({ ...FIXED_NUMBERS, usualZoomies, zoomies });
           const selected = path === chosen?.path;
           return (
             <PixelButton

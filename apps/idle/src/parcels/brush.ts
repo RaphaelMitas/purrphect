@@ -13,6 +13,13 @@ export interface Brush {
   density: number;
 }
 
+export function brushOn(canvas: SkCanvas, image: SkImage, density: number): Brush {
+  "worklet";
+  const paint = Skia.Paint();
+  paint.setAntiAlias(false);
+  return { canvas, paint, image, density };
+}
+
 export interface Show {
   layout: Layout;
   timetable: Timetable;

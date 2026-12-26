@@ -243,3 +243,78 @@ it("shows an opened parcel after a restart until it was seen, and Zoomies stay q
   again.finishReveal();
   expect(again.session.read().state.forever.unseen).toEqual([]);
 });
+
+it("opens a room right after the parcel that brought it, and after a restart if it was never seen", async () => {
+  const forever = { parcelsOpened: 11, parcelsWaiting: 1 };
+  const { openParcels, finishReveal, session } = await openAfterAnHourAway(1e4, {}, forever);
+  const reveal = await import("@/feel/reveal");
+  session.welcomeBack();
+  openParcels(1);
+  finishReveal();
+  expect(reveal.revealShown()).toBe(true);
+  const after = session.read().state.forever;
+  const again = await openAfterAnHourAway(1e4, {}, after);
+  const { revealShown } = await import("@/feel/reveal");
+  again.followTheGame();
+  expect(revealShown()).toBe(true);
+  again.finishRoom("pigeon");
+  expect(revealShown()).toBe(false);
+  again.followTheGame();
+  expect(revealShown()).toBe(false);
+});
+
+it.each(["6", "null", '"broken"'])(
+  "celebrates the first room again in a fresh start after the marker %s",
+  async (marker) => {
+    disk.write("seen.rooms", marker);
+    const fresh = await openAfterAnHourAway(10);
+    fresh.followTheGame();
+    expect(Number(disk.read("seen.rooms"))).toBe(0);
+    const { followTheGame, finishRoom } = await openAfterAnHourAway(10, {}, { parcelsOpened: 12 });
+    const { revealShown } = await import("@/feel/reveal");
+    followTheGame();
+    expect(revealShown()).toBe(true);
+    finishRoom("pigeon");
+    expect(revealShown()).toBe(false);
+  },
+);
+
+it("keeps the memory of shown rooms while the save cannot be opened", async () => {
+  disk.write("seen.rooms", "3");
+  await openAfterAnHourAway(10);
+  disk.write("save.a", JSON.stringify({ order: order + 1, at: NOW, save: JSON.stringify({ version: 99 }) }));
+  vi.resetModules();
+  const { followTheGame } = await import("./play");
+  followTheGame();
+  expect(disk.read("seen.rooms")).toBe("3");
+});
+
+it("leads to the room that has just opened, and lets no tap of a burst fall through to the game", async () => {
+  disk.write("seen.rooms", "0");
+  const { followTheGame, finishRoom } = await openAfterAnHourAway(10, {}, { parcelsOpened: 12 });
+  const { shownTab } = await import("@/feel/tab");
+  const { shownFindsSide } = await import("@/feel/findsSide");
+  const { wasMeantForReveal } = await import("@/feel/reveal");
+  const tapAt = (ms: number) => {
+    vi.spyOn(Date, "now").mockReturnValue(NOW + ms);
+    return wasMeantForReveal();
+  };
+  followTheGame();
+  expect([shownTab(), tapAt(0)]).toEqual(["team", false]);
+  finishRoom("pigeon");
+  expect([shownTab(), shownFindsSide()]).toEqual(["finds", "home"]);
+  expect([300, 600, 900, 1500].map(tapAt)).toEqual([true, true, true, false]);
+});
+
+it("lets her be petted again soon after a parcel, even by someone who never stops tapping", async () => {
+  await openAfterAnHourAway(10);
+  const { showReveal, wasMeantForReveal } = await import("@/feel/reveal");
+  showReveal({ room: "pigeon" });
+  showReveal(null);
+  const blocked = Array.from({ length: 40 }, (_, tap) => {
+    vi.spyOn(Date, "now").mockReturnValue(NOW + tap * 125);
+    return wasMeantForReveal();
+  });
+  expect(blocked.filter(Boolean)).toHaveLength(12);
+  expect(blocked.at(-1)).toBe(false);
+});

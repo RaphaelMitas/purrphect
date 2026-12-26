@@ -1,7 +1,7 @@
 import numpy as np
 
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, bezier
-from finds_kit import block, dots, ellipse, rect, stamp, stroke, tag, turned
+from finds_kit import beat, block, dots, ellipse, rect, stamp, stroke, tag, turned
 from little import little_rabbit, sleeping_mimi
 
 
@@ -119,7 +119,10 @@ def moon_in_its_crate(s):
         dots(s, "card", OUTLINE, (x, 3), (x, 8), (x, 13))
     s.part(rect(s, -6, 4, 5, 12), "cream", tone=BASE, line="full")
     stamp(s, ".###\n##..\n#...\n##..\n.###", -2, 10, "pink", SHADOW)
-    tag(s, 14, 36, "!")
+    if s.beat % 2:
+        for x, y in ((-10, 47), (-22, 38), (6, 49)):
+            dots(s, "butter", SHINE, (x, y), (x + 2, y), (x - 2, y), (x, y + 2), (x, y - 2))
+    tag(s, 14, 36 + beat(s, 0, 2, 0, 2), "!")
     s.part(s.tube([(12, 38), (14, 36)], [0.4]), "pink", tone=BASE, line="none")
 
 
@@ -130,8 +133,9 @@ def moon_being_painted(s):
         s.paint(rect(s, x, low, x + 1, 36) & disc, "lavender")
     block(s, -1, 1, 11, 7, "brown")
     little_rabbit(s, -24, 1)
-    s.part(s.tube([(-15, 8), (-7, 27)], [0.7]), "card", tone=LIT)
-    s.part(s.poly([(-10, 27), (-5, 26), (-3, 32), (-8, 33)], 0), "lavender", radius=3)
+    up = beat(s, 0, 3, 6, 3)
+    s.part(s.tube([(-15, 8), (-7, 27 + up)], [0.7]), "card", tone=LIT)
+    s.part(s.poly([(-10, 27 + up), (-5, 26 + up), (-3, 32 + up), (-8, 33 + up)], 0), "lavender", radius=3)
     s.part(rect(s, -13, 1, -7, 5), "lavender", tone=BASE, line="full")
 
 
@@ -144,7 +148,10 @@ def moon_as_a_lamp(s):
     for i in range(12):
         a = np.pi * i / 6
         x0, y0 = 20.4 * np.cos(a), 28 + 20.4 * np.sin(a)
-        x1, y1 = (23.4 + i % 2 * 1.6) * np.cos(a), 28 + (23.4 + i % 2 * 1.6) * np.sin(a)
+        x1, y1 = (
+            (23.4 + (i + s.beat) % 2 * (1.6 + 2 * (s.beat > 0))) * np.cos(a),
+            28 + (23.4 + (i + s.beat) % 2 * (1.6 + 2 * (s.beat > 0))) * np.sin(a),
+        )
         for t in np.linspace(0, 1, 4):
             s.dot(round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), "butter", LIT)
     s.part(s.tube([(12, 16), (12, 8)], [0.4]), "cream", tone=BASE, line="none")
@@ -157,8 +164,9 @@ def moon_occupied(s):
     s.part(crescent, "butter", radius=9)
     craters(s, crescent, (-15, 17, 2.6), (-2, 9, 3), (12, 12, 2.2), (-19, 28, 1.8))
     sleeping_mimi(s, 2, 18)
-    stamp(s, "###\n.#.\n###", 5, 39, "lavender", BASE)
-    stamp(s, "####\n..#.\n.#..\n####", 10, 45, "lavender", BASE)
+    rise = beat(s, 0, 2, 4, 2)
+    stamp(s, "###\n.#.\n###", 5, 39 + rise, "lavender", BASE)
+    stamp(s, "####\n..#.\n.#..\n####", 10, 45 + rise, "lavender", BASE)
 
 
 RABBIT = {

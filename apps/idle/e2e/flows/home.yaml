@@ -1,0 +1,80 @@
+appId: com.purrphect.idle
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "mimi"
+    timeout: 60000
+
+- runFlow:
+    file: ../shortcut.yaml
+    env:
+      SHORTCUT: "Wait for the first room"
+- extendedWaitUntil:
+    visible:
+      id: "parcels"
+    timeout: 20000
+- tapOn:
+    text: "Finds.*"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Home"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "Rooms: 0 of 6"
+- assertVisible: "The next parcel opens a room"
+- takeScreenshot: e2e/results/home-closed
+
+- tapOn:
+    id: "parcels"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "A parcel. Tear it open"
+    timeout: 20000
+- tapOn:
+    id: "parcel"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: ".*epic find or better.*Tap to carry on"
+    timeout: 30000
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "The Loft\\. The pigeon has moved in\\..*Tap to carry on"
+    timeout: 60000
+- takeScreenshot: e2e/results/room-opened
+- repeat:
+    while:
+      visible:
+        id: "room"
+    times: 6
+    commands:
+      - tapOn:
+          id: "room"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 500
+- assertVisible:
+    id: "room-pigeon"
+- takeScreenshot: e2e/results/home
+- tapOn:
+    id: "room-pigeon"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "Every demand you fulfil now pays 5 minutes of income\\..*"
+- tapOn: "Close"
+- tapOn:
+    id: "room-rabbit"
+    waitToSettleTimeoutMs: 500
+- assertVisible: "Not open yet"
+- assertVisible: "Opens after 76 more parcels."
+- tapOn: "Close"
+- repeat:
+    while:
+      notVisible: "Rooms: 1 of 6"
+    times: 4
+    commands:
+      - swipe:
+          start: 50%, 62%
+          end: 50%, 85%
+          duration: 1000
+- assertVisible: "Rooms: 1 of 6"
