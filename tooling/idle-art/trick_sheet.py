@@ -10,11 +10,12 @@ CLEARED_STILL = 7
 
 def build_trick_sheet():
     sheet = Sheet()
-    for kind, icons in (("trick", TRICKS), ("mood", MOODS)):
-        for name, draw in icons.items():
-            picture = icon(draw)
-            sheet.frames[f"{kind}/{name}"] = picture
-            sheet.frames[f"{kind}/{name}/quiet"] = quiet(picture)
+    for name, draw in TRICKS.items():
+        picture = icon(draw)
+        sheet.frames[f"trick/{name}"] = picture
+        sheet.frames[f"trick/{name}/quiet"] = quiet(picture)
+    for name, draw in MOODS.items():
+        sheet.frames[f"mood/{name}"] = icon(draw)
     for form, draw in FORMS.items():
         sheet.animate(f"cat/{form}/knead", draw, KNEAD)
     for name, size in (("small", SMALL), ("large", LARGE)):
