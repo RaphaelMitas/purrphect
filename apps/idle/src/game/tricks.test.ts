@@ -230,6 +230,8 @@ describe("the size of", () => {
       expect(effect).toBeCloseTo(ratio(income(chooseFavourite(loved, id)), income(usual)), 9);
       expect(effect).toBeGreaterThanOrEqual(0.75);
     }
+    expect(favouriteEffect(usual, "raccoon", true)).toBeGreaterThan(favouriteEffect(usual, "raccoon"));
+    expect(favouriteEffect(zooming(usual), "raccoon")).toBe(favouriteEffect(usual, "raccoon"));
     const mouseOnly = gameWith({ followers: followers({ mouse: 1 }) });
     expect(favouriteEffect(mouseOnly, "rabbit")).toBeCloseTo(favourite.others, 9);
     expect(favouriteEffect(mouseOnly, "mouse")).toBeCloseTo(favourite.multiplier, 9);

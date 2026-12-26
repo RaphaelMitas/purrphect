@@ -66,11 +66,12 @@ function TabButton({
 
 export function TabBar({ open, onOpen }: { open: Tab; onOpen: (tab: Tab) => void }) {
   const { bottom } = useSafeAreaInsets();
-  const mimiHasNews = useIsNew("mimi");
+  const resetIsReady = useIsNew("mimi");
+  const trickWaits = useIsNew("tricks");
   const formsAreNew = useIsNew("forms");
   const findsAreNew = useIsNew("finds");
   const homeIsNew = useIsNew("home");
-  const urgent = mimiHasNews ? "mimi" : (formsAreNew || findsAreNew || homeIsNew) && "finds";
+  const urgent = resetIsReady || trickWaits ? "mimi" : (formsAreNew || findsAreNew || homeIsNew) && "finds";
   return (
     <View
       accessibilityRole="tablist"

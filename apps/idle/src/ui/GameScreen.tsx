@@ -12,13 +12,14 @@ import { clattered, petMimi, revealed, stacked } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
-import { markSeen, visitFinds } from "@/store/news";
+import { chooseMimiSide, markSeen, shownMimiTopic, visitFinds, visitMimi } from "@/store/news";
+import { MimiSection } from "@/tricks/MimiSection";
+import { WornTricks } from "@/tricks/WornTricks";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
 import { FindsSection } from "./FindsSection";
 import { FollowerList } from "./FollowerList";
-import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
 import { OpenSheet } from "./OpenSheet";
 import { ParcelScene } from "./ParcelScene";
@@ -60,6 +61,7 @@ function Theatre() {
       />
       <ParcelStack {...size} />
       <StarCount top={top + 6} />
+      <WornTricks top={top + 6} />
       <PixelButton
         label={t.settings.title}
         tone="paper"
@@ -89,10 +91,16 @@ function Desk({ beside }: { beside: boolean }) {
   const resetting = useResetting();
   const open = (next: Tab) => {
     if (tab === "finds") markSeen(shownFindsSide());
-    else markSeen(tab);
+    else markSeen(tab === "mimi" ? shownMimiTopic() : tab);
     if (next === "finds") visitFinds();
+    else if (next === "mimi") visitMimi();
     else markSeen(next);
     setTab(next);
+  };
+  const openNextLife = () => {
+    markSeen("team");
+    chooseMimiSide("nextLife");
+    setTab("mimi");
   };
   return (
     <View
@@ -109,12 +117,12 @@ function Desk({ beside }: { beside: boolean }) {
         {tab === "team" && (
           <>
             <WhyFaster />
-            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={() => open("mimi")} />
+            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={openNextLife} />
             {demanding && <DemandCard />}
             <FollowerList amount={amount} onAmount={setAmount} />
           </>
         )}
-        {tab === "mimi" && <NextLifeSection onAsk={ask} />}
+        {tab === "mimi" && <MimiSection />}
         {tab === "finds" && <FindsSection />}
       </ScrollView>
       {tabbed && <TabBar open={tab} onOpen={open} />}

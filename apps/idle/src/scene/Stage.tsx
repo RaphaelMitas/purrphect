@@ -24,6 +24,7 @@ import { drawBefore, drawBehind, drawCat, drawEffects, drawLight, drawPorters, d
 import { isDark, placeFall, shakeOf } from "./reset";
 import { endMoment, endTidying, paused, showStage, world } from "./scene";
 import { VIEW } from "./scenery";
+import { drawKneading, drawSunbeam, drawSunOnTheFloor } from "./wearing";
 import { isLively, step } from "./world";
 
 const NIGHT = "#140C28";
@@ -71,7 +72,7 @@ export function Stage({
   onClatter: () => void;
   onStack: (parcels: number) => void;
 }) {
-  const { atlas, parcels, places } = useArtwork();
+  const { atlas, parcels, places, tricks } = useArtwork();
   const size = useSharedValue({ width: 0, height: 0 });
   const waited = useSharedValue(0);
   const reported = useSharedValue(-1);
@@ -121,6 +122,9 @@ export function Stage({
     return [{ translateX: x + shakeOf(world.value) * scale }, { translateY: y }, { scale }];
   });
   const cat = useDerivedValue(() => drawCat(world.value));
+  const kneading = useDerivedValue(() => drawKneading(world.value));
+  const sunbeam = useDerivedValue(() => drawSunbeam(world.value));
+  const sunOnTheFloor = useDerivedValue(() => drawSunOnTheFloor(world.value));
   const rightwards = useDerivedValue(() => drawWalkers(world.value, 1));
   const leftwards = useDerivedValue(() => drawWalkers(world.value, -1));
   const behind = useDerivedValue(() => drawBehind(world.value));
@@ -156,11 +160,14 @@ export function Stage({
           <Group transform={fall}>{layers && <Scenery image={layers.back} />}</Group>
           <Rect x={-VIEW.originX} y={0} width={VIEW.width} height={VIEW.height} color={NIGHT} opacity={dim} />
           <Sprites image={parcels} drawn={behind} most={2} />
+          <Sprites image={tricks} drawn={sunOnTheFloor} most={1} />
           <Sprites image={atlas} drawn={light} most={1} />
           <Group>
             <ColorMatrix matrix={colours} />
             <Sprites image={atlas} drawn={cat} most={1} />
+            <Sprites image={tricks} drawn={kneading} most={1} />
           </Group>
+          <Sprites image={tricks} drawn={sunbeam} most={1} />
           <Sprites image={atlas} drawn={rightwards} most={5} />
           <Sprites image={parcels} drawn={cargoRightwards} most={1} />
           <Group transform={[{ scaleX: -1 }]}>

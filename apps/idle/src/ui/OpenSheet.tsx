@@ -9,6 +9,8 @@ import { collect, evolveMimi } from "@/play";
 import { useMoment, useTidying } from "@/scene/scene";
 import { session, useAbsence, useTrouble } from "@/store/game";
 import { useIsNew } from "@/store/news";
+import { FavouriteSheet } from "@/tricks/FavouriteSheet";
+import { WhichMakesRoom } from "@/tricks/WhichMakesRoom";
 import { BodyText } from "./BodyText";
 import { FindSheet } from "./FindSheet";
 import { HelpersSheet } from "./HelpersSheet";
@@ -60,6 +62,9 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   }
   if (asked === "path") return <PathSheet onChoose={choose} onClose={close} />;
   if (asked === "odds") return <OddsSheet onClose={close} />;
+  if (asked === "favourite") return <FavouriteSheet onClose={close} />;
+  if (typeof asked === "object" && asked && "trick" in asked)
+    return <WhichMakesRoom trick={asked.trick} onClose={close} />;
   if (typeof asked === "object" && asked && "room" in asked) return <RoomSheet id={asked.room} onClose={close} />;
   if (typeof asked === "object" && asked) return <FindSheet find={asked} onClose={close} />;
   if (asked) {

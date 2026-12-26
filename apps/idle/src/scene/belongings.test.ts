@@ -22,6 +22,8 @@ const quiet: Surroundings = {
   waiting: 0,
   courier: "pigeon",
   shelf: [],
+  sunny: false,
+  kneads: false,
 };
 
 function start(some: Partial<Surroundings>, form: FormId = "kitten") {

@@ -1,12 +1,14 @@
 import type { Messages } from "./en";
 import { finds } from "./finds/de";
 import { lowerFirst } from "./lowerFirst";
+import { tricks } from "./tricks/de";
 
 const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
 
 export const de: Messages = {
   locale: "de",
   finds,
+  tricks,
   back: "Zurück",
   treats,
   perSecond: (amount) => `+${amount} pro Sekunde`,
@@ -127,6 +129,9 @@ export const de: Messages = {
   },
 
   album: {
+    ranksTeach: (ranks) => `Ränge bringen ihr Tricks bei. ${ranks} übrig.`,
+    ranksWillTeach: "Ränge bringen ihr Tricks bei, ab dem nächsten Leben.",
+    ranksAreDone: "Die Ränge haben ihr alle Tricks beigebracht. Der Rest ist Zierde.",
     found: (found, all) => `Album: ${found} von ${all} Formen`,
     unknown: "???",
     hint: (path, stage) => `Weg: ${path}. ${["Einmal", "Zweimal", "Dreimal"][stage - 1]} entwickeln.`,

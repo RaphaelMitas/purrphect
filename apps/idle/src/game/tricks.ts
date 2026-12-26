@@ -13,19 +13,25 @@ const withForever = ({ life, forever }: GameState, changes: Partial<Forever>): G
 
 export const knownTricks = (tricks: string[]) => trickIds.filter((id) => tricks.includes(id));
 
-const learnedCount = ({ forever }: GameState) => knownTricks(forever.learned).length;
+export const learnedCount = ({ forever }: GameState) => knownTricks(forever.learned).length;
 
 export const ranksToSpend = (state: GameState) =>
   ranksForNext.slice(0, learnedCount(state)).reduce((left, spent) => left - spent, albumRanks(state));
 
 export const nextTrickPrice = (state: GameState) => ranksForNext[learnedCount(state)] ?? null;
 
+export function canLearn(state: GameState) {
+  const price = nextTrickPrice(state);
+  return tricksOpen(state) && price !== null && ranksToSpend(state) >= price;
+}
+
 export function learnTrick(state: GameState, trick: TrickId): GameState {
   const { learned } = state.forever;
-  const price = nextTrickPrice(state);
-  if (!tricksOpen(state) || price === null || ranksToSpend(state) < price || learned.includes(trick)) return state;
+  if (!canLearn(state) || learned.includes(trick)) return state;
   return withForever(state, { learned: [...learned, trick] });
 }
+
+export const hasRoomForTrick = ({ forever }: GameState) => knownTricks(forever.worn).length < mostWorn;
 
 export function wearTricks(state: GameState, tricks: TrickId[]): GameState {
   const allowed = tricks.length <= mostWorn && tricks.every((trick) => state.forever.learned.includes(trick));
@@ -36,7 +42,7 @@ export const chooseFavourite = (state: GameState, favourite: FollowerId) => with
 
 export function favouriteEffect(state: GameState, favourite: FollowerId, away = false) {
   const incomeWith = (tricks: string[]) =>
-    income({ life: { ...state.life, tricks }, forever: { ...state.forever, favourite } }, 1, away);
+    income({ life: { ...state.life, tricks, zoomiesSeconds: 0 }, forever: { ...state.forever, favourite } }, 1, away);
   return toNumber(div(incomeWith(["favourite"]), incomeWith([])));
 }
 

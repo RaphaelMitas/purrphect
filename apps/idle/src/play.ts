@@ -5,13 +5,16 @@ import { questionOpen } from "@/feel/question";
 import { revealShown, showReveal } from "@/feel/reveal";
 import { sounds } from "@/feel/sounds";
 import { touches } from "@/feel/touches";
-import { config, type FollowerId, followerIds, formIds, type PathId, pairIds } from "@/game/config";
+import { config, type FollowerId, followerIds, formIds, type PathId, pairIds, type TrickId } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
 import { allFinds, findProgress, parcelsSeen, unseenParcels, waitingParcels } from "@/game/parcels";
 import type { GameState } from "@/game/state";
+import { tricksOpen } from "@/game/systems";
+import { hasRoomForTrick, knownTricks } from "@/game/tricks";
 import {
   type BuyAmount,
+  basksInSunbeam,
   canEvolve,
   canStartNewUniverse,
   canStartNextLife,
@@ -19,6 +22,7 @@ import {
   currentPlace,
   isCosmic,
   paired,
+  wears,
   works,
 } from "@/game/view";
 import { currentMessages } from "@/i18n/language";
@@ -28,6 +32,7 @@ import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
 import { markRoomShown, nextStranger, roomToShow } from "@/store/introductions";
+import { isNew } from "@/store/news";
 
 const PURRS_PER_METER = 4;
 
@@ -70,6 +75,14 @@ export function collect() {
 
 export function fulfilDemand() {
   if (scene.resetting() || !session.buyDemand()) return;
+  feel("milestone", "milestone");
+  scene.celebrate(12);
+}
+
+export function teach(trick: TrickId) {
+  if (!session.learnTrick(trick)) return;
+  const { state } = session.read();
+  if (hasRoomForTrick(state)) session.wearTricks([...knownTricks(state.forever.worn), trick]);
   feel("milestone", "milestone");
   scene.celebrate(12);
 }
@@ -184,6 +197,8 @@ function surroundings(state: GameState): Surroundings {
     waiting: waitingParcels(state),
     courier: courierOf(state, parcelsSeen(state)),
     shelf: besideHer(state),
+    sunny: basksInSunbeam(state),
+    kneads: wears(state, "kneading"),
   };
 }
 
@@ -202,10 +217,16 @@ function introduceNewcomer({ crew, pairs }: Surroundings) {
     return;
   }
   const pair = nextStranger(pairs);
-  if (!pair) return;
-  announce({ about: "pair", id: pair });
-  sounds.welcome();
-  scene.invite(config.pairs.animals[pair]);
+  if (pair) {
+    announce({ about: "pair", id: pair });
+    sounds.welcome();
+    scene.invite(config.pairs.animals[pair]);
+    return;
+  }
+  if (tricksOpen(session.read().state) && !isNew("helpers") && nextStranger(["tricks"])) {
+    announce({ about: "tricks" });
+    sounds.welcome();
+  }
 }
 
 export function followTheGame() {

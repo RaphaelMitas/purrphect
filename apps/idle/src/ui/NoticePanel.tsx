@@ -15,6 +15,7 @@ const begun = (kind: Reset, findsReturn: boolean, t: Messages) => ({
 
 function wording(notice: Exclude<Notice, { about: "reset" }>, t: Messages): { name: string; line: string } {
   if (notice.about === "parcel") return t.parcels.arrived;
+  if (notice.about === "tricks") return t.tricks.arrived;
   if (notice.about === "form") return t.forms[notice.id];
   if (notice.about === "pair") return t.pairs[notice.id];
   return notice.about === "place" ? t.places[notice.id] : t.followers[notice.id];

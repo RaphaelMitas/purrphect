@@ -2,6 +2,7 @@ import { useT } from "@/i18n/language";
 import { startOver } from "@/play";
 import type { Reset } from "@/scene/reset";
 import { useMoment } from "@/scene/scene";
+import { TricksOfNextLife } from "@/tricks/TricksOfNextLife";
 import { BodyText } from "./BodyText";
 import { Sheet } from "./Sheet";
 import { StaysAndGoes } from "./StaysAndGoes";
@@ -33,6 +34,7 @@ export function ResetSheet({ kind, onStart, onClose }: { kind: Reset; onStart: (
       }
     >
       <BodyText>{t.reset.sure}</BodyText>
+      <TricksOfNextLife />
       <StaysAndGoes kind={kind} />
     </Sheet>
   );

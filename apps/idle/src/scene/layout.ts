@@ -4,6 +4,7 @@ import { type Drawn, standing } from "./drawn";
 import { LARGE_LIGHT } from "./light";
 import { fallingThings, resetLight, resettingCat, STRIKE_MS } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
+import { drawPawprint, isKneading } from "./wearing";
 import { CALM_EVOLUTION_MS, feelsHisHand, HAND_OVER_MS, isPatting, PAT_CLIP, type Walker, type World } from "./world";
 
 const POPUP_SETTLES_MS = 120;
@@ -29,6 +30,7 @@ function catFrame(world: World): Frame {
 
 export function drawCat(world: World): Drawn[] {
   "worklet";
+  if (isKneading(world)) return [];
   const { x, y } = catSpot(world.place, world.form);
   return [standing(catFrame(world), x, y)];
 }
@@ -123,6 +125,7 @@ export function drawEffects(world: World, reach: number): Drawn[] {
   "worklet";
   const cat = catSpot(world.place, world.form);
   return [
+    ...drawPawprint(world),
     ...fallingThings(world).map((frame) => standing(frame, cat.x, cat.y)),
     ...world.particles.map(({ sprite, x, y }) => standing(frameNamed(sprite), x, y)),
     ...world.popups.flatMap(({ text, x, y, age }) => drawPopup(text, x, y - (world.still ? 7 : rise(age)), reach)),

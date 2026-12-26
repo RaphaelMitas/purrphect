@@ -17,6 +17,7 @@ import rooftopBack from "../../assets/places/rooftop-back.png";
 import rooftopFront from "../../assets/places/rooftop-front.png";
 import roomsSource from "../../assets/rooms/atlas.png";
 import atlasSource from "../../assets/sprites/atlas.png";
+import tricksSource from "../../assets/tricks/atlas.png";
 import type { Frame } from "./atlas";
 
 export const NEAREST = { filter: FilterMode.Nearest, mipmap: MipmapMode.None };
@@ -42,13 +43,14 @@ async function layersOf(id: PlaceId) {
 }
 
 async function load() {
-  const [atlas, parcels, rooms, ...places] = await Promise.all([
+  const [atlas, parcels, rooms, tricks, ...places] = await Promise.all([
     decoded(atlasSource),
     decoded(parcelsSource),
     decoded(roomsSource),
+    decoded(tricksSource),
     ...placeIds.map(layersOf),
   ]);
-  return { atlas, parcels, rooms, places };
+  return { atlas, parcels, rooms, tricks, places };
 }
 
 const artwork = load();

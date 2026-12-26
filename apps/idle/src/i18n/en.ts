@@ -1,6 +1,7 @@
 import type { FollowerId, FormId, PairId, PathId, PlaceId, Rarity } from "@/game/config";
 import { finds } from "./finds/en";
 import type { TimeUnits } from "./timeAway";
+import { tricks } from "./tricks/en";
 
 interface Named {
   name: string;
@@ -40,6 +41,7 @@ const treats = (amount: string) => (amount === "1" ? "1 treat" : `${amount} trea
 export const en = {
   locale: "en",
   finds,
+  tricks,
   back: "Back",
   treats,
   perSecond: (amount: string) => `+${amount} per second`,
@@ -157,6 +159,9 @@ export const en = {
   },
 
   album: {
+    ranksTeach: (ranks: number) => `Ranks teach her Tricks. ${ranks} to spend.`,
+    ranksWillTeach: "Ranks will teach her Tricks, from her next life on.",
+    ranksAreDone: "Ranks taught her every Trick. The rest is for show.",
     found: (found: number, all: number) => `Album: ${found} of ${all} forms`,
     unknown: "???",
     hint: (path: string, stage: number) => `Choose ${path}, evolve ${["once", "twice", "three times"][stage - 1]}.`,
