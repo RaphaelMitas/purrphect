@@ -1,25 +1,25 @@
 import { Modal } from "react-native";
-import { useOpening } from "@/feel/opening";
+import { useReveal } from "@/feel/reveal";
 import { followerIds } from "@/game/config";
 import { currentPlace, isCosmic, works } from "@/game/view";
 import { ParcelOpening } from "@/parcels/ParcelOpening";
-import { finishOpening } from "@/play";
+import { finishReveal } from "@/play";
 import { session } from "@/store/game";
 
 export function ParcelScene() {
-  const opening = useOpening();
-  if (!opening) return null;
+  const reveal = useReveal();
+  if (!reveal) return null;
   const { state } = session.read();
   const { form } = state.life;
   return (
-    <Modal statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={finishOpening}>
+    <Modal statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={finishReveal}>
       <ParcelOpening
-        {...opening}
+        {...reveal}
         form={form}
         isCosmic={isCosmic(state, form)}
         place={currentPlace(state)}
         others={followerIds.filter((id) => works(state, id))}
-        onDone={finishOpening}
+        onDone={finishReveal}
       />
     </Modal>
   );

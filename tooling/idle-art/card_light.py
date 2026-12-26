@@ -2,19 +2,13 @@ import numpy as np
 from PIL import Image
 
 from canvas import Frame, rasterise
+from effects import HEART
 from palette import RAMPS, WHITE, rgb
 
 CARD_MIDDLE = 38
 BUTTER, LAVENDER, PLUM, PINK = (RAMPS[name] for name in ("butter", "lavender", "plum", "pink"))
 EPIC_MS, EPIC_SHINE_MS = (60, 70, 90, 110), (180,) * 4
 LEGENDARY_MS, LEGENDARY_SHINE_MS = (70, 60, 70, 90, 110, 130), (170,) * 6
-HEART = """
-.##.##.
-#######
-#######
-.#####.
-..###..
-...#..."""
 STAR = """
 ...#...
 ...#...

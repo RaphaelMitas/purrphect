@@ -8,6 +8,7 @@ from palette import RAMPS, rgb
 SUPERSAMPLE = 8
 LIGHT = np.array([-0.40, 0.70, 0.60]) / np.linalg.norm([-0.40, 0.70, 0.60])
 OUTLINE, SHADOW, BASE, LIT, SHINE = range(5)
+GILT = 3
 
 
 @dataclass(frozen=True)
@@ -231,3 +232,13 @@ class Sprite:
 
 def scaled(image, factor):
     return image.resize((image.width * factor, image.height * factor), Image.NEAREST)
+
+
+def gilded(frame):
+    pixels = np.pad(np.array(frame.image), ((GILT, GILT), (GILT, GILT), (0, 0)))
+    covered = pixels[..., 3] > 0
+    for tone in (LIT, BASE, OUTLINE):
+        rim = grown(covered) & ~covered
+        pixels[rim] = (*rgb(RAMPS["butter"][tone]), 255)
+        covered |= rim
+    return Frame(Image.fromarray(pixels), (frame.anchor[0] + GILT, frame.anchor[1] + GILT))

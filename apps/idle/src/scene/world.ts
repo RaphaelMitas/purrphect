@@ -2,6 +2,7 @@ import { config, type FollowerId, type FormId, type PairId, type PlaceId } from 
 import { clipLength, startOf } from "./atlas";
 import { type Belonging, isExpected, nextErrand, putDown, settle } from "./belongings";
 import { LIGHT_BURSTS_AT } from "./light";
+import { random } from "./random";
 import { type Resetting, stepReset } from "./reset";
 import { catSpot, type Lane, laneBesideHer, openLanes } from "./scenery";
 
@@ -128,12 +129,6 @@ export function setStill(world: World, still: boolean) {
   world.still = still;
   world.walkers = [];
   if (still) settle(world);
-}
-
-function random(world: World, from: number, to: number): number {
-  "worklet";
-  world.seed = (world.seed * 16807) % 2147483647;
-  return from + (world.seed / 2147483647) * (to - from);
 }
 
 function pop(world: World, text: string, x: number, y: number) {

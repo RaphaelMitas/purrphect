@@ -1,4 +1,4 @@
-import { FilterMode, MipmapMode, type SkCanvas, type SkImage, Skia, type SkPaint } from "react-native-skia";
+import { BlendMode, FilterMode, MipmapMode, type SkCanvas, type SkImage, Skia, type SkPaint } from "react-native-skia";
 import type { FormId, Rarity } from "@/game/config";
 import type { Frame } from "@/scene/atlas";
 import type { Bystander } from "./crew";
@@ -71,6 +71,17 @@ export function block(
   paint.setColor(colour);
   paint.setAlphaf(alpha);
   canvas.drawRect(Skia.XYWHRect(...rect), paint);
+}
+
+export function veiled(brush: Brush, dim: number, draw: () => void) {
+  "worklet";
+  if (dim > 0) {
+    brush.paint.setColorFilter(
+      Skia.ColorFilter.MakeBlend(Skia.Color(`rgba(20, 12, 40, ${dim.toFixed(3)})`), BlendMode.SrcATop),
+    );
+  }
+  draw();
+  brush.paint.setColorFilter(null);
 }
 
 export function shadow(brush: Brush, { x, y, points }: Slot, size: number) {

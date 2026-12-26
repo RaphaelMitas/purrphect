@@ -16,12 +16,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Canvas, createPicture, Picture } from "react-native-skia";
-import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
+import { scheduleOnRN } from "react-native-worklets";
 import { parcelSounds } from "@/feel/parcelSounds";
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
 import type { OpenedFind, OpenedParcel } from "@/game/parcels";
 import { useT } from "@/i18n/language";
 import { useArtwork } from "@/scene/artwork";
+import { change } from "@/scene/change";
 import { BodyText } from "@/ui/BodyText";
 import { LARGEST_TEXT, PixelText } from "@/ui/PixelText";
 import { climbMs, findPicture } from "./artwork";
@@ -29,11 +30,10 @@ import { bystandersFor, SIGHT } from "./crew";
 import { feelCue } from "./cues";
 import { bodySize, FindLabel } from "./FindLabel";
 import { findsInOrder } from "./inOrder";
-import { type Area, arrange, HALO, isCramped } from "./layout";
+import { type Area, arrange, HALO, isCramped, TAPE } from "./layout";
 import { goOn, type Opening, sealed, step, tearOpen, touchDown, touchMove, touchUp } from "./opening";
 import { paintOpening } from "./paint";
 import { guarantees, spokenFind } from "./spoken";
-import { TAPE } from "./tape";
 import { type Cue, timetableFor } from "./timing";
 
 const LONGEST_STEP_MS = 50;
@@ -156,17 +156,8 @@ export function ParcelOpening({
     };
   });
 
-  const edit = <Args extends unknown[]>(change: (current: Opening, ...args: Args) => void, ...args: Args) =>
-    scheduleOnUI(() => {
-      "worklet";
-      opening.modify((current) => {
-        "worklet";
-        change(current, ...args);
-        return current;
-      });
-    });
-  const activate = () => edit(phase === "sealed" ? tearOpen : goOn);
-  const release = () => edit(touchUp, timetable);
+  const activate = () => change(opening, phase === "sealed" ? tearOpen : goOn);
+  const release = () => change(opening, touchUp, timetable);
 
   return (
     <View
@@ -183,10 +174,10 @@ export function ParcelOpening({
       onStartShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
       onResponderGrant={({ nativeEvent }: GestureResponderEvent) =>
-        edit(touchDown, nativeEvent.pageX, nativeEvent.timestamp)
+        change(opening, touchDown, nativeEvent.pageX, nativeEvent.timestamp)
       }
       onResponderMove={({ nativeEvent }: GestureResponderEvent) =>
-        edit(touchMove, nativeEvent.pageX, nativeEvent.timestamp, stripWidth)
+        change(opening, touchMove, nativeEvent.pageX, nativeEvent.timestamp, stripWidth)
       }
       onResponderRelease={release}
       onResponderTerminate={release}

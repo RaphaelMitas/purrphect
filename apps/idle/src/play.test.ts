@@ -169,7 +169,7 @@ it("celebrates Zoomies the same way whoever started them", async () => {
 
 it("tells of the first parcel once, after the return sheet, and never of a later one", async () => {
   disk.write("seen.introductions", '["mouse","pigeon"]');
-  const { followTheGame, collect, openParcels, finishOpening, session } = await openAfterAnHourAway(10, {
+  const { followTheGame, collect, openParcels, finishReveal, session } = await openAfterAnHourAway(10, {
     followers: followers({ mouse: 1 }),
   });
   followTheGame();
@@ -177,7 +177,7 @@ it("tells of the first parcel once, after the return sheet, and never of a later
   collect();
   expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "parcel" });
   openParcels(1);
-  finishOpening();
+  finishReveal();
   session.tick(7 * 3600);
   expect(session.read().state.forever.parcelsWaiting).toBe(1);
   expect(announce).toHaveBeenCalledOnce();
@@ -202,8 +202,8 @@ it("does not cover the animal that carries the first parcel in", async () => {
 });
 
 it("opens one parcel at a time and lets nobody speak meanwhile", async () => {
-  const { followTheGame, openParcels, finishOpening, session } = await openAfterAnHourAway(1e4);
-  const { openingShown } = await import("@/feel/opening");
+  const { followTheGame, openParcels, finishReveal, session } = await openAfterAnHourAway(1e4);
+  const { revealShown } = await import("@/feel/reveal");
   session.welcomeBack();
   session.tick(7 * 3600);
   followTheGame();
@@ -214,8 +214,8 @@ it("opens one parcel at a time and lets nobody speak meanwhile", async () => {
   session.buyFollower("raccoon", 1);
   session.tick(1);
   expect(announce).not.toHaveBeenCalled();
-  finishOpening();
-  expect(openingShown()).toBe(false);
+  finishReveal();
+  expect(revealShown()).toBe(false);
   session.tick(1);
   expect(announce).toHaveBeenCalledWith({ about: "follower", id: "raccoon" });
 });

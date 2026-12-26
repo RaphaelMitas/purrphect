@@ -19,16 +19,8 @@ import type { PlaceId } from "@/game/config";
 import { NEAREST, useArtwork } from "./artwork";
 import { cameraFor } from "./camera";
 import { cosmicColours, PLAIN_COLOURS } from "./cosmic";
-import {
-  type Drawn,
-  drawBefore,
-  drawBehind,
-  drawCat,
-  drawEffects,
-  drawLight,
-  drawPorters,
-  drawWalkers,
-} from "./layout";
+import type { Drawn } from "./drawn";
+import { drawBefore, drawBehind, drawCat, drawEffects, drawLight, drawPorters, drawWalkers } from "./layout";
 import { isDark, placeFall, shakeOf } from "./reset";
 import { endMoment, endTidying, paused, showStage, world } from "./scene";
 import { VIEW } from "./scenery";

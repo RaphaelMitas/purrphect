@@ -1,6 +1,6 @@
 import { useNotice } from "@/feel/notices";
-import { useOpening } from "@/feel/opening";
 import { ask, useQuestion } from "@/feel/question";
+import { useReveal } from "@/feel/reveal";
 import type { PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { useT } from "@/i18n/language";
@@ -34,7 +34,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const moment = useMoment();
   const notice = useNotice();
   const tidying = useTidying();
-  const opening = useOpening();
+  const reveal = useReveal();
 
   if (trouble === "damaged") {
     return (
@@ -47,7 +47,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
       </Sheet>
     );
   }
-  if (opening) return null;
+  if (reveal) return null;
   if (absence && !moment) {
     return (
       <Sheet title={t.away.title} onClose={collect} actions={<TextButton text={t.away.collect} onPress={collect} />}>

@@ -1,3 +1,4 @@
+from canvas import gilded
 from finds_dog import DOG
 from finds_human import HUMAN
 from finds_kit import SmallBoard, drawn
@@ -22,7 +23,10 @@ def pictures():
     for animal, finds in FINDS.items():
         for (name, find), rarity in zip(finds.items(), RARITIES, strict=True):
             for path, draw in ranked(f"{animal}/{name}", find).items():
-                frames[f"find/{path}"] = drawn(draw).frame(TOAST)
+                frames[f"find/{path}"] = highest = drawn(draw).frame(TOAST)
                 if rarity in ("epic", "legendary"):
-                    frames[f"stand/{path}"] = drawn(draw, SmallBoard).frame(TOAST)
+                    frames[f"stand/{path}"] = standing = drawn(draw, SmallBoard).frame(TOAST)
+            frames[f"find/{animal}/{name}/gilded"] = gilded(highest)
+            if rarity in ("epic", "legendary"):
+                frames[f"stand/{animal}/{name}/gilded"] = gilded(standing)
     return frames

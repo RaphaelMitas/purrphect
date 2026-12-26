@@ -1,7 +1,7 @@
-import { BlendMode, FilterMode, MipmapMode, type SkImage, Skia } from "react-native-skia";
+import { FilterMode, MipmapMode, type SkImage, Skia } from "react-native-skia";
 import { frameNamed } from "@/scene/atlas";
 import { VIEW } from "@/scene/scenery";
-import { type Brush, put, type Show, timeOf } from "./brush";
+import { type Brush, put, type Show, timeOf, veiled } from "./brush";
 import { between, bump, outBack } from "./easing";
 import { LANDS_AFTER_MS, type Opening } from "./opening";
 
@@ -18,17 +18,6 @@ export function dimOf({ phase, age, clock }: Opening): number {
   if (phase === "opening") return DIMMED.sealed + (DIMMED.open - DIMMED.sealed) * between(clock, 120, 420);
   if (phase === "shown") return DIMMED.open;
   return DIMMED.open + (DIMMED.boxing - DIMMED.open) * between(clock, 0, 300);
-}
-
-export function veiled(brush: Brush, dim: number, draw: () => void) {
-  "worklet";
-  if (dim > 0) {
-    brush.paint.setColorFilter(
-      Skia.ColorFilter.MakeBlend(Skia.Color(`rgba(20, 12, 40, ${dim.toFixed(3)})`), BlendMode.SrcATop),
-    );
-  }
-  draw();
-  brush.paint.setColorFilter(null);
 }
 
 export function steppedBack({ canvas }: Brush, { phase, clock }: Opening, { layout }: Show, draw: () => void) {

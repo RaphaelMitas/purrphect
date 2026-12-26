@@ -44,7 +44,10 @@ export function findsBonus({ forever }: GameState) {
   return bonus;
 }
 
-export const mayStandBesideHer = ({ rarity }: Find) => rarity === "epic" || rarity === "legendary";
+export function isGreat(rarity: Rarity) {
+  "worklet";
+  return rarity === "epic" || rarity === "legendary";
+}
 
 export function putBesideHer(state: GameState, id: FindId): GameState {
   const { life, forever } = state;
@@ -155,7 +158,7 @@ export function openParcel(state: GameState): { state: GameState; opened: Opened
   const { life, forever } = state;
   const { finds, opened } = unpack(state);
   const free = config.finds.placesBesideHer - forever.findsBesideHer.length;
-  const toShow = opened.filter((find) => find.isNew && mayStandBesideHer(find)).slice(0, free);
+  const toShow = opened.filter((find) => find.isNew && isGreat(find.rarity)).slice(0, free);
   const found = (rarity: Rarity) => opened.some((find) => find.rarity === rarity);
   const fromCountdown = forever.parcelsWaiting > 0 ? 1 : 0;
   const next: GameState = {

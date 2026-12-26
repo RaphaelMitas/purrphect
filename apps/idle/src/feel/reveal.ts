@@ -3,15 +3,15 @@ import { useSyncExternalStore } from "react";
 import type { FollowerId } from "@/game/config";
 import type { OpenedParcel } from "@/game/parcels";
 
-export interface Opening {
+export interface Reveal {
   opened: readonly [OpenedParcel, ...OpenedParcel[]];
   broughtBy: FollowerId;
 }
 
-const opening = observable<Opening | null>(null);
+const reveal = observable<Reveal | null>(null);
 
-export const showOpening = opening.write;
+export const showReveal = reveal.write;
 
-export const openingShown = () => opening.read() !== null;
+export const revealShown = () => reveal.read() !== null;
 
-export const useOpening = () => useSyncExternalStore(opening.subscribe, opening.read);
+export const useReveal = () => useSyncExternalStore(reveal.subscribe, reveal.read);

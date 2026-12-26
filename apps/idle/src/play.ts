@@ -1,7 +1,7 @@
 import { announce, noticeShown } from "@/feel/notices";
-import { openingShown, showOpening } from "@/feel/opening";
 import { parcelSounds } from "@/feel/parcelSounds";
 import { questionOpen } from "@/feel/question";
+import { revealShown, showReveal } from "@/feel/reveal";
 import { sounds } from "@/feel/sounds";
 import { touches } from "@/feel/touches";
 import { config, type FollowerId, followerIds, formIds, type PathId, pairIds } from "@/game/config";
@@ -85,7 +85,7 @@ function courierOf(state: GameState, parcel: number): FollowerId | null {
 }
 
 export function openParcels(most: number) {
-  if (scene.moment() || openingShown()) return;
+  if (scene.moment() || revealShown()) return;
   const opened: OpenedParcel[] = [];
   while (opened.length < most) {
     const parcel = session.openParcel();
@@ -95,11 +95,11 @@ export function openParcels(most: number) {
   const [first, ...others] = opened;
   if (!first) return;
   scene.pause(true);
-  showOpening({ opened: [first, ...others], broughtBy: courierOf(session.read().state, first.number) ?? "mouse" });
+  showReveal({ opened: [first, ...others], broughtBy: courierOf(session.read().state, first.number) ?? "mouse" });
 }
 
-export function finishOpening() {
-  showOpening(null);
+export function finishReveal() {
+  showReveal(null);
   scene.pause(false);
 }
 
@@ -174,7 +174,7 @@ function surroundings(state: GameState): Surroundings {
 }
 
 const playerIsLooking = () =>
-  scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !openingShown() && !scene.tidying();
+  scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !revealShown() && !scene.tidying();
 
 function introduceNewcomer({ crew, pairs, waiting }: Surroundings) {
   if (waiting > 0 && parcelsStand && nextStranger(["parcel"])) {
@@ -210,7 +210,7 @@ export function followTheGame() {
     }
     zoomies = now.zoomies;
     if (now.waiting > 0) parcelSounds();
-    if (absence || openingShown()) return;
+    if (absence || revealShown()) return;
     if (now.place !== place) {
       place = now.place;
       feel("evolve", "evolve");

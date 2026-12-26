@@ -2,8 +2,7 @@ import { expect, it } from "vitest";
 import { followerIds } from "@/game/config";
 import { frameNamed } from "@/scene/atlas";
 import { bystandersFor } from "./crew";
-import { arrange } from "./layout";
-import { TAPE } from "./tape";
+import { arrange, TAPE } from "./layout";
 
 const SCREENS = [
   { width: 402, height: 874, top: 62, bottom: 34, density: 3 },

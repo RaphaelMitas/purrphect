@@ -1,15 +1,10 @@
 import { type Frame, frameAt, frameNamed, hasFrame } from "./atlas";
 import { drawBeforeHer, drawBehindHer, drawCargo } from "./belongings";
+import { type Drawn, standing } from "./drawn";
 import { LARGE_LIGHT } from "./light";
 import { fallingThings, resetLight, resettingCat, STRIKE_MS } from "./reset";
 import { catSpot, sizeOf } from "./scenery";
 import { CALM_EVOLUTION_MS, feelsHisHand, HAND_OVER_MS, isPatting, PAT_CLIP, type Walker, type World } from "./world";
-
-export interface Drawn {
-  frame: Frame;
-  left: number;
-  top: number;
-}
 
 const POPUP_SETTLES_MS = 120;
 const MS_PER_STEP = 40;
@@ -17,11 +12,6 @@ const DELIVER_FRAME_MS = 120;
 const DELIVER_FRAMES = 4;
 const GLOWING_OLD = 2;
 const GLOWING_NEW = 8;
-
-function standing(frame: Frame, x: number, y: number): Drawn {
-  "worklet";
-  return { frame, left: Math.round(x - frame.anchorX), top: Math.round(y - frame.anchorY) };
-}
 
 function catFrame(world: World): Frame {
   "worklet";

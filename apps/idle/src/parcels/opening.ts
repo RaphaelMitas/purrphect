@@ -1,3 +1,4 @@
+import { random } from "@/scene/random";
 import type { Cue, Timetable } from "./timing";
 
 interface Bit {
@@ -34,8 +35,8 @@ export interface Opening {
 }
 
 export const LANDS_AFTER_MS = 300;
-export const NOTCHES = 12;
-export const GIVES_AT = 0.8;
+const NOTCHES = 12;
+const GIVES_AT = 0.8;
 export const ACCIDENTAL_TAP_MS = 350;
 
 const TRAVEL = 0.8;
@@ -62,12 +63,6 @@ export const sealed = (seed: number): Opening => ({
   bits: [],
   seed,
 });
-
-function random(opening: Opening): number {
-  "worklet";
-  opening.seed = (opening.seed * 16807) % 2147483647;
-  return opening.seed / 2147483647;
-}
 
 function enter(opening: Opening, phase: Opening["phase"]) {
   "worklet";

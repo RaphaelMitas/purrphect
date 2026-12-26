@@ -1,12 +1,12 @@
 import { Skia } from "react-native-skia";
 import type { Rarity } from "@/game/config";
-import { clipFrame, clipLength, frameNamed, loopFrame } from "./artwork";
-import { type Brush, block, COLOURS, put, type Show, timeOf } from "./brush";
+import { isGreat } from "@/game/parcels";
+import { cardFront, clipLength, frameAt, frameNamed, frameOnce } from "./artwork";
+import { type Brush, block, COLOURS, put, type Show, timeOf, veiled } from "./brush";
 import { between, bump, outBack, outCubic } from "./easing";
 import { CARD, type Slot } from "./layout";
 import type { Opening } from "./opening";
-import { veiled } from "./paintPlace";
-import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS, forwardAt, isGreat, SLIDE_MS } from "./timing";
+import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS, forwardAt, SLIDE_MS } from "./timing";
 
 const STANDS_ABOVE_EDGE = 20;
 const LEAVES_BOX_AT = 0.34;
@@ -63,8 +63,8 @@ function drawLight(brush: Brush, card: CardTimes, slot: Slot, time: number, alph
   const points = Math.max(1, Math.round(slot.points * share * brush.density)) / brush.density;
   const at = { x: slot.x, y: slot.y - (CARD.height / 2) * slot.points + centre * points, points };
   if (still) put(brush, frameNamed(`light/${rarity}/still`), at, { alpha: alpha * between(since, 0, 200) });
-  else if (since < length) put(brush, clipFrame(`light/${rarity}/burst`, since), at, { alpha });
-  else put(brush, loopFrame(`light/${rarity}/shine`, since - length), at, { alpha });
+  else if (since < length) put(brush, frameOnce(`light/${rarity}/burst`, since), at, { alpha });
+  else put(brush, frameAt(`light/${rarity}/shine`, since - length), at, { alpha });
 }
 
 function drawSparks(brush: Brush, { rarity, turnAt, turnMs }: CardTimes, { x, y, points }: Slot, time: number) {
@@ -156,9 +156,9 @@ function drawCard(brush: Brush, i: number, opening: Opening, show: Show, inside:
   const alpha = (still ? slid : 1) * (1 - leaves);
 
   const isOver = turned >= 1;
-  const turn = still ? null : clipFrame(`card/turn/${rarity}`, turned * TURN_FRAMES_MS);
+  const turn = still ? null : frameOnce(`card/turn/${rarity}`, turned * TURN_FRAMES_MS);
   if (rarity !== "common" && turnAt > hintAt && waits > 0 && !isLeaving) {
-    const edge = still ? frameNamed(`card/edge/${rarity}/still`) : loopFrame(`card/edge/${rarity}`, time - hintAt);
+    const edge = still ? frameNamed(`card/edge/${rarity}/still`) : frameAt(`card/edge/${rarity}`, time - hintAt);
     const narrow = !turn || turned <= 0 ? 1 : turn.w / CARD.width;
     if (turned < EDGE_GOES_AT) put(brush, edge, at, { sx: narrow, alpha: Math.min(1, waits * 6) * alpha });
   }
@@ -172,7 +172,7 @@ function drawCard(brush: Brush, i: number, opening: Opening, show: Show, inside:
   if (show.parcels > 1 && isGreat(rarity)) {
     put(brush, frameNamed(`card/edge/${rarity}/still`), at, { alpha: alpha * shows });
   }
-  put(brush, frameNamed(`card/front/${rarity}`), at, { alpha: alpha * shows });
+  put(brush, frameNamed(cardFront(rarity, find.rank)), at, { alpha: alpha * shows });
   const pops = still ? 1 : 0.55 + 0.45 * outBack(between(time, turnAt + turnMs, 230));
   put(
     brush,

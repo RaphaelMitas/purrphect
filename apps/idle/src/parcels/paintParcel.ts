@@ -1,11 +1,9 @@
 import { ClipOp, Skia } from "react-native-skia";
 import { frameNamed } from "./artwork";
-import { type Brush, block, COLOURS, put, type Show, shadow } from "./brush";
+import { type Brush, block, COLOURS, put, type Show, shadow, veiled } from "./brush";
 import { between, bump } from "./easing";
-import type { Slot } from "./layout";
+import { type Slot, TAPE } from "./layout";
 import { LANDS_AFTER_MS, type Opening } from "./opening";
-import { veiled } from "./paintPlace";
-import { TAPE } from "./tape";
 
 const STEPS = 9;
 const HOLDS_BREATH_MS = 60;

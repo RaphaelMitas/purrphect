@@ -1,6 +1,6 @@
 import { config, type FollowerId, type FormId } from "@/game/config";
 import { frameNamed as frameOfParcels } from "@/parcels/artwork";
-import type { Drawn } from "./layout";
+import { type Drawn, standing } from "./drawn";
 import type { Walker, World } from "./world";
 
 export interface Belonging {
@@ -132,12 +132,6 @@ function fallen({ shelf, resetting, still }: World, index: number, strikesAt: nu
   return { x: (index === 0 ? -1 : 1) * drift * since, y: lift * since + gravity * since * since };
 }
 
-function placed(name: string, x: number, y: number): Drawn {
-  "worklet";
-  const frame = frameOfParcels(name);
-  return { frame, left: Math.round(x - frame.anchorX), top: Math.round(y - frame.anchorY) };
-}
-
 function drawFinds(world: World, strikesAt: number): Drawn[] {
   "worklet";
   const { finds } = roomBeside(world.form);
@@ -145,7 +139,7 @@ function drawFinds(world: World, strikesAt: number): Drawn[] {
     const spot = finds[index];
     if (!spot || world.missing.includes(picture)) return [];
     const way = fallen(world, index, strikesAt);
-    return [placed(picture, spot.x + way.x, spot.y + way.y)];
+    return [standing(frameOfParcels(picture), spot.x + way.x, spot.y + way.y)];
   });
 }
 
@@ -160,12 +154,13 @@ export function drawBeforeHer(world: World, strikesAt: number): Drawn[] {
   const waiting = heap.slice(0, world.stacked ?? 0);
   return [
     ...(inFront ? drawFinds(world, strikesAt) : []),
-    ...waiting.map(({ x, y }) => placed("parcel/small", parcels.x + x, parcels.y + y)),
+    ...waiting.map(({ x, y }) => standing(frameOfParcels("parcel/small"), parcels.x + x, parcels.y + y)),
   ];
 }
 
 export function drawCargo({ cargo, id, x, y }: Walker, step: number, direction: 1 | -1, height: number): Drawn {
   "worklet";
-  if (cargo === PARCEL || cargo === null) return placed(`follower/${id}/deliver/${step}`, x * direction, y);
-  return placed(cargo, x * direction, y - height + 3);
+  if (cargo === PARCEL || cargo === null)
+    return standing(frameOfParcels(`follower/${id}/deliver/${step}`), x * direction, y);
+  return standing(frameOfParcels(cargo), x * direction, y - height + 3);
 }

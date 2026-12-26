@@ -1,56 +1,24 @@
-import type { FormId } from "@/game/config";
-import type { Frame } from "@/scene/atlas";
+import type { FormId, Rarity } from "@/game/config";
+import { atlasFrom } from "@/scene/atlas";
 import data from "../../assets/parcels/atlas.json";
 
-interface Clip {
-  frames: string[];
-  ms: number[];
-}
+const atlas = atlasFrom(data);
 
-const FRAMES: Record<string, Frame> = data.frames;
-const CLIPS: Record<string, Clip> = data.animations;
+export const { frameNamed, clipLength, frameOnce, frameAt } = atlas;
 
-export function frameNamed(name: string): Frame {
+export const climbMs = (form: FormId) => atlas.timesOf(`cat/${form}/climb`);
+
+const HIGHEST_RANK = 4;
+
+const pictureOfRank = (name: string, rank: number) => {
+  if (rank === HIGHEST_RANK) return `${name}/gilded`;
+  return atlas.hasFrame(`${name}/${rank}`) ? `${name}/${rank}` : name;
+};
+
+export function cardFront(rarity: Rarity, rank: number): string {
   "worklet";
-  const frame = FRAMES[name];
-  if (!frame) throw new Error(`The parcels have no picture ${name}`);
-  return frame;
+  return rank === HIGHEST_RANK ? `card/front/${rarity}/gilded` : `card/front/${rarity}`;
 }
-
-function clipNamed(name: string): Clip {
-  "worklet";
-  const clip = CLIPS[name];
-  if (!clip) throw new Error(`The parcels have no animation ${name}`);
-  return clip;
-}
-
-function indexAt(ms: number[], time: number): number {
-  "worklet";
-  let left = time;
-  const index = ms.findIndex((each) => {
-    left -= each;
-    return left < 0;
-  });
-  return index < 0 ? ms.length - 1 : index;
-}
-
-export function clipFrame(name: string, time: number, otherMs?: number[]): Frame {
-  "worklet";
-  const { frames, ms } = clipNamed(name);
-  return frameNamed(frames[indexAt(otherMs ?? ms, time)] ?? "");
-}
-
-export function loopFrame(name: string, time: number): Frame {
-  "worklet";
-  const { ms } = clipNamed(name);
-  return clipFrame(name, time % ms.reduce((sum, each) => sum + each, 0));
-}
-
-export const clipLength = (name: string) => clipNamed(name).ms.reduce((sum, each) => sum + each, 0);
-
-export const climbMs = (form: FormId) => clipNamed(`cat/${form}/climb`).ms;
-
-const pictureOfRank = (name: string, rank: number) => (`${name}/${rank}` in FRAMES ? `${name}/${rank}` : name);
 
 export const findPicture = (id: string, rank: number) => pictureOfRank(`find/${id}`, Math.max(1, rank));
 

@@ -1,12 +1,12 @@
 import { type SkCanvas, type SkImage, Skia } from "react-native-skia";
-import type { Show } from "./brush";
+import { type Show, veiled } from "./brush";
 import type { Opening } from "./opening";
 import { drawBox } from "./paintBox";
 import { drawCards, drawCardsInside, shakeAt } from "./paintCards";
 import { drawBits, drawLoosePieces, drawOpened, drawSealed } from "./paintParcel";
-import { dimOf, drawCrew, drawPlace, steppedBack, veiled } from "./paintPlace";
+import { dimOf, drawCrew, drawPlace, steppedBack } from "./paintPlace";
 
-export interface Images {
+interface Images {
   parcels: SkImage;
   sprites: SkImage;
   place: SkImage;

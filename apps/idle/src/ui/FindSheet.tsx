@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { type Find, mayStandBesideHer } from "@/game/parcels";
+import { type Find, isGreat } from "@/game/parcels";
 import { useT } from "@/i18n/language";
 import { findPicture } from "@/parcels/artwork";
 import { session, useGame } from "@/store/game";
@@ -26,7 +26,7 @@ export function FindSheet({ find, onClose }: { find: Find; onClose: () => void }
       onClose={onClose}
       actions={
         <>
-          {mayStandBesideHer(find) && (
+          {isGreat(find.rarity) && (
             <TextButton
               text={isBesideHer ? t.collection.putAway : t.collection.putBesideHer}
               onPress={() => {

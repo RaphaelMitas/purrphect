@@ -23,6 +23,7 @@ export interface Layout {
   forward: Slot;
 }
 
+export const TAPE = { from: -26, length: 52, low: 21 };
 export const CARD = { width: 58, height: 78 };
 const PARCEL = { width: 78, height: 43 };
 const LARGEST_PARCEL = 9;
@@ -65,7 +66,7 @@ function rowsFor(count: number, isWide: boolean, halo: number): Row[] {
   }));
 }
 
-export const isWide = ({ width, height }: Area) => width > height;
+const isWide = ({ width, height }: Area) => width > height;
 
 export const isCramped = ({ height, top, bottom }: Area, textScale: number, many: boolean) =>
   (height - top - bottom) / textScale < (many ? 560 : 480);

@@ -1,11 +1,10 @@
 import { Skia } from "react-native-skia";
 import { cosmicColours } from "@/scene/cosmic";
-import { clipFrame, frameNamed } from "./artwork";
-import { type Brush, put, type Show, shadow } from "./brush";
+import { frameNamed, frameOnce } from "./artwork";
+import { type Brush, put, type Show, shadow, veiled } from "./brush";
 import { between, bump } from "./easing";
 import type { Opening } from "./opening";
 import { BOX_DIMMED } from "./paintParcel";
-import { veiled } from "./paintPlace";
 
 const BOX_BELOW_CAT = 14;
 
@@ -26,9 +25,9 @@ export function drawBox(brush: Brush, { clock }: Opening, { layout, timetable, f
   const lands = still ? 0 : bump(between(clock, landsAt, 170)) * 0.07;
   const at = { ...parcel, y: parcel.y - BOX_BELOW_CAT * points * (1 - lands) };
   const way = { sx: 1 + lands, sy: 1 - lands };
-  put(brush, clipFrame(`cat/${form}/climb`, time, frameMs), at, way);
+  put(brush, frameOnce(`cat/${form}/climb`, time, frameMs), at, way);
   if (!isCosmic) return;
   brush.paint.setColorFilter(Skia.ColorFilter.MakeMatrix(cosmicColours(form)));
-  put(brush, clipFrame(`cat/${form}/coat`, time, frameMs), at, way);
+  put(brush, frameOnce(`cat/${form}/coat`, time, frameMs), at, way);
   brush.paint.setColorFilter(null);
 }

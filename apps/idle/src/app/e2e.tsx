@@ -1,5 +1,4 @@
-import { Redirect, router, Stack } from "expo-router";
-import { lazy, useState } from "react";
+import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 import { config, followerIds } from "@/game/config";
 import { canStartNewUniverse, canStartNextLife } from "@/game/view";
@@ -32,11 +31,6 @@ const SHORTCUTS = {
     }
     session.tick(config.parcels.firstAfterSeconds);
   },
-  "Open thirty parcels": () => {
-    for (let parcels = 0; parcels < 30; parcels++) {
-      while (!session.openParcel()) session.tick(config.parcels.everySeconds);
-    }
-  },
   "Skip two days": () => session.tick(TWO_DAYS),
   "Play until the next life": () => playUntil(nextLifeReady),
   "Play until the new universe": () => {
@@ -47,33 +41,20 @@ const SHORTCUTS = {
   },
 };
 
-const ParcelStories =
-  process.env.EXPO_PUBLIC_E2E === "1" ? lazy(() => import("../../e2e/parcels/ParcelStories")) : null;
-
 function Shortcuts() {
-  const [showsParcels, setShowsParcels] = useState(false);
-  if (ParcelStories && showsParcels) {
-    return (
-      <>
-        <Stack.Screen options={{ gestureEnabled: false, statusBarStyle: "light" }} />
-        <ParcelStories />
-      </>
-    );
-  }
   return (
     <View className="flex-1 justify-center gap-4 px-10">
       {Object.entries(SHORTCUTS).map(([name, take]) => (
         <TextButton
           key={name}
           text={name}
-          style={{ height: 72 }}
+          style={{ height: 88 }}
           onPress={() => {
             take();
             router.replace("/");
           }}
         />
       ))}
-      <TextButton text="Open parcels" style={{ height: 72 }} onPress={() => setShowsParcels(true)} />
     </View>
   );
 }

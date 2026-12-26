@@ -1,5 +1,5 @@
 import type { Rarity } from "@/game/config";
-import type { OpenedFind } from "@/game/parcels";
+import { isGreat, type OpenedFind } from "@/game/parcels";
 import { between, outCubic } from "./easing";
 
 export type Cue =
@@ -22,7 +22,7 @@ export type Cue =
   | "hop"
   | "done";
 
-export interface Moment {
+interface Moment {
   from: number;
   until: number;
 }
@@ -63,7 +63,7 @@ const FIRST_SLIDE_AT = 90;
 const HINT = { common: 0, rare: 380, epic: 640, legendary: 1150 } satisfies Record<Rarity, number>;
 const TURN = { common: 250, rare: 260, epic: 280, legendary: 290 } satisfies Record<Rarity, number>;
 const REST = { common: 260, rare: 320, epic: 380, legendary: 560 } satisfies Record<Rarity, number>;
-export const FACE_SHOWS_AT = 0.56;
+const FACE_SHOWS_AT = 0.56;
 const EMPTY_BOX_MS = 700;
 const GLOWS_AT_LEAST_MS = 250;
 
@@ -71,7 +71,7 @@ const USUAL = { firstTurnAt: 560, betweenTurns: 340, beforeHint: 120, longerHint
 const FIRST_EVER = { firstTurnAt: 1000, betweenTurns: 1500, beforeHint: 1150, longerHint: 2.2 };
 const MANY = { slideEvery: 26, firstTurnAt: 520, turnEvery: 72, turnMs: 200 };
 const FORWARD = { waitsMs: 200, staysMs: 620, afterMs: 90 };
-export const STEPS_MS = 220;
+const STEPS_MS = 220;
 
 export function forwardAt({ from, until }: Moment, time: number): number {
   "worklet";
@@ -84,10 +84,6 @@ const LANDS_AFTER_SHARE = 0.4;
 const USUAL_BOX = { cardsLeaveMs: 180, climbsAt: 240, longestFrameMs: 95, lastFrameMs: 420 };
 const FIRST_BOX = { cardsLeaveMs: 320, climbsAt: 420, lastFrameMs: 900 };
 
-export function isGreat(rarity: Rarity): boolean {
-  "worklet";
-  return rarity === "epic" || rarity === "legendary";
-}
 const HOPS = { common: 0, rare: 1, epic: 3, legendary: 0 } satisfies Record<Rarity, number>;
 const isTreasure = ({ rarity, isNew }: OpenedFind) => isNew && isGreat(rarity);
 

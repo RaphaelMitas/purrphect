@@ -1,6 +1,6 @@
 from functools import partial
 
-from canvas import Sprite
+from canvas import Sprite, gilded
 from card_light import (
     EPIC_MS,
     EPIC_SHINE_MS,
@@ -62,7 +62,8 @@ def add_cards(sheet):
     sheet.frames["card/back"] = back().frame()
     sheet.frames["card/pip/empty"] = pip()
     for rarity in STYLES:
-        sheet.frames[f"card/front/{rarity}"] = front(rarity).frame()
+        sheet.frames[f"card/front/{rarity}"] = plain = front(rarity).frame()
+        sheet.frames[f"card/front/{rarity}/gilded"] = gilded(plain)
         sheet.frames[f"card/pip/{rarity}"] = pip(rarity)
         sheet.add(f"card/turn/{rarity}", turning(rarity), TURN_MS)
         if rarity != "common":
