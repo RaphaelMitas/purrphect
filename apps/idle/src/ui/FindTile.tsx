@@ -28,7 +28,7 @@ export function FindTile({ find }: { find: Find }) {
       }
       accessibilityState={{ disabled: !isFound }}
       disabled={!isFound}
-      onPress={() => ask(find)}
+      onPress={() => ask({ about: "find", find })}
       className="flex-1 items-center border-2 pb-1 pt-1.5"
       style={{
         borderColor: tone.edge,

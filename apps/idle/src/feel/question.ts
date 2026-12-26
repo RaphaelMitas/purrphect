@@ -4,7 +4,12 @@ import type { FollowerId, TrickId } from "@/game/config";
 import type { Find } from "@/game/parcels";
 import type { Reset } from "@/scene/reset";
 
-export type Question = "path" | "odds" | Reset | Find | { room: FollowerId } | "favourite" | { trick: TrickId };
+export type Question =
+  | { about: "path" | "odds" | "favourite" }
+  | { about: "find"; find: Find }
+  | { about: "room"; room: FollowerId }
+  | { about: "trick"; trick: TrickId }
+  | { about: "reset"; kind: Reset };
 
 const question = observable<Question | null>(null);
 

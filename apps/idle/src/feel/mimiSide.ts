@@ -1,12 +1,5 @@
-import { observable } from "@purrphect/ui/lib/observable";
-import { useSyncExternalStore } from "react";
+import { sideOf } from "./sideOf";
 
 export type MimiSide = "nextLife" | "tricks";
 
-const side = observable<MimiSide>("nextLife");
-
-export const showMimiSide = side.write;
-
-export const shownMimiSide = side.read;
-
-export const useMimiSide = () => useSyncExternalStore(side.subscribe, side.read);
+export const { show: showMimiSide, shown: shownMimiSide, useShown: useMimiSide } = sideOf<MimiSide>("nextLife");

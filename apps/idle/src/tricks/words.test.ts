@@ -21,8 +21,7 @@ it.each([
     favourite: ["×3", others],
     oldHabits: ["50"],
   };
-  for (const trick of trickIds)
-    for (const number of promised[trick]) expect(whatItDoes(team, trick, t)).toContain(number);
+  for (const trick of trickIds) for (const number of promised[trick]) expect(whatItDoes(trick, t)).toContain(number);
   expect(effectOf(team, "mouse", t)).toContain("×3");
   expect(effectOf(team, "dog", t)).toContain(others);
 });

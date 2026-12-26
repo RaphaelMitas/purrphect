@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ask } from "@/feel/question";
 import { newUniverseOpen } from "@/game/systems";
 import { canStartNewUniverse } from "@/game/view";
 import type { Reset } from "@/scene/reset";
@@ -9,7 +10,7 @@ import { StaysAndGoes } from "./StaysAndGoes";
 
 const CARDS = { nextLife: NextLifeCard, newUniverse: NewUniverseCard };
 
-export function NextLifeSection({ onAsk }: { onAsk: (kind: Reset) => void }) {
+export function NextLifeSection() {
   const universeOpen = useGame(newUniverseOpen);
   const universeReady = useGame(canStartNewUniverse);
   const kinds: Reset[] = universeReady ? ["newUniverse", "nextLife"] : ["nextLife", "newUniverse"];
@@ -19,7 +20,7 @@ export function NextLifeSection({ onAsk }: { onAsk: (kind: Reset) => void }) {
       const Card = CARDS[kind];
       return (
         <Fragment key={kind}>
-          <Card onAsk={() => onAsk(kind)} />
+          <Card onAsk={() => ask({ about: "reset", kind })} />
           <StaysAndGoes kind={kind} />
         </Fragment>
       );

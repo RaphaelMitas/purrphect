@@ -3,7 +3,6 @@ import { openParcel, unseenParcels, waitingParcels } from "./parcels";
 import { decode, encode } from "./save";
 import { saveOfVersion2 } from "./testing/saveOfVersion2";
 import { saveOfVersion3 } from "./testing/saveOfVersion3";
-import { saveOfVersion3FromMain } from "./testing/saveOfVersion3FromMain";
 import { learnTrick, ranksToSpend } from "./tricks";
 
 const bodyOf = (save: string) => JSON.parse(JSON.parse(save).body);
@@ -27,17 +26,12 @@ it("gives a player one seed and keeps it", () => {
   expect(opened(encode(state), 78)).toEqual(state);
 });
 
-it("opens a save of version 3 with everything the player had and all form ranks to spend", () => {
+it("opens a save of version 3 with everything the player had, form ranks to spend and parcels nobody has seen yet", () => {
+  const before = bodyOf(saveOfVersion3);
   const state = opened(saveOfVersion3, 77);
-  expect(state).toMatchObject(bodyOf(saveOfVersion3));
-  expect(ranksToSpend(state)).toBe(21);
-  expect(ranksToSpend(learnTrick(state, "sunbeam"))).toBe(17);
-});
-
-it("keeps the finds beside her and the parcels nobody has seen yet, also while a Trick is learned", () => {
-  const state = learnTrick(opened(saveOfVersion3FromMain, 77), "sunbeam");
-  const { forever } = bodyOf(saveOfVersion3FromMain);
-  expect(state).toMatchObject({ life: bodyOf(saveOfVersion3FromMain).life, forever });
-  expect(state.forever.learned).toEqual(["sunbeam"]);
-  expect(unseenParcels(state).map(({ finds }) => finds.map(({ id }) => id))).toEqual(forever.unseen);
+  const taught = learnTrick(state, "sunbeam");
+  expect(taught).toMatchObject(before);
+  expect(taught.forever.learned).toEqual(["sunbeam"]);
+  expect([state, taught].map(ranksToSpend)).toEqual([21, 17]);
+  expect(unseenParcels(taught).map(({ finds }) => finds.map(({ id }) => id))).toEqual(before.forever.unseen);
 });

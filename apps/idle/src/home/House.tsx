@@ -49,7 +49,7 @@ function Door({ id, points, left }: { id: FollowerId; points: number; left: numb
         width: ROOM.width * points,
         height: ROOM.height * points,
       }}
-      onPress={() => ask({ room: id })}
+      onPress={() => ask({ about: "room", room: id })}
     />
   );
 }

@@ -1,5 +1,5 @@
 import { useNotice } from "@/feel/notices";
-import { ask, useQuestion } from "@/feel/question";
+import { ask, type Question, useQuestion } from "@/feel/question";
 import { useReveal } from "@/feel/reveal";
 import { gte } from "@/game/big";
 import type { PathId } from "@/game/config";
@@ -27,6 +27,34 @@ const close = () => ask(null);
 function choose(path: PathId) {
   close();
   evolveMimi(path);
+}
+
+function Answer({ asked, onStartOver }: { asked: Question; onStartOver: () => void }) {
+  switch (asked.about) {
+    case "path":
+      return <PathSheet onChoose={choose} onClose={close} />;
+    case "odds":
+      return <OddsSheet onClose={close} />;
+    case "favourite":
+      return <FavouriteSheet onClose={close} />;
+    case "trick":
+      return <WhichMakesRoom trick={asked.trick} onClose={close} />;
+    case "room":
+      return <RoomSheet id={asked.room} onClose={close} />;
+    case "find":
+      return <FindSheet find={asked.find} onClose={close} />;
+    case "reset":
+      return (
+        <ResetSheet
+          kind={asked.kind}
+          onStart={() => {
+            close();
+            onStartOver();
+          }}
+          onClose={close}
+        />
+      );
+  }
 }
 
 export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
@@ -63,24 +91,6 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
       </Sheet>
     );
   }
-  if (asked === "path") return <PathSheet onChoose={choose} onClose={close} />;
-  if (asked === "odds") return <OddsSheet onClose={close} />;
-  if (asked === "favourite") return <FavouriteSheet onClose={close} />;
-  if (typeof asked === "object" && asked && "trick" in asked)
-    return <WhichMakesRoom trick={asked.trick} onClose={close} />;
-  if (typeof asked === "object" && asked && "room" in asked) return <RoomSheet id={asked.room} onClose={close} />;
-  if (typeof asked === "object" && asked) return <FindSheet find={asked} onClose={close} />;
-  if (asked) {
-    return (
-      <ResetSheet
-        kind={asked}
-        onStart={() => {
-          close();
-          onStartOver();
-        }}
-        onClose={close}
-      />
-    );
-  }
+  if (asked) return <Answer asked={asked} onStartOver={onStartOver} />;
   return helpersAreNew && !moment && !notice && !tidying ? <HelpersSheet /> : null;
 }

@@ -1,5 +1,4 @@
 import { useMimiSide } from "@/feel/mimiSide";
-import { ask } from "@/feel/question";
 import { tricksOpen } from "@/game/systems";
 import { useT } from "@/i18n/language";
 import { useGame } from "@/store/game";
@@ -12,7 +11,7 @@ export function MimiSection() {
   const { nextLife, tricks } = useT();
   const open = useGame(tricksOpen);
   const side = useMimiSide();
-  if (!open) return <NextLifeSection onAsk={ask} />;
+  if (!open) return <NextLifeSection />;
   return (
     <>
       <Choices
@@ -24,7 +23,7 @@ export function MimiSection() {
         chosen={side}
         onChoose={chooseMimiSide}
       />
-      {side === "tricks" ? <TricksSection /> : <NextLifeSection onAsk={ask} />}
+      {side === "tricks" ? <TricksSection /> : <NextLifeSection />}
     </>
   );
 }

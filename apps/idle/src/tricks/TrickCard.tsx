@@ -42,7 +42,7 @@ function WearButton({ trick, name }: { trick: TrickId; name: string }) {
   const toggle = () => {
     if (isNext) wearNext((worn) => worn.filter((other) => other !== trick));
     else if (hasRoom) wearNext((worn) => [...worn, trick]);
-    else ask({ trick });
+    else ask({ about: "trick", trick });
   };
   return <TextButton text={text} label={`${name}. ${text}`} tone={isNext ? "paper" : "butter"} onPress={toggle} />;
 }
@@ -52,7 +52,6 @@ export function TrickCard({ trick }: { trick: TrickId }) {
   const isLearned = useGame((state) => state.forever.learned.includes(trick));
   const isWorn = useGame((state) => wears(state, trick));
   const isNext = useGame((state) => state.forever.worn.includes(trick));
-  const effect = useGame((state) => whatItDoes(state, trick, t));
   const standing = useGame((state) => howItStands(state, trick, t));
   const { name, line } = t.tricks.each[trick];
   return (
@@ -70,12 +69,12 @@ export function TrickCard({ trick }: { trick: TrickId }) {
             {isNext && <Sign text={t.tricks.nextLife} tone="butter" />}
           </View>
           <BodyText className="text-sm leading-5 text-faded">{line}</BodyText>
-          <BodyText className="font-nunito-bold text-sm leading-5">{effect}</BodyText>
+          <BodyText className="font-nunito-bold text-sm leading-5">{whatItDoes(trick, t)}</BodyText>
           {isLearned && standing && <BodyText className="text-sm leading-5">{standing}</BodyText>}
         </View>
       </View>
       {isLearned && trick === "favourite" && (
-        <TextButton text={t.tricks.favourite.choose} onPress={() => ask("favourite")} />
+        <TextButton text={t.tricks.favourite.choose} onPress={() => ask({ about: "favourite" })} />
       )}
       {isLearned ? <WearButton trick={trick} name={name} /> : <LearnButton trick={trick} name={name} />}
     </PixelPanel>

@@ -14,7 +14,6 @@ import {
   learnTrick,
   nextTrickPrice,
   ranksToSpend,
-  trickNumbers,
   wearTricks,
 } from "./tricks";
 import {
@@ -28,6 +27,7 @@ import {
   income,
   multipliers,
   nextMilestoneMultiplier,
+  secondsToSunbeam,
   zoomiesLength,
   zoomiesMultiplier,
 } from "./view";
@@ -170,7 +170,7 @@ describe("the size of", () => {
     const basking = advance(start, sunbeam.secondsWithoutPet);
     expect([start, basking, pet(basking).state].map(basksInSunbeam)).toEqual([false, true, false]);
     expect(ratio(earned(basking, advance(basking, 10)), earned(start, basking))).toBeCloseTo(sunbeam.multiplier, 9);
-    expect(trickNumbers(advance(start, 4)).secondsToSunbeam).toBeCloseTo(6, 9);
+    expect(secondsToSunbeam(advance(start, 4))).toBeCloseTo(6, 9);
     const manySteps = Array.from({ length: 300 }).reduce<GameState>((state) => advance(state, 0.1), start);
     expect(ratio(earned(start, manySteps), earned(start, advance(start, 30)))).toBeCloseTo(1, 2);
   });

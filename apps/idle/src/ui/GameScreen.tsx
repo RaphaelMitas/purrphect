@@ -107,7 +107,7 @@ function Desk({ beside }: { beside: boolean }) {
         {tab === "team" && (
           <>
             <WhyFaster />
-            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={openNextLife} />
+            <EvolutionCard onChoosePath={() => ask({ about: "path" })} onNextLife={openNextLife} />
             {demanding && <DemandCard />}
             <FollowerList amount={amount} onAmount={setAmount} />
           </>

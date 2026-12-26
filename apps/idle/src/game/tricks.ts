@@ -2,7 +2,7 @@ import { div, toNumber } from "./big";
 import { config, type FollowerId, type TrickId, trickIds } from "./config";
 import type { Forever, GameState } from "./state";
 import { tricksOpen } from "./systems";
-import { albumRanks, currentPath, income, secondsToSunbeam } from "./view";
+import { albumRanks, income } from "./view";
 
 const { mostWorn, ranksForNext } = config.tricks;
 
@@ -54,23 +54,4 @@ export function refundOverspent(state: GameState): GameState {
   if (ranksToSpend(state) >= 0) return state;
   const learned = state.forever.learned.filter((trick) => !knownTricks([trick]).length);
   return withForever(state, { learned, worn: [] });
-}
-
-export function trickNumbers(state: GameState) {
-  const { sunbeam, kneading, longLunch, impulseBuyer, favourite, oldHabits } = config.tricks;
-  return {
-    sunbeamMultiplier: sunbeam.multiplier,
-    sunbeamAfterSeconds: sunbeam.secondsWithoutPet,
-    secondsToSunbeam: secondsToSunbeam(state),
-    kneadingMultiplier: kneading.multiplier,
-    lunchSeconds: longLunch.seconds,
-    lunchCountsAs: longLunch.share,
-    zoomiesDiscount: impulseBuyer.discount,
-    favourite: state.forever.favourite,
-    favouriteMultiplier: favourite.multiplier,
-    othersShare: favourite.others,
-    giftShare: oldHabits.shareOfGift,
-    rememberedPath: state.life.oldPath,
-    pathToRemember: currentPath(state),
-  };
 }
