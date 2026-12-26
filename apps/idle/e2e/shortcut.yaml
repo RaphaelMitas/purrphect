@@ -13,4 +13,6 @@ appId: com.purrphect.idle
 - extendedWaitUntil:
     visible: ${SHORTCUT}
     timeout: 20000
-- tapOn: ${SHORTCUT}
+- tapOn:
+    text: ${SHORTCUT}
+    waitToSettleTimeoutMs: 500
