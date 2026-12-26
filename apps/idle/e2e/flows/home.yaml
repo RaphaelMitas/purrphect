@@ -35,7 +35,7 @@ appId: com.purrphect.idle
     id: "parcel"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
-    visible: ".*Tap to carry on"
+    visible: ".*epic find or better.*Tap to carry on"
     timeout: 30000
 
 - stopApp
