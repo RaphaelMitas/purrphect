@@ -10,7 +10,7 @@ import { CollectionSection } from "./CollectionSection";
 import { HomeSection } from "./HomeSection";
 import { ParcelRow } from "./ParcelRow";
 
-export function FindsSection() {
+export function FindsSection({ scrollTo }: { scrollTo: (y: number) => void }) {
   const { collection } = useT();
   const hasForms = useGame(albumOpen);
   const hasParcels = useGame((state) => parcelsSeen(state) > 0);
@@ -31,7 +31,7 @@ export function FindsSection() {
         />
       )}
       {side === "forms" && <AlbumSection />}
-      {side === "home" && <HomeSection />}
+      {side === "home" && <HomeSection scrollTo={scrollTo} />}
       {side === "finds" && (
         <>
           <ParcelRow />

@@ -22,7 +22,7 @@ const TOUCHES: Record<ParcelSound, keyof typeof touches | null> = {
 };
 
 export function feelCue(cue: Cue) {
-  if (cue === "shown" || cue === "done") return;
+  if (cue === "shown" || cue === "boxing" || cue === "done") return;
   parcelSounds()[cue]();
   const touch = TOUCHES[cue];
   if (touch) touches[touch]();

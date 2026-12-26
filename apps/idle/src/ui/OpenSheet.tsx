@@ -1,13 +1,14 @@
 import { useNotice } from "@/feel/notices";
 import { ask, useQuestion } from "@/feel/question";
 import { useReveal } from "@/feel/reveal";
+import { gte } from "@/game/big";
 import type { PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
 import { collect, evolveMimi } from "@/play";
 import { useMoment, useTidying } from "@/scene/scene";
-import { session, useAbsence, useTrouble } from "@/store/game";
+import { session, useAbsence, useGame, useTrouble } from "@/store/game";
 import { useIsNew } from "@/store/news";
 import { FavouriteSheet } from "@/tricks/FavouriteSheet";
 import { WhichMakesRoom } from "@/tricks/WhichMakesRoom";
@@ -33,6 +34,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const asked = useQuestion();
   const trouble = useTrouble();
   const absence = useAbsence();
+  const spentAlready = useGame(({ life }) => absence !== null && !gte(life.treats, absence.earned));
   const helpersAreNew = useIsNew("helpers");
   const moment = useMoment();
   const notice = useNotice();
@@ -57,6 +59,7 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
         <BodyText>{t.away.line(timeAway(absence.seconds, t.away.units))}</BodyText>
         <BodyText className="font-nunito-bold">{t.away.brought(formatBig(absence.earned, t.locale))}</BodyText>
         {absence.byRaccoons.m > 0 && <BodyText>{t.away.byRaccoons(formatBig(absence.byRaccoons, t.locale))}</BodyText>}
+        {spentAlready && <BodyText>{t.away.alreadySpent}</BodyText>}
       </Sheet>
     );
   }

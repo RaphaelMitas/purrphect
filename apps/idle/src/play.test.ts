@@ -294,14 +294,57 @@ it("puts a new Trick on for the next life while there is room, and never swaps o
 it("opens the Mimi tab where something is new, and keeps one marker from hiding the other", async () => {
   const forever = { livesFinished: 1, livesAsForm: fiveForms() };
   const { session } = await openAfterAnHourAway(1e4, {}, forever);
-  const { isNew, visitMimi, chooseMimiSide } = await import("@/store/news");
+  const { isNew, openTab, chooseMimiSide } = await import("@/store/news");
   const { shownMimiSide } = await import("@/feel/mimiSide");
-  visitMimi();
+  openTab("mimi");
   expect(shownMimiSide()).toBe("tricks");
   expect(isNew("tricks")).toBe(false);
   chooseMimiSide("nextLife");
-  visitMimi();
+  openTab("mimi");
   expect(shownMimiSide()).toBe("nextLife");
   session.learnTrick("sunbeam");
   expect(isNew("tricks")).toBe(false);
+});
+
+it.each(["6", "null", '"broken"'])(
+  "celebrates the first room again in a fresh start after the marker %s",
+  async (marker) => {
+    disk.write("seen.rooms", marker);
+    const fresh = await openAfterAnHourAway(10);
+    fresh.followTheGame();
+    expect(Number(disk.read("seen.rooms"))).toBe(0);
+    const { followTheGame, finishRoom } = await openAfterAnHourAway(10, {}, { parcelsOpened: 12 });
+    const { revealShown } = await import("@/feel/reveal");
+    followTheGame();
+    expect(revealShown()).toBe(true);
+    finishRoom("pigeon");
+    expect(revealShown()).toBe(false);
+  },
+);
+
+it("keeps the memory of shown rooms while the save cannot be opened", async () => {
+  disk.write("seen.rooms", "3");
+  await openAfterAnHourAway(10);
+  disk.write("save.a", JSON.stringify({ order: order + 1, at: NOW, save: JSON.stringify({ version: 99 }) }));
+  vi.resetModules();
+  const { followTheGame } = await import("./play");
+  followTheGame();
+  expect(disk.read("seen.rooms")).toBe("3");
+});
+
+it("leads to the room that has just opened, and lets no tap of a burst fall through to the game", async () => {
+  disk.write("seen.rooms", "0");
+  const { followTheGame, finishRoom } = await openAfterAnHourAway(10, {}, { parcelsOpened: 12 });
+  const { shownTab } = await import("@/feel/tab");
+  const { shownFindsSide } = await import("@/feel/findsSide");
+  const { wasMeantForReveal } = await import("@/feel/reveal");
+  const tapAt = (ms: number) => {
+    vi.spyOn(Date, "now").mockReturnValue(NOW + ms);
+    return wasMeantForReveal();
+  };
+  followTheGame();
+  expect([shownTab(), tapAt(0)]).toEqual(["team", false]);
+  finishRoom("pigeon");
+  expect([shownTab(), shownFindsSide()]).toEqual(["finds", "home"]);
+  expect([300, 600, 900, 1500].map(tapAt)).toEqual([true, true, true, false]);
 });

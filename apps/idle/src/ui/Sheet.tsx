@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { wasMeantForReveal } from "@/feel/reveal";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 import { useAfterOpening } from "./useAfterOpening";
@@ -21,7 +22,10 @@ export function Sheet({
   const afterOpening = useAfterOpening();
   return (
     <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 justify-center bg-night/80 px-4">
+      <SafeAreaView
+        className="flex-1 justify-center bg-night/80 px-4"
+        onStartShouldSetResponderCapture={wasMeantForReveal}
+      >
         {closesOutside && (
           <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={afterOpening(onClose)} />
         )}

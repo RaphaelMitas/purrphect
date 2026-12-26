@@ -244,3 +244,11 @@ describe("the result", () => {
     expect(lasts(true)).toBeGreaterThan(3500);
   });
 });
+
+it("says when she starts to climb into the box, so that nothing stays in front of her", () => {
+  const opening = rested();
+  tearOpen(opening);
+  play(opening, "shown");
+  goOn(opening);
+  expect(play(opening, "done").heard).toEqual(["boxing", "hop", "done"]);
+});

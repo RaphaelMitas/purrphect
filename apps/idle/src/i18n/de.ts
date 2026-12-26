@@ -5,6 +5,8 @@ import { tricks } from "./tricks/de";
 
 const treats = (amount: string) => (amount === "1" ? "1 Leckerli" : `${amount} Leckerlis`);
 
+const WORDS: Record<number, string> = { 2: "zwei", 3: "drei", 4: "vier" };
+
 export const de: Messages = {
   locale: "de",
   finds,
@@ -202,7 +204,8 @@ export const de: Messages = {
   home: {
     open: (open, all) => `Zimmer: ${open} von ${all}`,
     next: (parcels) =>
-      parcels === 1 ? "Das nächste Paket öffnet noch eins." : `Noch ${parcels} Pakete bis zum nächsten.`,
+      parcels === 1 ? "Das nächste Paket öffnet ein Zimmer" : `Noch ${parcels} Pakete bis zum nächsten Zimmer`,
+    inPlaces: (places) => `Sie ist an ${WORDS[places] ?? places} Orten. Niemand spricht es an.`,
     all: "Alle Zimmer sind offen. Sie nimmt trotzdem die Kartons.",
     closed: "Noch zu",
     parcelsLeft: (parcels) =>
@@ -318,6 +321,7 @@ export const de: Messages = {
     line: (time) => `Du warst ${time} weg. Sie hat es nicht bemerkt.`,
     brought: (amount) => `Alle zusammen haben ${treats(amount)} gebracht.`,
     byRaccoons: (amount) => `Davon ${amount} aus der Nachtschicht der Waschbären. Ohne Quittung.`,
+    alreadySpent: "Einen Teil haben deine Helfer schon ausgegeben. Für sich.",
     collect: "Brave Katze",
     units: {
       days: (count) => (count === 1 ? "1\u00a0Tag" : `${count}\u00a0Tage`),

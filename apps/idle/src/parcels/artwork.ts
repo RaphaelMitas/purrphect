@@ -8,7 +8,7 @@ export const { frameNamed, clipLength, frameOnce, frameAt } = atlas;
 
 export const climbMs = (form: FormId) => atlas.timesOf(`cat/${form}/climb`);
 
-export const HIGHEST_RANK = 4;
+const HIGHEST_RANK = 4;
 
 const pictureOfRank = (name: string, rank: number) => {
   if (rank === HIGHEST_RANK) return `${name}/gilded`;

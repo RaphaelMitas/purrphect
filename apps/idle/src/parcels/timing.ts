@@ -19,6 +19,7 @@ export type Cue =
   | "copy"
   | "rank"
   | "shown"
+  | "boxing"
   | "hop"
   | "done";
 

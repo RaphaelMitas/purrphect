@@ -21,11 +21,13 @@ export function drawPieces(brush: Brush, pieces: Piece[], { x, y, points }: Slot
   }
 }
 
-export function drawSky(brush: Brush, width: number, points: number) {
+export function drawHouse(brush: Brush, pieces: Piece[], { x, y, points }: Slot, width: number, time: number) {
   "worklet";
-  const tile = frameNamed("house/sky");
-  const reach = Math.ceil(width / 2 / points / HOUSE.skyTile);
-  for (let i = -reach; i <= reach; i++) put(brush, tile, { x: width / 2 + i * HOUSE.skyTile * points, y: 0, points });
+  const tile = HOUSE.skyTile * points;
+  const first = Math.floor(-x / tile);
+  const last = Math.ceil((width - x) / tile);
+  for (let i = first; i <= last; i++) put(brush, frameNamed("house/sky"), { x: x + i * tile, y, points });
+  drawPieces(brush, pieces, { x, y, points }, time);
 }
 
 export function drawOpening(brush: Brush, room: string, slot: Slot, time: number) {
