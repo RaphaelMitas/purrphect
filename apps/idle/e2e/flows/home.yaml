@@ -54,7 +54,8 @@ appId: com.purrphect.idle
           id: "room"
           retryTapIfNoChange: false
           waitToSettleTimeoutMs: 500
-- assertVisible: "Rooms: 1 of 6"
+- assertVisible:
+    id: "room-pigeon"
 - takeScreenshot: e2e/results/home
 - tapOn:
     id: "room-pigeon"
@@ -67,3 +68,13 @@ appId: com.purrphect.idle
 - assertVisible: "Not open yet"
 - assertVisible: "Opens after 76 more parcels."
 - tapOn: "Close"
+- repeat:
+    while:
+      notVisible: "Rooms: 1 of 6"
+    times: 4
+    commands:
+      - swipe:
+          start: 50%, 62%
+          end: 50%, 85%
+          duration: 1000
+- assertVisible: "Rooms: 1 of 6"
