@@ -54,7 +54,7 @@ const ROOM = {
   largest: {
     finds: [
       { x: -49, y: 217 },
-      { x: 52, y: 217 },
+      { x: 48, y: 217 },
     ],
     inFront: true,
     parcels: { x: -14, y: FRONT },

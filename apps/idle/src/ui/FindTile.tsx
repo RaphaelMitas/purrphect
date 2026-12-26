@@ -5,6 +5,7 @@ import { useT } from "@/i18n/language";
 import { findPicture } from "@/parcels/artwork";
 import { useGame } from "@/store/game";
 import { FindPicture } from "./FindPicture";
+import { Picture } from "./Picture";
 import { PixelText } from "./PixelText";
 import { RARITY_TONES } from "./rarities";
 import { TONES } from "./tones";
@@ -28,17 +29,18 @@ export function FindTile({ find }: { find: Find }) {
       accessibilityState={{ disabled: !isFound }}
       disabled={!isFound}
       onPress={() => ask(find)}
-      className="grow items-center border-2 pb-1 pt-1.5"
+      className="flex-1 items-center border-2 pb-1 pt-1.5"
       style={{
-        flexBasis: "22%",
         borderColor: tone.edge,
         backgroundColor: isFound ? tone.fill : TONES.plum.fill,
       }}
     >
       <FindPicture name={findPicture(find.id, rank)} {...PICTURE} color={isFound ? undefined : TONES.plum.edge} />
-      <PixelText className={isFound ? undefined : "text-white"}>
-        {isFound ? (needed === null ? "✓" : `${copies}/${needed}`) : "?"}
-      </PixelText>
+      {needed === null ? (
+        <Picture name="icon/check" points={1.5} />
+      ) : (
+        <PixelText className={isFound ? undefined : "text-white"}>{isFound ? `${copies}/${needed}` : "?"}</PixelText>
+      )}
       <View className="flex-row gap-0.5">
         {[1, 2, 3, 4].map((each) => (
           <View

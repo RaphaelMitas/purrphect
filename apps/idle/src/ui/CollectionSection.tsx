@@ -9,6 +9,7 @@ import { FindTile } from "./FindTile";
 import { PixelPanel } from "./PixelPanel";
 import { PixelText } from "./PixelText";
 
+const PER_ROW = 4;
 const setOf = (id: FollowerId) => allFinds.filter((find) => find.id.startsWith(`${id}/`));
 const SETS = followerIds.map((id) => ({ id, finds: setOf(id) })).filter(({ finds }) => finds.length > 0);
 
@@ -24,11 +25,13 @@ function FindSet({ id, finds }: (typeof SETS)[number]) {
         </PixelText>
         <PixelText className="text-faded">{t.parcels.copies(found, finds.length)}</PixelText>
       </View>
-      <View className="flex-row flex-wrap gap-1.5">
-        {finds.map((find) => (
-          <FindTile key={find.id} find={find} />
-        ))}
-      </View>
+      {[finds.slice(0, PER_ROW), finds.slice(PER_ROW)].map((row) => (
+        <View key={row[0]?.id} className="flex-row gap-1.5">
+          {row.map((find) => (
+            <FindTile key={find.id} find={find} />
+          ))}
+        </View>
+      ))}
     </PixelPanel>
   );
 }
