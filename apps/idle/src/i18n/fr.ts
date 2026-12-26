@@ -319,7 +319,7 @@ export const fr: Messages = {
     line: (time) => `${time} sans toi. Elle n'a rien remarqué.`,
     brought: (amount) => `On lui a apporté ${treats(amount)}.`,
     byRaccoons: (amount) => `Dont ${amount} grâce à l'équipe de nuit des ratons laveurs. Sans facture.`,
-    alreadySpent: "Tes fidèles en ont déjà dépensé une partie. Pour eux.",
+    alreadySpent: "Ton équipe en a déjà dépensé une partie. Pour elle.",
     collect: "C'est bien, Mimi",
     units: {
       days: (count) => `${count}\u00a0j`,
