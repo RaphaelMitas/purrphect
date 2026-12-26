@@ -288,3 +288,20 @@ it("keeps the memory of shown rooms while the save cannot be opened", async () =
   followTheGame();
   expect(disk.read("seen.rooms")).toBe("3");
 });
+
+it("leads to the room that has just opened, and lets no tap of a burst fall through to the game", async () => {
+  disk.write("seen.rooms", "0");
+  const { followTheGame, finishRoom } = await openAfterAnHourAway(10, {}, { parcelsOpened: 12 });
+  const { shownTab } = await import("@/feel/tab");
+  const { shownFindsSide } = await import("@/feel/findsSide");
+  const { wasMeantForReveal } = await import("@/feel/reveal");
+  const tapAt = (ms: number) => {
+    vi.spyOn(Date, "now").mockReturnValue(NOW + ms);
+    return wasMeantForReveal();
+  };
+  followTheGame();
+  expect([shownTab(), tapAt(0)]).toEqual(["team", false]);
+  finishRoom("pigeon");
+  expect([shownTab(), shownFindsSide()]).toEqual(["finds", "home"]);
+  expect([300, 600, 900, 1500].map(tapAt)).toEqual([true, true, true, false]);
+});

@@ -63,6 +63,14 @@ SPOTS = {
     "dog": (("peek", 65, 58, "front", "epic"), ("away", 42, 54, "back", None), ("sprawl", 24, 67, "front", None)),
     "rabbit": (("loaf", 64, 32, "front", "epic"), ("peek", 72, 67, "front", None)),
 }
+VISITS = {
+    "pigeon": {"small": ((43, 56, "back", None), (42, 67, "front", None)), "large": ((43, 60, "back", None),)},
+    "mouse": {"small": ((42, 52, "back", None), (67, 50, "front", "epic")), "large": ((42, 54, "back", None),)},
+    "raccoon": {"small": ((34, 35, "back", None), (66, 50, "front", "epic")), "large": ((42, 48, "back", None),)},
+    "human": {"small": ((40, 54, "back", None), (66, 50, "front", "epic")), "large": ((44, 54, "back", None),)},
+    "dog": {"small": ((42, 54, "back", None), (22, 67, "front", None)), "large": ((43, 52, "back", None),)},
+    "rabbit": {"small": ((66, 67, "front", None),), "large": ((59, 67, "front", None),)},
+}
 BOTTOM = TALL - LAWN
 OUTSIDE = {
     "kitten": ((-38, slope(-38) + 3), (-26, BOTTOM + 24)),
@@ -182,6 +190,10 @@ def plan():
                 {"pose": pose, **spot(x, y), "layer": layer, "needs": needs}
                 for pose, x, y, layer, needs in SPOTS[animal]
             ],
+            "visits": {
+                size: [{**spot(x, y), "layer": layer, "needs": needs} for x, y, layer, needs in spots]
+                for size, spots in VISITS[animal].items()
+            },
         }
     return {
         "width": OUTER + 2,

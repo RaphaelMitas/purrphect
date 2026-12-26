@@ -79,7 +79,31 @@
           "layer": "front",
           "needs": null
         }
-      ]
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 43,
+            "y": 56,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 42,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ],
+        "large": [
+          {
+            "x": 43,
+            "y": 60,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
     },
     "rabbit": {
       "x": 2,
@@ -112,7 +136,25 @@
           "layer": "front",
           "needs": null
         }
-      ]
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 66,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ],
+        "large": [
+          {
+            "x": 59,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ]
+      }
     },
     "raccoon": {
       "x": -86,
@@ -152,7 +194,31 @@
           "layer": "back",
           "needs": null
         }
-      ]
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 34,
+            "y": 35,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 66,
+            "y": 50,
+            "layer": "front",
+            "needs": "epic"
+          }
+        ],
+        "large": [
+          {
+            "x": 42,
+            "y": 48,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
     },
     "human": {
       "x": 2,
@@ -192,7 +258,31 @@
           "layer": "front",
           "needs": null
         }
-      ]
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 40,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 66,
+            "y": 50,
+            "layer": "front",
+            "needs": "epic"
+          }
+        ],
+        "large": [
+          {
+            "x": 44,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
     },
     "mouse": {
       "x": -86,
@@ -232,7 +322,31 @@
           "layer": "back",
           "needs": null
         }
-      ]
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 42,
+            "y": 52,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 67,
+            "y": 50,
+            "layer": "front",
+            "needs": "epic"
+          }
+        ],
+        "large": [
+          {
+            "x": 42,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
     },
     "dog": {
       "x": 2,
@@ -272,7 +386,31 @@
           "layer": "front",
           "needs": null
         }
-      ]
+      ],
+      "visits": {
+        "small": [
+          {
+            "x": 42,
+            "y": 54,
+            "layer": "back",
+            "needs": null
+          },
+          {
+            "x": 22,
+            "y": 67,
+            "layer": "front",
+            "needs": null
+          }
+        ],
+        "large": [
+          {
+            "x": 43,
+            "y": 52,
+            "layer": "back",
+            "needs": null
+          }
+        ]
+      }
     }
   },
   "garden": [

@@ -1,10 +1,11 @@
 import { router } from "expo-router";
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { shownFindsSide } from "@/feel/findsSide";
 import { useNotice } from "@/feel/notices";
 import { ask } from "@/feel/question";
+import { wasMeantForReveal } from "@/feel/reveal";
+import { useTab } from "@/feel/tab";
 import { demandsOpen, tabsOpen } from "@/game/systems";
 import { type BuyAmount, currentPlace } from "@/game/view";
 import { useT } from "@/i18n/language";
@@ -12,7 +13,7 @@ import { clattered, petMimi, revealed, stacked } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
-import { markSeen, visitFinds } from "@/store/news";
+import { openTab } from "@/store/news";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
@@ -27,7 +28,7 @@ import { Picture } from "./Picture";
 import { PixelButton } from "./PixelButton";
 import { SaveLocked } from "./SaveLocked";
 import { StarCount } from "./StarCount";
-import { type Tab, TabBar } from "./TabBar";
+import { TabBar } from "./TabBar";
 import { WhyFaster } from "./WhyFaster";
 
 const STAGE_SHARE = 0.492;
@@ -81,19 +82,13 @@ function Theatre() {
 }
 
 function Desk({ beside }: { beside: boolean }) {
-  const [tab, setTab] = useState<Tab>("team");
+  const tab = useTab();
+  const content = useRef<ScrollViewInstance>(null);
   const [amount, setAmount] = useState<BuyAmount>(1);
   const { top, bottom } = useSafeAreaInsets();
   const tabbed = useGame(tabsOpen);
   const demanding = useGame(demandsOpen);
   const resetting = useResetting();
-  const open = (next: Tab) => {
-    if (tab === "finds") markSeen(shownFindsSide());
-    else markSeen(tab);
-    if (next === "finds") visitFinds();
-    else markSeen(next);
-    setTab(next);
-  };
   return (
     <View
       pointerEvents={resetting ? "none" : "auto"}
@@ -102,6 +97,7 @@ function Desk({ beside }: { beside: boolean }) {
     >
       <Counter insetTop={beside ? top : 0} />
       <ScrollView
+        ref={content}
         key={tab}
         contentContainerClassName="mx-auto w-full max-w-xl gap-1 px-2.5 pt-1"
         contentContainerStyle={{ paddingBottom: tabbed ? 12 : Math.max(bottom, 12) }}
@@ -109,16 +105,16 @@ function Desk({ beside }: { beside: boolean }) {
         {tab === "team" && (
           <>
             <WhyFaster />
-            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={() => open("mimi")} />
+            <EvolutionCard onChoosePath={() => ask("path")} onNextLife={() => openTab("mimi")} />
             {demanding && <DemandCard />}
             <FollowerList amount={amount} onAmount={setAmount} />
           </>
         )}
         {tab === "mimi" && <NextLifeSection onAsk={ask} />}
-        {tab === "finds" && <FindsSection />}
+        {tab === "finds" && <FindsSection scrollTo={(y) => content.current?.scrollTo({ y, animated: false })} />}
       </ScrollView>
-      {tabbed && <TabBar open={tab} onOpen={open} />}
-      <OpenSheet onStartOver={() => open("team")} />
+      {tabbed && <TabBar open={tab} onOpen={openTab} />}
+      <OpenSheet onStartOver={() => openTab("team")} />
     </View>
   );
 }
@@ -129,7 +125,11 @@ export function GameScreen() {
   const trouble = useTrouble();
   if (trouble && trouble !== "damaged") return <SaveLocked trouble={trouble} />;
   return (
-    <View className="flex-1" style={{ flexDirection: sideBySide ? "row" : "column" }}>
+    <View
+      className="flex-1"
+      style={{ flexDirection: sideBySide ? "row" : "column" }}
+      onStartShouldSetResponderCapture={wasMeantForReveal}
+    >
       <View style={sideBySide ? { flex: 1 } : { height: Math.round(height * STAGE_SHARE) }}>
         <Theatre />
       </View>

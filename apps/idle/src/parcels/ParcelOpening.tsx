@@ -50,6 +50,7 @@ export function ParcelOpening({
   broughtBy,
   others,
   offer,
+  parcelsToNextRoom,
   onShown,
   onDone,
 }: {
@@ -60,6 +61,7 @@ export function ParcelOpening({
   broughtBy: FollowerId;
   others: readonly FollowerId[];
   offer: ReactNode;
+  parcelsToNextRoom: number | null;
   onShown: () => void;
   onDone: () => void;
 }) {
@@ -112,7 +114,10 @@ export function ParcelOpening({
   };
   const promises = finds.length === 0 ? [t.parcels.onlyABox] : guarantees(t, newest);
   const gain = gainOf(opened);
-  const gained = gain > 0 ? [t.parcels.gain(formatPercent(gain, t.locale))] : [];
+  const gained = [
+    ...(gain > 0 ? [t.parcels.gain(formatPercent(gain, t.locale))] : []),
+    ...(parcelsToNextRoom === null ? [] : [t.home.next(parcelsToNextRoom)]),
+  ];
   const summary = [
     ...finds.map((find, i) => spokenFind(t, find, wordsFor(find), !many && i === finds.length - 1)),
     ...[...gained, ...promises].map((line) => `${line}.`),
@@ -133,6 +138,7 @@ export function ParcelOpening({
       onShown();
       AccessibilityInfo.announceForAccessibility(summary);
     }
+    if (cues.includes("boxing")) setPhase("boxing");
     if (cues.includes("done")) onDone();
   };
 

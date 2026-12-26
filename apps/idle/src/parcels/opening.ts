@@ -217,5 +217,6 @@ export function step(opening: Opening, ms: number, timetable: Timetable, still: 
     opening.phase = "done";
     return ["done"];
   }
+  if (before === 0) return ["boxing"];
   return before < landsAt && opening.clock >= landsAt ? ["hop"] : [];
 }

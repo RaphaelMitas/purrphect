@@ -37,7 +37,7 @@ import { whatRoomDoes } from "./roomWords";
 
 const KNOCKS_MS = 700;
 const LONGEST_STEP_MS = 50;
-const ACCIDENTAL_TAP_MS = 350;
+const STAYS_AT_LEAST_MS = 1600;
 const MOVES_IN_MS = 260;
 const WIDEST = 0.86;
 const TALLEST = 0.46;
@@ -100,9 +100,12 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
     }),
   );
   const words = useAnimatedStyle(() => ({ opacity: between(time.value - openingLasts, 0, MOVES_IN_MS) }));
+  const invitation = useAnimatedStyle(() => ({
+    opacity: between(time.value - openingLasts, STAYS_AT_LEAST_MS, MOVES_IN_MS),
+  }));
   const goOn = () => {
     const now = time.value;
-    if (isOpen && now > openingLasts + ACCIDENTAL_TAP_MS) onDone();
+    if (isOpen && now > openingLasts + STAYS_AT_LEAST_MS) onDone();
     if (isOpen || now < 0) return;
     time.value = openingLasts;
     opened();
@@ -143,9 +146,11 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
             <BodyText className="text-center text-white" style={{ fontSize: 15 * scale, lineHeight: 21 * scale }}>
               {line}
             </BodyText>
-            <PixelText scale={scale} className="mt-1 text-center text-glow">
-              {t.parcels.goOn}
-            </PixelText>
+            <Animated.View style={invitation}>
+              <PixelText scale={scale} className="mt-1 text-center text-glow">
+                {t.parcels.goOn}
+              </PixelText>
+            </Animated.View>
           </Pressable>
         </ScrollView>
       </Animated.View>

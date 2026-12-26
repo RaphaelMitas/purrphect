@@ -28,6 +28,7 @@ import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
 import { forgetRoomsStillClosed, markRoomShown, nextStranger, roomToShow } from "@/store/introductions";
+import { openRoom } from "@/store/news";
 
 const PURRS_PER_METER = 4;
 
@@ -115,6 +116,7 @@ export function finishReveal() {
 
 export function finishRoom(id: FollowerId) {
   markRoomShown(id);
+  openRoom(id);
   showWhatIsNew();
 }
 

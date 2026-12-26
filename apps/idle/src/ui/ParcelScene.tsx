@@ -2,6 +2,7 @@ import { Modal, View } from "react-native";
 import { type Reveal, useReveal } from "@/feel/reveal";
 import { type FindId, followerIds } from "@/game/config";
 import { isGreat } from "@/game/parcels";
+import { parcelsToNextRoom } from "@/game/rooms";
 import { currentPlace, isCosmic, works } from "@/game/view";
 import { RoomOpening } from "@/home/RoomOpening";
 import { useT } from "@/i18n/language";
@@ -44,6 +45,7 @@ function Parcels({ opened, broughtBy }: Extract<Reveal, { opened: unknown }>) {
       place={currentPlace(state)}
       others={followerIds.filter((id) => works(state, id))}
       offer={newest && <Offer id={newest.id} />}
+      parcelsToNextRoom={parcelsToNextRoom(state)}
       onShown={session.revealSeen}
       onDone={finishReveal}
     />

@@ -8,7 +8,23 @@ export type Reveal =
 
 const reveal = observable<Reveal | null>(null);
 
-export const showReveal = reveal.write;
+const QUIET_MS = 500;
+let quietUntil = 0;
+
+const staysQuiet = () => {
+  quietUntil = Date.now() + QUIET_MS;
+};
+
+export function showReveal(next: Reveal | null) {
+  if (!next && reveal.read()) staysQuiet();
+  reveal.write(next);
+}
+
+export function wasMeantForReveal() {
+  const wasMeant = Date.now() < quietUntil;
+  if (wasMeant) staysQuiet();
+  return wasMeant;
+}
 
 export const revealShown = () => reveal.read() !== null;
 

@@ -22,7 +22,7 @@ appId: com.purrphect.idle
     text: "Home"
     waitToSettleTimeoutMs: 500
 - assertVisible: "Rooms: 0 of 6"
-- assertVisible: "The next parcel opens a room."
+- assertVisible: "The next parcel opens a room"
 - takeScreenshot: e2e/results/home-closed
 
 - tapOn:
@@ -44,23 +44,18 @@ appId: com.purrphect.idle
     visible: "The Loft\\. The pigeon has moved in\\..*Tap to carry on"
     timeout: 60000
 - takeScreenshot: e2e/results/room-opened
-- tapOn:
-    id: "room"
-    waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    notVisible:
-      id: "room"
-    timeout: 10000
-
-- tapOn:
-    text: "Finds.*"
-    waitToSettleTimeoutMs: 500
+- repeat:
+    while:
+      visible:
+        id: "room"
+    times: 6
+    commands:
+      - tapOn:
+          id: "room"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 500
 - assertVisible: "Rooms: 1 of 6"
 - takeScreenshot: e2e/results/home
-- swipe:
-    start: 50%, 85%
-    end: 50%, 60%
-    duration: 1500
 - tapOn:
     id: "room-pigeon"
     waitToSettleTimeoutMs: 500

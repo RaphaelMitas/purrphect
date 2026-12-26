@@ -3,6 +3,7 @@ import { findProgress, findsOf, isGreat, setsInPlay } from "@/game/parcels";
 import { openRooms, roomIds, roomOpen } from "@/game/rooms";
 import type { GameState } from "@/game/state";
 import { standPicture } from "@/parcels/artwork";
+import { sizeOf } from "@/scene/scenery";
 import plan from "../../assets/rooms/rooms.json";
 
 interface Spot {
@@ -19,11 +20,17 @@ export interface Whereabouts extends Piece {
   isBehind: boolean;
 }
 
+interface Place extends Spot {
+  layer: string;
+  needs: string | null;
+}
+
 interface Room extends Spot {
   epic: Spot;
   legendary: Spot & { mimiInsideAtRank: number | null };
   animal: Spot;
-  mimi: (Spot & { pose: string; layer: string; needs: string | null })[];
+  mimi: (Place & { pose: string })[];
+  visits: Record<"small" | "large", Place[]>;
 }
 
 export const ROOMS: Record<FollowerId, Room> = plan.rooms;
@@ -41,24 +48,40 @@ const rankOf = (state: GameState, id: FollowerId, rarity: "epic" | "legendary") 
       .map((find) => findProgress(state, find).rank),
   );
 
+function liesInItsFind(state: GameState, room: FollowerId) {
+  const { mimiInsideAtRank } = ROOMS[room].legendary;
+  return mimiInsideAtRank !== null && rankOf(state, room, "legendary") >= mimiInsideAtRank;
+}
+
+export const placesSheIsIn = (state: GameState) =>
+  1 + openRooms(state).filter((room) => liesInItsFind(state, room)).length;
+
 export function placesForMimi(state: GameState): Whereabouts[] {
   const { form } = state.life;
-  const inside = openRooms(state).flatMap((room) => {
-    const { mimi, legendary, x, y } = ROOMS[room];
-    const { mimiInsideAtRank } = legendary;
-    if (mimiInsideAtRank !== null && rankOf(state, room, "legendary") >= mimiInsideAtRank) return [];
-    return mimi
-      .filter(({ needs }) => needs === null || rankOf(state, room, "epic") > 0)
-      .map(({ pose, layer, ...spot }) => ({
-        room,
-        picture: `mimi/kitten/${pose}`,
-        isBehind: layer === "back",
-        x: x + spot.x,
-        y: y + spot.y,
-      }));
-  });
+  const inside = openRooms(state)
+    .filter((room) => !liesInItsFind(state, room))
+    .flatMap((room) => {
+      const { mimi, visits, x, y } = ROOMS[room];
+      const places = form === "kitten" ? mimi : visits[sizeOf(form)].map((place) => ({ ...place, pose: "sit" }));
+      return places
+        .filter(({ needs }) => needs === null || rankOf(state, room, "epic") > 0)
+        .map(({ pose, layer, ...spot }) => ({
+          room,
+          picture: `mimi/${form}/${pose}`,
+          isBehind: layer === "back",
+          x: x + spot.x,
+          y: y + spot.y,
+        }));
+    });
   if (form === "kitten" && inside.length > 0) return inside;
-  return OUTSIDE[form].map(({ x, y }) => ({ room: null, picture: `mimi/${form}/sit`, isBehind: false, x, y }));
+  const outside = OUTSIDE[form].map(({ x, y }) => ({
+    room: null,
+    picture: `mimi/${form}/sit`,
+    isBehind: false,
+    x,
+    y,
+  }));
+  return [...inside, ...outside];
 }
 
 export function placeSomewhereNew(state: GameState, last: Whereabouts | null, chance: number): Whereabouts | null {

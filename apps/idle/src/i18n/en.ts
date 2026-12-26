@@ -37,6 +37,8 @@ const demands = [
 
 const treats = (amount: string) => (amount === "1" ? "1 treat" : `${amount} treats`);
 
+const WORDS: Record<number, string> = { 2: "two", 3: "three", 4: "four" };
+
 export const en = {
   locale: "en",
   finds,
@@ -225,8 +227,8 @@ export const en = {
 
   home: {
     open: (open: number, all: number) => `Rooms: ${open} of ${all}`,
-    next: (parcels: number) =>
-      parcels === 1 ? "The next parcel opens a room." : `${parcels} more parcels open the next one.`,
+    next: (parcels: number) => (parcels === 1 ? "The next parcel opens a room" : `${parcels} parcels to the next room`),
+    inPlaces: (places: number) => `She is in ${WORDS[places] ?? places} places. Nobody brings it up.`,
     all: "Every room is open. She uses the boxes anyway.",
     closed: "Not open yet",
     parcelsLeft: (parcels: number) =>
@@ -317,6 +319,7 @@ export const en = {
     line: (time: string) => `You were gone for ${time}. She did not notice.`,
     brought: (amount: string) => `Your followers brought ${treats(amount)}.`,
     byRaccoons: (amount: string) => `${amount} of that is from the raccoons' night shift. No receipts.`,
+    alreadySpent: "Your followers have already spent some of it. On themselves.",
     collect: "Good cat",
     units: {
       days: (count: number) => `${count} d`,

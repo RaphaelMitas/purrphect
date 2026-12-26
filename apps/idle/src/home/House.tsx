@@ -4,7 +4,8 @@ import { useDerivedValue, useFrameCallback, useReducedMotion, useSharedValue } f
 import { Canvas, createPicture, Picture } from "react-native-skia";
 import { ask } from "@/feel/question";
 import type { FollowerId } from "@/game/config";
-import { parcelsToRoom, roomIds, roomOpen } from "@/game/rooms";
+import { nextRoom, openRooms, parcelsToRoom, roomIds, roomOpen } from "@/game/rooms";
+import type { GameState } from "@/game/state";
 import { useT } from "@/i18n/language";
 import { brushOn } from "@/parcels/brush";
 import { whole } from "@/parcels/layout";
@@ -16,6 +17,7 @@ import { whatRoomDoes } from "./roomWords";
 
 const MOST_POINTS = 3;
 const REDRAWN_EVERY_MS = 80;
+const SEEN_ABOVE = 14;
 
 let lastSeen: Whereabouts | null = null;
 
@@ -23,6 +25,8 @@ function findMimi() {
   lastSeen = placeSomewhereNew(session.read().state, lastSeen, Math.random());
   return lastSeen;
 }
+
+const mostInteresting = (state: GameState) => openRooms(state).at(-1) ?? nextRoom(state) ?? "mouse";
 
 function Door({ id, points, left }: { id: FollowerId; points: number; left: number }) {
   const t = useT();
@@ -50,11 +54,11 @@ function Door({ id, points, left }: { id: FollowerId; points: number; left: numb
   );
 }
 
-function Drawing({ width, points }: { width: number; points: number }) {
+function Drawing({ width, points, mimi }: { width: number; points: number; mimi: Whereabouts | null }) {
   const { rooms: image } = useArtwork();
   const still = useReducedMotion();
   const density = PixelRatio.get();
-  const [pieces] = useState(() => piecesOfHouse(session.read().state, findMimi()));
+  const [pieces] = useState(() => piecesOfHouse(session.read().state, mimi));
   const time = useSharedValue(0);
   useFrameCallback(({ timeSinceFirstFrame }) => {
     "worklet";
@@ -73,19 +77,24 @@ function Drawing({ width, points }: { width: number; points: number }) {
   );
 }
 
-export function House() {
+export function House({ visited, scrollTo }: { visited: FollowerId | null; scrollTo: (y: number) => void }) {
   const [width, setWidth] = useState(0);
+  const [mimi] = useState(findMimi);
+  const [room] = useState(() => visited ?? mimi?.room ?? mostInteresting(session.read().state));
   const density = PixelRatio.get();
   const points = Math.min(MOST_POINTS, whole(width / HOUSE.width, density));
   return (
     <View
       className="-mx-2.5 overflow-hidden"
       style={{ minHeight: HOUSE.height }}
-      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      onLayout={({ nativeEvent: { layout } }) => {
+        setWidth(layout.width);
+        if (width > 0) scrollTo(layout.y + (ROOMS[room].y - SEEN_ABOVE) * points);
+      }}
     >
       {width > 0 && (
         <>
-          <Drawing width={width} points={points} />
+          <Drawing width={width} points={points} mimi={mimi} />
           {roomIds.map((id) => (
             <Door key={id} id={id} points={points} left={width / 2} />
           ))}

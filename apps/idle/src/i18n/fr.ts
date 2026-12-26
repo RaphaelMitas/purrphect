@@ -6,6 +6,8 @@ const isSingular = (amount: string) => amount === "0" || amount === "1";
 
 const treats = (amount: string) => (isSingular(amount) ? `${amount} friandise` : `${amount} friandises`);
 
+const WORDS: Record<number, string> = { 2: "deux", 3: "trois", 4: "quatre" };
+
 export const fr: Messages = {
   locale: "fr",
   finds,
@@ -200,7 +202,8 @@ export const fr: Messages = {
   home: {
     open: (open, all) => `Pièces\u00a0: ${open} sur ${all}`,
     next: (parcels) =>
-      parcels === 1 ? "Le prochain colis ouvre une pièce." : `Encore ${parcels} colis avant la prochaine.`,
+      parcels === 1 ? "Le prochain colis ouvre une pièce" : `Encore ${parcels} colis avant la prochaine pièce`,
+    inPlaces: (places) => `Elle est à ${WORDS[places] ?? places} endroits. Personne n'en parle.`,
     all: "Toutes les pièces sont ouvertes. Elle garde quand même les cartons.",
     closed: "Pas encore ouvert",
     parcelsLeft: (parcels) =>
@@ -316,6 +319,7 @@ export const fr: Messages = {
     line: (time) => `${time} sans toi. Elle n'a rien remarqué.`,
     brought: (amount) => `On lui a apporté ${treats(amount)}.`,
     byRaccoons: (amount) => `Dont ${amount} grâce à l'équipe de nuit des ratons laveurs. Sans facture.`,
+    alreadySpent: "Tes fidèles en ont déjà dépensé une partie. Pour eux.",
     collect: "C'est bien, Mimi",
     units: {
       days: (count) => `${count}\u00a0j`,
