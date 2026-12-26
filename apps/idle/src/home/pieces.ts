@@ -1,8 +1,8 @@
 import type { FollowerId, FormId } from "@/game/config";
-import { type Find, findProgress, findsOf, isGreat, setsInPlay } from "@/game/parcels";
+import { findProgress, findsOf, isGreat, setsInPlay } from "@/game/parcels";
 import { openRooms, roomIds, roomOpen } from "@/game/rooms";
 import type { GameState } from "@/game/state";
-import { HIGHEST_RANK } from "@/parcels/artwork";
+import { standPicture } from "@/parcels/artwork";
 import plan from "../../assets/rooms/rooms.json";
 
 interface Spot {
@@ -68,12 +68,6 @@ export function placeSomewhereNew(state: GameState, last: Whereabouts | null, ch
   return choices[Math.floor(chance * choices.length)] ?? null;
 }
 
-function standing({ id, rarity }: Find, rank: number) {
-  if (rank === 0) return `stand/${id}/missing`;
-  if (rank === HIGHEST_RANK) return `stand/${id}/gilded`;
-  return rarity === "legendary" ? `stand/${id}/${rank}` : `stand/${id}`;
-}
-
 export function piecesOfRoom(state: GameState, id: FollowerId): Piece[] {
   const room = ROOMS[id];
   const finds = setsInPlay(state).includes(id) ? findsOf(id) : [];
@@ -81,7 +75,8 @@ export function piecesOfRoom(state: GameState, id: FollowerId): Piece[] {
     ...finds.flatMap((find) => {
       if (!isGreat(find.rarity)) return [];
       const { x, y } = room[find.rarity];
-      return [{ picture: standing(find, findProgress(state, find).rank), x, y }];
+      const { rank } = findProgress(state, find);
+      return [{ picture: rank > 0 ? standPicture(find.id, rank) : `stand/${find.id}/missing`, x, y }];
     }),
     { picture: `home/${id}`, ...room.animal },
   ];

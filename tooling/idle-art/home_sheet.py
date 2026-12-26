@@ -171,12 +171,12 @@ def spot(x, y):
 def plan():
     rooms = {}
     for animal in PLAN:
-        epic, legendary = list(FINDS[animal])[6:]
+        legendary = list(FINDS[animal])[-1]
         left, right = ROOMIER.get(animal, (LEGENDARY, EPIC))
         rooms[animal] = {
             **spot(*corner(animal)),
-            "epic": {"find": epic, **spot(*right)},
-            "legendary": {"find": legendary, **spot(*left), "mimiInsideAtRank": MIMI_INSIDE.get(legendary)},
+            "epic": spot(*right),
+            "legendary": {**spot(*left), "mimiInsideAtRank": MIMI_INSIDE.get(legendary)},
             "animal": spot(*ANIMALS[animal]),
             "mimi": [
                 {"pose": pose, **spot(x, y), "layer": layer, "needs": needs}
@@ -186,8 +186,6 @@ def plan():
     return {
         "width": OUTER + 2,
         "height": TALL,
-        "ground": BOTTOM,
-        "points": {"phone": 2, "tablet": 3},
         "skyTile": SKY_TILE,
         "room": {"width": WIDTH, "height": HEIGHT},
         "behind": [

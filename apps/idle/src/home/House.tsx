@@ -7,6 +7,7 @@ import type { FollowerId } from "@/game/config";
 import { parcelsToRoom, roomIds, roomOpen } from "@/game/rooms";
 import { useT } from "@/i18n/language";
 import { brushOn } from "@/parcels/brush";
+import { whole } from "@/parcels/layout";
 import { useArtwork } from "@/scene/artwork";
 import { session } from "@/store/game";
 import { drawHouse } from "./paint";
@@ -75,14 +76,14 @@ function Drawing({ width, points }: { width: number; points: number }) {
 export function House() {
   const [width, setWidth] = useState(0);
   const density = PixelRatio.get();
-  const points = Math.min(MOST_POINTS, Math.floor((width * density) / HOUSE.width) / density);
+  const points = Math.min(MOST_POINTS, whole(width / HOUSE.width, density));
   return (
     <View
       className="-mx-2.5 overflow-hidden"
       style={{ minHeight: HOUSE.height }}
       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
     >
-      {points > 0 && (
+      {width > 0 && (
         <>
           <Drawing width={width} points={points} />
           {roomIds.map((id) => (

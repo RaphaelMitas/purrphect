@@ -1,7 +1,6 @@
 import numpy as np
-from PIL import Image
 
-from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, Frame, Sprite, rasterise, rounded
+from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, Frame, Sprite
 from finds_kit import dots, ellipse, rect, stamp
 from palette import DUSK
 from props import PAW
@@ -32,27 +31,6 @@ def corner(animal):
 
 
 class Picture(Layer):
-    def __init__(self, width, height):
-        self.pixels = np.zeros((height, width, 4), np.uint8)
-        ys, xs = np.mgrid[0:height, 0:width]
-        self.x, self.y = xs - width // 2, ys
-        self.brighter = {}
-        self.width, self.height = width, height
-
-    def poly(self, points, smooth=0):
-        outline = rounded([(x + self.width // 2, y) for x, y in points], smooth)
-        return rasterise(
-            self.width, self.height, lambda d, k: d.polygon([(x * k, y * k) for x, y in outline], fill=255), 4
-        )
-
-    def put(self, frame, x, base):
-        whole = Image.fromarray(self.pixels)
-        image, (ax, ay) = frame.image, frame.anchor
-        layer = Image.new("RGBA", whole.size)
-        layer.paste(image, (self.width // 2 + x - ax, base - ay))
-        whole.alpha_composite(layer)
-        self.pixels = np.array(whole)
-
     def frame(self, anchor):
         return Frame(self.image(), anchor, trim=False)
 
@@ -157,7 +135,7 @@ def vane():
 
 
 def shell():
-    s = Picture(OUTER + 4, TALL)
+    s = Picture(width=OUTER + 4, height=TALL)
     half = OUTER // 2
     s.put(can_chimney(), 47, AIR + 31)
     roof(s)
@@ -191,7 +169,7 @@ def smoke(step):
 
 
 def sky():
-    s = Picture(SKY_TILE, TALL)
+    s = Picture(width=SKY_TILE, height=TALL)
     bottom = TALL - LAWN + 6
     for share, tone in ((0, 1), (0.16, 2), (0.36, 3), (0.56, 4), (0.74, 5), (0.88, 6)):
         s.rect(-SKY_TILE, round(bottom * share), SKY_TILE, bottom, DUSK[tone])

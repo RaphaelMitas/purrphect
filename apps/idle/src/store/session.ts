@@ -88,6 +88,7 @@ export function createSession({ disk, now, random }: { disk: Disk; now: () => nu
     subscribe: session.subscribe,
     read: session.read,
     placeBeforeAbsence,
+    locked,
     save,
     returnFromAbsence,
     welcomeBack: () => update({ absence: null }),

@@ -1,8 +1,6 @@
 from canvas import BASE, LIT, OUTLINE, SHADOW, SHINE, Sprite, bezier
 from finds_kit import dots, ellipse, rect, stamp
 
-STEP = 340
-
 
 def mouse(step):
     s = Sprite(34, 24, 2)

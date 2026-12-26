@@ -10,10 +10,11 @@ SEAT, VIEW_BOTTOM = 184, 219
 
 
 class Layer:
-    def __init__(self, tints=()):
-        self.pixels = np.zeros((HEIGHT, WIDTH, 4), np.uint8)
-        ys, xs = np.mgrid[0:HEIGHT, 0:WIDTH]
-        self.x, self.y = xs - CENTRE, ys
+    def __init__(self, tints=(), width=WIDTH, height=HEIGHT):
+        self.pixels = np.zeros((height, width, 4), np.uint8)
+        ys, xs = np.mgrid[0:height, 0:width]
+        self.centre = width // 2
+        self.x, self.y = xs - self.centre, ys
         self.brighter = {rgb(dark): rgb(light) for dark, light in zip(tints, tints[1:])}
 
     def fill(self, mask, color):
@@ -23,8 +24,9 @@ class Layer:
         self.fill((self.x >= x0) & (self.x < x1) & (self.y >= y0) & (self.y < y1), color)
 
     def poly(self, points, smooth=0):
-        outline = rounded([(x + CENTRE, y) for x, y in points], smooth)
-        return rasterise(WIDTH, HEIGHT, lambda d, k: d.polygon([(x * k, y * k) for x, y in outline], fill=255), 4)
+        height, width = self.x.shape
+        outline = rounded([(x + self.centre, y) for x, y in points], smooth)
+        return rasterise(width, height, lambda d, k: d.polygon([(x * k, y * k) for x, y in outline], fill=255), 4)
 
     def disc(self, x, y, rx, ry=None):
         return ((self.x + 0.5 - x) / rx) ** 2 + ((self.y + 0.5 - y) / (ry or rx)) ** 2 <= 1
@@ -43,7 +45,7 @@ class Layer:
     def put(self, frame, x, base):
         image, (ax, ay) = frame.image, frame.anchor
         whole = Image.fromarray(self.pixels)
-        whole.paste(image, (CENTRE + x - ax, base - ay), image)
+        whole.paste(image, (self.centre + x - ax, base - ay), image)
         self.pixels = np.array(whole)
 
     def tiles(self, top, color):

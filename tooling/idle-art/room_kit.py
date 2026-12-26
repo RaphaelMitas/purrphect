@@ -1,9 +1,8 @@
 import numpy as np
-from PIL import Image
 
-from canvas import BASE, LIT, SHADOW, SHINE, Frame, Sprite, bezier
+from canvas import BASE, LIT, SHADOW, SHINE, Frame, Sprite
 from palette import RAMPS
-from scene import CENTRE, Layer
+from scene import Layer
 
 WIDTH, HEIGHT, FLOOR = 84, 68, 50
 HALF = WIDTH // 2
@@ -30,9 +29,8 @@ SPACE = ("#120F2B", "#1F1A47", "#312B6B", "#4A4293", "#6C64B8", "#958ED8", "#C0B
 
 
 class Room(Layer):
-    def image(self):
-        left = CENTRE - HALF
-        return Image.fromarray(self.pixels).crop((left, 0, left + WIDTH, HEIGHT))
+    def __init__(self, tints=()):
+        super().__init__(tints, WIDTH, HEIGHT)
 
     def frame(self):
         return Frame(self.image(), (0, 0), trim=False)
@@ -63,15 +61,6 @@ def small(width, height, draw, ground=2):
     s = Sprite(width, height, ground)
     draw(s)
     return s.frame()
-
-
-def bulb(ramp="butter"):
-    def draw(s):
-        s.part(s.oval(0, 3, 2.4, 2.6), ramp, tone=LIT, line="full")
-        s.dot(-1, 4, ramp, SHINE)
-        s.part((s.x >= -1) & (s.x <= 1) & (s.y == 7), "steel", tone=BASE)
-
-    return small(12, 14, draw)
 
 
 def cheese_wheel(slice_only=False):
@@ -108,24 +97,6 @@ def bottle(ramp):
     return small(10, 14, draw)
 
 
-def jar(ramp):
-    def draw(s):
-        s.part((np.abs(s.x) <= 2) & (s.y >= 1) & (s.y <= 5), ramp, tone=BASE)
-        s.dot(-1, 4, ramp, SHINE)
-        s.part((np.abs(s.x) <= 2) & (s.y == 7), "brown", tone=LIT)
-
-    return small(10, 12, draw)
-
-
-def pot_plant(ramp="toast"):
-    def draw(s):
-        for tip in ((-5, 13), (0, 16), (5, 13), (-6, 8), (6, 9)):
-            s.part(s.tube(bezier([(0, 5), (tip[0] * 0.4, tip[1]), tip]), [0.8, 1.8, 0.7]), "mint", radius=3)
-        s.part(s.poly([(-3, 0), (3, 0), (4, 6), (-4, 6)], 0), ramp, radius=4)
-
-    return small(22, 24, draw)
-
-
 def lamp_shade(ramp="butter"):
     def draw(s):
         s.part((s.x == 0) & (s.y >= 7) & (s.y <= 9), "brown", tone=SHADOW)
@@ -133,10 +104,3 @@ def lamp_shade(ramp="butter"):
         s.part((np.abs(s.x) <= 2) & (s.y == 0), ramp, tone=SHINE, line="none")
 
     return small(20, 18, draw, ground=3)
-
-
-def outlined(ramp, points, radius=5, width=40, height=40):
-    def draw(s):
-        s.part(s.poly(points, 1), ramp, radius=radius)
-
-    return small(width, height, draw)

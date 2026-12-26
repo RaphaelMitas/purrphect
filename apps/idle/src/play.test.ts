@@ -262,3 +262,29 @@ it("opens a room right after the parcel that brought it, and after a restart if 
   again.followTheGame();
   expect(revealShown()).toBe(false);
 });
+
+it.each(["6", "null", '"broken"'])(
+  "celebrates the first room again in a fresh start after the marker %s",
+  async (marker) => {
+    disk.write("seen.rooms", marker);
+    const fresh = await openAfterAnHourAway(10);
+    fresh.followTheGame();
+    expect(Number(disk.read("seen.rooms"))).toBe(0);
+    const { followTheGame, finishRoom } = await openAfterAnHourAway(10, {}, { parcelsOpened: 12 });
+    const { revealShown } = await import("@/feel/reveal");
+    followTheGame();
+    expect(revealShown()).toBe(true);
+    finishRoom("pigeon");
+    expect(revealShown()).toBe(false);
+  },
+);
+
+it("keeps the memory of shown rooms while the save cannot be opened", async () => {
+  disk.write("seen.rooms", "3");
+  await openAfterAnHourAway(10);
+  disk.write("save.a", JSON.stringify({ order: order + 1, at: NOW, save: JSON.stringify({ version: 99 }) }));
+  vi.resetModules();
+  const { followTheGame } = await import("./play");
+  followTheGame();
+  expect(disk.read("seen.rooms")).toBe("3");
+});

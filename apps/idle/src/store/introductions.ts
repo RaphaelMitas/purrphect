@@ -18,4 +18,7 @@ const roomsShown = storedState("seen.rooms", (raw) => Number(raw ?? 0));
 
 export const roomToShow = (state: GameState) => openRooms(state)[roomsShown.read()] ?? null;
 
+export const forgetRoomsStillClosed = (state: GameState) =>
+  roomsShown.update((shown) => Math.min(shown || 0, openRooms(state).length));
+
 export const markRoomShown = (id: FollowerId) => roomsShown.update((shown) => Math.max(shown, roomIds.indexOf(id) + 1));

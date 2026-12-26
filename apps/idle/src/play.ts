@@ -27,7 +27,7 @@ import type { Reset } from "@/scene/reset";
 import { scene } from "@/scene/scene";
 import type { Surroundings } from "@/scene/world";
 import { session } from "@/store/game";
-import { markRoomShown, nextStranger, roomToShow } from "@/store/introductions";
+import { forgetRoomsStillClosed, markRoomShown, nextStranger, roomToShow } from "@/store/introductions";
 
 const PURRS_PER_METER = 4;
 
@@ -232,6 +232,7 @@ export function followTheGame() {
     }
     if (playerIsLooking()) introduceNewcomer(now);
   };
+  if (!session.locked) forgetRoomsStillClosed(session.read().state);
   showWhatIsNew();
   follow();
   session.subscribe(follow);

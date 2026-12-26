@@ -1,6 +1,6 @@
 import numpy as np
 
-from canvas import BASE, bezier
+from canvas import bezier
 from palette import DUSK, ROOM, TEAL
 from room_kit import (
     BROWN,
@@ -24,7 +24,6 @@ from room_kit import (
     candle,
     cheese_wheel,
     lamp_shade,
-    small,
 )
 
 MIMI = """

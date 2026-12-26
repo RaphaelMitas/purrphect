@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  AccessibilityInfo,
+  PixelRatio,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -7,6 +15,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Canvas, createPicture, Picture } from "react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import type { FollowerId } from "@/game/config";
@@ -14,6 +23,7 @@ import { useT } from "@/i18n/language";
 import { brushOn, veiled } from "@/parcels/brush";
 import { feelCue } from "@/parcels/cues";
 import { between } from "@/parcels/easing";
+import { textScaleOn, whole } from "@/parcels/layout";
 import type { Cue } from "@/parcels/timing";
 import { useArtwork } from "@/scene/artwork";
 import { session } from "@/store/game";
@@ -31,7 +41,7 @@ const ACCIDENTAL_TAP_MS = 350;
 const MOVES_IN_MS = 260;
 const WIDEST = 0.86;
 const TALLEST = 0.46;
-const LARGE = 700;
+const BELOW_ROOM = 20;
 const DIMMED = 0.72;
 const CUES: { at: number; cue: Cue }[] = [
   { at: 0, cue: "rip" },
@@ -46,18 +56,19 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
   const t = useT();
   const { rooms: image } = useArtwork();
   const { width, height } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
   const still = useReducedMotion();
   const density = PixelRatio.get();
   const [state] = useState(() => session.read().state);
   const [pieces] = useState(() => piecesOfRoom(state, id));
   const [house] = useState(() => piecesOfHouse(state, null));
   const [isOpen, setIsOpen] = useState(false);
+  const [cardHeight, setCardHeight] = useState(0);
   const time = useSharedValue(-KNOCKS_MS);
-  const largest = Math.min((width * WIDEST) / ROOM.width, (height * TALLEST) / ROOM.height);
-  const points = Math.floor(largest * density) / density;
+  const points = whole(Math.min((width * WIDEST) / ROOM.width, (height * TALLEST) / ROOM.height), density);
   const slot = { x: (width - ROOM.width * points) / 2, y: height * 0.42 - (ROOM.height * points) / 2, points };
   const around = { x: slot.x - ROOMS[id].x * points, y: slot.y - ROOMS[id].y * points, points };
-  const scale = Math.min(width, height) >= LARGE ? 1.5 : 1;
+  const scale = textScaleOn(width, height);
   const line = `${t.home.movesIn[id]} ${whatRoomDoes(state, id, t)}`;
   const spoken = `${t.home.names[id]}. ${line} ${t.parcels.goOn}`;
 
@@ -97,40 +108,47 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
     opened();
   };
   return (
-    <Pressable
-      accessibilityViewIsModal
-      accessibilityRole="button"
-      accessibilityLabel={isOpen ? spoken : t.home.closed}
-      testID="room"
-      style={StyleSheet.absoluteFill}
-      className="bg-night"
-      onPress={goOn}
-    >
-      <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Picture picture={picture} />
-      </Canvas>
+    <View accessibilityViewIsModal style={StyleSheet.absoluteFill} className="bg-night">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={isOpen ? spoken : t.home.closed}
+        testID="room"
+        style={StyleSheet.absoluteFill}
+        onPress={goOn}
+      >
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Picture picture={picture} />
+        </Canvas>
+      </Pressable>
       <Animated.View
-        pointerEvents="none"
-        className="absolute items-center gap-2 self-center border-2 bg-night px-4 pb-4 pt-3"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="absolute self-center border-2 bg-night"
         style={[
           {
-            top: slot.y + ROOM.height * points + 20,
+            top: Math.min(slot.y + ROOM.height * points + BELOW_ROOM, height - cardHeight - bottom),
+            maxHeight: height - top - bottom,
             width: ROOM.width * points,
             borderColor: TONES.plum.light,
           },
           words,
         ]}
+        onLayout={({ nativeEvent }) => setCardHeight(nativeEvent.layout.height)}
       >
-        <PixelText big scale={scale} className="text-center text-white">
-          {t.home.names[id]}
-        </PixelText>
-        <BodyText className="text-center text-white" style={{ fontSize: 15 * scale, lineHeight: 21 * scale }}>
-          {line}
-        </BodyText>
-        <PixelText scale={scale} className="mt-1 text-center text-glow">
-          {t.parcels.goOn}
-        </PixelText>
+        <ScrollView className="flex-initial" alwaysBounceVertical={false}>
+          <Pressable className="items-center gap-2 px-4 pb-4 pt-3" onPress={goOn}>
+            <PixelText big scale={scale} className="text-center text-white">
+              {t.home.names[id]}
+            </PixelText>
+            <BodyText className="text-center text-white" style={{ fontSize: 15 * scale, lineHeight: 21 * scale }}>
+              {line}
+            </BodyText>
+            <PixelText scale={scale} className="mt-1 text-center text-glow">
+              {t.parcels.goOn}
+            </PixelText>
+          </Pressable>
+        </ScrollView>
       </Animated.View>
-    </Pressable>
+    </View>
   );
 }

@@ -1,11 +1,6 @@
 {
   "width": 180,
   "height": 327,
-  "ground": 295,
-  "points": {
-    "phone": 2,
-    "tablet": 3
-  },
   "skyTile": 96,
   "room": {
     "width": 84,
@@ -50,12 +45,10 @@
       "x": -86,
       "y": 76,
       "epic": {
-        "find": "streetSign",
         "x": 67,
         "y": 64
       },
       "legendary": {
-        "find": "stationClock",
         "x": 19,
         "y": 63,
         "mimiInsideAtRank": null
@@ -92,12 +85,10 @@
       "x": 2,
       "y": 76,
       "epic": {
-        "find": "satellite",
         "x": 65,
         "y": 50
       },
       "legendary": {
-        "find": "spareMoon",
         "x": 18,
         "y": 60,
         "mimiInsideAtRank": 4
@@ -127,12 +118,10 @@
       "x": -86,
       "y": 149,
       "epic": {
-        "find": "shoppingTrolley",
         "x": 66,
         "y": 58
       },
       "legendary": {
-        "find": "safe",
         "x": 19,
         "y": 58,
         "mimiInsideAtRank": 4
@@ -169,12 +158,10 @@
       "x": 2,
       "y": 149,
       "epic": {
-        "find": "goodChair",
         "x": 66,
         "y": 58
       },
       "legendary": {
-        "find": "catTree",
         "x": 19,
         "y": 58,
         "mimiInsideAtRank": 4
@@ -211,12 +198,10 @@
       "x": -86,
       "y": 222,
       "epic": {
-        "find": "dollsArmchair",
         "x": 66,
         "y": 58
       },
       "legendary": {
-        "find": "entireCheese",
         "x": 19,
         "y": 58,
         "mimiInsideAtRank": null
@@ -253,12 +238,10 @@
       "x": 2,
       "y": 222,
       "epic": {
-        "find": "kennel",
         "x": 66,
         "y": 58
       },
       "legendary": {
-        "find": "largerStick",
         "x": 19,
         "y": 58,
         "mimiInsideAtRank": null
