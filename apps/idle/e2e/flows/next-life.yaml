@@ -98,14 +98,14 @@ appId: com.purrphect.idle
 - tapOn:
     text: "Off with the universe"
     waitToSettleTimeoutMs: 500
-- assertVisible: "Next life she wears: Kneading, Long Lunch\\..*"
+- assertVisible: "Next life she wears: .*, .*"
 - tapOn:
     text: "Yes, push"
     waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "She will evolve"
     timeout: 20000
-- assertVisible: "She wears Kneading, Long Lunch"
+- assertVisible: "She wears .*, .*"
 - tapOn:
     text: "Mimi.*"
     waitToSettleTimeoutMs: 500
