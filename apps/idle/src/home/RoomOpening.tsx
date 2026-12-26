@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, PixelRatio, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -11,7 +11,7 @@ import { Canvas, createPicture, Picture } from "react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import type { FollowerId } from "@/game/config";
 import { useT } from "@/i18n/language";
-import { block, brushOn, COLOURS } from "@/parcels/brush";
+import { brushOn, veiled } from "@/parcels/brush";
 import { feelCue } from "@/parcels/cues";
 import { between } from "@/parcels/easing";
 import type { Cue } from "@/parcels/timing";
@@ -20,18 +20,19 @@ import { session } from "@/store/game";
 import { markRoomShown } from "@/store/introductions";
 import { BodyText } from "@/ui/BodyText";
 import { PixelText } from "@/ui/PixelText";
-import { drawOpening, drawPieces, drawSky, openingLasts } from "./paint";
-import { piecesOfRoom, ROOM } from "./pieces";
+import { TONES } from "@/ui/tones";
+import { drawHouse, drawOpening, drawPieces, openingLasts } from "./paint";
+import { piecesOfHouse, piecesOfRoom, ROOM, ROOMS } from "./pieces";
 import { whatRoomDoes } from "./roomWords";
 
 const KNOCKS_MS = 700;
 const LONGEST_STEP_MS = 50;
 const ACCIDENTAL_TAP_MS = 350;
 const MOVES_IN_MS = 260;
-const WIDEST = 0.92;
+const WIDEST = 0.86;
 const TALLEST = 0.46;
 const LARGE = 700;
-const FRAME = 4;
+const DIMMED = 0.72;
 const CUES: { at: number; cue: Cue }[] = [
   { at: 0, cue: "rip" },
   { at: 90, cue: "rip" },
@@ -49,11 +50,13 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
   const density = PixelRatio.get();
   const [state] = useState(() => session.read().state);
   const [pieces] = useState(() => piecesOfRoom(state, id));
+  const [house] = useState(() => piecesOfHouse(state, null));
   const [isOpen, setIsOpen] = useState(false);
   const time = useSharedValue(-KNOCKS_MS);
-  const largest = Math.min((width * WIDEST) / (ROOM.width + 2 * FRAME), (height * TALLEST) / ROOM.height);
+  const largest = Math.min((width * WIDEST) / ROOM.width, (height * TALLEST) / ROOM.height);
   const points = Math.floor(largest * density) / density;
   const slot = { x: (width - ROOM.width * points) / 2, y: height * 0.42 - (ROOM.height * points) / 2, points };
+  const around = { x: slot.x - ROOMS[id].x * points, y: slot.y - ROOMS[id].y * points, points };
   const scale = Math.min(width, height) >= LARGE ? 1.5 : 1;
   const line = `${t.home.movesIn[id]} ${whatRoomDoes(state, id, t)}`;
   const spoken = `${t.home.names[id]}. ${line} ${t.parcels.goOn}`;
@@ -77,14 +80,10 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
       "worklet";
       const brush = brushOn(canvas, image, density);
       const since = time.value - openingLasts;
-      const edge = FRAME * points;
-      drawSky(brush, width, points);
-      block(brush, COLOURS.darkPaper, 1, [
-        slot.x - edge,
-        slot.y - edge,
-        ROOM.width * points + 2 * edge,
-        ROOM.height * points + 2 * edge,
-      ]);
+      veiled(brush, DIMMED, () => {
+        "worklet";
+        drawHouse(brush, house, around, width, 0);
+      });
       drawOpening(brush, id, slot, time.value);
       drawPieces(brush, pieces, slot, still ? 0 : Math.max(0, since), between(since, 0, MOVES_IN_MS));
     }),
@@ -112,17 +111,23 @@ export function RoomOpening({ id, onDone }: { id: FollowerId; onDone: () => void
       </Canvas>
       <Animated.View
         pointerEvents="none"
-        className="absolute inset-x-6 items-center gap-2"
-        style={[{ top: slot.y + (ROOM.height + 2 * FRAME) * points + 12 }, words]}
+        className="absolute items-center gap-2 self-center border-2 bg-night px-4 pb-4 pt-3"
+        style={[
+          {
+            top: slot.y + ROOM.height * points + 20,
+            width: ROOM.width * points,
+            borderColor: TONES.plum.light,
+          },
+          words,
+        ]}
       >
         <PixelText big scale={scale} className="text-center text-white">
           {t.home.names[id]}
         </PixelText>
-        <BodyText className="max-w-md text-center text-white" style={{ fontSize: 15 * scale, lineHeight: 21 * scale }}>
+        <BodyText className="text-center text-white" style={{ fontSize: 15 * scale, lineHeight: 21 * scale }}>
           {line}
         </BodyText>
-        <View className="h-1" />
-        <PixelText scale={scale} className="text-center text-glow">
+        <PixelText scale={scale} className="mt-1 text-center text-glow">
           {t.parcels.goOn}
         </PixelText>
       </Animated.View>

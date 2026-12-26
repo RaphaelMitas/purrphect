@@ -9,7 +9,7 @@ import { useT } from "@/i18n/language";
 import { brushOn } from "@/parcels/brush";
 import { useArtwork } from "@/scene/artwork";
 import { session } from "@/store/game";
-import { drawPieces, drawSky } from "./paint";
+import { drawHouse } from "./paint";
 import { HOUSE, piecesOfHouse, placeSomewhereNew, ROOM, ROOMS, type Whereabouts } from "./pieces";
 import { whatRoomDoes } from "./roomWords";
 
@@ -62,9 +62,7 @@ function Drawing({ width, points }: { width: number; points: number }) {
   const picture = useDerivedValue(() =>
     createPicture((canvas) => {
       "worklet";
-      const brush = brushOn(canvas, image, density);
-      drawSky(brush, width, points);
-      drawPieces(brush, pieces, { x: width / 2, y: 0, points }, time.value);
+      drawHouse(brushOn(canvas, image, density), pieces, { x: width / 2, y: 0, points }, width, time.value);
     }),
   );
   return (
