@@ -52,13 +52,18 @@ export const findProgress = ({ forever }: GameState, find: Find) => progress(for
 
 export const findsOwned = ({ forever }: GameState) => allFinds.filter(({ id }) => forever.finds[id]).length;
 
+const knownBonuses = new WeakMap<Finds, number>();
+
 function bonusOf(finds: Finds) {
+  const known = knownBonuses.get(finds);
+  if (known !== undefined) return known;
   const { bonusForRank, bonusFactor } = config.finds;
   let bonus = 1;
   for (const find of allFinds) {
     const { rank } = progress(finds, find);
     for (const added of bonusForRank.slice(0, rank)) bonus += added * bonusFactor[find.rarity];
   }
+  knownBonuses.set(finds, bonus);
   return bonus;
 }
 
