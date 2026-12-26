@@ -17,9 +17,9 @@
     "@purrphect/ui": "workspace:*"
   },
   "devDependencies": {
-    "@expo-google-fonts/nunito": "^0.4.2",
-    "@types/node": "^26.6.12",
-    "playwright": "~1.66.1",
+    "@expo-google-fonts/nunito": "0.4.2",
+    "@types/node": "26.6.12",
+    "playwright": "1.66.1",
     "typescript": "catalog:"
   }
 }

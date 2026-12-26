@@ -8,4 +8,5 @@ dependencies = [
 ]
 
 [tool.uv]
+exclude-newer = "1 day"
 package = false
