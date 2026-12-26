@@ -156,7 +156,7 @@ export const en = {
       cosy: ({ away }: PathNumbers) => `Followers bring ${away}% more while you are away.`,
       wild: ({ pets, usualZoomies, zoomies }: PathNumbers) =>
         `Petting is worth ${pets} times as much, and Zoomies go from ×${usualZoomies} to ×${zoomies}.`,
-      mystic: ({ discount }: PathNumbers) => `Demands cost only 1/${discount}.`,
+      mystic: ({ cheaper }: PathNumbers) => `Demands cost ${cheaper}% less.`,
     } satisfies Record<PathId, (numbers: PathNumbers) => string>,
   },
 
@@ -361,11 +361,11 @@ export const en = {
 };
 
 export interface PathNumbers {
-  away: number;
-  pets: number;
+  away: string;
+  pets: string;
   usualZoomies: number;
   zoomies: number;
-  discount: number;
+  cheaper: string;
 }
 
 export interface RoomNumbers {

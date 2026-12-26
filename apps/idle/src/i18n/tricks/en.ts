@@ -51,12 +51,13 @@ export const tricks = {
   } satisfies Record<TrickId, { name: string; line: string }>,
   effects: {
     sunbeam: ({ seconds, basking }) =>
-      `When you have not petted her for ${seconds} s, everyone brings\u00a0×${basking}.`,
+      `While you watch and have not petted her for ${seconds} s, everyone brings\u00a0×${basking}.`,
     kneading: ({ kneading }) => `While you keep petting her, everyone brings\u00a0×${kneading}.`,
     longLunch: ({ lunchHours }) => `The first hour you are away counts as ${lunchHours} hours.`,
     impulseBuyer: ({ discount }) => `During Zoomies, animals and demands cost only\u00a01/${discount}.`,
     favourite: ({ favourite, others }) => `One animal of your choice brings\u00a0×${favourite}, the others ×${others}.`,
-    oldHabits: ({ kept }) => `She keeps ${kept}% of what the path of her last life gave.`,
+    oldHabits: ({ kept }) =>
+      `She keeps ${kept}% of what the path of her last life gave. It only counts on a different path.`,
   } satisfies Record<TrickId, (numbers: TrickNumbers) => string>,
 
   sunbeam: { on: "The sun is on her right now.", in: (seconds: number) => `The sun arrives in ${seconds} s.` },

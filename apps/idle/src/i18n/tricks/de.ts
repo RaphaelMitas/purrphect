@@ -41,12 +41,13 @@ export const tricks: Messages["tricks"] = {
   },
   effects: {
     sunbeam: ({ seconds, basking }) =>
-      `Wenn du sie ${seconds}\u00a0s nicht gestreichelt hast, bringen alle ×${basking}.`,
+      `Solange du zusiehst und sie ${seconds}\u00a0s nicht gestreichelt hast, bringen alle ×${basking}.`,
     kneading: ({ kneading }) => `Solange du sie streichelst, bringen alle ×${kneading}.`,
     longLunch: ({ lunchHours }) => `Die erste Stunde, die du weg bist, zählt wie ${lunchHours} Stunden.`,
     impulseBuyer: ({ discount }) => `Bei Rennanfällen kosten Tiere und Forderungen nur\u00a01/${discount}.`,
     favourite: ({ favourite, others }) => `Ein Tier deiner Wahl bringt\u00a0×${favourite}, die anderen ×${others}.`,
-    oldHabits: ({ kept }) => `Sie behält ${kept}\u00a0% von dem, was der Weg ihres letzten Lebens gab.`,
+    oldHabits: ({ kept }) =>
+      `Sie behält ${kept}\u00a0% von dem, was der Weg ihres letzten Lebens gab. Das zählt nur auf einem anderen Weg.`,
   },
 
   sunbeam: { on: "Gerade scheint ihr die Sonne aufs Fell.", in: (seconds) => `Die Sonne kommt in ${seconds}\u00a0s.` },

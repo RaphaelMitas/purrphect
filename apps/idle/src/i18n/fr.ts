@@ -128,7 +128,7 @@ export const fr: Messages = {
       cosy: ({ away }) => `Tout le monde rapporte ${away}\u00a0% de plus en ton absence.`,
       wild: ({ pets, usualZoomies, zoomies }) =>
         `Les caresses rapportent ${pets} fois plus, et le quart d'heure de folie passe de ×${usualZoomies} à ×${zoomies}.`,
-      mystic: ({ discount }) => `Les exigences coûtent ${discount} fois moins.`,
+      mystic: ({ cheaper }) => `Les exigences coûtent ${cheaper}\u00a0% de moins.`,
     },
   },
 

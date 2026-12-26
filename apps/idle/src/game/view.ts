@@ -30,11 +30,21 @@ export const currentPath = (state: GameState): PathId | null => config.forms[sta
 
 export const wears = ({ life }: GameState, trick: TrickId) => life.tricks.includes(trick);
 
-export function pathGift(state: GameState, path: PathId, without: number, full: number, current = currentPath(state)) {
-  if (current === path) return full;
-  const remembered = wears(state, "oldHabits") && state.life.oldPath === path;
-  return remembered ? without + (full - without) * config.tricks.oldHabits.shareOfGift : without;
-}
+const giftOf =
+  (path: PathId, without: number, full: number) =>
+  (state: GameState, chosen = currentPath(state)) => {
+    if (chosen === path) return full;
+    const remembered = wears(state, "oldHabits") && state.life.oldPath === path;
+    return remembered ? without + (full - without) * config.tricks.oldHabits.shareOfGift : without;
+  };
+
+export const awayMultiplier = giftOf("cosy", 1, config.paths.cosy.awayMultiplier);
+
+export const petStrength = giftOf("wild", 1, config.paths.wild.petStrength);
+
+const zoomiesGift = giftOf("wild", config.zoomies.multiplier, config.paths.wild.zoomiesMultiplier);
+
+export const demandDiscount = giftOf("mystic", 1, config.paths.mystic.demandDiscount);
 
 export const nextForms = (form: FormId) => {
   const { path, stage } = config.forms[form];
@@ -139,11 +149,8 @@ export const humanPats = (state: GameState) => (works(state, "human") ? currentR
 export const zoomiesLength = (state: GameState) =>
   config.zoomies.seconds + (works(state, "rabbit") ? config.roles.rabbitZoomiesSeconds : 0);
 
-export const zoomiesOnPath = (state: GameState, path: PathId | null) =>
-  pathGift(state, "wild", config.zoomies.multiplier, config.paths.wild.zoomiesMultiplier, path) +
-  (roomHelps(state, "rabbit") ? config.rooms.strongerZoomies : 0);
-
-export const zoomiesMultiplier = (state: GameState) => zoomiesOnPath(state, currentPath(state));
+export const zoomiesMultiplier = (state: GameState, chosen = currentPath(state)) =>
+  zoomiesGift(state, chosen) + (roomHelps(state, "rabbit") ? config.rooms.strongerZoomies : 0);
 
 export const zoomiesBoost = (state: GameState) => (state.life.zoomiesSeconds > 0 ? zoomiesMultiplier(state) : 1);
 
@@ -189,7 +196,7 @@ export function followerCost(state: GameState, id: FollowerId, amount: BuyAmount
 export const demandPrice = (state: GameState) => ({
   firstDigits: Math.log10(
     config.demand.cost /
-      pathGift(state, "mystic", 1, config.paths.mystic.demandDiscount) /
+      demandDiscount(state) /
       (works(state, "pigeon") ? config.roles.pigeonDiscount : 1) /
       discount(state),
   ),

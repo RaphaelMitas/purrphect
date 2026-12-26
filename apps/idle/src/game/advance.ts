@@ -6,7 +6,7 @@ import { followerUnlocked } from "./hiring";
 import { parcelsAfter } from "./parcels";
 import type { GameState } from "./state";
 import { buysAlone } from "./systems";
-import { currentIncome, demandPrice, followerPrice, humanPats, pathGift, secondsToSunbeam, wears } from "./view";
+import { awayMultiplier, currentIncome, demandPrice, followerPrice, humanPats, secondsToSunbeam, wears } from "./view";
 
 const LIVE = [{ seconds: Infinity, share: 1 }];
 const ROUNDING_SECONDS = 1e-6;
@@ -49,7 +49,7 @@ function awayPhases(state: GameState) {
 export function advance(state: GameState, seconds: number, permanent = 1, away = false): GameState {
   if (!(seconds > 0 && seconds < Infinity)) return state;
   const busy = !away && (buysAlone(state) || humanPats(state) > 0);
-  const awayShare = pathGift(state, "cosy", 1, config.paths.cosy.awayMultiplier);
+  const awayShare = awayMultiplier(state);
   let next = state;
   let unpaid = seconds;
   for (const phase of away ? awayPhases(state) : LIVE) {

@@ -17,7 +17,7 @@ import {
   kneadingGain,
   newUniverseGain,
   nextForms,
-  pathGift,
+  petStrength,
   plainIncome,
   powerAfterLife,
   powerAfterUniverse,
@@ -42,7 +42,7 @@ export const earn = ({ life, forever }: GameState, treats: Big): GameState => ({
 type Patted = { state: GameState; gain: Big; zoomies: boolean };
 
 export function pat(state: GameState, permanent = 1): Patted {
-  const strength = pathGift(state, "wild", 1, config.paths.wild.petStrength);
+  const strength = petStrength(state);
   const running = state.life.zoomiesSeconds > 0;
   const plain = add(big(config.petting.treats), mul(plainIncome(state), big(config.petting.secondsOfIncome)));
   const boost = big(strength * zoomiesBoost(state));

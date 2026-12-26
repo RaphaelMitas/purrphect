@@ -126,7 +126,7 @@ export const de: Messages = {
       cosy: ({ away }) => `Wenn du weg bist, bringen alle ${away}\u00a0% mehr.`,
       wild: ({ pets, usualZoomies, zoomies }) =>
         `Streicheln bringt ${pets}-mal so viel, Rennanfälle ×${zoomies} statt ×${usualZoomies}.`,
-      mystic: ({ discount }) => `Forderungen kosten nur 1/${discount}.`,
+      mystic: ({ cheaper }) => `Forderungen kosten ${cheaper}\u00a0% weniger.`,
     },
   },
 
