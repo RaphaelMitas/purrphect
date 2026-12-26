@@ -35,6 +35,8 @@ interface Room extends Spot {
 
 export const ROOMS: Record<FollowerId, Room> = plan.rooms;
 const OUTSIDE: Record<FormId, Spot[]> = plan.outside;
+const TOO_LARGE: Partial<Record<FormId, Record<"face" | "paw", Spot & { layer: string; notIn: string[] }>>> =
+  plan.inside;
 
 export const HOUSE = { width: plan.width, height: plan.height, skyTile: plan.skyTile };
 export const ROOM = plan.room;
@@ -56,19 +58,28 @@ function liesInItsFind(state: GameState, room: FollowerId) {
 export const placesSheIsIn = (state: GameState) =>
   1 + openRooms(state).filter((room) => liesInItsFind(state, room)).length;
 
+function posesIn(room: FollowerId, form: FormId): (Place & { pose: string })[] {
+  const { mimi, visits } = ROOMS[room];
+  if (form === "kitten") return mimi;
+  const parts = TOO_LARGE[form];
+  if (!parts) return visits[sizeOf(form)].map((place) => ({ ...place, pose: "sit" }));
+  return (["face", "paw"] as const)
+    .filter((pose) => !parts[pose].notIn.includes(room))
+    .map((pose) => ({ ...parts[pose], pose, needs: null }));
+}
+
 export function placesForMimi(state: GameState): Whereabouts[] {
   const { form } = state.life;
   const inside = openRooms(state)
     .filter((room) => !liesInItsFind(state, room))
     .flatMap((room) => {
-      const { mimi, visits, x, y } = ROOMS[room];
-      const places = form === "kitten" ? mimi : visits[sizeOf(form)].map((place) => ({ ...place, pose: "sit" }));
-      return places
+      const { x, y } = ROOMS[room];
+      return posesIn(room, form)
         .filter(({ needs }) => needs === null || rankOf(state, room, "epic") > 0)
         .map(({ pose, layer, ...spot }) => ({
           room,
           picture: `mimi/${form}/${pose}`,
-          isBehind: layer === "back",
+          isBehind: layer !== "front",
           x: x + spot.x,
           y: y + spot.y,
         }));

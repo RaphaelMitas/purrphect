@@ -8,15 +8,20 @@ export type Reveal =
 
 const reveal = observable<Reveal | null>(null);
 
-const QUIET_MS = 500;
-let quietUntil = 0;
+const QUIET_AFTER_A_TAP_MS = 500;
+const QUIET_AT_MOST_MS = 1500;
+let closedAt = Number.NEGATIVE_INFINITY;
+let quietUntil = closedAt;
 
 const staysQuiet = () => {
-  quietUntil = Date.now() + QUIET_MS;
+  quietUntil = Math.min(Date.now() + QUIET_AFTER_A_TAP_MS, closedAt + QUIET_AT_MOST_MS);
 };
 
 export function showReveal(next: Reveal | null) {
-  if (!next && reveal.read()) staysQuiet();
+  if (!next && reveal.read()) {
+    closedAt = Date.now();
+    staysQuiet();
+  }
   reveal.write(next);
 }
 

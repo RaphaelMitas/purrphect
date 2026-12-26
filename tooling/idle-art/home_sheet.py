@@ -34,6 +34,7 @@ from room_kit import CELLAR, GARDEN, HEIGHT, SPACE, WIDTH
 from rooms import ROOMS
 from small_cats import POSES, REST, SIZES, small_form, small_pose
 from sprites import Sheet
+from squeezed_in import FACE_MS, FACES, PAW_MS, PAWS
 
 RAMPS = {"pigeon": TEAL, "mouse": CELLAR, "raccoon": DUSK, "human": ROOM, "dog": GARDEN, "rabbit": SPACE}
 LOOP_MS = {
@@ -71,6 +72,7 @@ VISITS = {
     "dog": {"small": ((42, 54, "back", None), (22, 67, "front", None)), "large": ((43, 52, "back", None),)},
     "rabbit": {"small": ((66, 67, "front", None),), "large": ((59, 67, "front", None),)},
 }
+PAW_HARD_TO_READ_IN = {"firemane": ["human"], "comet": ["rabbit"], "eclipse": ["rabbit"]}
 BOTTOM = TALL - LAWN
 OUTSIDE = {
     "kitten": ((-38, slope(-38) + 3), (-26, BOTTOM + 24)),
@@ -143,6 +145,9 @@ def add_mimi(sheet):
         sheet.animate(f"mimi/{form}/sit", small_form(form), REST)
     for pose, (_, steps) in POSES.items():
         sheet.animate(f"mimi/kitten/{pose}", small_pose(pose), steps)
+    for part, pictures, ms in (("face", FACES, FACE_MS), ("paw", PAWS, PAW_MS)):
+        for form, draw in pictures.items():
+            sheet.add(f"mimi/{form}/{part}", [draw(moved) for moved in range(len(ms))], ms)
 
 
 def add_house(sheet):
@@ -220,5 +225,12 @@ def plan():
             {"sprite": "house/lantern", **spot(33, BOTTOM + 26)},
             {"sprite": "house/hedge", **spot(66, BOTTOM + 24)},
         ],
+        "inside": {
+            form: {
+                "face": {**spot(0, 0), "layer": "wall", "notIn": []},
+                "paw": {**spot(0, 0), "layer": "front", "notIn": PAW_HARD_TO_READ_IN.get(form, [])},
+            }
+            for form in FACES
+        },
         "outside": {form: [spot(*place) for place in places] for form, places in OUTSIDE.items()},
     }

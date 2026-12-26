@@ -348,3 +348,16 @@ it("leads to the room that has just opened, and lets no tap of a burst fall thro
   expect([shownTab(), shownFindsSide()]).toEqual(["finds", "home"]);
   expect([300, 600, 900, 1500].map(tapAt)).toEqual([true, true, true, false]);
 });
+
+it("lets her be petted again soon after a parcel, even by someone who never stops tapping", async () => {
+  await openAfterAnHourAway(10);
+  const { showReveal, wasMeantForReveal } = await import("@/feel/reveal");
+  showReveal({ room: "pigeon" });
+  showReveal(null);
+  const blocked = Array.from({ length: 40 }, (_, tap) => {
+    vi.spyOn(Date, "now").mockReturnValue(NOW + tap * 125);
+    return wasMeantForReveal();
+  });
+  expect(blocked.filter(Boolean)).toHaveLength(12);
+  expect(blocked.at(-1)).toBe(false);
+});

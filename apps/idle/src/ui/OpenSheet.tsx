@@ -4,6 +4,7 @@ import { useReveal } from "@/feel/reveal";
 import { gte } from "@/game/big";
 import type { PathId } from "@/game/config";
 import { formatBig } from "@/game/format";
+import { buysAlone } from "@/game/systems";
 import { useT } from "@/i18n/language";
 import { timeAway } from "@/i18n/timeAway";
 import { collect, evolveMimi } from "@/play";
@@ -62,7 +63,9 @@ export function OpenSheet({ onStartOver }: { onStartOver: () => void }) {
   const asked = useQuestion();
   const trouble = useTrouble();
   const absence = useAbsence();
-  const spentAlready = useGame(({ life }) => absence !== null && !gte(life.treats, absence.earned));
+  const spentAlready = useGame(
+    (state) => absence !== null && buysAlone(state) && !gte(state.life.treats, absence.earned),
+  );
   const helpersAreNew = useIsNew("helpers");
   const moment = useMoment();
   const notice = useNotice();
