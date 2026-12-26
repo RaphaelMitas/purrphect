@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { big } from "@/game/big";
 import { encode } from "@/game/save";
-import type { Life } from "@/game/state";
+import type { Forever, Life } from "@/game/state";
 import { followers, lifeWorth } from "@/game/testing/gameWith";
 
 const HOUR = 3_600_000;
@@ -61,12 +61,19 @@ vi.mock("expo-sqlite/kv-store", () => ({ default: { getItemSync: disk.read, setI
 
 let order = 0;
 
-async function openAfterAnHourAway(treats: number, life: Partial<Life> = {}) {
+async function openAfterAnHourAway(treats: number, life: Partial<Life> = {}, forever: Partial<Forever> = {}) {
   vi.resetModules();
   vi.clearAllMocks();
   scene.settle();
   vi.spyOn(Date, "now").mockReturnValue(NOW);
-  const state = lifeWorth(big(treats), { followers: followers({ mouse: 25 }), ...life }, { seenAt: NOW - HOUR });
+  const state = lifeWorth(
+    big(treats),
+    { followers: followers({ mouse: 25 }), ...life },
+    {
+      seenAt: NOW - HOUR,
+      ...forever,
+    },
+  );
   order += 100;
   disk.write("save.a", JSON.stringify({ order, at: NOW - HOUR, save: encode(state) }));
   const play = await import("./play");
@@ -174,6 +181,24 @@ it("tells of the first parcel once, after the return sheet, and never of a later
   session.tick(7 * 3600);
   expect(session.read().state.forever.parcelsWaiting).toBe(1);
   expect(announce).toHaveBeenCalledOnce();
+});
+
+it("does not cover the animal that carries the first parcel in", async () => {
+  disk.write("seen.introductions", '["mouse","pigeon"]');
+  const { followTheGame, collect, delivered, session } = await openAfterAnHourAway(
+    10,
+    {
+      followers: followers({ mouse: 1 }),
+    },
+    { parcelInSeconds: 3601 },
+  );
+  collect();
+  followTheGame();
+  session.tick(2);
+  expect(announce).not.toHaveBeenCalled();
+  delivered();
+  session.tick(1);
+  expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "parcel" });
 });
 
 it("opens one parcel at a time and lets nobody speak meanwhile", async () => {

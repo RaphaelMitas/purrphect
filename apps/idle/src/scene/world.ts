@@ -380,7 +380,7 @@ export function step(world: World, ms: number) {
     settled: evolution.settled || reset.settled,
     clatters: reset.clatters,
     tidied,
-    delivered: !world.still && (world.stacked ?? 0) > stacked,
+    delivered: (world.stacked ?? 0) > stacked,
   };
 }
 

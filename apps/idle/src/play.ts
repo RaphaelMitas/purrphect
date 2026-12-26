@@ -103,7 +103,10 @@ export function finishOpening() {
   scene.pause(false);
 }
 
+let parcelsStand = waitingParcels(session.read().state) > 0;
+
 export function delivered() {
+  parcelsStand = true;
   if (playerIsLooking()) parcelSounds().land();
 }
 
@@ -174,7 +177,7 @@ const playerIsLooking = () =>
   scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !openingShown() && !scene.tidying();
 
 function introduceNewcomer({ crew, pairs, waiting }: Surroundings) {
-  if (waiting > 0 && nextStranger(["parcel"])) {
+  if (waiting > 0 && parcelsStand && nextStranger(["parcel"])) {
     announce({ about: "parcel" });
     return;
   }

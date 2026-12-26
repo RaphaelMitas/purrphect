@@ -58,7 +58,7 @@ describe("a parcel", () => {
     const calm = start({});
     setStill(calm, true);
     describeWorld(calm, { ...quiet, waiting: 1 });
-    run(calm, 1);
+    expect(run(calm, 1)).toBe(1);
     const moved = start({});
     describeWorld(moved, { ...quiet, waiting: 1 });
     run(moved, 2);
