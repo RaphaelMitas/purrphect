@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { shownFindsSide } from "@/feel/findsSide";
 import { useNotice } from "@/feel/notices";
 import { ask } from "@/feel/question";
 import { demandsOpen, tabsOpen } from "@/game/systems";
@@ -11,7 +12,7 @@ import { clattered, petMimi, revealed, stacked } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
-import { markSeen } from "@/store/news";
+import { markSeen, visitFinds } from "@/store/news";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
@@ -87,7 +88,10 @@ function Desk({ beside }: { beside: boolean }) {
   const demanding = useGame(demandsOpen);
   const resetting = useResetting();
   const open = (next: Tab) => {
-    for (const visited of [tab, next]) markSeen(visited);
+    if (tab === "finds") markSeen(shownFindsSide());
+    else markSeen(tab);
+    if (next === "finds") visitFinds();
+    else markSeen(next);
     setTab(next);
   };
   return (

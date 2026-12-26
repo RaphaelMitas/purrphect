@@ -1,4 +1,5 @@
 import { storedState, useStored } from "@purrphect/ui/lib/stored-state";
+import { type FindsSide, showFindsSide, shownFindsSide } from "@/feel/findsSide";
 import { latestNews, type Topic } from "@/game/news";
 import { session, useGame } from "./game";
 
@@ -8,6 +9,7 @@ const storedNews = (topic: Topic) =>
 const seen = {
   team: storedNews("team"),
   mimi: storedNews("mimi"),
+  forms: storedNews("forms"),
   finds: storedNews("finds"),
   helpers: storedNews("helpers"),
 } satisfies Record<Topic, unknown>;
@@ -15,10 +17,22 @@ const seen = {
 export const markSeen = (topic: Topic) =>
   seen[topic].update((before) => latestNews[topic](session.read().state) ?? before);
 
+const isNews = (news: string | null, known: string | null) => news !== null && news !== known;
+
 export function useIsNew(topic: Topic) {
   const known = useStored(seen[topic]);
-  return useGame((state) => {
-    const news = latestNews[topic](state);
-    return news !== null && news !== known;
-  });
+  return useGame((state) => isNews(latestNews[topic](state), known));
+}
+
+const isNew = (topic: Topic) => isNews(latestNews[topic](session.read().state), seen[topic].read());
+
+export function visitFinds() {
+  const side = (["finds", "forms"] as const).find(isNew);
+  if (side) showFindsSide(side);
+  markSeen(shownFindsSide());
+}
+
+export function chooseFindsSide(side: FindsSide) {
+  showFindsSide(side);
+  markSeen(side);
 }

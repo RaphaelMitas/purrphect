@@ -14,7 +14,7 @@ export type OpenedFind = Find & {
 
 type Guarantees = { untilEpic: number | null; untilLegendary: number | null };
 
-export type OpenedParcel = Guarantees & { number: number; finds: OpenedFind[] };
+export type OpenedParcel = Guarantees & { number: number; finds: OpenedFind[]; incomeFactor: number };
 
 type Finds = Forever["finds"];
 
@@ -34,15 +34,17 @@ export const findProgress = ({ forever }: GameState, find: Find) => progress(for
 
 export const findsOwned = ({ forever }: GameState) => allFinds.filter(({ id }) => forever.finds[id]).length;
 
-export function findsBonus({ forever }: GameState) {
+function bonusOf(finds: Finds) {
   const { bonusForRank, bonusFactor } = config.finds;
   let bonus = 1;
   for (const find of allFinds) {
-    const { rank } = progress(forever.finds, find);
+    const { rank } = progress(finds, find);
     for (const added of bonusForRank.slice(0, rank)) bonus += added * bonusFactor[find.rarity];
   }
   return bonus;
 }
+
+export const findsBonus = ({ forever }: GameState) => bonusOf(forever.finds);
 
 export function isGreat(rarity: Rarity) {
   "worklet";
@@ -198,9 +200,9 @@ export function unseenParcels(state: GameState): OpenedParcel[] {
   const { parcelsOpened, unseen } = state.forever;
   let finds = { ...state.forever.finds };
   for (const id of unseen.flat()) finds[id] = (finds[id] ?? 0) - 1;
-  return unseen.map((ids, index) => ({
-    number: parcelsOpened - unseen.length + index + 1,
-    finds: ids.flatMap((id) =>
+  return unseen.map((ids, index) => {
+    const bonusBefore = bonusOf(finds);
+    const opened = ids.flatMap((id) =>
       allFinds
         .filter((find) => find.id === id)
         .map((find) => {
@@ -209,20 +211,20 @@ export function unseenParcels(state: GameState): OpenedParcel[] {
           const after = progress(finds, find);
           return { ...find, ...after, isNew: before.copies === 0, rankedUp: after.rank > before.rank };
         }),
-    ),
-    ...guarantees(state),
-  }));
+    );
+    return {
+      number: parcelsOpened - unseen.length + index + 1,
+      finds: opened,
+      incomeFactor: bonusOf(finds) / bonusBefore,
+      ...guarantees(state),
+    };
+  });
 }
 
 export const revealSeen = ({ life, forever }: GameState): GameState => ({ life, forever: { ...forever, unseen: [] } });
 
-export const gainOf = (parcels: readonly OpenedParcel[]) => {
-  const { bonusForRank, bonusFactor } = config.finds;
-  return parcels
-    .flatMap(({ finds }) => finds)
-    .filter(({ rankedUp }) => rankedUp)
-    .reduce((gain, { rank, rarity }) => gain + (bonusForRank[rank - 1] ?? 0) * bonusFactor[rarity], 0);
-};
+export const gainOf = (parcels: readonly OpenedParcel[]) =>
+  parcels.reduce((factor, { incomeFactor }) => factor * incomeFactor, 1) - 1;
 
 export function openParcel(state: GameState): { state: GameState; opened: OpenedParcel } | null {
   if (waitingParcels(state) < 1) return null;

@@ -265,10 +265,14 @@ describe("a parcel whose reveal was not seen", () => {
     expect(unseenParcels(revealSeen(decoded.state))).toEqual([]);
   });
 
-  it("tells what it brought to the income", () => {
-    const before = change(openMany(8, 12).state, {}, { parcelsWaiting: 1 });
-    const { state, opened } = opening(before);
-    expect(findsBonus(before) + gainOf([opened])).toBeCloseTo(findsBonus(state), 9);
+  it("tells how much faster treats come in after opening it, also with a large collection", () => {
+    const team = { followers: followers({ mouse: 5 }) };
+    const before = change(openMany(8, 60).state, team, { parcelsWaiting: 2, unseen: [] });
+    const first = opening(before);
+    const second = opening(first.state);
+    const faster = toNumber(div(income(second.state), income(before))) - 1;
+    expect(faster).toBeGreaterThan(0);
+    expect(gainOf([first.opened, second.opened])).toBeCloseTo(faster, 9);
   });
 });
 

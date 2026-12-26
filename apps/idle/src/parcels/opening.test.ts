@@ -21,6 +21,7 @@ const find = (rarity: Rarity): OpenedFind => ({
 const parcel = (last: Rarity): OpenedParcel => ({
   number: 9,
   finds: [find("common"), find("common"), find(last)],
+  incomeFactor: 1.1,
   untilEpic: 5,
   untilLegendary: 20,
 });
