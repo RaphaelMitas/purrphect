@@ -2,7 +2,7 @@ import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "../a
 import { advance, comeBack } from "../advance";
 import { add, type Big, big, div, gte, log10, mul, sub, toNumber } from "../big";
 import { type FollowerId, followerIds, formIds, type PathId, pathIds } from "../config";
-import { openParcel } from "../parcels";
+import { openParcel, revealSeen } from "../parcels";
 import { type GameState, newGame } from "../state";
 import {
   canEvolve,
@@ -136,7 +136,7 @@ export function play(profile: Profile, days: number, changes: Partial<Player> = 
 
   const unpack = () => {
     for (let result = openParcel(state); result; result = openParcel(state)) {
-      state = result.state;
+      state = revealSeen(result.state);
       wait(OPENING_SECONDS);
     }
   };
@@ -223,7 +223,7 @@ export function openingMinutes(minutes: number, petsPerSecond: number, path: Pat
     if (!buys) continue;
     const unpacked = openParcel(state);
     if (unpacked) {
-      state = unpacked.state;
+      state = revealSeen(unpacked.state);
       moments.push({ at, name: `parcel ${unpacked.opened.number}` });
       handsFreeAt = at + OPENING_SECONDS;
       continue;

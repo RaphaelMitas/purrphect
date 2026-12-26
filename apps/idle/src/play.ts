@@ -1,3 +1,4 @@
+import { showFindsSide } from "@/feel/findsSide";
 import { announce, noticeShown } from "@/feel/notices";
 import { parcelSounds } from "@/feel/parcelSounds";
 import { questionOpen } from "@/feel/question";
@@ -7,7 +8,7 @@ import { touches } from "@/feel/touches";
 import { config, type FollowerId, followerIds, formIds, type PathId, pairIds } from "@/game/config";
 import { formatBig } from "@/game/format";
 import { milestonesReached } from "@/game/growth";
-import { allFinds, findProgress, type OpenedParcel, parcelsSeen, waitingParcels } from "@/game/parcels";
+import { allFinds, findProgress, parcelsSeen, unseenParcels, waitingParcels } from "@/game/parcels";
 import type { GameState } from "@/game/state";
 import {
   type BuyAmount,
@@ -86,28 +87,30 @@ function courierOf(state: GameState, parcel: number): FollowerId | null {
 
 export function openParcels(most: number) {
   if (scene.moment() || revealShown()) return;
-  const opened: OpenedParcel[] = [];
-  while (opened.length < most) {
-    const parcel = session.openParcel();
-    if (!parcel) break;
-    opened.push(parcel);
-  }
-  const [first, ...others] = opened;
+  let left = most;
+  while (left > 0 && session.openParcel()) left--;
+  showUnseen();
+}
+
+function showUnseen() {
+  const { state } = session.read();
+  const [first, ...others] = unseenParcels(state);
   if (!first) return;
+  if ([first, ...others].some(({ finds }) => finds.some(({ isNew }) => isNew))) showFindsSide("finds");
   scene.pause(true);
-  showReveal({ opened: [first, ...others], broughtBy: courierOf(session.read().state, first.number) ?? "mouse" });
+  showReveal({ opened: [first, ...others], broughtBy: courierOf(state, first.number) ?? "mouse" });
 }
 
 export function finishReveal() {
+  session.revealSeen();
   showReveal(null);
   scene.pause(false);
 }
 
-let parcelsStand = waitingParcels(session.read().state) > 0;
-
-export function delivered() {
-  parcelsStand = true;
-  if (playerIsLooking()) parcelSounds().land();
+export function stacked(parcels: number) {
+  const before = scene.stack();
+  scene.countStack(parcels);
+  if (before !== null && parcels > before && playerIsLooking()) parcelSounds().land();
 }
 
 export function evolveMimi(path?: PathId) {
@@ -176,8 +179,8 @@ function surroundings(state: GameState): Surroundings {
 const playerIsLooking = () =>
   scene.inFront() && !scene.moment() && !noticeShown() && !questionOpen() && !revealShown() && !scene.tidying();
 
-function introduceNewcomer({ crew, pairs, waiting }: Surroundings) {
-  if (waiting > 0 && parcelsStand && nextStranger(["parcel"])) {
+function introduceNewcomer({ crew, pairs }: Surroundings) {
+  if (scene.stack() && nextStranger(["parcel"])) {
     announce({ about: "parcel" });
     return;
   }
@@ -204,7 +207,7 @@ export function followTheGame() {
     const key = JSON.stringify(now);
     if (key !== shown) scene.describe(now);
     shown = key;
-    if (now.zoomies && !zoomies) {
+    if (now.zoomies && !zoomies && !revealShown()) {
       sounds.zoomies();
       scene.celebrate(12);
     }
@@ -218,6 +221,7 @@ export function followTheGame() {
     }
     if (playerIsLooking()) introduceNewcomer(now);
   };
+  showUnseen();
   follow();
   session.subscribe(follow);
 }

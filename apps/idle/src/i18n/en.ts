@@ -175,10 +175,11 @@ export const en = {
     copies: (copies: number, needed: number) => `${copies} of ${needed}`,
     rarities: { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" } satisfies Record<Rarity, string>,
     untilEpic: (parcels: number) =>
-      parcels === 1 ? "An epic find in the next parcel" : `An epic find within ${parcels} parcels`,
+      parcels === 1 ? "An epic find or better in the next parcel" : `An epic find or better within ${parcels} parcels`,
     untilLegendary: (parcels: number) =>
       parcels === 1 ? "A legendary find in the next parcel" : `A legendary find within ${parcels} parcels`,
     goOn: "Tap to carry on",
+    gain: (percent: string) => `Income +${percent}%`,
     onlyABox: "Only a box this time. Her favourite.",
     arrived: { name: "A Parcel", line: "For her, apparently. Tap it to open it." },
     waiting: (parcels: number) => (parcels === 1 ? "1 parcel is waiting" : `${parcels} parcels are waiting`),
@@ -190,19 +191,26 @@ export const en = {
   },
 
   odds: {
-    title: "What is in a parcel?",
     line: (hours: number, most: number) =>
       `Three finds. A parcel comes every ${hours} hours, open app or not, until ${most} are waiting. Some places and forms bring an extra one. Parcels are not for sale.`,
     chance: (percent: string) => `${percent}%`,
     usual: "First and second find",
     last: "Third find",
-    promise: (epic: number, legendary: number) =>
-      `An epic find or better comes within ${epic} parcels at most, a legendary one within ${legendary}.`,
+    epicPromise: (parcels: number) => `An epic find or better comes after ${parcels} parcels at most.`,
+    legendaryPromise: (parcels: number) => `A legendary find comes after ${parcels} parcels at most.`,
+    first: "The first parcel always holds the same three finds, one of them epic.",
+    complete: "She has everything there is. Parcels still come. She keeps the boxes.",
     fair: "New epic and legendary finds come before repeats. What is complete does not come again.",
     close: "Good to know",
   },
 
   collection: {
+    sides: "What to look at",
+    forms: "Forms",
+    finds: "Finds",
+    besideHer: "It stands beside her now.",
+    whoMakesRoom: "Who makes room?",
+    nobody: "Nobody",
     found: (found: number, all: number) => `Finds: ${found} of ${all}`,
     bonus: (percent: string) => `All finds together: income +${percent}%`,
     unknown: "???",
@@ -222,7 +230,7 @@ export const en = {
     income: (factor: string) => `Income ×${factor}`,
     thanks: (sources: string) => `Thanks to ${sources}.`,
     settling: (time: string) => `She has only just sat down. Allowed in ${time}`,
-    sure: "What falls does not climb back up.",
+    sure: "Everything goes over the edge. What stands beside her is carried back.",
     yes: "Yes, push",
     notYet: "Not yet",
     stays: "Stays",

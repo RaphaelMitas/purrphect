@@ -24,7 +24,9 @@ const RARITY_COLOURS: Record<Rarity, string> = {
 };
 const NEWEST = "#FFFBE0";
 const SMALLEST_STEP = 5;
+const BAR_EDGE = 2;
 const NARROWEST_PLATE = 200;
+const PLATE_SIDES = 36;
 
 export const bodySize = (scale: number) => ({ fontSize: 14 * scale, lineHeight: 20 * scale });
 const APPEARS_MS = 160;
@@ -49,17 +51,20 @@ function Copies({
   opening,
   countsAt,
   scale,
+  width,
 }: {
   copies: number;
   needed: number;
   opening: SharedValue<Opening>;
   countsAt: number;
   scale: number;
+  width: number;
 }) {
   const t = useT();
+  const inner = width - 2 * BAR_EDGE;
   const newest = useAnimatedStyle(() => {
     const counted = between(timeOf(opening.value), countsAt, COUNT_MS);
-    return { width: `${(counted / needed) * 100}%`, minWidth: counted * SMALLEST_STEP, opacity: counted > 0 ? 1 : 0 };
+    return { width: (counted / needed) * inner, minWidth: counted * SMALLEST_STEP, opacity: counted > 0 ? 1 : 0 };
   });
   return (
     <View className="w-full items-center gap-1">
@@ -67,10 +72,10 @@ function Copies({
         {t.parcels.copies(copies, needed)}
       </PixelText>
       <View
-        className="h-3 w-4/5 flex-row border-2"
-        style={{ backgroundColor: TONES.plum.lip, borderColor: TONES.plum.light }}
+        className="h-3 flex-row"
+        style={{ width, borderWidth: BAR_EDGE, backgroundColor: TONES.plum.lip, borderColor: TONES.plum.light }}
       >
-        <View style={{ width: `${((copies - 1) / needed) * 100}%`, backgroundColor: TONES.butter.lip }} />
+        <View style={{ width: ((copies - 1) / needed) * inner, backgroundColor: TONES.butter.lip }} />
         <Animated.View style={[{ backgroundColor: NEWEST }, newest]} />
       </View>
     </View>
@@ -149,6 +154,7 @@ export function FindLabel({
             opening={opening}
             countsAt={labelAt + COUNT_AFTER_LABEL_MS}
             scale={scale}
+            width={isTold ? NARROWEST_PLATE * scale - PLATE_SIDES : frame.width * 0.8}
           />
         )}
         {!isNew && !rankedUp && copiesForNextRank === null && (

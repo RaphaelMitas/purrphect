@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { type FormId, formIds } from "@/game/config";
-import { roomBeside } from "./belongings";
+import { type FormId, formIds, placeIds } from "@/game/config";
+import { frameNamed } from "./atlas";
+import { parcelsToTap, roomBeside } from "./belongings";
 import { cameraFor } from "./camera";
 import { drawBefore, drawBehind } from "./layout";
 import { startReset } from "./reset";
+import { catSpot } from "./scenery";
 import { describe as describeWorld, newWorld, type Surroundings, setStill, step, type World } from "./world";
 
 const ARMCHAIR = { picture: "stand/mouse/dollsArmchair", isLegendary: false };
@@ -30,7 +32,12 @@ function start(some: Partial<Surroundings>, form: FormId = "kitten") {
 
 function run(world: World, seconds: number) {
   let deliveries = 0;
-  for (let time = 0; time < seconds * 1000; time += 16) if (step(world, 16).delivered) deliveries++;
+  let before = world.stacked ?? 0;
+  for (let time = 0; time < seconds * 1000; time += 16) {
+    const { stacked } = step(world, 16);
+    if (stacked > before) deliveries++;
+    before = stacked;
+  }
   return deliveries;
 }
 
@@ -66,6 +73,19 @@ describe("a parcel", () => {
     run(moved, 25);
     expect([alone, calm, moved].map(shown)).toEqual([1, 1, 1]);
   });
+});
+
+it("leaves her whole body to petting, however high the parcels are piled", () => {
+  for (const form of formIds) {
+    for (const place of placeIds) {
+      const cat = catSpot(place, form);
+      const { w, anchorX } = frameNamed(`cat/${form}/idle/0`);
+      const { left, right, top, bottom } = parcelsToTap(place, form, 5);
+      const isBesideHer = right <= cat.x - anchorX || left >= cat.x - anchorX + w;
+      expect(isBesideHer || top >= cat.y).toBe(true);
+      expect(bottom - top).toBeGreaterThan(5);
+    }
+  }
 });
 
 describe("the finds beside her", () => {

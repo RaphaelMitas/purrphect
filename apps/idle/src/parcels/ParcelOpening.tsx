@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   AccessibilityInfo,
   type GestureResponderEvent,
@@ -19,18 +19,19 @@ import { Canvas, createPicture, Picture } from "react-native-skia";
 import { scheduleOnRN } from "react-native-worklets";
 import { parcelSounds } from "@/feel/parcelSounds";
 import type { FollowerId, FormId, PlaceId } from "@/game/config";
-import type { OpenedFind, OpenedParcel } from "@/game/parcels";
+import { formatPercent } from "@/game/format";
+import { gainOf, type OpenedFind, type OpenedParcel } from "@/game/parcels";
 import { useT } from "@/i18n/language";
 import { useArtwork } from "@/scene/artwork";
 import { change } from "@/scene/change";
 import { BodyText } from "@/ui/BodyText";
 import { LARGEST_TEXT, PixelText } from "@/ui/PixelText";
 import { climbMs, findPicture } from "./artwork";
-import { bystandersFor, SIGHT } from "./crew";
+import { bystandersFor, spaceBeside } from "./crew";
 import { feelCue } from "./cues";
 import { bodySize, FindLabel } from "./FindLabel";
 import { findsInOrder } from "./inOrder";
-import { type Area, arrange, HALO, isCramped, TAPE } from "./layout";
+import { type Area, arrange, isCramped, MARGIN, TAPE } from "./layout";
 import { goOn, type Opening, sealed, step, tearOpen, touchDown, touchMove, touchUp } from "./opening";
 import { paintOpening } from "./paint";
 import { guarantees, spokenFind } from "./spoken";
@@ -40,6 +41,7 @@ const LONGEST_STEP_MS = 50;
 const FOOT_APPEARS_MS = 300;
 const ROOMY = 700;
 const BOW_ENDS = 47;
+const OFFER_HEIGHT = 56;
 
 export function ParcelOpening({
   opened,
@@ -48,6 +50,8 @@ export function ParcelOpening({
   place,
   broughtBy,
   others,
+  offer,
+  onShown,
   onDone,
 }: {
   opened: readonly [OpenedParcel, ...OpenedParcel[]];
@@ -56,6 +60,8 @@ export function ParcelOpening({
   place: PlaceId;
   broughtBy: FollowerId;
   others: readonly FollowerId[];
+  offer: ReactNode;
+  onShown: () => void;
   onDone: () => void;
 }) {
   useState(parcelSounds);
@@ -71,21 +77,22 @@ export function ParcelOpening({
 
   const newest = opened[opened.length - 1] ?? opened[0];
   const finds = findsInOrder(opened);
+  const rarities = finds.map(({ rarity }) => rarity);
   const many = opened.length > 1;
   const isFirstEver = opened[0].number === 1;
   const timetable = timetableFor(finds, { many, isFirstEver, climb: climbMs(form) });
   const density = PixelRatio.get();
   const textScale = Math.min(width, height) >= ROOMY ? 1.5 : 1;
   const area: Area = { width, height, top, bottom };
-  const cramped = isCramped(area, Math.min(fontScale, LARGEST_TEXT) * textScale, many);
+  const cramped = isCramped(area, Math.min(fontScale, LARGEST_TEXT) * textScale, rarities, many);
   const layout = arrange(
     area,
     finds.map((_, i) => labelHeights[i] ?? 0),
     footHeight,
     density,
-    HALO[finds[finds.length - 1]?.rarity ?? "common"],
+    rarities,
   );
-  const footInset = Math.min(SIGHT * layout.parcel.points, width / 5);
+  const footInset = width / 2 - spaceBeside(layout) * layout.parcel.points;
   const back = places.find(({ id }) => id === place)?.back ?? atlas;
   const stripWidth = TAPE.length * layout.parcel.points;
   const show = {
@@ -105,9 +112,11 @@ export function ParcelOpening({
     return { name, line: lines[Math.min(rank, lines.length) - 1] ?? "" };
   };
   const promises = finds.length === 0 ? [t.parcels.onlyABox] : guarantees(t, newest);
+  const gain = gainOf(opened);
+  const gained = gain > 0 ? [t.parcels.gain(formatPercent(gain, t.locale))] : [];
   const summary = [
-    ...finds.map((find) => spokenFind(t, find, wordsFor(find))),
-    ...promises.map((promise) => `${promise}.`),
+    ...finds.map((find, i) => spokenFind(t, find, wordsFor(find), !many && i === finds.length - 1)),
+    ...[...gained, ...promises].map((line) => `${line}.`),
   ].join(" ");
   const spoken = {
     sealed: `${t.parcels.closed(opened.length)}. ${t.parcels.tear}`,
@@ -122,6 +131,7 @@ export function ParcelOpening({
     if (cues.includes("give")) setPhase("opening");
     if (cues.includes("shown")) {
       setPhase("shown");
+      onShown();
       AccessibilityInfo.announceForAccessibility(summary);
     }
     if (cues.includes("done")) onDone();
@@ -160,80 +170,93 @@ export function ParcelOpening({
   const release = () => change(opening, touchUp, timetable);
 
   return (
-    <View
-      style={StyleSheet.absoluteFill}
-      className="bg-night"
-      accessible
-      accessibilityViewIsModal
-      accessibilityRole="button"
-      accessibilityLabel={spoken}
-      accessibilityActions={[{ name: "activate" }]}
-      onAccessibilityAction={activate}
-      onAccessibilityTap={activate}
-      testID="parcel"
-      onStartShouldSetResponder={() => true}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={({ nativeEvent }: GestureResponderEvent) =>
-        change(opening, touchDown, nativeEvent.pageX, nativeEvent.timestamp)
-      }
-      onResponderMove={({ nativeEvent }: GestureResponderEvent) =>
-        change(opening, touchMove, nativeEvent.pageX, nativeEvent.timestamp, stripWidth)
-      }
-      onResponderRelease={release}
-      onResponderTerminate={release}
-    >
-      <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Picture picture={picture} />
-      </Canvas>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        {finds.map((find, i) => {
-          const times = timetable.cards[i];
-          const frame = layout.labels[i];
-          if (!times || !frame) return null;
-          return (
-            <FindLabel
-              key={times.turnAt}
-              find={find}
-              words={wordsFor(find)}
-              times={times}
-              opening={opening}
-              others={timetable.cards}
-              isHero={i === finds.length - 1}
-              isBrief={many}
-              isCramped={cramped}
-              scale={textScale}
-              frame={frame}
-              onHeight={(measured) =>
-                setLabelHeights((before) => finds.map((_, other) => (other === i ? measured : (before[other] ?? 0))))
-              }
-            />
-          );
-        })}
-        {isFirstEver && (
+    <View style={StyleSheet.absoluteFill} className="bg-night" accessibilityViewIsModal>
+      <View
+        style={StyleSheet.absoluteFill}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={spoken}
+        accessibilityActions={[{ name: "activate", label: phase === "sealed" ? t.parcels.tear : t.parcels.goOn }]}
+        onAccessibilityAction={activate}
+        onAccessibilityTap={activate}
+        testID="parcel"
+        onStartShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={({ nativeEvent }: GestureResponderEvent) =>
+          change(opening, touchDown, nativeEvent.pageX, nativeEvent.timestamp)
+        }
+        onResponderMove={({ nativeEvent }: GestureResponderEvent) =>
+          change(opening, touchMove, nativeEvent.pageX, nativeEvent.timestamp, stripWidth)
+        }
+        onResponderRelease={release}
+        onResponderTerminate={release}
+      >
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Picture picture={picture} />
+        </Canvas>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {finds.map((find, i) => {
+            const times = timetable.cards[i];
+            const frame = layout.labels[i];
+            if (!times || !frame) return null;
+            return (
+              <FindLabel
+                key={times.turnAt}
+                find={find}
+                words={wordsFor(find)}
+                times={times}
+                opening={opening}
+                others={timetable.cards}
+                isHero={i === finds.length - 1}
+                isBrief={many}
+                isCramped={cramped}
+                scale={textScale}
+                frame={frame}
+                onHeight={(measured) =>
+                  setLabelHeights((before) => finds.map((_, other) => (other === i ? measured : (before[other] ?? 0))))
+                }
+              />
+            );
+          })}
+          {isFirstEver && (
+            <Animated.View
+              className="absolute inset-x-6 items-center"
+              style={[{ bottom: height - layout.parcel.y + BOW_ENDS * layout.parcel.points }, prompt]}
+            >
+              <PixelText big scale={textScale} className="text-center text-white">
+                {t.parcels.tear}
+              </PixelText>
+            </Animated.View>
+          )}
           <Animated.View
-            className="absolute inset-x-6 items-center"
-            style={[{ bottom: height - layout.parcel.y + BOW_ENDS * layout.parcel.points }, prompt]}
+            className="absolute items-center gap-1"
+            style={[
+              { top: layout.footTop, left: footInset, right: footInset, paddingBottom: offer ? OFFER_HEIGHT : 0 },
+              foot,
+            ]}
+            onLayout={({ nativeEvent }) => setFootHeight(nativeEvent.layout.height)}
           >
-            <PixelText big scale={textScale} className="text-center text-white">
-              {t.parcels.tear}
+            {gained.map((line) => (
+              <PixelText key={line} scale={textScale} className="text-center text-white">
+                {line}
+              </PixelText>
+            ))}
+            {(cramped && finds.length > 0 ? [] : promises).map((promise) => (
+              <BodyText key={promise} className="text-center text-[#D3BDEB]" style={bodySize(textScale)}>
+                {promise}
+              </BodyText>
+            ))}
+            <PixelText scale={textScale} className="mt-1 text-center text-glow">
+              {t.parcels.goOn}
             </PixelText>
           </Animated.View>
-        )}
-        <Animated.View
-          className="absolute items-center gap-1"
-          style={[{ top: layout.footTop, left: footInset, right: footInset }, foot]}
-          onLayout={({ nativeEvent }) => setFootHeight(nativeEvent.layout.height)}
-        >
-          {(cramped && finds.length > 0 ? [] : promises).map((promise) => (
-            <BodyText key={promise} className="text-center text-[#D3BDEB]" style={bodySize(textScale)}>
-              {promise}
-            </BodyText>
-          ))}
-          <PixelText scale={textScale} className="mt-1 text-center text-glow">
-            {t.parcels.goOn}
-          </PixelText>
-        </Animated.View>
+        </View>
       </View>
+      {phase === "shown" && offer && (
+        <View className="absolute items-center" style={{ bottom: bottom + MARGIN, left: footInset, right: footInset }}>
+          {offer}
+        </View>
+      )}
     </View>
   );
 }

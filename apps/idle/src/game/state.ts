@@ -29,6 +29,7 @@ export type Forever = {
   seed: number;
   finds: Record<string, number>;
   findsBesideHer: FindId[];
+  unseen: FindId[][];
   parcelInSeconds: number;
   parcelsWaiting: number;
   parcelsOpened: number;
@@ -80,6 +81,7 @@ export const newGame = (now: number, seed: number): GameState => ({
     seed,
     finds: {},
     findsBesideHer: [],
+    unseen: [],
     parcelInSeconds: config.parcels.firstAfterSeconds,
     parcelsWaiting: 0,
     parcelsOpened: 0,

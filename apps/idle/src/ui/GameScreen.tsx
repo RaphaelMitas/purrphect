@@ -2,25 +2,24 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useNotice } from "@/feel/notices";
 import { ask } from "@/feel/question";
 import { demandsOpen, tabsOpen } from "@/game/systems";
 import { type BuyAmount, currentPlace } from "@/game/view";
 import { useT } from "@/i18n/language";
-import { clattered, delivered, petMimi, revealed } from "@/play";
+import { clattered, petMimi, revealed, stacked } from "@/play";
 import { Stage } from "@/scene/Stage";
 import { useResetting } from "@/scene/scene";
 import { useGame, useTrouble } from "@/store/game";
 import { markSeen } from "@/store/news";
-import { AlbumSection } from "./AlbumSection";
-import { CollectionSection } from "./CollectionSection";
 import { Counter } from "./Counter";
 import { DemandCard } from "./DemandCard";
 import { EvolutionCard } from "./EvolutionCard";
+import { FindsSection } from "./FindsSection";
 import { FollowerList } from "./FollowerList";
 import { NextLifeSection } from "./NextLifeSection";
 import { NoticePanel } from "./NoticePanel";
 import { OpenSheet } from "./OpenSheet";
-import { ParcelRow } from "./ParcelRow";
 import { ParcelScene } from "./ParcelScene";
 import { ParcelStack } from "./ParcelStack";
 import { Picture } from "./Picture";
@@ -31,6 +30,7 @@ import { type Tab, TabBar } from "./TabBar";
 import { WhyFaster } from "./WhyFaster";
 
 const STAGE_SHARE = 0.492;
+const ABOVE_HER = 58;
 const SIDE_WIDTH = 400;
 const SHADE_BEHIND_CLOCK = "linear-gradient(#21143FB0, #21143F00)";
 
@@ -38,10 +38,11 @@ function Theatre() {
   const t = useT();
   const { top } = useSafeAreaInsets();
   const place = useGame(currentPlace);
+  const aboutParcel = useNotice()?.about === "parcel";
   const [size, setSize] = useState({ width: 0, height: 0 });
   return (
     <View className="flex-1 overflow-hidden bg-night" onLayout={({ nativeEvent }) => setSize(nativeEvent.layout)}>
-      <Stage place={place} onReveal={revealed} onClatter={clattered} onDelivery={delivered} />
+      <Stage place={place} onReveal={revealed} onClatter={clattered} onStack={stacked} />
       <View
         pointerEvents="none"
         className="absolute inset-x-0 top-0"
@@ -67,7 +68,11 @@ function Theatre() {
       >
         <Picture name="icon/settings" />
       </PixelButton>
-      <View pointerEvents="none" className="absolute inset-x-3 bottom-3 items-center">
+      <View
+        pointerEvents="none"
+        className="absolute inset-x-3 items-center"
+        style={aboutParcel ? { top: top + ABOVE_HER } : { bottom: 12 }}
+      >
         <NoticePanel />
       </View>
     </View>
@@ -106,13 +111,7 @@ function Desk({ beside }: { beside: boolean }) {
           </>
         )}
         {tab === "mimi" && <NextLifeSection onAsk={ask} />}
-        {tab === "finds" && (
-          <>
-            <ParcelRow />
-            <AlbumSection />
-            <CollectionSection />
-          </>
-        )}
+        {tab === "finds" && <FindsSection />}
       </ScrollView>
       {tabbed && <TabBar open={tab} onOpen={open} />}
       <OpenSheet onStartOver={() => open("team")} />

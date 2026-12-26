@@ -1,6 +1,8 @@
-import { config, type FollowerId, type FormId } from "@/game/config";
+import { config, type FollowerId, type FormId, type PlaceId } from "@/game/config";
 import { frameNamed as frameOfParcels } from "@/parcels/artwork";
+import { frameNamed } from "./atlas";
 import { type Drawn, standing } from "./drawn";
+import { catSpot } from "./scenery";
 import type { Walker, World } from "./world";
 
 export interface Belonging {
@@ -68,6 +70,25 @@ export function roomBeside(form: FormId) {
   "worklet";
   const { stage } = config.forms[form];
   return ROOM[stage < 2 ? "small" : stage === 2 ? "medium" : "largest"];
+}
+
+interface Area {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+export function parcelsToTap(place: PlaceId, form: FormId, count: number): Area {
+  const { parcels, heap } = roomBeside(form);
+  const { w, h, anchorX, anchorY } = frameOfParcels("parcel/small");
+  const xs = heap.slice(0, count).map(({ x }) => parcels.x + x - anchorX);
+  const ys = heap.slice(0, count).map(({ y }) => parcels.y + y - anchorY);
+  const area = { left: Math.min(...xs), right: Math.max(...xs) + w, top: Math.min(...ys), bottom: Math.max(...ys) + h };
+  const cat = catSpot(place, form);
+  const body = frameNamed(`cat/${form}/idle/0`);
+  const overlap = Math.min(area.right, cat.x - body.anchorX + body.w) - Math.max(area.left, cat.x - body.anchorX);
+  return overlap > 0 ? { ...area, top: Math.max(area.top, cat.y) } : area;
 }
 
 export function settle(world: World) {

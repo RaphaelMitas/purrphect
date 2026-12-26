@@ -25,6 +25,9 @@ appId: com.purrphect.idle
 - tapOn:
     text: "Finds, something new"
     waitToSettleTimeoutMs: 500
+- tapOn:
+    text: "Forms"
+    waitToSettleTimeoutMs: 500
 - assertVisible: "Album: 4 of 10 forms"
 - assertVisible: "Rank 1 of 4"
 - assertNotVisible: ".*something new"

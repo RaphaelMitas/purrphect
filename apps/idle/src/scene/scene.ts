@@ -41,6 +41,10 @@ const resetting = () => {
 
 export const useResetting = () => useSyncExternalStore(moment.subscribe, resetting);
 
+const stack = observable<number | null>(null);
+
+export const useStack = () => useSyncExternalStore(stack.subscribe, stack.read) ?? 0;
+
 const tidying = observable(false);
 
 export const useTidying = () => useSyncExternalStore(tidying.subscribe, tidying.read);
@@ -57,6 +61,8 @@ export const scene = {
   moment: moment.read,
   resetting,
   tidying: tidying.read,
+  stack: stack.read,
+  countStack: stack.write,
   evolve: (to: FormId) => {
     moment.write("evolution");
     change(world, startEvolution, to);

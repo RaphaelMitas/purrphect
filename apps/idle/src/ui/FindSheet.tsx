@@ -3,6 +3,7 @@ import { type Find, isGreat } from "@/game/parcels";
 import { useT } from "@/i18n/language";
 import { findPicture } from "@/parcels/artwork";
 import { session, useGame } from "@/store/game";
+import { BesideHerButton } from "./BesideHerButton";
 import { BodyText } from "./BodyText";
 import { FindPicture } from "./FindPicture";
 import { useFindProgress } from "./FindTile";
@@ -26,16 +27,16 @@ export function FindSheet({ find, onClose }: { find: Find; onClose: () => void }
       onClose={onClose}
       actions={
         <>
-          {isGreat(find.rarity) && (
+          {isBesideHer && (
             <TextButton
-              text={isBesideHer ? t.collection.putAway : t.collection.putBesideHer}
+              text={t.collection.putAway}
               onPress={() => {
-                if (isBesideHer) session.putAway(find.id);
-                else session.putBesideHer(find.id);
+                session.putAway(find.id);
                 onClose();
               }}
             />
           )}
+          {isGreat(find.rarity) && !isBesideHer && <BesideHerButton id={find.id} onPlaced={onClose} />}
           <TextButton text={t.collection.close} tone="paper" onPress={onClose} />
         </>
       }

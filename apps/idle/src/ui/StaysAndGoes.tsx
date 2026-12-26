@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { followerIds, placeIds } from "@/game/config";
 import { formatBig } from "@/game/format";
-import { findsOwned } from "@/game/parcels";
+import { findsOwned, waitingParcels } from "@/game/parcels";
 import { canEvolve, currentPlace, formsFound, newUniverseGain } from "@/game/view";
 import { useT } from "@/i18n/language";
 import type { Reset } from "@/scene/reset";
@@ -26,6 +26,7 @@ export function StaysAndGoes({ kind }: { kind: Reset }) {
   const t = useT();
   const forms = useGame(formsFound);
   const finds = useGame(findsOwned);
+  const parcels = useGame(waitingParcels);
   const places = useGame((state) => placeIds.indexOf(currentPlace(state)) + 1);
   const stars = useGame((state) => state.forever.stars);
   const waitingStars = useGame((state) => (state.forever.livesFinished > 0 ? newUniverseGain(state) : 0));
@@ -40,6 +41,7 @@ export function StaysAndGoes({ kind }: { kind: Reset }) {
   const stays = [
     t.reset.album(forms),
     finds > 0 && t.reset.finds(finds),
+    parcels > 0 && t.parcels.closed(parcels),
     t.reset.places(places),
     nextLife && t.reset.allPower,
     starsAfter > 0 && t.reset.stars(String(starsAfter)),

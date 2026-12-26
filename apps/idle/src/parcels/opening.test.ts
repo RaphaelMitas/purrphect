@@ -45,6 +45,23 @@ const rested = () => {
 };
 
 describe("the tear", () => {
+  it("ignores a tap that was still meant for her", () => {
+    const opening = sealed(7);
+    const table = tableOf("rare");
+    for (let time = 0; time < 600; time += FRAME) {
+      step(opening, FRAME, table, false);
+      if (time > 100) {
+        touchDown(opening, 100, time);
+        touchUp(opening, table);
+      }
+    }
+    expect(opening.tearsAlone).toBe(false);
+    for (let time = 0; time < 200; time += FRAME) step(opening, FRAME, table, false);
+    touchDown(opening, 100, 800);
+    touchUp(opening, table);
+    expect(opening.tearsAlone).toBe(true);
+  });
+
   it("follows the finger back and forth until it gives", () => {
     const opening = rested();
     touchDown(opening, 100, 0);

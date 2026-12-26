@@ -360,7 +360,6 @@ function stepEffects(world: World, ms: number) {
 
 export function step(world: World, ms: number) {
   "worklet";
-  const stacked = world.stacked ?? 0;
   const evolution = stepEvolution(world, ms);
   const reset = stepReset(world, ms);
   if (!world.evolving && !world.resetting) {
@@ -375,7 +374,7 @@ export function step(world: World, ms: number) {
     settled: evolution.settled || reset.settled,
     clatters: reset.clatters,
     tidied,
-    delivered: (world.stacked ?? 0) > stacked,
+    stacked: world.stacked ?? 0,
   };
 }
 

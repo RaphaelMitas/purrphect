@@ -9,7 +9,12 @@ const NOW = 1_800_000_000_000;
 
 const scene = vi.hoisted(() => {
   let moment: string | null = null;
+  let stack: number | null = null;
   return {
+    stack: () => stack,
+    countStack: (parcels: number | null) => {
+      stack = parcels;
+    },
     describe: vi.fn(),
     invite: vi.fn(),
     celebrate: vi.fn(),
@@ -65,6 +70,7 @@ async function openAfterAnHourAway(treats: number, life: Partial<Life> = {}, for
   vi.resetModules();
   vi.clearAllMocks();
   scene.settle();
+  scene.countStack(null);
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   const state = lifeWorth(
     big(treats),
@@ -169,9 +175,10 @@ it("celebrates Zoomies the same way whoever started them", async () => {
 
 it("tells of the first parcel once, after the return sheet, and never of a later one", async () => {
   disk.write("seen.introductions", '["mouse","pigeon"]');
-  const { followTheGame, collect, openParcels, finishReveal, session } = await openAfterAnHourAway(10, {
+  const { followTheGame, collect, openParcels, finishReveal, stacked, session } = await openAfterAnHourAway(10, {
     followers: followers({ mouse: 1 }),
   });
+  stacked(1);
   followTheGame();
   expect(announce).not.toHaveBeenCalled();
   collect();
@@ -185,7 +192,7 @@ it("tells of the first parcel once, after the return sheet, and never of a later
 
 it("does not cover the animal that carries the first parcel in", async () => {
   disk.write("seen.introductions", '["mouse","pigeon"]');
-  const { followTheGame, collect, delivered, session } = await openAfterAnHourAway(
+  const { followTheGame, collect, stacked, session } = await openAfterAnHourAway(
     10,
     {
       followers: followers({ mouse: 1 }),
@@ -196,7 +203,7 @@ it("does not cover the animal that carries the first parcel in", async () => {
   followTheGame();
   session.tick(2);
   expect(announce).not.toHaveBeenCalled();
-  delivered();
+  stacked(1);
   session.tick(1);
   expect(announce).toHaveBeenCalledExactlyOnceWith({ about: "parcel" });
 });
@@ -218,4 +225,21 @@ it("opens one parcel at a time and lets nobody speak meanwhile", async () => {
   expect(revealShown()).toBe(false);
   session.tick(1);
   expect(announce).toHaveBeenCalledWith({ about: "follower", id: "raccoon" });
+});
+
+it("shows an opened parcel after a restart until it was seen, and Zoomies stay quiet meanwhile", async () => {
+  const { openParcels, session } = await openAfterAnHourAway(1e4);
+  openParcels(1);
+  const { forever } = session.read().state;
+  const again = await openAfterAnHourAway(1e4, { purr: 99, followers: followers({ human: 1 }) }, forever);
+  const { revealShown } = await import("@/feel/reveal");
+  again.session.welcomeBack();
+  again.followTheGame();
+  expect(revealShown()).toBe(true);
+  again.session.tick(1);
+  expect(again.session.read().state.life.zoomiesSeconds).toBeGreaterThan(0);
+  expect(sounds.zoomies).not.toHaveBeenCalled();
+  expect(again.session.read().state.forever.finds).toEqual(forever.finds);
+  again.finishReveal();
+  expect(again.session.read().state.forever.unseen).toEqual([]);
 });

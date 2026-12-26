@@ -8,12 +8,16 @@ import {
   findProgress,
   findsBonus,
   findsOwned,
+  gainOf,
   guarantees,
+  nextChances,
   type OpenedParcel,
   openParcel,
   putAway,
   putBesideHer,
+  revealSeen,
   secondsToNextParcel,
+  unseenParcels,
   waitingParcels,
 } from "./parcels";
 import { decode, encode } from "./save";
@@ -225,12 +229,16 @@ it("finds raise the income at once, but never the goal of the life that is runni
 });
 
 describe("the places beside her", () => {
-  it("take the first epic by themselves, then what the player puts there, the oldest making room", () => {
+  it("take the first epic by themselves, then what the player puts there, and are only swapped when asked", () => {
     const { state } = opening(gameWith({}, { parcelsWaiting: 1 }));
     const beside = ({ forever }: GameState) => forever.findsBesideHer;
     expect(beside(state)).toEqual(["mouse/dollsArmchair"]);
     const full = putBesideHer(state, "raccoon/safe");
-    expect(beside(putBesideHer(full, "human/goodChair"))).toEqual(["raccoon/safe", "human/goodChair"]);
+    expect(putBesideHer(full, "human/goodChair")).toBe(full);
+    expect(beside(putBesideHer(full, "human/goodChair", "mouse/dollsArmchair"))).toEqual([
+      "human/goodChair",
+      "raccoon/safe",
+    ]);
     expect(beside(putAway(full, "mouse/dollsArmchair"))).toEqual(["raccoon/safe"]);
   });
 
@@ -239,5 +247,63 @@ describe("the places beside her", () => {
     const decoded = decode(encode(nextLife(chosen)), 1);
     if (decoded.status !== "ok") throw new Error(decoded.status);
     expect(decoded.state.forever.findsBesideHer).toEqual(["raccoon/safe", "mouse/dollsArmchair"]);
+  });
+});
+
+describe("a parcel whose reveal was not seen", () => {
+  it("can be shown again after a restart, exactly as it was, and grants nothing twice", () => {
+    let state = change(openMany(5, 40).state, {}, { parcelsWaiting: 3, unseen: [] });
+    const opened = [1, 2, 3].map(() => {
+      const result = opening(state);
+      state = result.state;
+      return result.opened.finds;
+    });
+    const decoded = decode(encode(state), 1);
+    if (decoded.status !== "ok") throw new Error(decoded.status);
+    expect(unseenParcels(decoded.state).map(({ finds }) => finds)).toEqual(opened);
+    expect(decoded.state.forever.finds).toEqual(state.forever.finds);
+    expect(unseenParcels(revealSeen(decoded.state))).toEqual([]);
+  });
+
+  it("tells what it brought to the income", () => {
+    const before = change(openMany(8, 12).state, {}, { parcelsWaiting: 1 });
+    const { state, opened } = opening(before);
+    expect(findsBonus(before) + gainOf([opened])).toBeCloseTo(findsBonus(state), 9);
+  });
+});
+
+describe("the chances the player is told", () => {
+  const full = (...complete: Rarity[]) =>
+    Object.fromEntries(allFinds.filter(({ rarity }) => complete.includes(rarity)).map(({ id }) => [id, 35]));
+  const cases: [string, Partial<GameState["forever"]>][] = [
+    ["in the usual case", {}],
+    ["with every legendary complete", { finds: full("legendary") }],
+    ["with only rare ones left", { finds: full("common", "epic", "legendary") }],
+    ["right before the promised epic", { sinceEpic: guaranteedWithin.epic - 1 }],
+    ["right before the promised legendary", { sinceLegendary: guaranteedWithin.legendary - 1 }],
+  ];
+
+  it.each(cases)("are what parcels really hold %s", (_, forever) => {
+    const rolls = 4000;
+    const stateOf = (seed: number) => change(newGame(0, seed), {}, { parcelsOpened: 9, parcelsWaiting: 1, ...forever });
+    const told = nextChances(stateOf(1));
+    const seen = {
+      usual: { common: 0, rare: 0, epic: 0, legendary: 0 },
+      last: { common: 0, rare: 0, epic: 0, legendary: 0 },
+    };
+    for (let seed = 1; seed <= rolls; seed++) {
+      opening(stateOf(seed)).opened.finds.forEach(({ rarity }, i) => {
+        if (i < 2) seen.usual[rarity] += 1 / rolls / 2;
+        else seen.last[rarity] += 1 / rolls;
+      });
+    }
+    for (const rarity of ["common", "rare", "epic", "legendary"] as const) {
+      expect(told?.usual[rarity]).toBeCloseTo(seen.usual[rarity], 1);
+      expect(told?.last[rarity]).toBeCloseTo(seen.last[rarity], 1);
+    }
+  });
+
+  it("end when everything is complete", () => {
+    expect(nextChances(change(newGame(0, 1), {}, { finds: full("common", "rare", "epic", "legendary") }))).toBeNull();
   });
 });

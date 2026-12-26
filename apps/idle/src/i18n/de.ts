@@ -144,10 +144,13 @@ export const de: Messages = {
     copies: (copies, needed) => `${copies} von ${needed}`,
     rarities: { common: "Gewöhnlich", rare: "Selten", epic: "Episch", legendary: "Legendär" },
     untilEpic: (parcels) =>
-      parcels === 1 ? "Epischer Fund im nächsten Päckchen" : `Epischer Fund in spätestens ${parcels} Päckchen`,
+      parcels === 1
+        ? "Epischer Fund oder besser im nächsten Päckchen"
+        : `Epischer Fund oder besser in spätestens ${parcels} Päckchen`,
     untilLegendary: (parcels) =>
       parcels === 1 ? "Legendärer Fund im nächsten Päckchen" : `Legendärer Fund in spätestens ${parcels} Päckchen`,
-    goOn: "Weiter mit einem Tipp",
+    goOn: "Zum Weitermachen tippen",
+    gain: (percent) => `Einkommen +${percent}\u00a0%`,
     onlyABox: "Diesmal nur ein Karton. Ihr liebstes Geschenk.",
     arrived: { name: "Ein Päckchen", line: "Offenbar für sie. Tipp es an, um es zu öffnen." },
     waiting: (parcels) => (parcels === 1 ? "1 Päckchen wartet" : `${parcels} Päckchen warten`),
@@ -159,19 +162,26 @@ export const de: Messages = {
   },
 
   odds: {
-    title: "Was ist in einem Päckchen?",
     line: (hours, most) =>
       `Drei Funde. Alle ${hours} Stunden kommt ein Päckchen, ob das Spiel offen ist oder nicht, bis ${most} warten. Manche Orte und Formen bringen ein zusätzliches. Päckchen kann man nicht kaufen.`,
     chance: (percent) => `${percent}\u00a0%`,
     usual: "Erster und zweiter Fund",
     last: "Dritter Fund",
-    promise: (epic, legendary) =>
-      `Ein epischer oder besserer Fund kommt nach höchstens ${epic} Päckchen, ein legendärer nach höchstens ${legendary}.`,
+    epicPromise: (parcels) => `Ein epischer oder besserer Fund kommt nach höchstens ${parcels} Päckchen.`,
+    legendaryPromise: (parcels) => `Ein legendärer Fund kommt nach höchstens ${parcels} Päckchen.`,
+    first: "Im ersten Päckchen sind immer dieselben drei Funde, einer davon episch.",
+    complete: "Sie hat alles, was es gibt. Päckchen kommen trotzdem. Sie behält die Kartons.",
     fair: "Neue epische und legendäre Funde kommen vor Wiederholungen. Was vollständig ist, kommt nicht mehr.",
     close: "Gut zu wissen",
   },
 
   collection: {
+    sides: "Was du ansehen willst",
+    forms: "Formen",
+    finds: "Funde",
+    besideHer: "Steht jetzt neben ihr.",
+    whoMakesRoom: "Wer macht Platz?",
+    nobody: "Niemand",
     found: (found, all) => `Funde: ${found} von ${all}`,
     bonus: (percent) => `Alle Funde zusammen: Einkommen +${percent}\u00a0%`,
     unknown: "???",
@@ -191,7 +201,7 @@ export const de: Messages = {
     income: (factor) => `Einkommen ×${factor}`,
     thanks: (sources) => `Grund: ${sources}.`,
     settling: (time) => `Sie sitzt gerade erst. Noch ${time}`,
-    sure: "Was fällt, klettert nicht wieder hoch.",
+    sure: "Alles geht über die Kante. Was neben ihr steht, wird zurückgetragen.",
     yes: "Ja, schubsen",
     notYet: "Noch nicht",
     stays: "Bleibt",

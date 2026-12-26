@@ -196,20 +196,21 @@ describe("coming back", () => {
 describe("opening a parcel", () => {
   function withParcels() {
     const files: Record<string, string> = {};
-    const phone = { full: false, luck: 0.25 };
-    const now = () => 1_800_000_000_000;
+    const phone = { full: false, refusesBackups: false, luck: 0.25 };
+    const clock = { now: 1_800_000_000_000 };
     const disk = {
       read: (key: string) => files[key] ?? null,
       write: (key: string, text: string) => {
-        if (phone.full) throw new Error("The disk is full");
+        const isBackup = key === "save.hourly" || key === "save.daily";
+        if (phone.full || (isBackup && phone.refusesBackups)) throw new Error("The disk is full");
         files[key] = text;
       },
     };
-    const open = () => createSession({ disk, now, random: () => phone.luck });
+    const open = () => createSession({ disk, now: () => clock.now, random: () => phone.luck });
     const session = open();
     session.tick(7 * 3600);
     session.save();
-    return { phone, open, session };
+    return { phone, clock, open, session };
   }
 
   it("is saved before anything is shown", () => {
@@ -233,6 +234,17 @@ describe("opening a parcel", () => {
     expect(opened?.number).toBe(2);
     expect(restarted.openParcel()).toEqual(opened);
     expect(restarted.openParcel()).toBeNull();
+    report.mockRestore();
+  });
+
+  it("counts as opened when only the backups cannot be written", () => {
+    const report = vi.spyOn(console, "error").mockReturnValue();
+    const { phone, clock, open, session } = withParcels();
+    phone.refusesBackups = true;
+    clock.now += 2 * HOUR;
+    expect(session.openParcel()?.number).toBe(1);
+    expect(report).toHaveBeenCalled();
+    expect(open().read().state.forever.parcelsOpened).toBe(1);
     report.mockRestore();
   });
 

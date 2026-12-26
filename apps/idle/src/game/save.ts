@@ -60,6 +60,7 @@ function parseState(value: unknown): GameState {
       seed: count(forever.seed),
       finds: countsById(forever.finds),
       findsBesideHer: knownFinds(forever.findsBesideHer),
+      unseen: each(knownFinds, forever.unseen),
       parcelInSeconds: cappedAt(config.parcels.everySeconds, forever.parcelInSeconds),
       parcelsWaiting: cappedAt(config.parcels.mostWaiting, count(forever.parcelsWaiting)),
       parcelsOpened: count(forever.parcelsOpened),

@@ -3,7 +3,7 @@ import { buyDemand, buyFollower, evolve, newUniverse, nextLife, pet } from "@/ga
 import { advance, comeBack } from "@/game/advance";
 import { add, type Big, div, mul, ZERO } from "@/game/big";
 import type { FindId, FollowerId, PathId } from "@/game/config";
-import { openParcel, putAway, putBesideHer } from "@/game/parcels";
+import { openParcel, putAway, putBesideHer, revealSeen } from "@/game/parcels";
 import { type GameState, newGame } from "@/game/state";
 import { type BuyAmount, baseIncome, currentPlace, plainIncome, works } from "@/game/view";
 import { createSaves, type Disk } from "./saves";
@@ -111,7 +111,8 @@ export function createSession({ disk, now, random }: { disk: Disk; now: () => nu
       update({ state: result.state });
       return result.opened;
     },
-    putBesideHer: (id: FindId) => act(putBesideHer(state(), id)),
+    revealSeen: () => act(revealSeen(state())),
+    putBesideHer: (id: FindId, insteadOf?: FindId) => act(putBesideHer(state(), id, insteadOf)),
     putAway: (id: FindId) => act(putAway(state(), id)),
     nextLife: () => act(nextLife(state())),
     newUniverse: () => act(newUniverse(state())),

@@ -11,7 +11,7 @@ export interface Bystander {
   arrives: boolean;
 }
 
-export const SIGHT = 20;
+const SIGHT = 20;
 const GROUND = 6;
 const BESIDE_PARCEL = 27;
 const HEAD = 18;
@@ -28,14 +28,15 @@ const RESTS_BEHIND = 12;
 const pictureOf = (id: FollowerId) => `follower/${id}/leave/0`;
 const tallness = (id: FollowerId) => frameNamed(pictureOf(id)).h;
 
-export function bystandersFor(
-  broughtBy: FollowerId,
-  others: readonly FollowerId[],
-  { width, height, parcel: { points }, labels }: Layout,
-): Bystander[] {
+export const spaceBeside = ({ width, parcel: { points } }: Layout) =>
+  Math.min(BESIDE_PARCEL, width / 2 / points - SIGHT);
+
+export function bystandersFor(broughtBy: FollowerId, others: readonly FollowerId[], layout: Layout): Bystander[] {
+  const { width, height, labels } = layout;
+  const { points } = layout.parcel;
+  const reach = spaceBeside(layout);
+  const isNarrow = reach < BESIDE_PARCEL;
   const inSight = width / 2 / points - SIGHT;
-  const isNarrow = inSight < BESIDE_PARCEL;
-  const reach = Math.min(BESIDE_PARCEL, inSight);
   const placed = (id: FollowerId, side: -1 | 1, from: number, restsAt: number, arrives: boolean, y = restsAt) => {
     const { w, anchorX } = frameNamed(pictureOf(id));
     return { picture: pictureOf(id), x: width / 2 + side * (from + w - anchorX) * points, y, restsAt, side, arrives };

@@ -37,7 +37,8 @@ export interface Opening {
 export const LANDS_AFTER_MS = 300;
 const NOTCHES = 12;
 const GIVES_AT = 0.8;
-export const ACCIDENTAL_TAP_MS = 350;
+const ACCIDENTAL_TAP_MS = 350;
+const READY_AFTER_MS = 700;
 
 const TRAVEL = 0.8;
 const FOLLOW_MS = 20;
@@ -78,6 +79,7 @@ export function tearOpen(opening: Opening) {
 
 export function touchDown(opening: Opening, x: number, at: number) {
   "worklet";
+  if (opening.phase === "sealed" && opening.age < READY_AFTER_MS) return;
   opening.touch = { x, heldMs: 0, moved: false, speed: 0, before: opening.pull, at, last: x };
 }
 

@@ -66,17 +66,23 @@ export function createSaves(disk: Disk, seedIfMissing: number) {
     }
   };
 
+  const saveBackup = (key: string, every: number, text: string, now: number) => {
+    try {
+      const backup = parseSlot(disk.read(key));
+      const readable = backup !== null && decode(backup.save, seedIfMissing).status === "ok";
+      const age = now - (readable ? backup.at : Number.NEGATIVE_INFINITY);
+      if (age >= every || age < 0) disk.write(key, text);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const save = (state: GameState, now: number) => {
     const slot: Slot = { order: lastOrder + 1, at: now, save: encode(state) };
     const text = JSON.stringify(slot);
     disk.write(slot.order % 2 === 0 ? "save.a" : "save.b", text);
     lastOrder = slot.order;
-    for (const { key, every } of BACKUPS) {
-      const backup = parseSlot(disk.read(key));
-      const readable = backup !== null && decode(backup.save, seedIfMissing).status === "ok";
-      const age = now - (readable ? backup.at : Number.NEGATIVE_INFINITY);
-      if (age >= every || age < 0) disk.write(key, text);
-    }
+    for (const { key, every } of BACKUPS) saveBackup(key, every, text, now);
   };
 
   return { load, save };

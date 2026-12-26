@@ -13,7 +13,7 @@ const SCREENS = [
 
 it.each(followerIds)("leaves the tape free and stays in sight when the %s brought the parcel", (broughtBy) => {
   for (const area of SCREENS) {
-    const layout = arrange(area, [72, 72, 120], 90, area.density);
+    const layout = arrange(area, [72, 72, 120], 90, area.density, ["common", "rare", "common"]);
     const [courier] = bystandersFor(broughtBy, [], layout);
     if (!courier) throw new Error("Nobody brought it");
     const { points, x } = layout.parcel;

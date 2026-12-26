@@ -3,17 +3,17 @@ import type { Rarity } from "@/game/config";
 import { isGreat } from "@/game/parcels";
 import { cardFront, clipLength, frameAt, frameNamed, frameOnce } from "./artwork";
 import { type Brush, block, COLOURS, put, type Show, timeOf, veiled } from "./brush";
+import { cardPose, forwardness, towards } from "./cardPose";
 import { between, bump, outBack, outCubic } from "./easing";
 import { CARD, type Slot } from "./layout";
 import type { Opening } from "./opening";
-import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS, forwardAt, SLIDE_MS } from "./timing";
+import { type CardTimes, COUNT_AFTER_LABEL_MS, COUNT_MS } from "./timing";
 
 const STANDS_ABOVE_EDGE = 20;
 const LEAVES_BOX_AT = 0.34;
 const TURN_FRAMES_MS = 250;
 const SPARK_MS = 560;
 const EDGE_GOES_AT = 0.35;
-const HEARTBEATS = 3;
 const LIGHTS = {
   epic: { share: 0.75, startsIntoTurn: 40, length: clipLength("light/epic/burst"), centre: 38 },
   legendary: { share: 0.5, startsIntoTurn: 0, length: clipLength("light/legendary/burst"), centre: 38 },
@@ -36,22 +36,6 @@ const SPARKS = {
   epic: Skia.Color("#CDBBFF"),
   legendary: Skia.Color("#FFEBA3"),
 };
-
-function towards(from: Slot, to: Slot, way: number): Slot {
-  "worklet";
-  return {
-    x: from.x + (to.x - from.x) * way,
-    y: from.y + (to.y - from.y) * way,
-    points: from.points + (to.points - from.points) * way,
-  };
-}
-
-function forwardness({ moment }: CardTimes, time: number, { parcels, still }: Show): number {
-  "worklet";
-  if (parcels === 1 || !moment) return 0;
-  const way = forwardAt(moment, time);
-  return still && way > 0 ? 1 : way;
-}
 
 function drawLight(brush: Brush, card: CardTimes, slot: Slot, time: number, alpha: number, { still }: Show) {
   "worklet";
@@ -121,43 +105,13 @@ function drawCard(brush: Brush, i: number, opening: Opening, show: Show, inside:
   const find = finds[i];
   if (!card || !home || !find) return;
   const time = timeOf(opening, timetable);
-  const slot = towards(home, layout.forward, forwardness(card, time, show));
-  const { slideAt, hintAt, turnAt, turnMs, rarity } = card;
-  const slid = between(time, slideAt, SLIDE_MS);
+  const { hintAt, turnAt, turnMs, rarity } = card;
+  const { at, alpha, slid, turned, waits } = cardPose(card, home, i, opening, show);
   if (slid <= 0 || slid < LEAVES_BOX_AT !== inside) return;
-
-  const { parcel } = layout;
-  const starts = { x: parcel.x, y: parcel.y - 3 * parcel.points, points: parcel.points * 0.6 };
-  const across = still ? 1 : outCubic(slid);
-  const swings = still ? 0 : bump(between(slid, 0.5, 0.5)) * 5;
-  const turned = between(time, turnAt, turnMs);
-  const waits = turnAt > hintAt ? between(time, hintAt, turnAt - hintAt) : 0;
-  const isWaiting = waits > 0 && turned <= 0;
-  const trembles = still || !isWaiting ? 0 : Math.round(Math.sin(time * 0.09) * (0.5 + waits));
-  const beats = still || rarity === "rare" ? 0 : bump((waits * HEARTBEATS) % 1);
-  const lands = still ? 0 : bump(between(time, turnAt + turnMs, 160)) * 0.07;
-  const rises = still ? 0 : bump(turned) * 4 + (turned < 1 ? waits * 2 * (1 - turned) : 0);
-  const isLeaving = opening.phase === "boxing";
-  const leaves = isLeaving ? between(opening.clock, i * 18, timetable.box.cardsLeaveMs - i * 14) : 0;
-  const points =
-    (starts.points + (slot.points - starts.points) * across) *
-    (1 + lands + (isWaiting ? waits * (0.04 + beats * 0.05) : 0));
-  const at = {
-    x: starts.x + (slot.x - starts.x) * across + trembles * slot.points,
-    y:
-      starts.y +
-      (slot.y - starts.y) * across -
-      swings * slot.points -
-      rises * slot.points -
-      (still ? 0 : leaves * leaves * layout.height * 0.4) +
-      lands * CARD.height * 0.5 * slot.points,
-    points,
-  };
-  const alpha = (still ? slid : 1) * (1 - leaves);
 
   const isOver = turned >= 1;
   const turn = still ? null : frameOnce(`card/turn/${rarity}`, turned * TURN_FRAMES_MS);
-  if (rarity !== "common" && turnAt > hintAt && waits > 0 && !isLeaving) {
+  if (rarity !== "common" && turnAt > hintAt && waits > 0 && opening.phase !== "boxing") {
     const edge = still ? frameNamed(`card/edge/${rarity}/still`) : frameAt(`card/edge/${rarity}`, time - hintAt);
     const narrow = !turn || turned <= 0 ? 1 : turn.w / CARD.width;
     if (turned < EDGE_GOES_AT) put(brush, edge, at, { sx: narrow, alpha: Math.min(1, waits * 6) * alpha });

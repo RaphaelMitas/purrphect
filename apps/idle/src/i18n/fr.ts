@@ -147,10 +147,13 @@ export const fr: Messages = {
     copies: (copies, needed) => `${copies} sur ${needed}`,
     rarities: { common: "Commun", rare: "Rare", epic: "Épique", legendary: "Légendaire" },
     untilEpic: (parcels) =>
-      parcels === 1 ? "Trouvaille épique dans le prochain colis" : `Trouvaille épique d'ici ${parcels} colis`,
+      parcels === 1
+        ? "Trouvaille épique ou mieux dans le prochain colis"
+        : `Trouvaille épique ou mieux d'ici ${parcels} colis`,
     untilLegendary: (parcels) =>
       parcels === 1 ? "Trouvaille légendaire dans le prochain colis" : `Trouvaille légendaire d'ici ${parcels} colis`,
     goOn: "Touche l'écran pour continuer",
+    gain: (percent) => `Revenus +${percent}\u00a0%`,
     onlyABox: "Cette fois, juste un carton. Son cadeau préféré.",
     arrived: { name: "Un colis", line: "Pour elle, apparemment. Touche-le pour l'ouvrir." },
     waiting: (parcels) => (parcels === 1 ? "1 colis attend" : `${parcels} colis attendent`),
@@ -162,19 +165,26 @@ export const fr: Messages = {
   },
 
   odds: {
-    title: "Qu'y a-t-il dans un colis\u00a0?",
     line: (hours, most) =>
       `Trois trouvailles. Un colis arrive toutes les ${hours} heures, jeu ouvert ou non, jusqu'à ce que ${most} attendent. Certains lieux et certaines formes en apportent un de plus. Les colis ne se vendent pas.`,
     chance: (percent) => `${percent}\u00a0%`,
     usual: "Première et deuxième trouvaille",
     last: "Troisième trouvaille",
-    promise: (epic, legendary) =>
-      `Une trouvaille épique ou mieux arrive en ${epic} colis au plus, une légendaire en ${legendary}.`,
+    epicPromise: (parcels) => `Une trouvaille épique ou mieux arrive après ${parcels} colis au plus.`,
+    legendaryPromise: (parcels) => `Une trouvaille légendaire arrive après ${parcels} colis au plus.`,
+    first: "Le premier colis contient toujours les trois mêmes trouvailles, dont une épique.",
+    complete: "Elle a tout ce qui existe. Les colis arrivent quand même. Elle garde les cartons.",
     fair: "Les nouvelles trouvailles épiques et légendaires passent avant les doubles. Ce qui est complet ne revient plus.",
     close: "Bon à savoir",
   },
 
   collection: {
+    sides: "Que regarder",
+    forms: "Formes",
+    finds: "Trouvailles",
+    besideHer: "C'est à côté d'elle, maintenant.",
+    whoMakesRoom: "Qui laisse sa place\u00a0?",
+    nobody: "Personne",
     found: (found, all) => `Trouvailles\u00a0: ${found} sur ${all}`,
     bonus: (percent) => `Toutes les trouvailles\u00a0: revenus +${percent}\u00a0%`,
     unknown: "???",
@@ -194,7 +204,7 @@ export const fr: Messages = {
     income: (factor) => `Revenus ×${factor}`,
     thanks: (sources) => `Grâce à ${sources}.`,
     settling: (time) => `Elle vient de s'asseoir. Encore ${time}`,
-    sure: "Ce qui tombe ne remonte pas.",
+    sure: "Tout passe par-dessus bord. Ce qui est à côté d'elle est rapporté.",
     yes: "Oui, pousser",
     notYet: "Pas encore",
     stays: "Reste",

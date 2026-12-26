@@ -13,6 +13,7 @@ function playUntil(goal: () => boolean) {
   for (let step = 0; step < MOST_STEPS && !goal(); step++) {
     while (session.pet());
     while (session.openParcel());
+    session.revealSeen();
     for (const id of followerIds) session.buyFollower(id, "max");
     session.buyDemand();
     session.tick(ONE_HOUR);

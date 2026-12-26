@@ -40,8 +40,6 @@ const BESIDE_HER: Record<FormId, Spot> = {
   eclipse: { x: 28, y: -5 },
 };
 
-const AROUND_PARCELS = { y: 219, stop: -10 };
-
 const LARGE_FORMS = formIds.filter((form) => config.forms[form].stage >= 2);
 
 export function sizeOf(form: FormId): "small" | "large" {
@@ -57,8 +55,7 @@ export function catSpot(place: PlaceId, form: FormId): Spot {
 export function openLanes(place: PlaceId, form: FormId, parcelsWait: boolean): Lane[] {
   "worklet";
   const lanes = LAYOUTS[place].lanes[sizeOf(form)];
-  if (!parcelsWait) return lanes;
-  return lanes.map((lane) => (lane.from < 0 ? { ...lane, ...AROUND_PARCELS } : lane));
+  return parcelsWait ? lanes.filter(({ from }) => from > 0) : lanes;
 }
 
 export function laneBesideHer(place: PlaceId, form: FormId): Lane {

@@ -32,10 +32,12 @@ const FORWARD = 0.52;
 const LARGEST_CARD = 7;
 const SMALLEST_CARD = 1;
 const HERO = 4 / 3;
-const EDGE = 3;
-export const HALO = { common: EDGE, rare: EDGE, epic: 14, legendary: 18 } satisfies Record<Rarity, number>;
+const HERO_HALO = { common: 3, rare: 3, epic: 14, legendary: 18 } satisfies Record<Rarity, number>;
+const GRID_HALO = { common: 3, rare: 3, epic: 9, legendary: 13 } satisfies Record<Rarity, number>;
+const LEAST_HEIGHT = 480;
+const LEAST_ROW = 220;
 const GAP = 12;
-const MARGIN = 14;
+export const MARGIN = 14;
 const HERO_COLUMN = 1.7;
 const WIDEST = 1100;
 
@@ -48,38 +50,40 @@ interface Row {
 
 const whole = (points: number, density: number) => Math.max(1, Math.floor(points * density)) / density;
 
-function rowsFor(count: number, isWide: boolean, halo: number): Row[] {
+function rowsFor(rarities: readonly Rarity[], isWide: boolean): Row[] {
+  const count = rarities.length;
   const inOrder = Array.from({ length: count }, (_, i) => i);
   if (count <= 3) {
+    const halo = HERO_HALO[rarities[count - 1] ?? "common"];
     if (isWide) return [{ cards: inOrder, lastColumn: HERO_COLUMN, scale: 1, halo }];
     return [
       { cards: inOrder.slice(0, -1), lastColumn: 1, scale: 1, halo: 0 },
       { cards: inOrder.slice(-1), lastColumn: 1, scale: HERO, halo },
-    ];
+    ].filter(({ cards }) => cards.length > 0);
   }
   const columns = isWide ? Math.ceil(count / 2) : 3;
-  return Array.from({ length: Math.ceil(count / columns) }, (_, row) => ({
-    cards: inOrder.slice(row * columns, (row + 1) * columns),
-    lastColumn: 1,
-    scale: 1,
-    halo: EDGE,
-  }));
+  return Array.from({ length: Math.ceil(count / columns) }, (_, row) => {
+    const cards = inOrder.slice(row * columns, (row + 1) * columns);
+    return { cards, lastColumn: 1, scale: 1, halo: Math.max(...cards.map((i) => GRID_HALO[rarities[i] ?? "common"])) };
+  });
 }
 
 const isWide = ({ width, height }: Area) => width > height;
 
-export const isCramped = ({ height, top, bottom }: Area, textScale: number, many: boolean) =>
-  (height - top - bottom) / textScale < (many ? 560 : 480);
+export function isCramped(area: Area, textScale: number, rarities: readonly Rarity[], many: boolean) {
+  const least = many ? rowsFor(rarities, isWide(area)).length * LEAST_ROW : LEAST_HEIGHT;
+  return (area.height - area.top - area.bottom) / textScale < least;
+}
 
 export function arrange(
   area: Area,
   labelHeights: number[],
   footHeight: number,
   density: number,
-  halo: number = EDGE,
+  rarities: readonly Rarity[],
 ): Layout {
   const { width, height, top, bottom } = area;
-  const rows = rowsFor(labelHeights.length, isWide(area), halo).filter(({ cards }) => cards.length > 0);
+  const rows = rowsFor(rarities, isWide(area));
   const labelOf = (row: Row) => Math.max(0, ...row.cards.map((card) => labelHeights[card] ?? 0));
   const usableWidth = Math.min(width, WIDEST) - 2 * MARGIN;
   const columnOf = ({ cards, lastColumn }: Row) => usableWidth / (cards.length - 1 + lastColumn);

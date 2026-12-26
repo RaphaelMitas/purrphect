@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import type { Rarity } from "@/game/config";
 import { type Area, arrange, CARD, isCramped } from "./layout";
 
 const SCREENS: Record<string, Area & { density: number }> = {
@@ -7,6 +8,7 @@ const SCREENS: Record<string, Area & { density: number }> = {
   "Pixel 7": { width: 411, height: 914, top: 40, bottom: 24, density: 2.625 },
   "iPad upright": { width: 1024, height: 1366, top: 24, bottom: 20, density: 2 },
   "iPad on its side": { width: 1366, height: 1024, top: 24, bottom: 20, density: 2 },
+  "small iPad on its side": { width: 1194, height: 834, top: 24, bottom: 20, density: 2 },
   "half an iPad": { width: 507, height: 1024, top: 24, bottom: 20, density: 2 },
 };
 
@@ -15,12 +17,13 @@ const cases = Object.entries(SCREENS).flatMap(([name, area]) =>
 );
 
 it.each(cases)("fits $count cards on $name with text at $text", ({ area, count, text }) => {
-  const cramped = isCramped(area, text, count > 3);
+  const rarities = Array.from({ length: count }, (_, i): Rarity => (i === count - 1 ? "legendary" : "common"));
+  const cramped = isCramped(area, text, rarities, count > 3);
   const usual = cramped && count > 3 ? 26 : 72;
   const hero = cramped ? 50 : 120;
   const heights = Array.from({ length: count }, (_, i) => (count === 3 && i === 2 ? hero : usual) * text);
   const foot = (cramped ? 30 : 90) * text;
-  const { cards, labels, footTop } = arrange(area, heights, foot, area.density);
+  const { cards, labels, footTop } = arrange(area, heights, foot, area.density, rarities);
   const boxes = cards.map(({ x, y, points }, i) => ({
     left: x - (CARD.width * points) / 2,
     right: x + (CARD.width * points) / 2,
@@ -43,7 +46,7 @@ it.each(cases)("fits $count cards on $name with text at $text", ({ area, count, 
 
 it("leaves the golden light of a legendary room beside the other cards on a wide screen", () => {
   const area = { width: 1366, height: 1024, top: 24, bottom: 20, density: 2 };
-  const [, second, third] = arrange(area, [72, 72, 120], 90, area.density).cards;
+  const [, second, third] = arrange(area, [72, 72, 120], 90, area.density, ["common", "rare", "legendary"]).cards;
   const lightWidth = 106;
   expect((third?.x ?? 0) - (second?.x ?? 0)).toBeGreaterThan(((CARD.width + lightWidth) / 2) * (third?.points ?? 0));
 });

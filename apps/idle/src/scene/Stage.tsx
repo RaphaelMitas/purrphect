@@ -64,16 +64,17 @@ export function Stage({
   place,
   onReveal,
   onClatter,
-  onDelivery,
+  onStack,
 }: {
   place: PlaceId;
   onReveal: () => void;
   onClatter: () => void;
-  onDelivery: () => void;
+  onStack: (parcels: number) => void;
 }) {
   const { atlas, parcels, places } = useArtwork();
   const size = useSharedValue({ width: 0, height: 0 });
   const waited = useSharedValue(0);
+  const reported = useSharedValue(-1);
   const [visit, setVisit] = useState(0);
   const density = PixelRatio.get();
 
@@ -86,10 +87,13 @@ export function Stage({
     waited.value = 0;
     world.modify((current) => {
       "worklet";
-      const { revealed, settled, clatters, delivered, tidied } = step(current, ms);
+      const { revealed, settled, clatters, stacked, tidied } = step(current, ms);
       if (revealed) scheduleOnRN(onReveal);
       if (clatters) scheduleOnRN(onClatter);
-      if (delivered) scheduleOnRN(onDelivery);
+      if (stacked !== reported.value) {
+        reported.value = stacked;
+        scheduleOnRN(onStack, stacked);
+      }
       if (settled) scheduleOnRN(endMoment);
       if (tidied) scheduleOnRN(endTidying);
       return current;
@@ -157,13 +161,13 @@ export function Stage({
             <ColorMatrix matrix={colours} />
             <Sprites image={atlas} drawn={cat} most={1} />
           </Group>
-          <Sprites image={parcels} drawn={before} most={7} />
           <Sprites image={atlas} drawn={rightwards} most={5} />
           <Sprites image={parcels} drawn={cargoRightwards} most={1} />
           <Group transform={[{ scaleX: -1 }]}>
             <Sprites image={atlas} drawn={leftwards} most={5} />
             <Sprites image={parcels} drawn={cargoLeftwards} most={1} />
           </Group>
+          <Sprites image={parcels} drawn={before} most={7} />
           <Group opacity={undimmed} transform={fall}>
             {layers && <Scenery image={layers.front} />}
           </Group>
