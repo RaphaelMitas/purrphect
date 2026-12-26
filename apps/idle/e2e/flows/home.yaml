@@ -22,7 +22,7 @@ appId: com.purrphect.idle
     text: "Home"
     waitToSettleTimeoutMs: 500
 - assertVisible: "Rooms: 0 of 6"
-- assertVisible: "The next parcel opens another one."
+- assertVisible: "The next parcel opens a room."
 - takeScreenshot: e2e/results/home-closed
 
 - tapOn:

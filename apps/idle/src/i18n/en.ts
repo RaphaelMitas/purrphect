@@ -226,7 +226,7 @@ export const en = {
   home: {
     open: (open: number, all: number) => `Rooms: ${open} of ${all}`,
     next: (parcels: number) =>
-      parcels === 1 ? "The next parcel opens another one." : `${parcels} more parcels open the next one.`,
+      parcels === 1 ? "The next parcel opens a room." : `${parcels} more parcels open the next one.`,
     all: "Every room is open. She uses the boxes anyway.",
     closed: "Not open yet",
     parcelsLeft: (parcels: number) =>

@@ -197,7 +197,7 @@ export const de: Messages = {
   home: {
     open: (open, all) => `Zimmer: ${open} von ${all}`,
     next: (parcels) =>
-      parcels === 1 ? "Das nächste Paket öffnet noch eins." : `Noch ${parcels} Pakete bis zum nächsten.`,
+      parcels === 1 ? "Das nächste Paket öffnet ein Zimmer." : `Noch ${parcels} Pakete bis zum nächsten.`,
     all: "Alle Zimmer sind offen. Sie nimmt trotzdem die Kartons.",
     closed: "Noch zu",
     parcelsLeft: (parcels) =>

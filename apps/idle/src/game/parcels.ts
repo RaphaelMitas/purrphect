@@ -240,7 +240,10 @@ export function unseenParcels(state: GameState): OpenedParcel[] {
   });
 }
 
-export const revealSeen = ({ life, forever }: GameState): GameState => ({ life, forever: { ...forever, unseen: [] } });
+export function revealSeen(state: GameState): GameState {
+  const { life, forever } = state;
+  return forever.unseen.length === 0 ? state : { life, forever: { ...forever, unseen: [] } };
+}
 
 export const gainOf = (parcels: readonly OpenedParcel[]) =>
   parcels.reduce((factor, { incomeFactor }) => factor * incomeFactor, 1) - 1;

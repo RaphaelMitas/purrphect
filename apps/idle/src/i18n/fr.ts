@@ -200,7 +200,7 @@ export const fr: Messages = {
   home: {
     open: (open, all) => `Pièces\u00a0: ${open} sur ${all}`,
     next: (parcels) =>
-      parcels === 1 ? "Le prochain colis en ouvre une autre." : `Encore ${parcels} colis avant la prochaine.`,
+      parcels === 1 ? "Le prochain colis ouvre une pièce." : `Encore ${parcels} colis avant la prochaine.`,
     all: "Toutes les pièces sont ouvertes. Elle garde quand même les cartons.",
     closed: "Pas encore ouvert",
     parcelsLeft: (parcels) =>
