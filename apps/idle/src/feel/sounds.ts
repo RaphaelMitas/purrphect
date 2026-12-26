@@ -1,4 +1,5 @@
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { Platform } from "react-native";
 import { switches } from "@/store/settings";
 import buy from "../../assets/sounds/buy.wav";
 import evolve from "../../assets/sounds/evolve.wav";
@@ -32,5 +33,7 @@ export const sounds = {
 };
 
 export function mixWithOtherAudio() {
-  setAudioModeAsync({ playsInSilentMode: false, interruptionMode: "mixWithOthers" }).catch(console.error);
+  setAudioModeAsync({ playsInSilentMode: Platform.OS === "android", interruptionMode: "mixWithOthers" }).catch(
+    console.error,
+  );
 }
