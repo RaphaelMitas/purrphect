@@ -34,14 +34,14 @@ describe("growth", () => {
   });
 
   it("prices a bulk purchase like single purchases", () => {
-    const price = followerPrice("raccoon");
+    const price = followerPrice(newGame(0, 1), "raccoon");
     const single = Array.from({ length: 30 }, (_, i) => 10 ** log10(totalCost(price, 5 + i, 1)));
     const sum = single.reduce((a, b) => a + b, 0);
     expect(10 ** log10(totalCost(price, 5, 30)) / sum).toBeCloseTo(1, 3);
   });
 
   it("finds the exact number of affordable levels, also for thousands at once", () => {
-    for (const price of [...followerIds.map(followerPrice), demandPrice(newGame(0, 1))])
+    for (const price of [...followerIds.map((id) => followerPrice(newGame(0, 1), id)), demandPrice(newGame(0, 1))])
       for (const owned of [0, 80, 9000])
         for (const digits of [3, 17, 400, 1e5]) {
           const budget = fromLog10(price.firstDigits + owned * Math.log10(price.growth) + digits);
@@ -49,6 +49,6 @@ describe("growth", () => {
           expect(log10(totalCost(price, owned, count))).toBeLessThanOrEqual(log10(budget) + 1e-9);
           expect(gte(totalCost(price, owned, count + 1), budget)).toBe(true);
         }
-    expect(affordableCount(followerPrice("mouse"), 0, big(14))).toBe(0);
+    expect(affordableCount(followerPrice(newGame(0, 1), "mouse"), 0, big(14))).toBe(0);
   });
 });

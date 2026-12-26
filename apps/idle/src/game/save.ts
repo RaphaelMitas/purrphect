@@ -1,4 +1,4 @@
-import { config } from "./config";
+import { config, followerIds, pathIds } from "./config";
 import {
   amount,
   cappedAt,
@@ -8,20 +8,23 @@ import {
   digits,
   each,
   form,
+  known,
   knownFinds,
   numberUpTo,
   record,
+  text,
 } from "./fields";
 import { fromVersion1 } from "./fromVersion1";
-import { fromVersion2 } from "./fromVersion2";
+import { withNewFields } from "./newFields";
 import { type GameState, newGame } from "./state";
+import { refundOverspent } from "./tricks";
 import { zoomiesLength } from "./view";
 
 type Migration = (saved: unknown, seed: number) => unknown;
 
 export type Decoded = { status: "ok"; state: GameState } | { status: "newer" | "damaged" };
 
-const migrations: Migration[] = [fromVersion1, fromVersion2];
+const migrations: Migration[] = [fromVersion1, withNewFields, withNewFields];
 
 const LATEST_DATE = 8.64e15;
 
@@ -46,6 +49,9 @@ function parseState(value: unknown): GameState {
       purr: cappedAt(config.zoomies.purrNeeded, life.purr),
       zoomiesSeconds: numberUpTo(Number.MAX_VALUE, life.zoomiesSeconds),
       autoBuyInSeconds: cappedAt(config.autoBuy.everySeconds, life.autoBuyInSeconds),
+      tricks: each(text, life.tricks),
+      oldPath: known(pathIds, life.oldPath),
+      secondsWithoutPet: time(life.secondsWithoutPet),
     },
     forever: {
       treatsThisUniverse: amount(forever.treatsThisUniverse),
@@ -67,10 +73,13 @@ function parseState(value: unknown): GameState {
       discoveriesGranted: count(forever.discoveriesGranted),
       sinceEpic: count(forever.sinceEpic),
       sinceLegendary: count(forever.sinceLegendary),
+      learned: each(text, forever.learned),
+      worn: each(text, forever.worn),
+      favourite: known(followerIds, forever.favourite) ?? fresh.forever.favourite,
     },
   };
   const zoomiesSeconds = Math.min(zoomiesLength(state), state.life.zoomiesSeconds);
-  return { ...state, life: { ...state.life, zoomiesSeconds } };
+  return refundOverspent({ ...state, life: { ...state.life, zoomiesSeconds } });
 }
 
 function checksum(text: string) {

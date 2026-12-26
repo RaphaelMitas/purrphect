@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { big, fromLog10 } from "./big";
 import { config } from "./config";
 import { decode, encode } from "./save";
-import { type Forever, type Life, newGame } from "./state";
+import { type Forever, type GameState, type Life, newGame } from "./state";
 import { change } from "./testing/gameWith";
 import { saveOfVersion1 } from "./testing/saveOfVersion1";
 import { zoomiesLength } from "./view";
@@ -78,6 +78,19 @@ describe("save", () => {
       { petsAllowed: config.petting.maxPerSecond },
     );
     expect(decode(encode(overfull), 1)).toEqual({ status: "ok", state: limited });
+  });
+
+  it("keeps Tricks it does not know and gives back the ranks when more were spent than earned", () => {
+    const { livesAsForm } = played.forever;
+    const tricks = (learned: string[], comet: number) =>
+      change(played, {}, { learned, worn: ["sunbeam"], livesAsForm: { ...livesAsForm, comet } });
+    const afterLoading = (state: GameState) => decode(encode(state), 1);
+    const affordable = tricks(["from a later version", "sunbeam"], 15);
+    expect(afterLoading(affordable)).toEqual({ status: "ok", state: affordable });
+    expect(afterLoading(tricks(["from a later version", "sunbeam"], 5))).toMatchObject({
+      status: "ok",
+      state: { forever: { learned: ["from a later version"], worn: [] } },
+    });
   });
 
   it("runs every migration an old save has missed", () => {
