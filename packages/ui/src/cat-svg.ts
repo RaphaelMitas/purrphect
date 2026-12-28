@@ -50,18 +50,18 @@ export const CAT_ASPECT = 255 / 229;
 
 type CatParts = {
   body: string;
-  whiskers: string;
-  pupil: { color: string; radius: number };
+  ink: string;
+  pupilRadius: number;
   nose: string;
   blush?: { color: string; opacity: number };
 };
 
-function drawCat({ body, whiskers, pupil, nose, blush }: CatParts): string {
+function drawCat({ body, ink, pupilRadius, nose, blush }: CatParts): string {
   const whiskerSide = WHISKERS.map(
-    (w) => `<path d="${w.d}" fill="${whiskers}"${w.transform ? ` transform="${w.transform}"` : ""}/>`,
+    (w) => `<path d="${w.d}" fill="${ink}"${w.transform ? ` transform="${w.transform}"` : ""}/>`,
   ).join("");
   const eye = (x: number) =>
-    `<g transform="translate(${x}, 79.4965)"><ellipse cx="14.5" cy="13.5" rx="14.5" ry="13.5" fill="${WHITE}"/><circle cx="18.5" cy="12.5" r="${pupil.radius}" fill="${pupil.color}"/></g>`;
+    `<g transform="translate(${x}, 79.4965)"><ellipse cx="14.5" cy="13.5" rx="14.5" ry="13.5" fill="${WHITE}"/><circle cx="18.5" cy="12.5" r="${pupilRadius}" fill="${ink}"/></g>`;
   const cheek = (x: number) =>
     blush ? `<ellipse cx="${x}" cy="122" rx="12" ry="7" fill="${blush.color}" opacity="${blush.opacity}"/>` : "";
   return [
@@ -78,8 +78,8 @@ function drawCat({ body, whiskers, pupil, nose, blush }: CatParts): string {
 export const catSvg = (color: string, { blush = true }: { blush?: boolean } = {}) =>
   drawCat({
     body: `<path d="${HEAD}" fill="${color}" transform="${HEAD_TRANSFORM}"/>`,
-    whiskers: color,
-    pupil: { color, radius: 3.5 },
+    ink: color,
+    pupilRadius: 3.5,
     nose: WHITE,
     blush: blush ? { color: BLUSH, opacity: 0.8 } : undefined,
   });
@@ -94,15 +94,16 @@ const prideBody = [
   "</g>",
 ].join("");
 
-export const prideCatSvg = () =>
-  drawCat({
-    body: prideBody,
-    whiskers: PLUM,
-    pupil: { color: PLUM, radius: 4.5 },
-    nose: PLUM,
-    blush: { color: PRIDE_BLUSH, opacity: 0.85 },
-  });
+const prideCatSvg = drawCat({
+  body: prideBody,
+  ink: PLUM,
+  pupilRadius: 4.5,
+  nose: PLUM,
+  blush: { color: PRIDE_BLUSH, opacity: 0.85 },
+});
 
-export const svgDataUri = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+const svgDataUri = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
 export const catDataUri = (...args: Parameters<typeof catSvg>) => svgDataUri(catSvg(...args));
+
+export const PRIDE_CAT_DATA_URI = svgDataUri(prideCatSvg);

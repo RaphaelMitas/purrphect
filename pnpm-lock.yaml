@@ -454,9 +454,6 @@ importers:
 
   apps/dart-web:
     dependencies:
-      '@purrphect/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@purrphect/web':
         specifier: workspace:*
         version: link:../../packages/web

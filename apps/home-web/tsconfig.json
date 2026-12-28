@@ -1,10 +1,6 @@
 {
   "extends": "../../packages/web/tsconfig.json",
   "compilerOptions": {
-    "allowImportingTsExtensions": true,
-    "paths": {
-      "@/*": ["./src/*"]
-    },
     "plugins": [
       {
         "name": "next"

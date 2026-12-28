@@ -1,6 +1,6 @@
 import { Cat } from "@purrphect/web/cat";
 import Image from "next/image";
-import { PROJECTS } from "@/projects";
+import { PROJECTS } from "../projects";
 
 export default function Home() {
   return (

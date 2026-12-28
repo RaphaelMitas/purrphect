@@ -1,9 +1,9 @@
-import { CAT_ASPECT, catDataUri, prideCatSvg, svgDataUri } from "@purrphect/ui/cat-svg";
+import { CAT_ASPECT, catDataUri, PRIDE_CAT_DATA_URI } from "@purrphect/ui/cat-svg";
 import tokens from "@purrphect/ui/tokens";
 
 const SOURCES = {
   pink: catDataUri(`hsl(${tokens.light.pink})`),
-  pride: svgDataUri(prideCatSvg()),
+  pride: PRIDE_CAT_DATA_URI,
 };
 
 export function Cat({

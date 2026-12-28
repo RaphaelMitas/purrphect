@@ -13,7 +13,6 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@purrphect/ui": "workspace:*",
     "@purrphect/web": "workspace:*",
     "next": "16.5.3",
     "react": "catalog:",

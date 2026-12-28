@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { CAT_ASPECT, catDataUri, prideCatSvg, svgDataUri } from "@purrphect/ui/cat-svg";
+import { CAT_ASPECT, catDataUri, PRIDE_CAT_DATA_URI } from "@purrphect/ui/cat-svg";
 import { type TokenSet, tripletToHex } from "@purrphect/ui/theme";
 import tokens from "@purrphect/ui/tokens";
 import { chromium } from "playwright";
@@ -64,7 +64,7 @@ const page = (c: Colors, corner = 0) =>
 
 const full = (c: Colors, corner = 0) => page(c, corner) + art(c);
 
-const pride = (corner = 0) => page(LIGHT, corner) + placedCat(svgDataUri(prideCatSvg()), PRIDE_CAT_WIDTH, 6);
+const pride = (corner = 0) => page(LIGHT, corner) + placedCat(PRIDE_CAT_DATA_URI, PRIDE_CAT_WIDTH, 6);
 
 const adaptive = (body: string) => `<g transform="scale(${ADAPTIVE_SCALE})">${body}</g>`;
 
