@@ -11,6 +11,7 @@ on:
       - tooling/store-assets/**
       - tooling/github/setup/**
       - pnpm-lock.yaml
+      - turbo.json
       - .nvmrc
       - .github/workflows/website.yml
   pull_request:

@@ -29,7 +29,7 @@ export default function Privacy() {
       <ul>
         <li>
           If you share a menu card, a poster or your answer to the daily puzzle, your phone passes it to the app you
-          choose. It shows your restaurant's name, and a daily puzzle message also has your score and your menu in it.
+          choose. It can show your score, your menu and the names you gave your restaurant and your dishes.
         </li>
         <li>If you allow it, Apple or Google may share anonymous crash and usage reports with us.</li>
         <li>If your phone makes backups with iCloud or Google, the game's files can be part of them.</li>
@@ -46,8 +46,11 @@ export default function Privacy() {
       <p>
         We use your email address and what you write only to answer you, and delete the conversation once it is settled
         and no law asks us to keep it. Our mailbox runs on Microsoft 365, so Microsoft processes your email on our
-        behalf under Art. 28 GDPR, which can also happen outside the EU. The legal basis is Art. 6(1)(f) GDPR, our
-        legitimate interest in helping you.
+        behalf under Art. 28 GDPR. Where that happens outside the EU, it is covered by the EU's{" "}
+        <a href="https://learn.microsoft.com/en-us/compliance/regulatory/offering-eu-model-clauses">
+          standard contractual clauses
+        </a>
+        . The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in helping you.
       </p>
 
       <WebsitePrivacy host="chef-miaou.purrphect.com" />
