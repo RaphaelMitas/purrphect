@@ -32,8 +32,8 @@ export default function Privacy() {
           choose. It can show your score, your menu and the names you gave your restaurant and your dishes.
         </li>
         <li>
-          If you take your save along, your phone passes the file to the app you choose. It holds everything listed
-          above and when you last played.
+          If you take your save along, your phone passes the file to the app you choose. It holds your current save and
+          when you last played.
         </li>
         <li>If you allow it, Apple or Google may share anonymous crash and usage reports with us.</li>
         <li>If your phone makes backups with iCloud or Google, the game's files can be part of them.</li>
