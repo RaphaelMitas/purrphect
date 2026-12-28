@@ -1,3 +1,5 @@
+export const REPO_URL = "https://github.com/RaphaelMitas/purrphect";
+
 export const SUPPORT_EMAIL = "support@purrphect.com";
 
 export const OWNER = {

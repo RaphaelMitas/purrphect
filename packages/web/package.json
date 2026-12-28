@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./theme.css": "./theme.css",
     "./owner": "./src/owner.ts",
     "./*": "./src/*.tsx"
   },
@@ -12,8 +13,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@purrphect/ui": "workspace:*",
     "next": "16.5.3",
-    "react": "catalog:"
+    "react": "catalog:",
+    "tailwindcss": "4.3.5"
   },
   "devDependencies": {
     "@types/react": "catalog:",

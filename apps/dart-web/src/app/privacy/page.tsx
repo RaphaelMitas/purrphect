@@ -1,9 +1,8 @@
-import { SUPPORT_EMAIL } from "@purrphect/web/owner";
+import { REPO_URL, SUPPORT_EMAIL } from "@purrphect/web/owner";
 import { Prose } from "@purrphect/web/prose";
 import { WebsitePrivacy } from "@purrphect/web/website-privacy";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { REPO_URL } from "@/links";
 
 export const metadata: Metadata = {
   title: "Privacy",

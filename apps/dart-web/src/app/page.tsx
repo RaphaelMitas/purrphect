@@ -1,10 +1,10 @@
+import { Cat } from "@purrphect/web/cat";
+import { REPO_URL } from "@purrphect/web/owner";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Cat } from "@/components/cat";
 import { Chip } from "@/components/chip";
 import { Gallery } from "@/components/gallery";
 import { StoreBadges } from "@/components/store-badges";
-import { REPO_URL } from "@/links";
 import { loadScreenshots } from "@/screenshots";
 
 const FEATURES: { title: string; body: string; badge: ReactNode }[] = [

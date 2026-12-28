@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { CAT_ASPECT, catDataUri } from "@purrphect/ui/cat-svg";
+import { CAT_ASPECT, catDataUri, PRIDE_CAT_DATA_URI } from "@purrphect/ui/cat-svg";
 import { type TokenSet, tripletToHex } from "@purrphect/ui/theme";
 import tokens from "@purrphect/ui/tokens";
 import { chromium } from "playwright";
@@ -11,6 +11,7 @@ const DOUBLE_OUT = 462;
 const DOUBLE_IN = 393;
 const DISC = 305;
 const CAT_WIDTH = 380;
+const PRIDE_CAT_WIDTH = 732.8;
 const CORNER = SIZE * 0.22;
 const ADAPTIVE_SCALE = 0.64;
 
@@ -36,14 +37,17 @@ function band(inner: number, outer: number, top: string, next: string) {
   ].join("");
 }
 
+function placedCat(href: string, width: number, lift: number) {
+  const height = width * CAT_ASPECT;
+  return `<image href="${href}" x="${-width / 2}" y="${-height / 2 - lift}" width="${width}" height="${height}"/>`;
+}
+
 function art(c: Colors, { blush = true } = {}) {
   const wires = Array.from(
     { length: 10 },
     (_, i) =>
       `<line y1="${-DOUBLE_OUT}" y2="${DOUBLE_OUT}" stroke="${c.face}" stroke-width="6" transform="rotate(${9 + 18 * i})"/>`,
   );
-  const cat = catDataUri(c.pink, { blush });
-  const catHeight = CAT_WIDTH * CAT_ASPECT;
   return [
     `<circle r="${RIM}" fill="${c.face}"/>`,
     band(DISC, DOUBLE_IN, c.single, c.singleAlt),
@@ -51,12 +55,16 @@ function art(c: Colors, { blush = true } = {}) {
     ...wires,
     `<circle r="${DOUBLE_IN}" fill="none" stroke="${c.face}" stroke-width="6"/>`,
     `<circle r="${DISC}" fill="${c.page}" stroke="${c.face}" stroke-width="10"/>`,
-    `<image href="${cat}" x="${-CAT_WIDTH / 2}" y="${-catHeight / 2 - 5}" width="${CAT_WIDTH}" height="${catHeight}"/>`,
+    placedCat(catDataUri(c.pink, { blush }), CAT_WIDTH, 5),
   ].join("");
 }
 
-const full = (c: Colors, corner = 0) =>
-  `<rect x="${-SIZE / 2}" y="${-SIZE / 2}" width="${SIZE}" height="${SIZE}" rx="${corner}" fill="${c.page}"/>${art(c)}`;
+const page = (c: Colors, corner = 0) =>
+  `<rect x="${-SIZE / 2}" y="${-SIZE / 2}" width="${SIZE}" height="${SIZE}" rx="${corner}" fill="${c.page}"/>`;
+
+const full = (c: Colors, corner = 0) => page(c, corner) + art(c);
+
+const pride = (corner = 0) => page(LIGHT, corner) + placedCat(PRIDE_CAT_DATA_URI, PRIDE_CAT_WIDTH, 6);
 
 const adaptive = (body: string) => `<g transform="scale(${ADAPTIVE_SCALE})">${body}</g>`;
 
@@ -74,6 +82,10 @@ const PNGS: [path: string, size: number, body: string][] = [
   ["apps/dart/assets/favicon.png", 48, full(LIGHT, CORNER)],
   ["apps/dart-web/public/icon.png", 64, full(LIGHT, CORNER)],
   ["apps/dart-web/public/apple-touch-icon.png", 180, full(LIGHT)],
+  ["apps/home-web/public/projects/dart.png", 180, full(LIGHT)],
+  ["apps/home-web/public/icon.png", 64, pride(CORNER)],
+  ["apps/home-web/public/apple-touch-icon.png", 180, pride()],
+  ["apps/home-web/public/pride-cat.png", SIZE, pride()],
 ];
 
 const root = (path: string) => here(`../../${path}`);
