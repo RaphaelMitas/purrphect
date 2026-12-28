@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description,
   icons: { icon: "/icon.png", apple: "/apple-touch-icon.png" },
   openGraph: { title, description, url: "/", siteName: title, type: "website", images: "/pride-cat.png" },
+  twitter: { card: "summary" },
 };
 
 export const viewport = themeViewport;
