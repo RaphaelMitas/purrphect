@@ -17,6 +17,10 @@
       "cache": false,
       "persistent": true,
       "interactive": true
+    },
+    "build": {
+      "dependsOn": ["transit"],
+      "outputs": ["out/**", ".next/**", "!.next/cache/**"]
     }
   }
 }

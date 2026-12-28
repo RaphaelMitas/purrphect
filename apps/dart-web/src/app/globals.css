@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @plugin "../../tokens-plugin.mjs";
+@source "../../../../packages/web/src";
 
 @theme inline {
   --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
@@ -12,6 +13,7 @@
   --color-pink: hsl(var(--pink));
   --color-pink-soft: hsl(var(--pink-soft));
   --color-pink-ink: hsl(var(--pink-ink));
+  --color-link: hsl(var(--pink-ink));
   --color-mint: hsl(var(--mint));
   --color-mint-soft: hsl(var(--mint-soft));
   --color-mint-ink: hsl(var(--mint-ink));

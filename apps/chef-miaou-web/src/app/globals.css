@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@source "../../../../packages/web/src";
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-background: #fffaef;
+  --color-paper: #fff1d8;
+  --color-foreground: #47281f;
+  --color-tomato: #e04f3a;
+  --color-link: #a62f25;
+  --color-butter: #ffc93f;
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-sansita), Georgia, serif;
+}
+
+@utility awning {
+  --stripe: 3.5rem;
+  height: 4rem;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-tomato) 0 var(--stripe),
+    var(--color-paper) var(--stripe) calc(2 * var(--stripe))
+  );
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--stripe) / 2) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--stripe) / 2 - 0.5px), transparent calc(var(--stripe) / 2)) 0 100% /
+      var(--stripe) calc(var(--stripe) / 2) repeat-x;
+}
+
+body {
+  @apply bg-background font-sans font-semibold text-foreground antialiased;
+}
+
+h1,
+h2 {
+  @apply font-display;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-link;
+}
