@@ -1,10 +1,11 @@
 import tokens from "@purrphect/ui/tokens";
+import { SUPPORT_EMAIL } from "@purrphect/web/owner";
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Cat } from "@/components/cat";
-import { REPO_URL, SUPPORT_EMAIL } from "@/links";
+import { REPO_URL } from "@/links";
 import "./globals.css";
 
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });

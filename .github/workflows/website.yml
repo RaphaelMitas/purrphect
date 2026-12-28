@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
     paths: &website-sources
-      - apps/dart-web/**
+      - apps/*-web/**
       - packages/ui/**
+      - packages/web/**
+      - tooling/static-site/**
       - tooling/store-assets/**
       - tooling/github/setup/**
       - pnpm-lock.yaml
@@ -21,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    name: Export dart.purrphect.com
+    name: Export the websites
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -31,39 +33,47 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./tooling/github/setup
-      - run: pnpm turbo run build --filter @purrphect/dart-web
+      - run: pnpm turbo run build --filter './apps/*-web'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: website
-          path: apps/dart-web/out
+          name: websites
+          path: apps/*-web/out
 
   publish:
-    name: Publish the dart.purrphect.com image
+    name: Publish the ${{ matrix.host }} image
     needs: build
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: dart-web
+            host: dart.purrphect.com
+            pages: / /privacy /imprint /screenshots/ipad/01-board-960.webp
+          - site: chef-miaou-web
+            host: chef-miaou.purrphect.com
+            pages: / /privacy /imprint /support /chef.webp
     permissions:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/raphaelmitas/purrphect-dart-web
+      IMAGE: ghcr.io/raphaelmitas/purrphect-${{ matrix.site }}
     defaults:
       run:
-        working-directory: apps/dart-web
+        working-directory: tooling/static-site
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            apps/dart-web/Dockerfile
-            apps/dart-web/Caddyfile
+          sparse-checkout: tooling/static-site
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: website
-          path: apps/dart-web/out
+          name: websites
+          path: websites
       - run: |
+          mv "$GITHUB_WORKSPACE/websites/${{ matrix.site }}/out" out
           docker build \
             --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
             -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
@@ -72,7 +82,7 @@ jobs:
           docker run -d --rm --name smoke -p 8080:80 \
             --read-only --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges \
             --tmpfs /data:size=1m,uid=1000 "$IMAGE:latest"
-          for page in / /privacy /imprint /screenshots/ipad/01-board-960.webp; do
+          for page in ${{ matrix.pages }}; do
             curl -fsS --retry 10 --retry-all-errors --retry-delay 1 -o /dev/null "http://127.0.0.1:8080$page"
           done
           docker stop smoke
