@@ -22,13 +22,14 @@ export default function Support() {
 
       <h2>Is my progress saved?</h2>
       <p>
-        Yes, all the time, on your device. There is no account and no copy with us, so we can't restore a lost game.
+        Yes, all the time, on your device. There is no account and no copy with us, so we can't restore a lost game. A
+        saved file is the safest copy you can make.
       </p>
 
       <h2>Does it move to a new phone?</h2>
       <p>
-        The backup of your phone can include the game. We can't promise that it does, so keep the old phone until you
-        have checked.
+        Yes. On the old phone, open the menu at the top right, choose "Take your save along", then "Save to a file", and
+        send yourself the file. On the new phone, choose "Open a saved file" in the same place.
       </p>
 
       <h2>Does the restaurant work while the game is closed?</h2>
