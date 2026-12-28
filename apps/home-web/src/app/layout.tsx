@@ -1,6 +1,7 @@
 import { OWNER } from "@purrphect/web/owner";
 import { SiteShell, themeViewport } from "@purrphect/web/site-shell";
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -18,5 +19,18 @@ export const metadata: Metadata = {
 export const viewport = themeViewport;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <SiteShell footerNote={`Made by ${OWNER.name}.`}>{children}</SiteShell>;
+  return (
+    <SiteShell
+      footerNote={
+        <>
+          <Link href="/" className="underline underline-offset-4">
+            Purrphect
+          </Link>{" "}
+          is made by {OWNER.name}.
+        </>
+      }
+    >
+      {children}
+    </SiteShell>
+  );
 }

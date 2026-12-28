@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { APP_STORE_URL } from "@/links";
 
+const APP_STORE_URL = "https://apps.apple.com/app/id6833075854";
 const BADGE_WIDTH = 168;
 const BADGE_HEIGHT = 56;
 

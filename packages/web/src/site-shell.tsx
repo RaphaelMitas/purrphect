@@ -22,7 +22,7 @@ export function SiteShell({
   children,
 }: {
   header?: ReactNode;
-  footerNote: string;
+  footerNote: ReactNode;
   children: ReactNode;
 }) {
   return (
