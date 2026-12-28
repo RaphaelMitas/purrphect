@@ -1,8 +1,8 @@
 "use client";
 
+import { Cat } from "@purrphect/web/cat";
 import Image from "next/image";
 import { useState } from "react";
-import { Cat } from "@/components/cat";
 import type { DeviceShots } from "@/screenshots";
 
 const SHOT_MAX_HEIGHT_PX = 512;

@@ -32,27 +32,77 @@ const CHEEKS_X = [72, 160];
 
 const EYES_X = [130, 73];
 
-const DETAIL = "#FFFFFF";
+const WHITE = "#FFFFFF";
 const BLUSH = "#FFB3CD";
+
+const PLUM = "#3B2145";
+const PRIDE_BLUSH = "#FF7FA8";
+const PRIDE_TOP = "#FF4D6A";
+const PRIDE_WAVES = [
+  { color: "#FF9340", y: 60 },
+  { color: "#FFD043", y: 109 },
+  { color: "#4CCB94", y: 143 },
+  { color: "#4A9BF5", y: 177 },
+  { color: "#9B62E0", y: 212 },
+];
 
 export const CAT_ASPECT = 255 / 229;
 
-export function catSvg(color: string, { blush = true }: { blush?: boolean } = {}): string {
-  const whiskers = WHISKERS.map(
-    (w) => `<path d="${w.d}" fill="${color}"${w.transform ? ` transform="${w.transform}"` : ""}/>`,
+type CatParts = {
+  body: string;
+  whiskers: string;
+  pupil: { color: string; radius: number };
+  nose: string;
+  blush?: { color: string; opacity: number };
+};
+
+function drawCat({ body, whiskers, pupil, nose, blush }: CatParts): string {
+  const whiskerSide = WHISKERS.map(
+    (w) => `<path d="${w.d}" fill="${whiskers}"${w.transform ? ` transform="${w.transform}"` : ""}/>`,
   ).join("");
   const eye = (x: number) =>
-    `<g transform="translate(${x}, 79.4965)"><ellipse cx="14.5" cy="13.5" rx="14.5" ry="13.5" fill="${DETAIL}"/><circle cx="18.5" cy="12.5" r="3.5" fill="${color}"/></g>`;
+    `<g transform="translate(${x}, 79.4965)"><ellipse cx="14.5" cy="13.5" rx="14.5" ry="13.5" fill="${WHITE}"/><circle cx="18.5" cy="12.5" r="${pupil.radius}" fill="${pupil.color}"/></g>`;
+  const cheek = (x: number) =>
+    blush ? `<ellipse cx="${x}" cy="122" rx="12" ry="7" fill="${blush.color}" opacity="${blush.opacity}"/>` : "";
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_BOX}">`,
-    ...WHISKER_SIDES.map((t) => `<g transform="${t}">${whiskers}</g>`),
-    `<path d="${HEAD}" fill="${color}" transform="${HEAD_TRANSFORM}"/>`,
-    ...(blush ? CHEEKS_X.map((x) => `<ellipse cx="${x}" cy="122" rx="12" ry="7" fill="${BLUSH}" opacity="0.8"/>`) : []),
+    ...WHISKER_SIDES.map((t) => `<g transform="${t}">${whiskerSide}</g>`),
+    body,
+    ...CHEEKS_X.map(cheek),
     ...EYES_X.map(eye),
-    `<path d="${NOSE}" fill="${DETAIL}"/>`,
+    `<path d="${NOSE}" fill="${nose}"/>`,
     "</svg>",
   ].join("");
 }
 
-export const catDataUri = (...args: Parameters<typeof catSvg>) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(catSvg(...args))}`;
+export const catSvg = (color: string, { blush = true }: { blush?: boolean } = {}) =>
+  drawCat({
+    body: `<path d="${HEAD}" fill="${color}" transform="${HEAD_TRANSFORM}"/>`,
+    whiskers: color,
+    pupil: { color, radius: 3.5 },
+    nose: WHITE,
+    blush: blush ? { color: BLUSH, opacity: 0.8 } : undefined,
+  });
+
+const prideBody = [
+  `<defs><clipPath id="pride-cat"><path d="${HEAD}" transform="${HEAD_TRANSFORM}"/></clipPath></defs>`,
+  `<g clip-path="url(#pride-cat)"><rect x="-10" y="-10" width="250" height="280" fill="${PRIDE_TOP}"/>`,
+  ...PRIDE_WAVES.map(
+    ({ color, y }) =>
+      `<path fill="${color}" d="M-10,${y} C30,${y - 13} 72,${y - 13} 112,${y} S200,${y + 13} 240,${y} V270 H-10 Z"/>`,
+  ),
+  "</g>",
+].join("");
+
+export const prideCatSvg = () =>
+  drawCat({
+    body: prideBody,
+    whiskers: PLUM,
+    pupil: { color: PLUM, radius: 4.5 },
+    nose: PLUM,
+    blush: { color: PRIDE_BLUSH, opacity: 0.85 },
+  });
+
+export const svgDataUri = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+
+export const catDataUri = (...args: Parameters<typeof catSvg>) => svgDataUri(catSvg(...args));

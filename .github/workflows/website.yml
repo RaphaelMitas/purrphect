@@ -54,6 +54,8 @@ jobs:
             pages: / /privacy /imprint /screenshots/ipad/01-board-960.webp
           - site: chef-miaou-web
             pages: / /privacy /imprint /support /chef.webp
+          - site: home-web
+            pages: / /privacy /imprint /projects/dart.png
     permissions:
       contents: read
       packages: write
