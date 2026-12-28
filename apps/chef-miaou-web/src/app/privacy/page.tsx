@@ -19,15 +19,18 @@ export default function Privacy() {
 
       <h2>What the game stores</h2>
       <p>
-        Your progress, your settings and the days on which you solved the daily puzzle. All of it lies in files inside
-        the app on your device.
+        Your progress, your settings, your answers to the daily puzzle, and the names you give your restaurant and your
+        own dishes. All of it lies in files inside the app on your device.
       </p>
 
       <h2>What leaves your device</h2>
       <p>Nothing, from our side. The game has no backend, no tracking and no advertising.</p>
       <p>Three things are up to you and your device settings:</p>
       <ul>
-        <li>If you share a menu card, your phone passes the picture to the app you choose.</li>
+        <li>
+          If you share a menu card, a poster or your answer to the daily puzzle, your phone passes it to the app you
+          choose. It shows your restaurant's name, and a daily puzzle message also has your score and your menu in it.
+        </li>
         <li>If you allow it, Apple or Google may share anonymous crash and usage reports with us.</li>
         <li>If your phone makes backups with iCloud or Google, the game's files can be part of them.</li>
       </ul>
@@ -42,7 +45,9 @@ export default function Privacy() {
       <h2>If you write to us</h2>
       <p>
         We use your email address and what you write only to answer you, and delete the conversation once it is settled
-        and no law asks us to keep it. The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in helping you.
+        and no law asks us to keep it. Our mailbox runs on Microsoft 365, so Microsoft processes your email on our
+        behalf under Art. 28 GDPR, which can also happen outside the EU. The legal basis is Art. 6(1)(f) GDPR, our
+        legitimate interest in helping you.
       </p>
 
       <WebsitePrivacy host="chef-miaou.purrphect.com" />

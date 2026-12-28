@@ -16,7 +16,7 @@ export default function Support() {
       </p>
       <ul>
         <li>your phone model and its system version</li>
-        <li>the version of the game</li>
+        <li>the version of the game, if you know it</li>
         <li>what you did just before, and a screenshot if you have one</li>
       </ul>
 

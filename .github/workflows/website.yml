@@ -40,7 +40,7 @@ jobs:
           path: apps/*-web/out
 
   publish:
-    name: Publish the ${{ matrix.host }} image
+    name: Publish the ${{ matrix.site }} image
     needs: build
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-26.04-arm
@@ -50,10 +50,8 @@ jobs:
       matrix:
         include:
           - site: dart-web
-            host: dart.purrphect.com
             pages: / /privacy /imprint /screenshots/ipad/01-board-960.webp
           - site: chef-miaou-web
-            host: chef-miaou.purrphect.com
             pages: / /privacy /imprint /support /chef.webp
     permissions:
       contents: read
