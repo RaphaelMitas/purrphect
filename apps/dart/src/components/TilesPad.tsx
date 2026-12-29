@@ -5,6 +5,7 @@ import * as Haptics from "expo-haptics";
 import { type ReactNode, useState } from "react";
 import { Pressable, View } from "react-native";
 import type { PadProps } from "@/components/BoardPad";
+import { PadSwitch } from "@/components/PadSwitch";
 import { UndoKey } from "@/components/UndoKey";
 import { planOrder, withRing } from "@/game/predict";
 import {
@@ -58,7 +59,7 @@ function Key({
   );
 }
 
-export function TilesPad({ plan, last, onDart, onUndo }: PadProps) {
+export function TilesPad({ plan, last, onDart, onUndo, onSwitch }: PadProps) {
   const t = useT();
   const tablet = useTablet();
   const [multiplier, setMultiplier] = useState<Multiplier>(1);
@@ -92,6 +93,7 @@ export function TilesPad({ plan, last, onDart, onUndo }: PadProps) {
   return (
     <View className="flex-1 gap-2">
       <View className="flex-row gap-2">
+        <PadSwitch to="board" onPress={onSwitch} className="h-11 rounded-full sm:h-11" />
         {([2, 3] as const).map((m) => (
           <Key
             key={m}
@@ -129,7 +131,11 @@ export function TilesPad({ plan, last, onDart, onUndo }: PadProps) {
           <Text className="font-nunito-bold text-base text-muted-foreground">{t.miss}</Text>
         </Key>
       </View>
-      {tablet && <UndoKey last={last} onUndo={onUndo} />}
+      {tablet && (
+        <View className="flex-row">
+          <UndoKey last={last} onUndo={onUndo} />
+        </View>
+      )}
     </View>
   );
 }

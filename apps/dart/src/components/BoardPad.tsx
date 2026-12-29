@@ -5,6 +5,7 @@ import * as Haptics from "expo-haptics";
 import { useRef, useState } from "react";
 import { type GestureResponderEvent, type NativeTouchEvent, View } from "react-native";
 import { DartBoard } from "@/components/DartBoard";
+import { PadSwitch } from "@/components/PadSwitch";
 import { SegmentChip } from "@/components/SegmentChip";
 import { UndoKey } from "@/components/UndoKey";
 import { BOARD_RADIUS, hitTest } from "@/game/board";
@@ -16,6 +17,7 @@ export interface PadProps {
   last: Segment | undefined;
   onDart: (segment: Segment) => void;
   onUndo: () => void;
+  onSwitch: () => void;
 }
 
 interface Press {
@@ -39,7 +41,7 @@ const scores = (segment: Segment | undefined) => segment !== undefined && segmen
 const LOUPE_WIDTH = 130;
 const CORNERS = ["left-3 top-2", "right-3 top-2", "bottom-2 left-3", "bottom-2 right-3"];
 
-export function BoardPad({ plan, last, onDart, onUndo }: PadProps) {
+export function BoardPad({ plan, last, onDart, onUndo, onSwitch }: PadProps) {
   const t = useT();
   const [{ width, height }, onLayout] = useLayoutSize();
   const [press, setPress] = useState<Press | null>(null);
@@ -124,7 +126,10 @@ export function BoardPad({ plan, last, onDart, onUndo }: PadProps) {
           </View>
         )}
       </View>
-      <UndoKey last={last} onUndo={undo} />
+      <View className="flex-row gap-2">
+        <PadSwitch to="tiles" onPress={onSwitch} />
+        <UndoKey last={last} onUndo={undo} />
+      </View>
     </>
   );
 }

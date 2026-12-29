@@ -24,9 +24,9 @@ export interface HistoryEntry {
   visit: VisitRecord;
 }
 
-function VisitRow({ entry: { player, visit }, faded }: { entry: HistoryEntry; faded?: boolean }) {
+export function VisitRow({ entry: { player, visit } }: { entry: HistoryEntry }) {
   return (
-    <View className={cn("h-9 flex-row items-center gap-2 px-1", faded && "opacity-50")}>
+    <View className="h-9 flex-row items-center gap-2 px-1">
       <Cat size={16} color={player.color} blush={false} />
       <Text className="flex-1 text-xs text-muted-foreground" numberOfLines={1}>
         {player.name}
@@ -36,17 +36,6 @@ function VisitRow({ entry: { player, visit }, faded }: { entry: HistoryEntry; fa
         {visit.scored}
       </Text>
       <Text className="w-11 text-right text-xs text-muted-foreground">→ {visit.scoreBefore - visit.scored}</Text>
-    </View>
-  );
-}
-
-export function RecentVisits({ history }: { history: HistoryEntry[] }) {
-  if (!history.length) return null;
-  return (
-    <View>
-      {history.map((entry, i) => (
-        <VisitRow key={entry.id} entry={entry} faded={i < history.length - 1} />
-      ))}
     </View>
   );
 }
@@ -70,12 +59,12 @@ export function LegTimeline({
       <ScrollView
         ref={past}
         className="flex-1"
-        contentContainerClassName="grow justify-end"
+        contentContainerClassName="grow justify-end opacity-50"
         onLayout={showLatest}
         onContentSizeChange={showLatest}
       >
         {history.map((entry) => (
-          <VisitRow key={entry.id} entry={entry} faded />
+          <VisitRow key={entry.id} entry={entry} />
         ))}
       </ScrollView>
       <RankRow rank="" color={thrower.color} name={thrower.name} highlight>

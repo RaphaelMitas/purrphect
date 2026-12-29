@@ -1,12 +1,11 @@
 import { AppHeader } from "@purrphect/ui/app-header";
 import { Button } from "@purrphect/ui/button";
 import { useShort, useTablet, useWide } from "@purrphect/ui/hooks/use-wide";
-import { Segmented } from "@purrphect/ui/segmented";
 import { Text } from "@purrphect/ui/text";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BoardPad } from "@/components/BoardPad";
@@ -14,7 +13,7 @@ import { CatBubble } from "@/components/match/CatBubble";
 import { EventToast } from "@/components/match/EventToast";
 import { MatchOver } from "@/components/match/MatchOver";
 import { ThrowerCard } from "@/components/match/ThrowerCard";
-import { type HistoryEntry, LegTimeline, PlayerStrip, type QueueEntry, RecentVisits } from "@/components/match/UpNext";
+import { type HistoryEntry, LegTimeline, PlayerStrip, type QueueEntry, VisitRow } from "@/components/match/UpNext";
 import { TilesPad } from "@/components/TilesPad";
 import {
   byId,
@@ -52,6 +51,8 @@ function eventMessage(t: Messages, e: MatchEvent | null, players: Player[]): str
   return null;
 }
 
+const DOUBLE_TAP_MS = 400;
+
 export default function MatchScreen() {
   useKeepAwake();
   const db = useSQLiteContext();
@@ -68,6 +69,7 @@ export default function MatchScreen() {
   const [toast, setToast] = useState<{ message: string | null; stamp: number }>({ message: null, stamp: 0 });
   const [busy, setBusy] = useState(false);
   const [ended, setEnded] = useState(false);
+  const switchedAt = useRef(0);
   const sounds = useMatchSounds();
 
   useEffect(() => {
@@ -121,20 +123,23 @@ export default function MatchScreen() {
     void saveDarts(db, match.id, next, after.winner !== null);
     return after;
   };
+  const justSwitched = () => performance.now() - switchedAt.current < DOUBLE_TAP_MS;
   const throwDart = (segment: Segment) => {
-    if (over || busy) return;
+    if (over || busy || justSwitched()) return;
     const after = persist([...segments, segment]);
     sounds.dart(visitCall(state, after));
     setToast((cur) => ({ message: eventMessage(t, after.lastEvent, players), stamp: cur.stamp + 1 }));
   };
   const undo = () => {
-    if (!segments.length || busy) return;
+    if (!segments.length || busy || justSwitched()) return;
     const after = persist(segments.slice(0, -1));
     if (after.visits.length < state.visits.length) sounds.cancelCall();
   };
-  const changeMode = (m: InputMode) => {
-    setMode(m);
-    void setInputMode(db, m);
+  const switchPad = () => {
+    switchedAt.current = performance.now();
+    const next = mode === "board" ? "tiles" : "board";
+    setMode(next);
+    void setInputMode(db, next);
   };
   const setFinished = (finished: boolean) => {
     setEnded(finished);
@@ -171,6 +176,7 @@ export default function MatchScreen() {
     const player = players[visit.player];
     return player && visit.leg === state.leg ? [{ id, player, visit }] : [];
   });
+  const lastVisit = history.at(-1);
   const onFinish = queue.filter((q) => q.out);
   const finalStandings = standings(state).flatMap((i) => {
     const player = players[i];
@@ -190,19 +196,16 @@ export default function MatchScreen() {
       compact={compact}
     />
   );
-  const bubble = <CatBubble suggestion={suggestion} onFinish={onFinish} compact={compact} />;
+  const bubble = <CatBubble suggestion={suggestion} onFinish={onFinish} compact={compact} brief={!wide} />;
   const Pad = mode === "board" ? BoardPad : TilesPad;
-  const input = <Pad plan={suggestion.plan} last={segments.at(-1)} onDart={throwDart} onUndo={undo} />;
+  const input = (
+    <Pad plan={suggestion.plan} last={segments.at(-1)} onDart={throwDart} onUndo={undo} onSwitch={switchPad} />
+  );
 
   const leg = t.match.leg(state.leg + 1);
   const maxRounds = match.rules.maxRounds;
   const thrown = state.visitsThisLeg[state.current] ?? 0;
   const round = maxRounds === null ? null : t.match.round(Math.min(thrown + 1, maxRounds), maxRounds);
-
-  const modes = [
-    { value: "board", label: t.match.board },
-    { value: "tiles", label: t.match.tiles },
-  ] as const;
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right", "bottom"]}>
@@ -230,10 +233,7 @@ export default function MatchScreen() {
       />
       {wide ? (
         <View className="flex-1 flex-row">
-          <View className="flex-[1.25] gap-3 border-r-2 border-border p-4">
-            <Segmented options={modes} value={mode} onChange={changeMode} size="lg" />
-            {input}
-          </View>
+          <View className="flex-[1.25] gap-3 border-r-2 border-border p-4">{input}</View>
           <View className="flex-1 gap-3 p-4">
             {throwerCard}
             {bubble}
@@ -244,13 +244,10 @@ export default function MatchScreen() {
         </View>
       ) : (
         <View className="flex-1 gap-2 px-3 pb-2 pt-2">
-          <RecentVisits history={history.slice(short ? -1 : -2)} />
+          {lastVisit && <VisitRow entry={lastVisit} />}
           {throwerCard}
           <PlayerStrip entries={queue} />
           {!short && bubble}
-          <View className="h-10 flex-row">
-            <Segmented className="flex-1" options={modes} value={mode} onChange={changeMode} />
-          </View>
           {input}
         </View>
       )}
