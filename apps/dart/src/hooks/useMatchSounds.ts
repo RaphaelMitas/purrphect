@@ -1,6 +1,5 @@
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
 import type { Call } from "@/game/call";
 import { useSoundEnabled } from "@/hooks/useSoundSettings";
 import { CALL_CLIPS } from "@/lib/callerClips";
@@ -22,7 +21,7 @@ export function useMatchSounds() {
 
   useEffect(() => {
     setAudioModeAsync({
-      playsInSilentMode: Platform.OS === "android",
+      playsInSilentMode: true,
       interruptionMode: "mixWithOthers",
     }).catch(console.error);
     return () => clearTimeout(pendingCall.current);
