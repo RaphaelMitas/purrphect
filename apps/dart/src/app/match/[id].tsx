@@ -1,16 +1,15 @@
 import { AppHeader } from "@purrphect/ui/app-header";
 import { Button } from "@purrphect/ui/button";
-import { useLayoutSize } from "@purrphect/ui/hooks/use-layout-size";
 import { useShort, useTablet, useWide } from "@purrphect/ui/hooks/use-wide";
 import { Segmented } from "@purrphect/ui/segmented";
 import { Text } from "@purrphect/ui/text";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { DartBoard } from "@/components/DartBoard";
+import { BoardPad } from "@/components/BoardPad";
 import { CatBubble } from "@/components/match/CatBubble";
 import { EventToast } from "@/components/match/EventToast";
 import { MatchOver } from "@/components/match/MatchOver";
@@ -51,16 +50,6 @@ function eventMessage(t: Messages, e: MatchEvent | null, players: Player[]): str
   if (e.kind === "checkout") return t.match.finishes(name, e.place);
   if (e.kind === "leg") return t.match.gameShot(name);
   return null;
-}
-
-function BoardArea({ children }: { children: (size: number) => ReactNode }) {
-  const [{ width, height }, onLayout] = useLayoutSize();
-  const size = Math.floor(Math.min(width, height));
-  return (
-    <View className="flex-1 items-center justify-center" onLayout={onLayout}>
-      {size > 0 && children(size)}
-    </View>
-  );
 }
 
 export default function MatchScreen() {
@@ -199,27 +188,8 @@ export default function MatchScreen() {
     />
   );
   const bubble = <CatBubble suggestion={suggestion} onFinish={onFinish} compact={compact} />;
-  const boardButtons = (
-    <View className="flex-row gap-2">
-      {[
-        { label: t.miss, onPress: () => throwDart("Miss") },
-        { label: t.undo, onPress: undo },
-      ].map((b) => (
-        <Button key={b.label} variant="secondary" className="h-12 flex-1 rounded-2xl" onPress={b.onPress}>
-          <Text className="text-muted-foreground">{b.label}</Text>
-        </Button>
-      ))}
-    </View>
-  );
-  const input =
-    mode === "board" ? (
-      <>
-        <BoardArea>{(size) => <DartBoard size={size} plan={suggestion.plan} onDart={throwDart} />}</BoardArea>
-        {boardButtons}
-      </>
-    ) : (
-      <TilesPad plan={suggestion.plan} onDart={throwDart} onUndo={undo} />
-    );
+  const Pad = mode === "board" ? BoardPad : TilesPad;
+  const input = <Pad plan={suggestion.plan} last={segments.at(-1)} onDart={throwDart} onUndo={undo} />;
 
   const leg = t.match.leg(state.leg + 1);
   const maxRounds = match.rules.maxRounds;

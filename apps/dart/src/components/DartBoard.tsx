@@ -1,11 +1,7 @@
 import { type Palette, usePalette } from "@purrphect/ui/lib/theme";
-import { Text } from "@purrphect/ui/text";
-import * as Haptics from "expo-haptics";
-import { memo, useRef, useState } from "react";
-import { type GestureResponderEvent, View } from "react-native";
+import { memo } from "react";
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from "react-native-svg";
-import { SegmentChip } from "@/components/SegmentChip";
-import { BOARD_RADIUS, hitTest, polar, RINGS, ringBands, SEGMENT_DEGREES, segmentCenter } from "@/game/board";
+import { BOARD_RADIUS, polar, RINGS, ringBands, SEGMENT_DEGREES, segmentCenter } from "@/game/board";
 import { planOrder } from "@/game/predict";
 import { BOARD_ORDER, info, type Segment, segmentFor } from "@/game/segments";
 
@@ -50,7 +46,6 @@ function SegmentShape({
 
 type Heat = Partial<Record<Segment, number>>;
 
-const LOUPE_WIDTH = 130;
 const NO_PLAN: readonly Segment[] = [];
 
 const Face = memo(function Face({
@@ -139,90 +134,30 @@ const Face = memo(function Face({
   );
 });
 
-interface Press {
-  segment: Segment;
-  x: number;
-  y: number;
-}
-
 export function DartBoard({
   size,
   plan = NO_PLAN,
   heat,
   labels = true,
-  onDart,
+  highlight,
 }: {
   size: number;
   plan?: readonly Segment[];
   heat?: Heat;
   labels?: boolean;
-  onDart?: (segment: Segment) => void;
+  highlight?: Segment;
 }) {
   const palette = usePalette();
-  const [press, setPress] = useState<Press | null>(null);
-  const last = useRef<Segment | null>(null);
-  const scale = (2 * BOARD_RADIUS) / size;
-
-  const track = (e: GestureResponderEvent) => {
-    const { locationX, locationY } = e.nativeEvent;
-    const hit = hitTest(locationX * scale - BOARD_RADIUS, locationY * scale - BOARD_RADIUS);
-    const segment = hit === "Miss" ? null : hit;
-    if (segment && segment !== last.current) void Haptics.selectionAsync();
-    last.current = segment;
-    setPress(segment ? { segment, x: locationX, y: locationY } : null);
-  };
-
-  const commit = () => {
-    const segment = last.current;
-    last.current = null;
-    setPress(null);
-    if (segment && onDart) {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onDart(segment);
-    }
-  };
-
-  const cancel = () => {
-    last.current = null;
-    setPress(null);
-  };
-
   return (
-    <View
-      style={{ width: size, height: size }}
-      onStartShouldSetResponder={() => !!onDart}
-      onMoveShouldSetResponder={() => !!onDart}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={track}
-      onResponderMove={track}
-      onResponderRelease={commit}
-      onResponderTerminate={cancel}
+    <Svg
+      width={size}
+      height={size}
+      viewBox={`${-BOARD_RADIUS} ${-BOARD_RADIUS} ${BOARD_RADIUS * 2} ${BOARD_RADIUS * 2}`}
     >
-      <View pointerEvents="none">
-        <Svg
-          width={size}
-          height={size}
-          viewBox={`${-BOARD_RADIUS} ${-BOARD_RADIUS} ${BOARD_RADIUS * 2} ${BOARD_RADIUS * 2}`}
-        >
-          <Face palette={palette} plan={plan} heat={heat} labels={labels} />
-          {press && (
-            <SegmentShape segment={press.segment} fill={palette.butter} stroke={palette.foreground} strokeWidth={3} />
-          )}
-        </Svg>
-      </View>
-      {press && (
-        <View
-          pointerEvents="none"
-          className="absolute flex-row items-center gap-2 rounded-2xl bg-foreground py-2 pl-2 pr-3"
-          style={{
-            left: Math.min(Math.max(press.x - 60, 0), size - LOUPE_WIDTH),
-            top: press.y < 110 ? press.y + 40 : press.y - 96,
-          }}
-        >
-          <SegmentChip segment={press.segment} size="lg" />
-          <Text className="font-nunito-black text-2xl text-background">{info(press.segment).value}</Text>
-        </View>
+      <Face palette={palette} plan={plan} heat={heat} labels={labels} />
+      {highlight && (
+        <SegmentShape segment={highlight} fill={palette.butter} stroke={palette.foreground} strokeWidth={3} />
       )}
-    </View>
+    </Svg>
   );
 }
