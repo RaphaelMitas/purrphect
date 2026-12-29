@@ -35,6 +35,7 @@ export function CatBubble({
 }) {
   const t = useT();
   const { route, alternative, setup, fallback, remaining, chance, getIn } = suggestion;
+  const line = cn("flex-row items-center gap-2", !compact && "flex-wrap");
   return (
     <View className="flex-row items-center gap-3">
       <Cat size={compact ? 36 : 56} />
@@ -42,21 +43,21 @@ export function CatBubble({
         {getIn ? (
           <Hint fit={compact}>{t.match.getIn[getIn]}</Hint>
         ) : route ? (
-          <View className={cn("flex-row items-center gap-2", !compact && "flex-wrap")}>
+          <View className={line}>
             <Hint fit={compact}>{t.match.checkoutGo(remaining)}</Hint>
             <SegmentChips darts={route.darts} />
             <Text className="font-nunito-black text-sm text-pink-ink">{percent(t, chance)}</Text>
           </View>
         ) : setup && setup.leaves > 170 ? (
-          <View className={cn("flex-row items-center gap-2", !compact && "flex-wrap")}>
+          <View className={line}>
             <Hint fit={compact}>{t.match.scoreBig(remaining)}</Hint>
             <SegmentChips darts={[setup.aim]} />
           </View>
         ) : setup ? (
-          <View className={cn("flex-row items-center gap-2", !compact && "flex-wrap")}>
+          <View className={line}>
             <Hint fit={compact}>{t.match.noOut(remaining)}</Hint>
             <SegmentChips darts={[setup.aim]} />
-            <Text className="text-sm">{t.match.toLeave}</Text>
+            <Hint fit={compact}>{t.match.toLeave}</Hint>
             <Text className="font-nunito-black text-sm">{setup.leaves}</Text>
           </View>
         ) : null}
