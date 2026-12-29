@@ -21,14 +21,12 @@ export function Segmented<T extends string>({
   value,
   onChange,
   custom,
-  size = "md",
   className,
 }: {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
   custom?: CustomField & { value: T };
-  size?: "md" | "lg";
   className?: string;
 }) {
   const palette = usePalette();
@@ -64,19 +62,11 @@ export function Segmented<T extends string>({
               setFocusCustom(o.value === custom?.value);
               onChange(o.value);
             }}
-            className={cn(
-              "flex-1 items-center justify-center rounded-full px-2",
-              size === "lg" ? "py-2.5" : "py-2",
-              selected && "bg-foreground",
-            )}
+            className={cn("flex-1 items-center justify-center rounded-full px-2 py-2", selected && "bg-foreground")}
           >
             <Text
               numberOfLines={1}
-              className={cn(
-                "font-nunito-bold",
-                size === "lg" ? "text-base" : "text-sm",
-                selected ? "text-background" : "text-muted-foreground",
-              )}
+              className={cn("font-nunito-bold text-sm", selected ? "text-background" : "text-muted-foreground")}
             >
               {o.label}
             </Text>

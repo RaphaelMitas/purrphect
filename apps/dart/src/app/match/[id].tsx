@@ -5,7 +5,7 @@ import { Text } from "@purrphect/ui/text";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BoardPad } from "@/components/BoardPad";
@@ -51,6 +51,8 @@ function eventMessage(t: Messages, e: MatchEvent | null, players: Player[]): str
   return null;
 }
 
+const DOUBLE_TAP_MS = 400;
+
 export default function MatchScreen() {
   useKeepAwake();
   const db = useSQLiteContext();
@@ -67,6 +69,7 @@ export default function MatchScreen() {
   const [toast, setToast] = useState<{ message: string | null; stamp: number }>({ message: null, stamp: 0 });
   const [busy, setBusy] = useState(false);
   const [ended, setEnded] = useState(false);
+  const switchedAt = useRef(0);
   const sounds = useMatchSounds();
 
   useEffect(() => {
@@ -120,18 +123,20 @@ export default function MatchScreen() {
     void saveDarts(db, match.id, next, after.winner !== null);
     return after;
   };
+  const justSwitched = () => Date.now() - switchedAt.current < DOUBLE_TAP_MS;
   const throwDart = (segment: Segment) => {
-    if (over || busy) return;
+    if (over || busy || justSwitched()) return;
     const after = persist([...segments, segment]);
     sounds.dart(visitCall(state, after));
     setToast((cur) => ({ message: eventMessage(t, after.lastEvent, players), stamp: cur.stamp + 1 }));
   };
   const undo = () => {
-    if (!segments.length || busy) return;
+    if (!segments.length || busy || justSwitched()) return;
     const after = persist(segments.slice(0, -1));
     if (after.visits.length < state.visits.length) sounds.cancelCall();
   };
   const switchPad = () => {
+    switchedAt.current = Date.now();
     const next = mode === "board" ? "tiles" : "board";
     setMode(next);
     void setInputMode(db, next);
@@ -191,7 +196,7 @@ export default function MatchScreen() {
       compact={compact}
     />
   );
-  const bubble = <CatBubble suggestion={suggestion} onFinish={onFinish} compact={compact} />;
+  const bubble = <CatBubble suggestion={suggestion} onFinish={onFinish} compact={compact} brief={!wide} />;
   const Pad = mode === "board" ? BoardPad : TilesPad;
   const input = (
     <Pad plan={suggestion.plan} last={segments.at(-1)} onDart={throwDart} onUndo={undo} onSwitch={switchPad} />

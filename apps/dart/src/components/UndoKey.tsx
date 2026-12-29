@@ -26,7 +26,15 @@ export function UndoKey({
       onPress={onUndo}
     >
       <Icon as={Undo2} size={18} className="text-muted-foreground" />
-      {!compact && <Text className="font-nunito-bold text-base text-muted-foreground">{t.undo}</Text>}
+      {!compact && (
+        <Text
+          className="shrink font-nunito-bold text-base text-muted-foreground"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {t.undo}
+        </Text>
+      )}
       {last && <SegmentChip segment={last} size="sm" />}
     </Button>
   );
