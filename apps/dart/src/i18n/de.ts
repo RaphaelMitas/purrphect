@@ -103,6 +103,8 @@ export const de = {
     roundLimit: "Rundenlimit. Niemand gewinnt das Leg",
     throwing: "AM WURF",
     avg: "Avg.",
+    legAverage: "Avg. Leg",
+    matchAverage: "Match",
     visit: "Aufnahme",
     legs: "Legs",
     legsWon: (n: number) => plural(n, "Leg", "Legs"),

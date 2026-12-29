@@ -53,7 +53,8 @@ function DartSlots({
 export function ThrowerCard({
   player,
   remaining,
-  average,
+  legAverage,
+  matchAverage,
   visitScore,
   legsWon,
   thrown,
@@ -62,7 +63,8 @@ export function ThrowerCard({
 }: {
   player: Player;
   remaining: number;
-  average: number;
+  legAverage: number;
+  matchAverage: number;
   visitScore: number;
   legsWon: number;
   thrown: readonly Segment[];
@@ -84,8 +86,11 @@ export function ThrowerCard({
             </View>
           </View>
           <Text className="text-xs text-muted-foreground">
-            {t.match.avg} <Text className="font-nunito-black text-xs">{decimal(t, average)}</Text> · {t.match.visit}{" "}
-            <Text className="font-nunito-black text-xs">{visitScore}</Text> · {t.match.legs}{" "}
+            {t.match.legAverage} <Text className="font-nunito-black text-xs">{decimal(t, legAverage)}</Text> ·{" "}
+            {t.match.matchAverage} <Text className="font-nunito-black text-xs">{decimal(t, matchAverage)}</Text>
+          </Text>
+          <Text className="text-xs text-muted-foreground">
+            {t.match.visit} <Text className="font-nunito-black text-xs">{visitScore}</Text> · {t.match.legs}{" "}
             <Text className="font-nunito-black text-xs">{legsWon}</Text>
           </Text>
         </View>

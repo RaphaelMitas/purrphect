@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RULES, type Rules } from "./rules";
 import type { Segment } from "./segments";
-import { replay, upNext } from "./x01";
+import { legAverage, matchAverage, replay, upNext } from "./x01";
 
 const rules = (r: Partial<Rules> = {}): Rules => ({ ...DEFAULT_RULES, firstTo: 1, ...r });
 const miss3: Segment[] = ["Miss", "Miss", "Miss"];
@@ -58,6 +58,13 @@ describe("x01 engine", () => {
     expect(s.legStarter).toBe(1);
     expect(s.current).toBe(1);
     expect(s.remaining).toEqual([501, 501]);
+  });
+
+  it("starts the leg average over in a new leg while the match average carries on", () => {
+    const s = replay(rules({ firstTo: 2 }), 2, [...nineDarter, "S20", "S20", "S20", ...max]);
+    expect([legAverage(s, 0), legAverage(s, 1)]).toEqual([180, 60]);
+    expect(matchAverage(s, 0)).toBeCloseTo((681 / 12) * 3);
+    expect(matchAverage(s, 1)).toBeCloseTo(20);
   });
 
   it("plays out places until one player is left", () => {
