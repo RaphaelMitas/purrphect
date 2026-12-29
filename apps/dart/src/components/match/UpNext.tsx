@@ -24,7 +24,7 @@ export interface HistoryEntry {
   visit: VisitRecord;
 }
 
-function VisitRow({ entry: { player, visit }, faded }: { entry: HistoryEntry; faded?: boolean }) {
+export function VisitRow({ entry: { player, visit }, faded }: { entry: HistoryEntry; faded?: boolean }) {
   return (
     <View className={cn("h-9 flex-row items-center gap-2 px-1", faded && "opacity-50")}>
       <Cat size={16} color={player.color} blush={false} />
@@ -36,17 +36,6 @@ function VisitRow({ entry: { player, visit }, faded }: { entry: HistoryEntry; fa
         {visit.scored}
       </Text>
       <Text className="w-11 text-right text-xs text-muted-foreground">→ {visit.scoreBefore - visit.scored}</Text>
-    </View>
-  );
-}
-
-export function RecentVisits({ history }: { history: HistoryEntry[] }) {
-  if (!history.length) return null;
-  return (
-    <View>
-      {history.map((entry, i) => (
-        <VisitRow key={entry.id} entry={entry} faded={i < history.length - 1} />
-      ))}
     </View>
   );
 }

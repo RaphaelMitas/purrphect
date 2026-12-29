@@ -12,7 +12,7 @@ const BELOW_PAD = [0, PAD.height] as const;
 
 async function renderBoard() {
   const onDart = jest.fn<(segment: Segment) => void>();
-  await render(<BoardPad plan={[]} last="T20" onDart={onDart} onUndo={() => {}} />);
+  await render(<BoardPad plan={[]} last="T20" onDart={onDart} onUndo={() => {}} onSwitch={() => {}} />);
   const touch = (name: string, [dx, dy]: readonly [number, number], identifier = 0) =>
     fireEvent(screen.getByTestId("board"), name, {
       currentTarget: { getBoundingClientRect: () => PAD },

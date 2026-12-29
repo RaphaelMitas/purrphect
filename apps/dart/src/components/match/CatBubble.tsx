@@ -1,4 +1,5 @@
 import { Cat } from "@purrphect/ui/cat";
+import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import { View } from "react-native";
 import type { QueueEntry } from "@/components/match/UpNext";
@@ -15,6 +16,14 @@ function names(t: Messages, entries: QueueEntry[]): string {
   return more > 0 ? t.match.more(shown.join(", "), more) : t.and(shown);
 }
 
+function Hint({ fit, children }: { fit?: boolean; children: string }) {
+  return (
+    <Text className="shrink text-sm" numberOfLines={fit ? 1 : undefined} adjustsFontSizeToFit={fit}>
+      {children}
+    </Text>
+  );
+}
+
 export function CatBubble({
   suggestion,
   onFinish,
@@ -29,29 +38,29 @@ export function CatBubble({
   return (
     <View className="flex-row items-center gap-3">
       <Cat size={compact ? 36 : 56} />
-      <View className="flex-1 gap-2 rounded-3xl bg-card px-4 py-3">
+      <View className="min-h-[52px] flex-1 justify-center gap-2 rounded-3xl bg-card px-4 py-3">
         {getIn ? (
-          <Text className="text-sm">{t.match.getIn[getIn]}</Text>
+          <Hint fit={compact}>{t.match.getIn[getIn]}</Hint>
         ) : route ? (
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-sm">{t.match.checkoutGo(remaining)}</Text>
+          <View className={cn("flex-row items-center gap-2", !compact && "flex-wrap")}>
+            <Hint fit={compact}>{t.match.checkoutGo(remaining)}</Hint>
             <SegmentChips darts={route.darts} />
             <Text className="font-nunito-black text-sm text-pink-ink">{percent(t, chance)}</Text>
           </View>
         ) : setup && setup.leaves > 170 ? (
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-sm">{t.match.scoreBig(remaining)}</Text>
+          <View className={cn("flex-row items-center gap-2", !compact && "flex-wrap")}>
+            <Hint fit={compact}>{t.match.scoreBig(remaining)}</Hint>
             <SegmentChips darts={[setup.aim]} />
           </View>
         ) : setup ? (
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-sm">{t.match.noOut(remaining)}</Text>
+          <View className={cn("flex-row items-center gap-2", !compact && "flex-wrap")}>
+            <Hint fit={compact}>{t.match.noOut(remaining)}</Hint>
             <SegmentChips darts={[setup.aim]} />
             <Text className="text-sm">{t.match.toLeave}</Text>
             <Text className="font-nunito-black text-sm">{setup.leaves}</Text>
           </View>
         ) : null}
-        {alternative && (
+        {alternative && !compact && (
           <View className="flex-row flex-wrap items-center gap-2">
             <Text className="text-sm text-muted-foreground">{t.match.or}</Text>
             <SegmentChips darts={alternative.darts} />
@@ -74,7 +83,7 @@ export function CatBubble({
             )}
           </View>
         )}
-        {onFinish.length > 0 && (
+        {onFinish.length > 0 && !compact && (
           <Text className="text-xs text-butter-ink">{t.match.canFinish(names(t, onFinish), onFinish.length)}</Text>
         )}
       </View>
