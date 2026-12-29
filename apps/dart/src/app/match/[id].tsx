@@ -123,7 +123,7 @@ export default function MatchScreen() {
     void saveDarts(db, match.id, next, after.winner !== null);
     return after;
   };
-  const justSwitched = () => Date.now() - switchedAt.current < DOUBLE_TAP_MS;
+  const justSwitched = () => performance.now() - switchedAt.current < DOUBLE_TAP_MS;
   const throwDart = (segment: Segment) => {
     if (over || busy || justSwitched()) return;
     const after = persist([...segments, segment]);
@@ -136,7 +136,7 @@ export default function MatchScreen() {
     if (after.visits.length < state.visits.length) sounds.cancelCall();
   };
   const switchPad = () => {
-    switchedAt.current = Date.now();
+    switchedAt.current = performance.now();
     const next = mode === "board" ? "tiles" : "board";
     setMode(next);
     void setInputMode(db, next);
