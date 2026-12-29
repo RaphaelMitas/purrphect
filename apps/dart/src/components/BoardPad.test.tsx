@@ -112,6 +112,17 @@ describe("BoardPad touch", () => {
     expect(onDart.mock.calls).toEqual([["T20"]]);
   });
 
+  it("throws nothing for a resting thumb once another control was tapped, a touch Android sends to the pad", async () => {
+    const { onDart, touch } = await renderBoard();
+
+    await touch("touchStart", MARGIN);
+    await touch("touchStart", BELOW_PAD, 1);
+    await touch("touchEnd", BELOW_PAD, 1);
+    await touch("touchEnd", MARGIN);
+
+    expect(onDart).not.toHaveBeenCalled();
+  });
+
   it("throws nothing for a resting thumb once a dart was undone", async () => {
     const { onDart, touch } = await renderBoard();
 

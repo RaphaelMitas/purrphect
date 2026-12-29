@@ -27,6 +27,8 @@ const pressAt = (e: GestureResponderEvent, { pageX, pageY }: NativeTouchEvent): 
   return { segment: hitTest((x - pad.width / 2) * scale, (y - pad.height / 2) * scale), x, y };
 };
 
+const scores = (segment: Segment | undefined) => segment !== undefined && segment !== "Miss";
+
 const LOUPE_WIDTH = 130;
 const CORNERS = ["left-3 top-2", "right-3 top-2", "bottom-2 left-3", "bottom-2 right-3"];
 
@@ -64,9 +66,9 @@ export function BoardPad({
   const followNewest = (e: GestureResponderEvent) => {
     for (const touch of e.nativeEvent.changedTouches) {
       const next = pressAt(e, touch);
-      const aimed = finger.current?.segment;
-      const brushedMargin = next?.segment === "Miss" && aimed && aimed !== "Miss";
-      if (next && !brushedMargin) aim(touch.identifier, next);
+      if (scores(finger.current?.segment) && !scores(next?.segment)) continue;
+      if (next) aim(touch.identifier, next);
+      else dropAim();
     }
   };
 
