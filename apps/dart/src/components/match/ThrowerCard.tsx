@@ -72,6 +72,12 @@ export function ThrowerCard({
   compact?: boolean;
 }) {
   const t = useT();
+  const stats = [
+    [t.match.legAverage, decimal(t, legAverage)],
+    [t.match.matchAverage, decimal(t, matchAverage)],
+    [t.match.visit, visitScore],
+    [t.match.legs, legsWon],
+  ] as const;
   return (
     <View className="gap-3 rounded-3xl border-[3px] bg-card p-3" style={{ borderColor: player.color }}>
       <View className="flex-row items-center gap-3">
@@ -85,14 +91,13 @@ export function ThrowerCard({
               <Text className="font-nunito-black text-[10px] text-white">{t.match.throwing}</Text>
             </View>
           </View>
-          <Text className="text-xs text-muted-foreground">
-            {t.match.legAverage} <Text className="font-nunito-black text-xs">{decimal(t, legAverage)}</Text> ·{" "}
-            {t.match.matchAverage} <Text className="font-nunito-black text-xs">{decimal(t, matchAverage)}</Text>
-          </Text>
-          <Text className="text-xs text-muted-foreground">
-            {t.match.visit} <Text className="font-nunito-black text-xs">{visitScore}</Text> · {t.match.legs}{" "}
-            <Text className="font-nunito-black text-xs">{legsWon}</Text>
-          </Text>
+          <View className="flex-row flex-wrap gap-x-2">
+            {stats.map(([name, value]) => (
+              <Text key={name} className="text-xs text-muted-foreground">
+                {name} <Text className="font-nunito-black text-xs">{value}</Text>
+              </Text>
+            ))}
+          </View>
         </View>
         <Text className={cn("font-nunito-black", compact ? "text-5xl leading-[60px]" : "text-6xl leading-[72px]")}>
           {remaining}
