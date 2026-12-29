@@ -53,7 +53,8 @@ function DartSlots({
 export function ThrowerCard({
   player,
   remaining,
-  average,
+  legAverage,
+  matchAverage,
   visitScore,
   legsWon,
   thrown,
@@ -62,7 +63,8 @@ export function ThrowerCard({
 }: {
   player: Player;
   remaining: number;
-  average: number;
+  legAverage: number;
+  matchAverage: number;
   visitScore: number;
   legsWon: number;
   thrown: readonly Segment[];
@@ -70,24 +72,32 @@ export function ThrowerCard({
   compact?: boolean;
 }) {
   const t = useT();
+  const stats = [
+    [t.match.legAverage, decimal(t, legAverage)],
+    [t.match.matchAverage, decimal(t, matchAverage)],
+    [t.match.visit, visitScore],
+    [t.match.legs, legsWon],
+  ] as const;
   return (
     <View className="gap-3 rounded-3xl border-[3px] bg-card p-3" style={{ borderColor: player.color }}>
       <View className="flex-row items-center gap-3">
         <Cat size={compact ? 34 : 44} color={player.color} />
         <View className="flex-1">
-          <View className="flex-row items-center gap-2">
-            <Text className="font-nunito-black text-lg" numberOfLines={1}>
+          <View className="flex-row flex-wrap items-center gap-x-2">
+            <Text className="shrink font-nunito-black text-lg" numberOfLines={1}>
               {player.name}
             </Text>
             <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: player.color }}>
               <Text className="font-nunito-black text-[10px] text-white">{t.match.throwing}</Text>
             </View>
           </View>
-          <Text className="text-xs text-muted-foreground">
-            {t.match.avg} <Text className="font-nunito-black text-xs">{decimal(t, average)}</Text> · {t.match.visit}{" "}
-            <Text className="font-nunito-black text-xs">{visitScore}</Text> · {t.match.legs}{" "}
-            <Text className="font-nunito-black text-xs">{legsWon}</Text>
-          </Text>
+          <View className="flex-row flex-wrap gap-x-2">
+            {stats.map(([name, value]) => (
+              <Text key={name} className="text-xs text-muted-foreground">
+                {name} <Text className="font-nunito-black text-xs">{value}</Text>
+              </Text>
+            ))}
+          </View>
         </View>
         <Text className={cn("font-nunito-black", compact ? "text-5xl leading-[60px]" : "text-6xl leading-[72px]")}>
           {remaining}

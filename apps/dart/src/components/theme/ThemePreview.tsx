@@ -37,7 +37,8 @@ export function ThemePreview() {
       <ThrowerCard
         player={{ id: "preview", name: "Mia", color: pink, guest: false, deleted: false }}
         remaining={132}
-        average={72.5}
+        legAverage={72.5}
+        matchAverage={68.1}
         visitScore={60}
         legsWon={1}
         thrown={["T20"]}

@@ -200,15 +200,22 @@ export function dartsCharged(visit: VisitRecord): number {
   return visit.bust ? 3 : visit.darts.length;
 }
 
-export function matchAverage(s: MatchState, player: number): number {
+function averageOver(visits: readonly VisitRecord[]): number {
   let points = 0;
   let darts = 0;
-  for (const v of s.visits) {
-    if (v.player !== player) continue;
+  for (const v of visits) {
     points += v.scored;
     darts += dartsCharged(v);
   }
   return threeDartAverage(points, darts);
+}
+
+export function matchAverage(s: MatchState, player: number): number {
+  return averageOver(s.visits.filter((v) => v.player === player));
+}
+
+export function legAverage(s: MatchState, player: number): number {
+  return averageOver(s.visits.filter((v) => v.player === player && v.leg === s.leg));
 }
 
 export function standings(s: MatchState): number[] {

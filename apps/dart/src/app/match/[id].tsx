@@ -35,7 +35,7 @@ import { visitCall } from "@/game/call";
 import { finishRoute } from "@/game/checkout";
 import { suggest } from "@/game/predict";
 import type { Segment } from "@/game/segments";
-import { type MatchEvent, matchAverage, replay, standings, upNext } from "@/game/x01";
+import { legAverage, type MatchEvent, matchAverage, replay, standings, upNext } from "@/game/x01";
 import { useMatchSounds } from "@/hooks/useMatchSounds";
 import type { Messages } from "@/i18n/en";
 import { useT } from "@/i18n/LanguageProvider";
@@ -163,7 +163,9 @@ export default function MatchScreen() {
   const queue: QueueEntry[] = upNext(state).flatMap((i) => {
     const player = players[i];
     const remaining = state.remaining[i] ?? 0;
-    return player ? [{ player, remaining, out: finishRoute(match.rules, remaining, 3) }] : [];
+    return player
+      ? [{ player, remaining, legAverage: legAverage(state, i), out: finishRoute(match.rules, remaining, 3) }]
+      : [];
   });
   const history: HistoryEntry[] = state.visits.flatMap((visit, id) => {
     const player = players[visit.player];
@@ -179,7 +181,8 @@ export default function MatchScreen() {
     <ThrowerCard
       player={thrower}
       remaining={suggestion.remaining}
-      average={matchAverage(state, state.current)}
+      legAverage={legAverage(state, state.current)}
+      matchAverage={matchAverage(state, state.current)}
       visitScore={state.visitStart - suggestion.remaining}
       legsWon={state.legsWon[state.current] ?? 0}
       thrown={state.visit}

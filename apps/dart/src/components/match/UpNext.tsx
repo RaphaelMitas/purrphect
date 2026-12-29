@@ -9,10 +9,12 @@ import type { Player } from "@/db/repo";
 import type { Route } from "@/game/checkout";
 import type { VisitRecord } from "@/game/x01";
 import { useT } from "@/i18n/LanguageProvider";
+import { decimal } from "@/lib/format";
 
 export interface QueueEntry {
   player: Player;
   remaining: number;
+  legAverage: number;
   out: Route | undefined;
 }
 
@@ -84,6 +86,9 @@ export function LegTimeline({
       <ScrollView className="max-h-[40%] grow-0">
         {entries.map((e, i) => (
           <RankRow key={e.player.id} rank={i + 1} color={e.player.color} name={e.player.name}>
+            <Text className="text-xs text-muted-foreground">
+              {t.match.legAverage} {decimal(t, e.legAverage)}
+            </Text>
             <Text className="w-12 text-right font-nunito-black text-lg">{e.remaining}</Text>
           </RankRow>
         ))}
@@ -93,6 +98,7 @@ export function LegTimeline({
 }
 
 export function PlayerStrip({ entries }: { entries: QueueEntry[] }) {
+  const t = useT();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} className="grow-0" contentContainerClassName="gap-2">
       {entries.map((e) => (
@@ -102,7 +108,12 @@ export function PlayerStrip({ entries }: { entries: QueueEntry[] }) {
             <Text className="text-[10px] text-muted-foreground" numberOfLines={1}>
               {e.player.name}
             </Text>
-            <Text className="font-nunito-black text-base leading-5">{e.remaining}</Text>
+            <View className="flex-row items-baseline gap-1.5">
+              <Text className="font-nunito-black text-base leading-5">{e.remaining}</Text>
+              <Text className="text-[10px] text-muted-foreground">
+                {t.match.legAverage} {decimal(t, e.legAverage)}
+              </Text>
+            </View>
           </View>
           {e.out && <View className="h-2 w-2 rounded-full bg-mint" />}
         </View>
