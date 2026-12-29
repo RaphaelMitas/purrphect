@@ -3,7 +3,7 @@ import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import * as Haptics from "expo-haptics";
 import { useRef, useState } from "react";
-import { type GestureResponderEvent, View } from "react-native";
+import { type GestureResponderEvent, type NativeTouchEvent, View } from "react-native";
 import { DartBoard } from "@/components/DartBoard";
 import { SegmentChip } from "@/components/SegmentChip";
 import { UndoKey } from "@/components/UndoKey";
@@ -15,6 +15,13 @@ interface Press {
   segment: Segment;
   x: number;
   y: number;
+}
+
+interface Finger {
+  id: number;
+  padLeft: number;
+  padTop: number;
+  segment: Segment | null;
 }
 
 const LOUPE_WIDTH = 130;
@@ -34,33 +41,52 @@ export function BoardPad({
   const t = useT();
   const [{ width, height }, onLayout] = useLayoutSize();
   const [press, setPress] = useState<Press | null>(null);
-  const aimed = useRef<Segment | null>(null);
+  const finger = useRef<Finger | null>(null);
   const size = Math.floor(Math.min(width, height));
   const scale = (2 * BOARD_RADIUS) / size;
 
-  const aim = (next: Press | null) => {
-    aimed.current = next?.segment ?? null;
-    setPress(next);
+  const aim = (to: Finger, { pageX, pageY }: NativeTouchEvent) => {
+    const x = pageX - to.padLeft;
+    const y = pageY - to.padTop;
+    const onPad = x >= 0 && y >= 0 && x <= width && y <= height;
+    const segment = onPad ? hitTest((x - width / 2) * scale, (y - height / 2) * scale) : null;
+    if (segment && segment !== finger.current?.segment) void Haptics.selectionAsync();
+    finger.current = { ...to, segment };
+    setPress(segment && { segment, x, y });
+  };
+
+  const release = () => {
+    finger.current = null;
+    setPress(null);
+  };
+
+  const aimingTouch = (e: GestureResponderEvent) =>
+    e.nativeEvent.changedTouches.find((touch) => touch.identifier === finger.current?.id);
+
+  const followNewest = (e: GestureResponderEvent) => {
+    const touch = e.nativeEvent.changedTouches.at(-1);
+    if (!touch) return;
+    const { identifier, pageX, pageY, locationX, locationY } = touch;
+    aim({ id: identifier, padLeft: pageX - locationX, padTop: pageY - locationY, segment: null }, touch);
   };
 
   const track = (e: GestureResponderEvent) => {
-    const { locationX: x, locationY: y } = e.nativeEvent;
-    if (x < 0 || y < 0 || x > width || y > height) {
-      aim(null);
-      return;
-    }
-    const segment = hitTest((x - width / 2) * scale, (y - height / 2) * scale);
-    if (segment !== aimed.current) void Haptics.selectionAsync();
-    aim({ segment, x, y });
+    const touch = aimingTouch(e);
+    if (touch && finger.current) aim(finger.current, touch);
   };
 
-  const commit = () => {
-    const segment = aimed.current;
-    aim(null);
+  const commit = (e: GestureResponderEvent) => {
+    if (!aimingTouch(e)) return;
+    const segment = finger.current?.segment;
+    release();
     if (segment) {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       onDart(segment);
     }
+  };
+
+  const cancel = (e: GestureResponderEvent) => {
+    if (aimingTouch(e)) release();
   };
 
   return (
@@ -70,13 +96,10 @@ export function BoardPad({
         pointerEvents="box-only"
         className="flex-1 items-center justify-center rounded-3xl bg-muted"
         onLayout={onLayout}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={track}
-        onResponderMove={track}
-        onResponderRelease={commit}
-        onResponderTerminate={() => aim(null)}
+        onTouchStart={followNewest}
+        onTouchMove={track}
+        onTouchEnd={commit}
+        onTouchCancel={cancel}
       >
         {CORNERS.map((corner) => (
           <Text key={corner} className={cn("absolute font-nunito-black text-sm text-muted-foreground", corner)}>

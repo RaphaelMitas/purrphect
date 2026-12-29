@@ -2,6 +2,7 @@ import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import { View } from "react-native";
 import { label, type Segment, tone } from "@/game/segments";
+import type { Messages } from "@/i18n/en";
 import { useT } from "@/i18n/LanguageProvider";
 
 const BOX = {
@@ -26,6 +27,8 @@ const SIZE = {
   lg: ["h-11 min-w-14 rounded-xl px-3", "text-xl"],
 } as const;
 
+export const segmentName = (t: Messages, segment: Segment) => (segment === "Miss" ? t.miss : label(segment));
+
 export function SegmentChip({
   segment,
   size = "md",
@@ -40,7 +43,7 @@ export function SegmentChip({
   const [box, text] = SIZE[size];
   return (
     <View className={cn("items-center justify-center border-2", box, BOX[kind], className)}>
-      <Text className={cn("font-nunito-black", text, INK[kind])}>{segment === "Miss" ? t.miss : label(segment)}</Text>
+      <Text className={cn("font-nunito-black", text, INK[kind])}>{segmentName(t, segment)}</Text>
     </View>
   );
 }

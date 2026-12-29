@@ -3,7 +3,7 @@ import { Icon } from "@purrphect/ui/icon";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import { Undo2 } from "lucide-react-native";
-import { SegmentChip } from "@/components/SegmentChip";
+import { SegmentChip, segmentName } from "@/components/SegmentChip";
 import type { Segment } from "@/game/segments";
 import { useT } from "@/i18n/LanguageProvider";
 
@@ -20,8 +20,8 @@ export function UndoKey({
   return (
     <Button
       variant="ghost"
-      className={cn("h-12 rounded-2xl border-2 border-border sm:h-12", compact && "flex-1 px-1")}
-      accessibilityLabel={t.undo}
+      className={cn("h-12 rounded-2xl border-2 border-border sm:h-12", compact && "flex-[1.3] px-1")}
+      accessibilityLabel={last ? `${t.undo} ${segmentName(t, last)}` : t.undo}
       disabled={!last}
       onPress={onUndo}
     >
