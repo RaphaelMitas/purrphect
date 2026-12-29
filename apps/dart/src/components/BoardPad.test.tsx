@@ -12,7 +12,7 @@ const BELOW_PAD = [0, PAD.height] as const;
 
 async function renderBoard() {
   const onDart = jest.fn<(segment: Segment) => void>();
-  await render(<BoardPad plan={[]} last={undefined} onDart={onDart} onUndo={() => {}} />);
+  await render(<BoardPad plan={[]} last="T20" onDart={onDart} onUndo={() => {}} />);
   const touch = (name: string, [dx, dy]: readonly [number, number], identifier = 0) =>
     fireEvent(screen.getByTestId("board"), name, {
       currentTarget: { getBoundingClientRect: () => PAD },
@@ -75,10 +75,10 @@ describe("BoardPad touch", () => {
     const { onDart, touch } = await renderBoard();
 
     await touch("touchStart", TREBLE_20);
-    expect(screen.getByText("T20")).toBeOnTheScreen();
+    expect(screen.getByText("60")).toBeOnTheScreen();
     await touch("touchCancel", TREBLE_20);
 
-    expect(screen.queryByText("T20")).toBeNull();
+    expect(screen.queryByText("60")).toBeNull();
     expect(onDart).not.toHaveBeenCalled();
   });
 
@@ -92,16 +92,33 @@ describe("BoardPad touch", () => {
     await touch("touchEnd", TREBLE_20);
     await touch("touchEnd", MARGIN, thumb);
 
-    expect(onDart.mock.calls).toEqual([["T20"]]);
+    await touch("touchStart", MARGIN, thumb);
+    await touch("touchStart", NUMBER_RING);
+    await touch("touchEnd", NUMBER_RING);
+    await touch("touchEnd", MARGIN, thumb);
+
+    expect(onDart.mock.calls).toEqual([["T20"], ["Miss"]]);
   });
 
-  it("keeps the aim when another finger lands outside the pad", async () => {
+  it("keeps the aim when another finger brushes the margin or lands outside the pad", async () => {
     const { onDart, touch } = await renderBoard();
 
     await touch("touchStart", TREBLE_20);
-    await touch("touchStart", BELOW_PAD, 1);
+    await touch("touchStart", MARGIN, 1);
+    await touch("touchStart", BELOW_PAD, 2);
+    await touch("touchEnd", MARGIN, 1);
     await touch("touchEnd", TREBLE_20);
 
     expect(onDart.mock.calls).toEqual([["T20"]]);
+  });
+
+  it("throws nothing for a resting thumb once a dart was undone", async () => {
+    const { onDart, touch } = await renderBoard();
+
+    await touch("touchStart", MARGIN);
+    await fireEvent.press(screen.getByRole("button", { name: "Undo T20" }));
+    await touch("touchEnd", MARGIN);
+
+    expect(onDart).not.toHaveBeenCalled();
   });
 });

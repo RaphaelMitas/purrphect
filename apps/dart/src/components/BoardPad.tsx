@@ -53,13 +53,20 @@ export function BoardPad({
     setPress(next);
   };
 
+  const dropAim = () => {
+    finger.current = null;
+    setPress(null);
+  };
+
   const aimingTouch = (e: GestureResponderEvent) =>
     e.nativeEvent.changedTouches.find((touch) => touch.identifier === finger.current?.id);
 
   const followNewest = (e: GestureResponderEvent) => {
     for (const touch of e.nativeEvent.changedTouches) {
       const next = pressAt(e, touch);
-      if (next) aim(touch.identifier, next);
+      const aimed = finger.current?.segment;
+      const brushedMargin = next?.segment === "Miss" && aimed && aimed !== "Miss";
+      if (next && !brushedMargin) aim(touch.identifier, next);
     }
   };
 
@@ -71,8 +78,7 @@ export function BoardPad({
   const release = (e: GestureResponderEvent) => {
     if (!aimingTouch(e)) return;
     const segment = finger.current?.segment;
-    finger.current = null;
-    setPress(null);
+    dropAim();
     return segment;
   };
 
@@ -81,6 +87,11 @@ export function BoardPad({
     if (!segment) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onDart(segment);
+  };
+
+  const undo = () => {
+    dropAim();
+    onUndo();
   };
 
   return (
@@ -114,7 +125,7 @@ export function BoardPad({
           </View>
         )}
       </View>
-      <UndoKey last={last} onUndo={onUndo} />
+      <UndoKey last={last} onUndo={undo} />
     </>
   );
 }
