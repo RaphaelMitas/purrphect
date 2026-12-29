@@ -83,8 +83,8 @@ export function ThrowerCard({
       <View className="flex-row items-center gap-3">
         <Cat size={compact ? 34 : 44} color={player.color} />
         <View className="flex-1">
-          <View className="flex-row items-center gap-2">
-            <Text className="font-nunito-black text-lg" numberOfLines={1}>
+          <View className="flex-row flex-wrap items-center gap-x-2">
+            <Text className="shrink font-nunito-black text-lg" numberOfLines={1}>
               {player.name}
             </Text>
             <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: player.color }}>
