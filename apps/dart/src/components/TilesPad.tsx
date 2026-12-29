@@ -1,8 +1,10 @@
+import { useTablet } from "@purrphect/ui/hooks/use-wide";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import * as Haptics from "expo-haptics";
 import { type ReactNode, useState } from "react";
 import { Pressable, View } from "react-native";
+import { UndoKey } from "@/components/UndoKey";
 import { planOrder, withRing } from "@/game/predict";
 import {
   BOARD_NUMBERS,
@@ -57,14 +59,17 @@ function Key({
 
 export function TilesPad({
   plan,
+  last,
   onDart,
   onUndo,
 }: {
   plan: readonly Segment[];
+  last: Segment | undefined;
   onDart: (segment: Segment) => void;
   onUndo: () => void;
 }) {
   const t = useT();
+  const tablet = useTablet();
   const [multiplier, setMultiplier] = useState<Multiplier>(1);
   const armed = ARMED[multiplier];
 
@@ -131,12 +136,9 @@ export function TilesPad({
         <Key label={t.miss} onPress={() => hit("Miss")} className="flex-1 rounded-2xl bg-muted">
           <Text className="font-nunito-bold text-base text-muted-foreground">{t.miss}</Text>
         </Key>
-        <Key label={t.undo} onPress={onUndo} className="flex-1 rounded-2xl bg-muted">
-          <Text className="font-nunito-bold text-base text-muted-foreground" numberOfLines={1} adjustsFontSizeToFit>
-            {t.undo}
-          </Text>
-        </Key>
+        {!tablet && <UndoKey compact last={last} onUndo={onUndo} />}
       </View>
+      {tablet && <UndoKey last={last} onUndo={onUndo} />}
     </View>
   );
 }
