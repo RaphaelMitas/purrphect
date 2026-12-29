@@ -11,6 +11,13 @@ import { BOARD_RADIUS, hitTest } from "@/game/board";
 import { info, type Segment } from "@/game/segments";
 import { useT } from "@/i18n/LanguageProvider";
 
+export interface PadProps {
+  plan: readonly Segment[];
+  last: Segment | undefined;
+  onDart: (segment: Segment) => void;
+  onUndo: () => void;
+}
+
 interface Press {
   segment: Segment;
   x: number;
@@ -32,17 +39,7 @@ const scores = (segment: Segment | undefined) => segment !== undefined && segmen
 const LOUPE_WIDTH = 130;
 const CORNERS = ["left-3 top-2", "right-3 top-2", "bottom-2 left-3", "bottom-2 right-3"];
 
-export function BoardPad({
-  plan,
-  last,
-  onDart,
-  onUndo,
-}: {
-  plan: readonly Segment[];
-  last: Segment | undefined;
-  onDart: (segment: Segment) => void;
-  onUndo: () => void;
-}) {
+export function BoardPad({ plan, last, onDart, onUndo }: PadProps) {
   const t = useT();
   const [{ width, height }, onLayout] = useLayoutSize();
   const [press, setPress] = useState<Press | null>(null);

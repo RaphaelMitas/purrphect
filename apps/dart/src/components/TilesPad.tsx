@@ -4,6 +4,7 @@ import { Text } from "@purrphect/ui/text";
 import * as Haptics from "expo-haptics";
 import { type ReactNode, useState } from "react";
 import { Pressable, View } from "react-native";
+import type { PadProps } from "@/components/BoardPad";
 import { UndoKey } from "@/components/UndoKey";
 import { planOrder, withRing } from "@/game/predict";
 import {
@@ -57,17 +58,7 @@ function Key({
   );
 }
 
-export function TilesPad({
-  plan,
-  last,
-  onDart,
-  onUndo,
-}: {
-  plan: readonly Segment[];
-  last: Segment | undefined;
-  onDart: (segment: Segment) => void;
-  onUndo: () => void;
-}) {
+export function TilesPad({ plan, last, onDart, onUndo }: PadProps) {
   const t = useT();
   const tablet = useTablet();
   const [multiplier, setMultiplier] = useState<Multiplier>(1);
