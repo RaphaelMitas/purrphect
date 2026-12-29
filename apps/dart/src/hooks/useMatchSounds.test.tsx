@@ -12,12 +12,8 @@ jest.mock("expo-audio", () => ({
 }));
 
 it("knocks only once the player is back at the start of its clip", async () => {
-  let rewound = () => {};
-  mockSeekTo.mockReturnValue(
-    new Promise((resolve) => {
-      rewound = resolve;
-    }),
-  );
+  const { promise, resolve: rewound } = Promise.withResolvers<void>();
+  mockSeekTo.mockReturnValue(promise);
   const { result } = await renderHook(() => useMatchSounds());
 
   result.current.dart(null);

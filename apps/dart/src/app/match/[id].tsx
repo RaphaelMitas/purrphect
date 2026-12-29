@@ -175,7 +175,7 @@ export default function MatchScreen() {
     const player = players[i];
     const remaining = state.remaining[i] ?? 0;
     return player
-      ? [{ player, remaining, average: legAverage(state, i), out: finishRoute(match.rules, remaining, 3) }]
+      ? [{ player, remaining, legAverage: legAverage(state, i), out: finishRoute(match.rules, remaining, 3) }]
       : [];
   });
   const history: HistoryEntry[] = state.visits.flatMap((visit, id) => {

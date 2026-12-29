@@ -14,7 +14,7 @@ import { decimal } from "@/lib/format";
 export interface QueueEntry {
   player: Player;
   remaining: number;
-  average: number;
+  legAverage: number;
   out: Route | undefined;
 }
 
@@ -87,7 +87,7 @@ export function LegTimeline({
         {entries.map((e, i) => (
           <RankRow key={e.player.id} rank={i + 1} color={e.player.color} name={e.player.name}>
             <Text className="text-xs text-muted-foreground">
-              {t.match.avg} {decimal(t, e.average)}
+              {t.match.legAverage} {decimal(t, e.legAverage)}
             </Text>
             <Text className="w-12 text-right font-nunito-black text-lg">{e.remaining}</Text>
           </RankRow>
@@ -111,7 +111,7 @@ export function PlayerStrip({ entries }: { entries: QueueEntry[] }) {
             <View className="flex-row items-baseline gap-1.5">
               <Text className="font-nunito-black text-base leading-5">{e.remaining}</Text>
               <Text className="text-[10px] text-muted-foreground">
-                {t.match.avg} {decimal(t, e.average)}
+                {t.match.legAverage} {decimal(t, e.legAverage)}
               </Text>
             </View>
           </View>
