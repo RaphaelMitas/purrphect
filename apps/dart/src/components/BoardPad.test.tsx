@@ -95,9 +95,10 @@ describe("BoardPad touch", () => {
     await touch("touchStart", MARGIN, thumb);
     await touch("touchStart", NUMBER_RING);
     await touch("touchEnd", NUMBER_RING);
+    expect(onDart.mock.calls).toEqual([["T20"], ["Miss"]]);
     await touch("touchEnd", MARGIN, thumb);
 
-    expect(onDart.mock.calls).toEqual([["T20"], ["Miss"]]);
+    expect(onDart).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the aim when another finger brushes the margin or lands outside the pad", async () => {
@@ -107,6 +108,7 @@ describe("BoardPad touch", () => {
     await touch("touchStart", MARGIN, 1);
     await touch("touchStart", BELOW_PAD, 2);
     await touch("touchEnd", MARGIN, 1);
+    expect(onDart).not.toHaveBeenCalled();
     await touch("touchEnd", TREBLE_20);
 
     expect(onDart.mock.calls).toEqual([["T20"]]);
