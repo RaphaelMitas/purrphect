@@ -17,12 +17,15 @@ interface Press {
   y: number;
 }
 
-interface Finger {
-  id: number;
-  padLeft: number;
-  padTop: number;
-  segment: Segment | null;
-}
+const pressAt = (e: GestureResponderEvent, { pageX, pageY }: NativeTouchEvent): Press | null => {
+  if (typeof e.currentTarget === "number") return null;
+  const pad = e.currentTarget.getBoundingClientRect();
+  const x = pageX - pad.left;
+  const y = pageY - pad.top;
+  if (x < 0 || y < 0 || x > pad.width || y > pad.height) return null;
+  const scale = (2 * BOARD_RADIUS) / Math.min(pad.width, pad.height);
+  return { segment: hitTest((x - pad.width / 2) * scale, (y - pad.height / 2) * scale), x, y };
+};
 
 const LOUPE_WIDTH = 130;
 const CORNERS = ["left-3 top-2", "right-3 top-2", "bottom-2 left-3", "bottom-2 right-3"];
@@ -41,52 +44,43 @@ export function BoardPad({
   const t = useT();
   const [{ width, height }, onLayout] = useLayoutSize();
   const [press, setPress] = useState<Press | null>(null);
-  const finger = useRef<Finger | null>(null);
+  const finger = useRef<{ id: number; segment: Segment | undefined } | null>(null);
   const size = Math.floor(Math.min(width, height));
-  const scale = (2 * BOARD_RADIUS) / size;
 
-  const aim = (to: Finger, { pageX, pageY }: NativeTouchEvent) => {
-    const x = pageX - to.padLeft;
-    const y = pageY - to.padTop;
-    const onPad = x >= 0 && y >= 0 && x <= width && y <= height;
-    const segment = onPad ? hitTest((x - width / 2) * scale, (y - height / 2) * scale) : null;
-    if (segment && segment !== finger.current?.segment) void Haptics.selectionAsync();
-    finger.current = { ...to, segment };
-    setPress(segment && { segment, x, y });
-  };
-
-  const release = () => {
-    finger.current = null;
-    setPress(null);
+  const aim = (id: number, next: Press | null) => {
+    if (next && next.segment !== finger.current?.segment) void Haptics.selectionAsync();
+    finger.current = { id, segment: next?.segment };
+    setPress(next);
   };
 
   const aimingTouch = (e: GestureResponderEvent) =>
     e.nativeEvent.changedTouches.find((touch) => touch.identifier === finger.current?.id);
 
   const followNewest = (e: GestureResponderEvent) => {
-    const touch = e.nativeEvent.changedTouches.at(-1);
-    if (!touch) return;
-    const { identifier, pageX, pageY, locationX, locationY } = touch;
-    aim({ id: identifier, padLeft: pageX - locationX, padTop: pageY - locationY, segment: null }, touch);
+    for (const touch of e.nativeEvent.changedTouches) {
+      const next = pressAt(e, touch);
+      if (next) aim(touch.identifier, next);
+    }
   };
 
   const track = (e: GestureResponderEvent) => {
     const touch = aimingTouch(e);
-    if (touch && finger.current) aim(finger.current, touch);
+    if (touch) aim(touch.identifier, pressAt(e, touch));
+  };
+
+  const release = (e: GestureResponderEvent) => {
+    if (!aimingTouch(e)) return;
+    const segment = finger.current?.segment;
+    finger.current = null;
+    setPress(null);
+    return segment;
   };
 
   const commit = (e: GestureResponderEvent) => {
-    if (!aimingTouch(e)) return;
-    const segment = finger.current?.segment;
-    release();
-    if (segment) {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onDart(segment);
-    }
-  };
-
-  const cancel = (e: GestureResponderEvent) => {
-    if (aimingTouch(e)) release();
+    const segment = release(e);
+    if (!segment) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onDart(segment);
   };
 
   return (
@@ -99,7 +93,7 @@ export function BoardPad({
         onTouchStart={followNewest}
         onTouchMove={track}
         onTouchEnd={commit}
-        onTouchCancel={cancel}
+        onTouchCancel={release}
       >
         {CORNERS.map((corner) => (
           <Text key={corner} className={cn("absolute font-nunito-black text-sm text-muted-foreground", corner)}>
