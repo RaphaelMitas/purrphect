@@ -1,4 +1,5 @@
 import { useLayoutSize } from "@purrphect/ui/hooks/use-layout-size";
+import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import * as Haptics from "expo-haptics";
 import { useRef, useState } from "react";
@@ -66,6 +67,7 @@ export function BoardPad({
     <>
       <View
         testID="board"
+        pointerEvents="box-only"
         className="flex-1 items-center justify-center rounded-3xl bg-muted"
         onLayout={onLayout}
         onStartShouldSetResponder={() => true}
@@ -77,18 +79,13 @@ export function BoardPad({
         onResponderTerminate={() => aim(null)}
       >
         {CORNERS.map((corner) => (
-          <View key={corner} pointerEvents="none" className={`absolute ${corner}`}>
-            <Text className="font-nunito-black text-sm text-muted-foreground">{t.miss}</Text>
-          </View>
+          <Text key={corner} className={cn("absolute font-nunito-black text-sm text-muted-foreground", corner)}>
+            {t.miss}
+          </Text>
         ))}
-        {size > 0 && (
-          <View pointerEvents="none">
-            <DartBoard size={size} plan={plan} highlight={press?.segment} />
-          </View>
-        )}
+        {size > 0 && <DartBoard size={size} plan={plan} highlight={press?.segment} />}
         {press && (
           <View
-            pointerEvents="none"
             className="absolute flex-row items-center gap-2 rounded-2xl bg-foreground py-2 pl-2 pr-3"
             style={{
               left: Math.min(Math.max(press.x - 60, 0), width - LOUPE_WIDTH),
