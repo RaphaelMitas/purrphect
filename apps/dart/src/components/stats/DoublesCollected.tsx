@@ -2,15 +2,17 @@ import { Cat } from "@purrphect/ui/cat";
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
 import { router } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { label } from "@/game/segments";
 import { collectedDoubles, DOUBLES, turnsOf } from "@/game/stats";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
+import { Row } from "./Row";
 import { useStats } from "./StatsData";
 
 const ROW = 48;
 const CELL = 40;
+const FONT_SCALE = 1.4;
 
 export function DoublesCollected() {
   const t = useT();
@@ -19,36 +21,46 @@ export function DoublesCollected() {
   const rows = crew
     .map((player) => ({ player, collected: collectedDoubles(turnsOf(evenings, player.id)) }))
     .sort((a, b) => b.collected.size - a.collected.size);
+  if (rows.length === 0) return null;
 
   return (
     <Panel title={t.stats.doubles}>
       <View className="flex-row">
         <View className="w-32 pt-6">
           {rows.map(({ player, collected }) => (
-            <Pressable
+            <Row
               key={player.id}
-              accessibilityRole="button"
+              playerId={player.id}
+              chevron={false}
               onPress={() => router.push(`/stats/player/${player.id}/finishing`)}
-              style={{ height: ROW }}
-              className="flex-row items-center gap-2 active:opacity-70"
+              className="mr-1 gap-2"
             >
               <Cat size={28} color={player.color} />
               <View className="flex-1">
-                <Text className="font-nunito-black text-sm leading-4" numberOfLines={1}>
+                <Text
+                  className="font-nunito-black text-sm leading-4"
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={FONT_SCALE}
+                >
                   {player.name}
                 </Text>
-                <Text className="text-xs text-muted-foreground">
-                  {t.stats.collected(collected.size, DOUBLES.length)}
+                <Text className="text-xs text-muted-foreground" maxFontSizeMultiplier={FONT_SCALE}>
+                  {t.stats.outOf(collected.size, DOUBLES.length)}
                 </Text>
               </View>
-            </Pressable>
+            </Row>
           ))}
         </View>
         <ScrollView horizontal className="flex-1" testID="doubles">
           <View>
             <View className="h-6 flex-row">
               {DOUBLES.map((double) => (
-                <Text key={double} style={{ width: CELL }} className="text-center text-xs text-muted-foreground">
+                <Text
+                  key={double}
+                  style={{ width: CELL }}
+                  className="text-center text-xs text-muted-foreground"
+                  maxFontSizeMultiplier={FONT_SCALE}
+                >
                   {label(double)}
                 </Text>
               ))}
@@ -70,7 +82,9 @@ export function DoublesCollected() {
                           className="size-8 items-center justify-center rounded-full"
                           style={{ backgroundColor: seriesColor(player.color) }}
                         >
-                          <Text className="font-nunito-black text-sm text-card">{times}</Text>
+                          <Text className="font-nunito-black text-lg text-card" maxFontSizeMultiplier={1.1}>
+                            {times}
+                          </Text>
                         </View>
                       ) : (
                         <View className="size-8 rounded-full border-2 border-border" />

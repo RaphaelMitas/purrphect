@@ -136,11 +136,13 @@ export const legsWonBy = (legs: readonly Leg[], playerId: string): number =>
 export const turnsIn = (legs: readonly Leg[], playerId: string): Turn[] =>
   legs.flatMap((l) => l.turns.filter((turn) => turn.playerId === playerId));
 
+export const winningDarts = (leg: Leg): Segment[] => (leg.winnerId && turnsIn([leg], leg.winnerId).at(-1)?.darts) || [];
+
 export const turnsOf = (evenings: readonly Evening[], playerId: string): Turn[] =>
   turnsIn(evenings.flatMap(allLegs), playerId);
 
 const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
-const chargedIn = (turns: readonly Turn[]) => sum(turns.map((turn) => turn.charged));
+export const chargedIn = (turns: readonly Turn[]) => sum(turns.map((turn) => turn.charged));
 
 export function average(turns: readonly Turn[]): number | null {
   const darts = chargedIn(turns);
@@ -245,18 +247,22 @@ export type Moment = { playerId: string; legId: string } & (
 const MOMENT_ORDER: readonly Moment["kind"][] = ["firstLeg", "finish", "shortest", "turn"];
 const ENOUGH_FOR_A_RECORD = 3;
 
-function momentFor(now: readonly Leg[], before: readonly Evening[], playerId: string): Moment | undefined {
+function momentFor(
+  now: readonly Leg[],
+  past: readonly Evening[],
+  earlierTonight: readonly Evening[],
+  playerId: string,
+): Moment | undefined {
   const turns = turnsIn(now, playerId);
-  const earlier = eveningsOf(before, playerId);
+  const earlier = [...past, ...earlierTonight];
   const earlierLegs = legsWith(earlier, playerId);
   const earlierTurns = turnsOf(earlier, playerId);
 
   const won = now.find((l) => l.winnerId === playerId);
-  if (won && before.length > 0 && legsWonBy(earlierLegs, playerId) === 0) {
-    const darts = turnsIn([won], playerId).at(-1)?.darts ?? [];
-    return { kind: "firstLeg", playerId, legId: won.id, darts };
+  if (won && past.length > 0 && legsWonBy(earlierLegs, playerId) === 0) {
+    return { kind: "firstLeg", playerId, legId: won.id, darts: winningDarts(won) };
   }
-  if (earlier.length < ENOUGH_FOR_A_RECORD) return undefined;
+  if (eveningsOf(past, playerId).length < ENOUGH_FOR_A_RECORD) return undefined;
 
   const finish = bestTurn(doubleFinishes(turns));
   const oldFinish = bestTurn(doubleFinishes(earlierTurns));
@@ -284,9 +290,14 @@ function momentFor(now: readonly Leg[], before: readonly Evening[], playerId: st
   return undefined;
 }
 
-export function moments(now: readonly Leg[], before: readonly Evening[], playerIds: readonly string[]): Moment[] {
+export function moments(
+  now: readonly Leg[],
+  past: readonly Evening[],
+  playerIds: readonly string[],
+  earlierTonight: readonly Evening[] = [],
+): Moment[] {
   return playerIds
-    .flatMap((id) => momentFor(now, before, id) ?? [])
+    .flatMap((id) => momentFor(now, past, earlierTonight, id) ?? [])
     .sort((a, b) => MOMENT_ORDER.indexOf(a.kind) - MOMENT_ORDER.indexOf(b.kind))
     .slice(0, 3);
 }
@@ -298,9 +309,7 @@ export function splitAtMatch(evenings: readonly Evening[], matchId: string) {
   return {
     tonight,
     match: allLegs(tonight).filter((l) => l.matchId === matchId),
-    before: [
-      ...evenings.slice(0, evenings.indexOf(tonight)),
-      { ...tonight, legs: others(tonight.legs), openLegs: others(tonight.openLegs) },
-    ],
+    past: evenings.slice(0, evenings.indexOf(tonight)),
+    earlierTonight: { ...tonight, legs: others(tonight.legs), openLegs: others(tonight.openLegs) },
   };
 }

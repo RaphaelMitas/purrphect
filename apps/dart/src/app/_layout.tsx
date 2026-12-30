@@ -29,7 +29,9 @@ function Navigation() {
           contentStyle: { backgroundColor: palette.background },
           statusBarStyle: palette.dark ? "light" : "dark",
         }}
-      />
+      >
+        <Stack.Screen name="stats" options={{ fullScreenGestureEnabled: false }} />
+      </Stack>
       <PortalHost />
     </ThemeProvider>
   );

@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { DuelChart } from "@/components/stats/DuelChart";
 import { PlayerPage } from "@/components/stats/PlayerPage";
 import { useStats } from "@/components/stats/StatsData";
+import { StatsEmpty } from "@/components/stats/StatsPage";
 import type { Player } from "@/db/repo";
 import {
   average,
@@ -33,7 +34,7 @@ function Versus({ players: [a, b] }: { players: [Player, Player] }) {
       String(legsWonBy(legs, id)),
       whole(scoring(turns)),
       whole(average(turns)),
-      t.stats.hitsOf(hits, shots),
+      t.stats.outOf(hits, shots),
       whole(bestTurn(doubleFinishes(turns))?.scored ?? null),
     ];
   };
@@ -73,10 +74,11 @@ function Versus({ players: [a, b] }: { players: [Player, Player] }) {
 export default function VersusPage() {
   const t = useT();
   const { rival } = useLocalSearchParams<{ rival: string }>();
-  const { player } = useStats();
+  const { players } = useStats();
+  const b = players.find((p) => p.id === rival);
   return (
-    <PlayerPage title={(name) => t.stats.versus(name, player(rival).name)}>
-      {(a) => <Versus players={[a, player(rival)]} />}
+    <PlayerPage title={(name) => t.and(b ? [name, b.name] : [name])}>
+      {(a) => (b && a !== b ? <Versus players={[a, b]} /> : <StatsEmpty>{t.card.gone}</StatsEmpty>)}
     </PlayerPage>
   );
 }

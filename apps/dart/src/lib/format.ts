@@ -26,7 +26,7 @@ export function relativeDay(t: Messages, at: number, now = Date.now()): string {
   if (days <= 0) return t.today;
   if (days === 1) return t.yesterday;
   if (days < 7) return new Date(at).toLocaleDateString(t.locale, { weekday: "short" });
-  return new Date(at).toLocaleDateString(t.locale, { day: "numeric", month: "short" });
+  return shortDate(t, at);
 }
 
 export const shortDate = (t: Messages, at: number) =>

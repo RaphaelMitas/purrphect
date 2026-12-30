@@ -8,7 +8,15 @@ import { Pencil } from "lucide-react-native";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { ColorSwatches } from "@/components/ColorSwatches";
-import { colorUses, deletePlayer, PLAYER_COLORS, type Player, savesSettled, setPlayerColor } from "@/db/repo";
+import {
+  colorUses,
+  deletePlayer,
+  isRegular,
+  PLAYER_COLORS,
+  type Player,
+  savesSettled,
+  setPlayerColor,
+} from "@/db/repo";
 import { useT } from "@/i18n/LanguageProvider";
 import { useStats } from "./StatsData";
 
@@ -17,6 +25,7 @@ export function EditPlayer({ player }: { player: Player }) {
   const t = useT();
   const { players, reload } = useStats();
   const [open, setOpen] = useState(false);
+  if (!isRegular(player)) return null;
 
   const remove = () =>
     Alert.alert(t.card.deleteTitle(player.name), t.card.deleteBody, [

@@ -18,6 +18,7 @@ import {
   splitAtMatch,
   turnBands,
   turnsOf,
+  winningDarts,
 } from "./stats";
 import { matchAverage, replay } from "./x01";
 
@@ -57,6 +58,13 @@ describe("evenings", () => {
     const [evening] = groupEvenings([match([...max, ...miss3], { maxRounds: 1 })]);
     expect(evening?.legs.map((l) => l.winnerId)).toEqual([null]);
     expect(mostLegs(evening?.legs ?? [])).toEqual({ won: 0, playerIds: [] });
+  });
+
+  it("shows the winner's darts even when others played on", () => {
+    const places = match(["D20", ...miss3, ...miss3, "S2", "D19"], { start: 40, finish: "places" }, 0, ["a", "b", "c"]);
+    const nobody = match([...max, ...miss3], { maxRounds: 1 });
+    const legs = groupEvenings([places, nobody]).flatMap((e) => e.legs);
+    expect(legs.map(winningDarts)).toEqual([["D20"], []]);
   });
 
   it("looks at each player's own last ten", () => {
@@ -156,6 +164,21 @@ describe("moments", () => {
     const split = splitAtMatch(groupEvenings([a, b]), b.id);
     expect(split?.tonight.legs).toHaveLength(2);
     expect(split?.match.map((l) => l.matchId)).toEqual([b.id]);
-    expect(split?.before.flatMap((e) => e.legs.map((l) => l.matchId))).toEqual([a.id]);
+    expect(split?.past).toEqual([]);
+    expect(split?.earlierTonight.legs.map((l) => l.matchId)).toEqual([a.id]);
+  });
+
+  it("does not take tonight for an earlier evening", () => {
+    const momentsAfter = (...played: PlayedMatch[]) => {
+      const split = splitAtMatch(groupEvenings(played), played.at(-1)?.id ?? "");
+      return split && moments(split.match, split.past, ["ruffy"], [split.earlierTonight]);
+    };
+    const fast = (at: number) => match(["D20"], { start: 40 }, at);
+    expect(momentsAfter(fast(0))).toEqual([]);
+    expect(momentsAfter(slow(0), slow(1), slow(2), fast(2 * DAY + HOUR))).toEqual([]);
+    expect(momentsAfter(slow(0), slow(1), slow(2), slow(3), fast(3 * DAY + HOUR))).toMatchObject([
+      { kind: "shortest" },
+    ]);
+    expect(momentsAfter(slow(0), slow(1), slow(2), fast(3 * DAY), fast(3 * DAY + HOUR))).toEqual([]);
   });
 });

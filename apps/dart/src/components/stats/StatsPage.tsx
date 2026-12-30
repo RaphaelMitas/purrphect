@@ -1,19 +1,16 @@
-import { AppHeader } from "@purrphect/ui/app-header";
+import { AppHeader, BackButton } from "@purrphect/ui/app-header";
 import { Button } from "@purrphect/ui/button";
 import { Cat } from "@purrphect/ui/cat";
-import { Icon } from "@purrphect/ui/icon";
+import { useWide } from "@purrphect/ui/hooks/use-wide";
 import { Text } from "@purrphect/ui/text";
-import { router } from "expo-router";
 import { useNavigationState } from "expo-router/react-navigation";
-import { ChevronLeft } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useT } from "@/i18n/LanguageProvider";
-import { useStats } from "./StatsData";
 
 export function StatsPage({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   const t = useT();
-  const { wide } = useStats();
+  const wide = useWide();
   const nested = useNavigationState((state) => state.index > 0);
   return (
     <View className="flex-1 bg-background">
@@ -21,15 +18,7 @@ export function StatsPage({ title, right, children }: { title: string; right?: R
       <ScrollView contentContainerClassName="gap-4 p-4 pb-12">
         {wide && nested && (
           <View className="flex-row items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              accessibilityLabel={t.back}
-              className="-ml-2 rounded-full"
-              onPress={() => router.back()}
-            >
-              <Icon as={ChevronLeft} className="size-6 text-foreground" />
-            </Button>
+            <BackButton label={t.back} />
             <Text className="font-nunito-black text-lg">{title}</Text>
           </View>
         )}
@@ -71,9 +60,15 @@ export function PageHero({
   );
 }
 
-export function MoreButton({ children, onPress }: { children: string; onPress: () => void }) {
+export function MoreButton({ children, of, onPress }: { children: string; of: string; onPress: () => void }) {
   return (
-    <Button variant="ghost" size="sm" className="-my-1.5 -mr-2 rounded-full" onPress={onPress}>
+    <Button
+      variant="ghost"
+      size="sm"
+      accessibilityLabel={`${children}, ${of}`}
+      className="-my-1.5 -mr-2 rounded-full"
+      onPress={onPress}
+    >
       <Text className="font-nunito-black text-sm text-pink-ink">{children}</Text>
     </Button>
   );

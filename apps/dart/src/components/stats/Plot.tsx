@@ -1,7 +1,8 @@
 import { useLayoutSize } from "@purrphect/ui/hooks/use-layout-size";
+import { usePalette } from "@purrphect/ui/lib/theme";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { View } from "react-native";
 import {
   GestureDetector,
@@ -10,7 +11,7 @@ import {
   useSimultaneousGestures,
   useTapGesture,
 } from "react-native-gesture-handler";
-import Svg from "react-native-svg";
+import Svg, { Text as SvgText } from "react-native-svg";
 import { useHover } from "@/hooks/useHover";
 
 interface PlotFrame {
@@ -25,6 +26,7 @@ interface Callout {
 }
 
 const HEAD = 48;
+const BUBBLE_FONT_SCALE = 1.3;
 
 function nearest(xs: readonly number[], x: number): number {
   return xs.reduce((best, at, i) => (Math.abs(at - x) < Math.abs((xs[best] ?? 0) - x) ? i : best), 0);
@@ -39,10 +41,14 @@ function CalloutBubble({ callout, x, width }: { callout: Callout; x: number; wid
       className="absolute top-0 rounded-xl bg-foreground px-2.5 py-1"
       style={{ left, opacity: size.width ? 1 : 0 }}
     >
-      <Text className="font-nunito-black text-base leading-5 text-background" numberOfLines={1}>
+      <Text
+        className="font-nunito-black text-base leading-5 text-background"
+        numberOfLines={1}
+        maxFontSizeMultiplier={BUBBLE_FONT_SCALE}
+      >
         {callout.value}
       </Text>
-      <Text className="text-xs leading-4 text-background" numberOfLines={1}>
+      <Text className="text-xs leading-4 text-background" numberOfLines={1} maxFontSizeMultiplier={BUBBLE_FONT_SCALE}>
         {callout.detail}
       </Text>
     </View>
@@ -109,7 +115,7 @@ export function Plot({
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={label}
-          accessibilityValue={{ text: spoken && `${spoken.value}, ${spoken.detail}` }}
+          accessibilityValue={{ text: spoken && [spoken.value, spoken.detail].filter(Boolean).join(", ") }}
           accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
           onAccessibilityAction={(e) => step(e.nativeEvent.actionName === "increment" ? 1 : -1)}
         >
@@ -131,6 +137,30 @@ export function Plot({
       </GestureDetector>
       {below && <View className={cn(beside && "w-80")}>{below(active)}</View>}
     </View>
+  );
+}
+
+export function linePath(points: { x: number; y: number | null }[]): string {
+  return points
+    .map(({ x, y }, i) => (y === null ? "" : `${points[i - 1]?.y == null ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`))
+    .join("");
+}
+
+export function AxisText(props: ComponentProps<typeof SvgText>) {
+  const palette = usePalette();
+  return <SvgText fontSize={12} fontFamily="Nunito_600SemiBold" fill={palette.mutedForeground} {...props} />;
+}
+
+export function AxisEnds({ from, to, x, y }: { from: string; to: string; x: number | undefined; y: number }) {
+  return (
+    <>
+      <AxisText x={0} y={y}>
+        {from}
+      </AxisText>
+      <AxisText x={x} y={y} textAnchor="end">
+        {to}
+      </AxisText>
+    </>
   );
 }
 

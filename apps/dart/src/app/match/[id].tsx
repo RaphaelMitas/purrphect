@@ -185,7 +185,7 @@ export default function MatchScreen() {
           {
             player,
             legsWon: state.legsWon[i] ?? 0,
-            left: state.remaining[i] ?? 0,
+            left: (i === state.current && state.visit.length ? state.visitStart : state.remaining[i]) ?? 0,
             average: matchAverage(state, i),
           },
         ]

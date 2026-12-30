@@ -2,14 +2,14 @@ import { Cat } from "@purrphect/ui/cat";
 import { usePalette } from "@purrphect/ui/lib/theme";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
-import { useEffect } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
 import { SegmentChips } from "@/components/SegmentChip";
 import { type Leg, turnsIn } from "@/game/stats";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
-import { LegendItem, Plot } from "./Plot";
+import { AxisEnds, LegendItem, linePath, Plot } from "./Plot";
 import { Row } from "./Row";
 import { useHighlight, useStats } from "./StatsData";
 
@@ -22,8 +22,9 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
   const palette = usePalette();
   const seriesColor = useSeriesColor();
   const { player } = useStats();
-  const { highlighted, setHighlighted } = useHighlight();
-  useEffect(() => () => setHighlighted(null), [setHighlighted]);
+  const { highlighted } = useHighlight();
+  const [followed, setFollowed] = useState<string | null>(null);
+  const inFront = highlighted ?? followed;
   const lines = leg.playerIds
     .map((id) => {
       const turns = turnsIn([leg], id);
@@ -32,8 +33,7 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
     .sort((a, b) => (a.left.at(-1) ?? 0) - (b.left.at(-1) ?? 0) || a.turns.length - b.turns.length);
   const last = Math.max(...lines.map((l) => l.turns.length));
   const y = (left: number) => 8 + (1 - left / leg.start) * (height - 34);
-  const opacity = (id: string) =>
-    highlighted && leg.playerIds.includes(highlighted) && id !== highlighted ? FADED : 1;
+  const opacity = (id: string) => (inFront && leg.playerIds.includes(inFront) && id !== inFront ? FADED : 1);
 
   const labels = lines.map((l) => ({ id: l.id, y: y(l.left.at(-1) ?? 0) }));
   for (let i = 1; i < labels.length; i++) {
@@ -55,10 +55,9 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
             (top, turn) => (turn.scored > (top?.scored ?? 0) ? turn : top),
             undefined,
           );
-        return {
-          value: i === 0 ? t.stats.start : t.stats.turn(i),
-          detail: best ? t.stats.mostPoints(player(best.playerId).name, best.scored) : t.stats.toGo(leg.start),
-        };
+        return i === 0
+          ? { value: t.stats.start, detail: t.stats.toGo(leg.start) }
+          : { value: t.stats.turn(i), detail: best ? t.stats.mostPoints(player(best.playerId).name, best.scored) : "" };
       }}
       below={(active) => {
         const at = active ?? last;
@@ -79,8 +78,8 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
                   key={id}
                   playerId={id}
                   chevron={false}
-                  selected={highlighted === id}
-                  onPress={() => setHighlighted(highlighted === id ? null : id)}
+                  selected={followed === id}
+                  onPress={() => setFollowed(followed === id ? null : id)}
                   className="min-h-11 gap-2"
                 >
                   <Cat size={24} color={player(id).color} />
@@ -119,7 +118,7 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
           {[...lines].reverse().map(({ id, left }) => (
             <G key={id} opacity={opacity(id)}>
               <Path
-                d={left.map((v, i) => `${i ? "L" : "M"}${(xs[i] ?? 0).toFixed(1)} ${y(v).toFixed(1)}`).join("")}
+                d={linePath(left.map((v, i) => ({ x: xs[i] ?? 0, y: y(v) })))}
                 stroke={seriesColor(player(id).color)}
                 strokeWidth={id === leg.winnerId ? 3.5 : 2.5}
                 strokeLinecap="round"
@@ -152,19 +151,7 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
               </SvgText>
             </G>
           ))}
-          <SvgText x={0} y={height - 2} fontSize={12} fontFamily="Nunito_600SemiBold" fill={palette.mutedForeground}>
-            {t.stats.start}
-          </SvgText>
-          <SvgText
-            x={xs.at(-1)}
-            y={height - 2}
-            fontSize={12}
-            fontFamily="Nunito_600SemiBold"
-            fill={palette.mutedForeground}
-            textAnchor="end"
-          >
-            {t.stats.turn(last)}
-          </SvgText>
+          <AxisEnds from={t.stats.start} to={t.stats.turn(last)} x={xs.at(-1)} y={height - 2} />
         </G>
       )}
     </Plot>

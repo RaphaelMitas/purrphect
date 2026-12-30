@@ -18,6 +18,7 @@ function Finishing({ player }: { player: Player }) {
   const t = useT();
   const { evenings } = useStats();
   const turns = turnsOf(evenings, player.id);
+  const collected = collectedDoubles(turns);
   const highest = doubleFinishes(turns)
     .sort((a, b) => b.scored - a.scored)
     .slice(0, HIGHEST);
@@ -26,8 +27,8 @@ function Finishing({ player }: { player: Player }) {
       <Panel title={t.stats.finishing} hint={t.stats.lastTen}>
         <FinishingRate playerId={player.id} />
       </Panel>
-      <Panel title={t.stats.doubles} hint={t.stats.collected(collectedDoubles(turns).size, DOUBLES.length)}>
-        <DoubleDots turns={turns} color={player.color} />
+      <Panel title={t.stats.doubles} hint={t.stats.outOf(collected.size, DOUBLES.length)}>
+        <DoubleDots collected={collected} color={player.color} />
       </Panel>
       {highest.length > 0 && (
         <Panel title={t.stats.highestFinishes}>

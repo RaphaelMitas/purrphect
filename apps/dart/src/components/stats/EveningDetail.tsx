@@ -1,21 +1,13 @@
 import { Cat } from "@purrphect/ui/cat";
+import { useWide } from "@purrphect/ui/hooks/use-wide";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { SegmentChips } from "@/components/SegmentChip";
-import {
-  byLegsWon,
-  type Evening,
-  type Leg,
-  legsWonBy,
-  moments,
-  mostLegs,
-  playersIn,
-  turnsIn,
-  turnsOf,
-} from "@/game/stats";
+import { byLegsWon, type Evening, legsWonBy, moments, mostLegs, playersIn, turnsOf, winningDarts } from "@/game/stats";
+import { useColumns } from "@/hooks/useColumns";
 import { useT } from "@/i18n/LanguageProvider";
 import { longDate } from "@/lib/format";
 import { LegRace } from "./LegRace";
@@ -24,27 +16,19 @@ import { MomentText } from "./MomentText";
 import { Row, RowText } from "./Row";
 import { useStats } from "./StatsData";
 import { PageHero } from "./StatsPage";
-import { NumbersTable, openLeg, openPlayer } from "./Tables";
-
-export function useLegSummary() {
-  const t = useT();
-  const { player } = useStats();
-  return ({ winnerId, turns }: Leg) =>
-    winnerId
-      ? t.stats.inDarts(
-          player(winnerId).name,
-          turns.reduce((n, turn) => (turn.playerId === winnerId ? n + turn.charged : n), 0),
-        )
-      : t.stats.nobodyWon;
-}
+import { NumbersTable, openLeg, openPlayer, useLegSummary } from "./Tables";
 
 export function Moments({ evening }: { evening: Evening }) {
   const t = useT();
   const { crew, evenings, player } = useStats();
-  const found = moments(
-    evening.legs,
-    evenings.slice(0, evenings.indexOf(evening)),
-    crew.map((p) => p.id),
+  const found = useMemo(
+    () =>
+      moments(
+        evening.legs,
+        evenings.slice(0, evenings.indexOf(evening)),
+        crew.map((p) => p.id),
+      ),
+    [crew, evening, evenings],
   );
   if (found.length === 0) return null;
   return (
@@ -62,7 +46,9 @@ export function Moments({ evening }: { evening: Evening }) {
 
 export function EveningDetail({ evening }: { evening: Evening }) {
   const t = useT();
-  const { player, wide, columns } = useStats();
+  const { player } = useStats();
+  const wide = useWide();
+  const columns = useColumns();
   const [selected, setSelected] = useState(evening.legs.length - 1);
   const summary = useLegSummary();
   const { legs, openLegs } = evening;
@@ -125,7 +111,7 @@ export function EveningDetail({ evening }: { evening: Evening }) {
                     <Text className="text-xs text-muted-foreground">{summary(leg)}</Text>
                   )}
                 </RowText>
-                {leg.winnerId && <SegmentChips darts={turnsIn([leg], leg.winnerId).at(-1)?.darts ?? []} />}
+                {leg.winnerId && <SegmentChips darts={winningDarts(leg)} />}
               </Row>
             ))}
           </View>

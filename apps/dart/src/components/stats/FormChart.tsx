@@ -1,30 +1,25 @@
 import { usePalette } from "@purrphect/ui/lib/theme";
 import { Text } from "@purrphect/ui/text";
-import { router } from "expo-router";
-import { View } from "react-native";
+import { useMemo } from "react";
 import { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
 import { type FormPoint, form, legsWith, legsWonBy } from "@/game/stats";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
 import { shortDate, whole } from "@/lib/format";
-import { LegendItem, Plot } from "./Plot";
-import { Row, RowText } from "./Row";
+import { AxisEnds, AxisText, LegendItem, linePath, Plot } from "./Plot";
+import { PickedRow, RowText } from "./Row";
 import { useHighlight, useStats } from "./StatsData";
+import { openEvening } from "./Tables";
 
 const SHOWN = 40;
 const AXIS = 40;
+const NO_RIVALS: string[] = [];
 
 const latestAt = (points: readonly FormPoint[], at: number) => points.findLast((p) => p.evening.at <= at)?.rolling;
 
-function linePath(points: { x: number; y: number | null }[]): string {
-  return points
-    .map(({ x, y }, i) => (y === null ? "" : `${points[i - 1]?.y == null ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`))
-    .join("");
-}
-
 export function FormChart({
   playerId,
-  rivals = [],
+  rivals = NO_RIVALS,
   height = 132,
 }: {
   playerId: string;
@@ -36,17 +31,20 @@ export function FormChart({
   const seriesColor = useSeriesColor();
   const { evenings, player } = useStats();
   const { highlighted } = useHighlight();
-  const points = form(evenings, playerId).slice(-SHOWN);
+  const { points, others } = useMemo(() => {
+    const points = form(evenings, playerId).slice(-SHOWN);
+    const others = rivals.map((id) => {
+      const rivalForm = form(evenings, id);
+      return { id, values: points.map((p) => latestAt(rivalForm, p.evening.at) ?? null) };
+    });
+    return { points, others };
+  }, [evenings, playerId, rivals]);
   if (points.length < 2) {
     return <Text className="text-xs text-muted-foreground">{t.stats.lineSoon}</Text>;
   }
 
   const color = seriesColor(player(playerId).color);
   const quiet = `${palette.mutedForeground}66`;
-  const others = rivals.map((id) => {
-    const rivalForm = form(evenings, id);
-    return { id, values: points.map((p) => latestAt(rivalForm, p.evening.at) ?? null) };
-  });
   const values = [...points.flatMap((p) => [p.value, p.rolling]), ...others.flatMap((o) => o.values)].filter(
     (v) => v !== null,
   );
@@ -91,18 +89,12 @@ export function FormChart({
         const evening = active === null ? undefined : points[active]?.evening;
         const legs = evening ? legsWith([evening], playerId) : [];
         return (
-          <View className="mt-1 min-h-12 justify-center">
-            {evening ? (
-              <Row onPress={() => router.push(`/stats/evening/${evening.id}`)} className="mx-0 bg-background">
-                <RowText title={shortDate(t, evening.at)} />
-                <Text className="text-sm text-muted-foreground">
-                  {t.stats.legsOf(legsWonBy(legs, playerId), legs.length)}
-                </Text>
-              </Row>
-            ) : (
-              <Text className="text-xs text-muted-foreground">{t.stats.formHint}</Text>
-            )}
-          </View>
+          <PickedRow hint={t.stats.formHint} onPress={evening && (() => openEvening(evening.id))}>
+            <RowText title={shortDate(t, evening?.at ?? 0)} />
+            <Text className="text-sm text-muted-foreground">
+              {t.stats.legsOf(legsWonBy(legs, playerId), legs.length)}
+            </Text>
+          </PickedRow>
         );
       }}
     >
@@ -115,16 +107,9 @@ export function FormChart({
               <G key={v}>
                 <Line x1={0} x2={width - AXIS + 4} y1={y(v)} y2={y(v)} stroke={palette.border} />
                 {(lastY === null || Math.abs(lastY - y(v)) > 16) && (
-                  <SvgText
-                    x={width}
-                    y={y(v) + 4}
-                    fontSize={12}
-                    fontFamily="Nunito_600SemiBold"
-                    fill={palette.mutedForeground}
-                    textAnchor="end"
-                  >
+                  <AxisText x={width} y={y(v) + 4} textAnchor="end">
                     {v}
-                  </SvgText>
+                  </AxisText>
                 )}
               </G>
             ))}
@@ -167,19 +152,12 @@ export function FormChart({
                 </SvgText>
               </>
             )}
-            <SvgText x={0} y={height - 2} fontSize={12} fontFamily="Nunito_600SemiBold" fill={palette.mutedForeground}>
-              {shortDate(t, points[0]?.evening.at ?? 0)}
-            </SvgText>
-            <SvgText
+            <AxisEnds
+              from={shortDate(t, points[0]?.evening.at ?? 0)}
+              to={shortDate(t, last?.evening.at ?? 0)}
               x={xs.at(-1)}
               y={height - 2}
-              fontSize={12}
-              fontFamily="Nunito_600SemiBold"
-              fill={palette.mutedForeground}
-              textAnchor="end"
-            >
-              {shortDate(t, last?.evening.at ?? 0)}
-            </SvgText>
+            />
             {at && (
               <>
                 <Line x1={activeX} x2={activeX} y1={0} y2={height - 20} stroke={palette.foreground} strokeWidth={1.5} />

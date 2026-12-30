@@ -14,6 +14,7 @@ export function Row({
   selected,
   chevron = true,
   className,
+  accessibilityLabel,
   children,
 }: {
   onPress: () => void;
@@ -21,6 +22,7 @@ export function Row({
   selected?: boolean;
   chevron?: boolean;
   className?: string;
+  accessibilityLabel?: string;
   children: ReactNode;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -33,19 +35,42 @@ export function Row({
     <GestureDetector gesture={hover}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
         accessibilityState={{ selected }}
         onPress={onPress}
         className={cn(
           "-mx-2 min-h-12 flex-row items-center gap-2.5 rounded-2xl px-2 py-1 active:bg-pink-soft",
+          className,
           hovered && "bg-muted",
           selected && "bg-pink-soft",
-          className,
         )}
       >
         {children}
         {chevron && <Icon as={ChevronRight} className="size-4 text-muted-foreground" />}
       </Pressable>
     </GestureDetector>
+  );
+}
+
+export function PickedRow({
+  hint,
+  onPress,
+  children,
+}: {
+  hint: string;
+  onPress: (() => void) | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <View className="mt-1 min-h-12 justify-center">
+      {onPress ? (
+        <Row onPress={onPress} className="mx-0 bg-background">
+          {children}
+        </Row>
+      ) : (
+        <Text className="text-xs text-muted-foreground">{hint}</Text>
+      )}
+    </View>
   );
 }
 

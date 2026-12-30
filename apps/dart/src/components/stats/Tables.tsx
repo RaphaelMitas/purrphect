@@ -1,4 +1,5 @@
 import { Cat } from "@purrphect/ui/cat";
+import { cn } from "@purrphect/ui/lib/utils";
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
 import { router } from "expo-router";
@@ -6,23 +7,35 @@ import { View } from "react-native";
 import {
   average,
   bestTurn,
+  chargedIn,
   ENOUGH_FOR_A_DOT,
   type Evening,
+  type Leg,
   legsWith,
   legsWonBy,
   mostLegs,
   recentEvenings,
   scoring,
   type Turn,
+  turnsIn,
   turnsOf,
 } from "@/game/stats";
 import { useT } from "@/i18n/LanguageProvider";
 import { shortDate, whole } from "@/lib/format";
 import { Row, RowText } from "./Row";
 import { useStats } from "./StatsData";
+import { MoreButton } from "./StatsPage";
 
 const heading = "text-right font-nunito-bold text-xs text-muted-foreground";
-const cell = "text-right text-sm";
+
+export function useLegSummary() {
+  const t = useT();
+  const { player } = useStats();
+  return (leg: Leg) =>
+    leg.winnerId
+      ? t.stats.inDarts(player(leg.winnerId).name, chargedIn(turnsIn([leg], leg.winnerId)))
+      : t.stats.nobodyWon;
+}
 
 export function CrewTable({ selected, onOpen }: { selected?: string; onOpen: (playerId: string) => void }) {
   const t = useT();
@@ -39,6 +52,7 @@ export function CrewTable({ selected, onOpen }: { selected?: string; onOpen: (pl
       };
     })
     .sort((a, b) => b.won - a.won);
+  if (rows.length === 0) return null;
   return (
     <Panel title={t.stats.lastTen}>
       <View>
@@ -51,6 +65,7 @@ export function CrewTable({ selected, onOpen }: { selected?: string; onOpen: (pl
             key={row.player.id}
             playerId={row.player.id}
             selected={selected === row.player.id}
+            accessibilityLabel={`${row.player.name}, ${t.stats.legsOf(row.won, row.played)}, ${t.stats.scoring}: ${whole(row.scoring)}`}
             onPress={() => onOpen(row.player.id)}
           >
             <Cat size={30} color={row.player.color} />
@@ -69,7 +84,7 @@ export function CrewTable({ selected, onOpen }: { selected?: string; onOpen: (pl
   );
 }
 
-export function EveningRow({
+function EveningRow({
   evening,
   selected,
   onOpen,
@@ -92,9 +107,45 @@ export function EveningRow({
   );
 }
 
+export function EveningsPanel({
+  title,
+  evenings,
+  selected,
+  onOpen = openEvening,
+  onAll,
+}: {
+  title: string;
+  evenings: readonly Evening[];
+  selected?: string;
+  onOpen?: (eveningId: string) => void;
+  onAll?: () => void;
+}) {
+  const t = useT();
+  const all = useStats().evenings.length;
+  return (
+    <Panel
+      title={title}
+      right={
+        onAll && (
+          <MoreButton of={t.stats.evenings} onPress={onAll}>
+            {t.stats.all(all)}
+          </MoreButton>
+        )
+      }
+    >
+      <View>
+        {[...evenings].reverse().map((evening) => (
+          <EveningRow key={evening.id} evening={evening} selected={selected === evening.id} onOpen={onOpen} />
+        ))}
+      </View>
+    </Panel>
+  );
+}
+
 export const openEvening = (id: string) => router.push(`/stats/evening/${id}`);
 export const openPlayer = (id: string) => router.push(`/stats/player/${id}`);
 export const openLeg = (id: string) => router.push(`/stats/leg/${id}`);
+export const openEvenings = () => router.push("/stats/evenings");
 
 interface NumbersRow {
   id: string;
@@ -105,35 +156,49 @@ interface NumbersRow {
   onPress: () => void;
 }
 
+const COLUMNS = ["w-8", "w-14", "w-14", "w-[60px]"];
+
 export function NumbersTable({ rows }: { rows: NumbersRow[] }) {
   const t = useT();
+  const headings = [t.stats.legs, t.stats.scoring, t.stats.average, t.stats.bestTurn];
   return (
     <View>
-      <View className="flex-row gap-2">
+      <View className="flex-row gap-1">
         <View className="flex-1" />
-        <Text className={`w-10 ${heading}`}>{t.stats.legs}</Text>
-        <Text className={`w-14 ${heading}`}>{t.stats.scoring}</Text>
-        <Text className={`w-14 ${heading}`}>{t.stats.average}</Text>
-        <Text className={`w-14 ${heading}`}>{t.stats.bestTurn}</Text>
-      </View>
-      {rows.map((row) => (
-        <Row
-          key={row.id}
-          playerId={row.color ? row.id : undefined}
-          chevron={false}
-          onPress={row.onPress}
-          className="min-h-11 gap-2"
-        >
-          {row.color && <Cat size={24} color={row.color} />}
-          <Text className="flex-1 font-nunito-bold text-sm" numberOfLines={1}>
-            {row.title}
+        {headings.map((title, i) => (
+          <Text key={title} className={`${COLUMNS[i]} ${heading}`}>
+            {title}
           </Text>
-          <Text className="w-10 text-right font-nunito-black text-sm">{row.won}</Text>
-          <Text className={`w-14 ${cell}`}>{whole(scoring(row.turns, ENOUGH_FOR_A_DOT))}</Text>
-          <Text className={`w-14 ${cell}`}>{whole(average(row.turns))}</Text>
-          <Text className={`w-14 ${cell}`}>{bestTurn(row.turns)?.scored ?? "–"}</Text>
-        </Row>
-      ))}
+        ))}
+      </View>
+      {rows.map((row) => {
+        const values = [
+          String(row.won),
+          whole(scoring(row.turns, ENOUGH_FOR_A_DOT)),
+          whole(average(row.turns)),
+          whole(bestTurn(row.turns)?.scored ?? null),
+        ];
+        return (
+          <Row
+            key={row.id}
+            playerId={row.color ? row.id : undefined}
+            chevron={false}
+            onPress={row.onPress}
+            accessibilityLabel={[row.title, ...headings.map((title, i) => `${title}: ${values[i]}`)].join(", ")}
+            className="min-h-11 gap-1"
+          >
+            {row.color && <Cat size={24} color={row.color} />}
+            <Text className="flex-1 font-nunito-bold text-sm" numberOfLines={1}>
+              {row.title}
+            </Text>
+            {headings.map((title, i) => (
+              <Text key={title} className={cn("text-right text-sm", COLUMNS[i], i === 0 && "font-nunito-black")}>
+                {values[i]}
+              </Text>
+            ))}
+          </Row>
+        );
+      })}
     </View>
   );
 }

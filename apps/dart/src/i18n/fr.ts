@@ -6,8 +6,6 @@ const playerCount = (n: number) => plural(n, "joueur", "joueurs");
 
 export const fr = {
   locale: "fr",
-  ordinal: (n: number) => (n === 1 ? "1er" : `${n}e`),
-  playerCount,
   and: (names: string[]) => list(names, "et"),
 
   back: "Retour",
@@ -170,8 +168,9 @@ export const fr = {
     since: (n: number, month: string) => `${plural(n, "soirée", "soirées")} depuis ${month}`,
     scoringUnit: "par volée, jusqu'à 170",
     averageUnit: "moyenne 3 fléchettes",
-    scoringSoon: "Le scoring apparaît après 100 fléchettes lancées à plus de 170.",
-    lineSoon: "La courbe commence après cinq soirées.",
+    scoringSoon:
+      "Il faut 100 fléchettes lancées à plus de 170, dans des parties qui commencent avec n'importe quelle fléchette.",
+    lineSoon: "Il faut deux soirées avec 30 fléchettes chacune, lancées à plus de 170.",
     oneEvening: "une soirée",
     tenTogether: "les dix dernières",
     rivals: "les autres",
@@ -180,9 +179,9 @@ export const fr = {
     scoringLabel: (name: string) => `Scoring de ${name}, soirée par soirée`,
     finishing: "Finish",
     oneIn: (n: number) => `1 sur ${n}`,
-    hitsOf: (hits: number, shots: number) => `${hits} sur ${shots}`,
+    outOf: (hits: number, shots: number) => `${hits} sur ${shots}`,
     shots: "volées avec une chance au double",
-    noShots: "Aucune chance au double pour l'instant.",
+    noShots: "Aucune chance au double.",
     withRivals: (name: string) => `${name} et…`,
     bests: "Records",
     highestFinish: "Plus gros finish",
@@ -197,14 +196,12 @@ export const fr = {
       "La moyenne monte quand quelqu'un d'autre finit le leg avant que tu arrives au double. Pas le scoring, c'est donc lui qu'il faut comparer.",
     doubles: "Doubles collectionnés",
     doublesNote: "Un double compte dès qu'il a fini un leg. Le chiffre dit combien de fois.",
-    collected: (n: number, of: number) => `${n} sur ${of}`,
     stillMissing: (doubles: string) => `Il manque : ${doubles}`,
     collectedLabel: (name: string, double: string, times: number) =>
       times ? `${name}, ${double}, ${times} fois` : `${name}, ${double}, manquant`,
     tapDouble: "Touche un point pour voir le leg.",
     highestFinishes: "Plus gros finishes",
     noFinishes: "Aucun leg fini sur un double pour l'instant.",
-    versus: (a: string, b: string) => `${a} et ${b}`,
     above: (name: string) => `${name}, en haut`,
     below: (name: string) => `${name}, en bas`,
     sideBySide: "Côte à côte",

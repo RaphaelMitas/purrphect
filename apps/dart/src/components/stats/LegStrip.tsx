@@ -1,16 +1,16 @@
 import { Cat } from "@purrphect/ui/cat";
 import { usePalette } from "@purrphect/ui/lib/theme";
 import { Text } from "@purrphect/ui/text";
-import { router } from "expo-router";
 import { View } from "react-native";
 import { Circle, G, Rect } from "react-native-svg";
 import { SegmentChips } from "@/components/SegmentChip";
-import { byLegsWon, type Evening, legsWonBy, playersIn, turnsIn } from "@/game/stats";
+import { byLegsWon, type Evening, legsWonBy, playersIn, winningDarts } from "@/game/stats";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
 import { LegendItem, Plot } from "./Plot";
-import { Row, RowText } from "./Row";
+import { PickedRow, RowText } from "./Row";
 import { useHighlight, useStats } from "./StatsData";
+import { openLeg, useLegSummary } from "./Tables";
 
 const ROW = 36;
 const NAMES = 88;
@@ -36,7 +36,7 @@ export function LegStrip({
   const rowY = (id: string) => order.indexOf(id) * ROW + ROW / 2;
   const slot = (width: number) => (width - NAMES - COUNT) / Math.max(1, legs.length);
   const dimmed = highlighted !== null && legs.some((l) => l.winnerId === highlighted);
-  const winnerName = (id: string | null) => (id ? player(id).name : t.stats.nobodyWon);
+  const summary = useLegSummary();
 
   return (
     <View>
@@ -49,12 +49,7 @@ export function LegStrip({
         onPick={onSelect}
         callout={(i) => {
           const leg = legs[i];
-          if (!leg) return { value: "", detail: "" };
-          const darts = leg.winnerId ? turnsIn([leg], leg.winnerId).reduce((n, turn) => n + turn.charged, 0) : 0;
-          return {
-            value: leg.winnerId ? t.stats.inDarts(winnerName(leg.winnerId), darts) : t.stats.nobodyWon,
-            detail: t.stats.legTitle(i + 1, leg.start),
-          };
+          return leg ? { value: summary(leg), detail: t.stats.legTitle(i + 1, leg.start) } : { value: "", detail: "" };
         }}
         below={
           onSelect
@@ -62,16 +57,10 @@ export function LegStrip({
             : (active) => {
                 const leg = active === null ? undefined : legs[active];
                 return (
-                  <View className="mt-1 min-h-12 justify-center">
-                    {leg && active !== null ? (
-                      <Row onPress={() => router.push(`/stats/leg/${leg.id}`)} className="mx-0 bg-background">
-                        <RowText title={t.stats.legTitle(active + 1, leg.start)} />
-                        <SegmentChips darts={leg.turns.at(-1)?.darts ?? []} />
-                      </Row>
-                    ) : (
-                      <Text className="text-xs text-muted-foreground">{t.stats.pickLeg}</Text>
-                    )}
-                  </View>
+                  <PickedRow hint={t.stats.pickLeg} onPress={leg && (() => openLeg(leg.id))}>
+                    <RowText title={t.stats.legTitle((active ?? 0) + 1, leg?.start ?? 0)} />
+                    <SegmentChips darts={leg ? winningDarts(leg) : []} />
+                  </PickedRow>
                 );
               }
         }
@@ -116,10 +105,17 @@ export function LegStrip({
         {order.map((id) => (
           <View key={id} style={{ height: ROW }} className="flex-row items-center gap-2">
             <Cat size={24} color={player(id).color} />
-            <Text className="font-nunito-bold text-sm" style={{ width: NAMES - 34 }} numberOfLines={1}>
+            <Text
+              className="font-nunito-bold text-sm"
+              style={{ width: NAMES - 34 }}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.5}
+            >
               {player(id).name}
             </Text>
-            <Text className="flex-1 text-right font-nunito-black text-lg">{legsWonBy(legs, id)}</Text>
+            <Text className="flex-1 text-right font-nunito-black text-lg" maxFontSizeMultiplier={1.25}>
+              {legsWonBy(legs, id)}
+            </Text>
           </View>
         ))}
       </View>

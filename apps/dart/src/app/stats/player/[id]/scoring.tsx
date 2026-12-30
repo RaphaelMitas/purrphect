@@ -3,14 +3,14 @@ import { Text } from "@purrphect/ui/text";
 import { FormChart } from "@/components/stats/FormChart";
 import { PlayerEvenings, ScoringNumbers, useRecentTurns } from "@/components/stats/PlayerDetail";
 import { PlayerPage } from "@/components/stats/PlayerPage";
-import { useStats } from "@/components/stats/StatsData";
 import { TurnBands } from "@/components/stats/TurnBands";
 import type { Player } from "@/db/repo";
+import { useColumns } from "@/hooks/useColumns";
 import { useT } from "@/i18n/LanguageProvider";
 
 function Scoring({ player }: { player: Player }) {
   const t = useT();
-  const { columns } = useStats();
+  const columns = useColumns();
   const turns = useRecentTurns(player.id);
   return (
     <>
@@ -19,12 +19,8 @@ function Scoring({ player }: { player: Player }) {
         <FormChart playerId={player.id} height={columns ? 260 : 190} />
         <Text className="text-xs text-muted-foreground">{t.stats.averageNote}</Text>
       </Panel>
-      <Panel title={t.stats.turnBands} hint={t.stats.lastTen}>
-        <TurnBands turns={turns} color={player.color} />
-      </Panel>
-      <Panel title={t.stats.byEvening}>
-        <PlayerEvenings playerId={player.id} />
-      </Panel>
+      <TurnBands turns={turns} color={player.color} />
+      <PlayerEvenings playerId={player.id} />
     </>
   );
 }

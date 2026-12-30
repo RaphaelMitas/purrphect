@@ -1,4 +1,5 @@
 import { Cat } from "@purrphect/ui/cat";
+import { useWide } from "@purrphect/ui/hooks/use-wide";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
@@ -22,6 +23,7 @@ import {
   type Turn,
   turnsOf,
 } from "@/game/stats";
+import { useColumns } from "@/hooks/useColumns";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
 import { month, shortDate, whole } from "@/lib/format";
@@ -70,7 +72,7 @@ export function FinishingRate({ playerId }: { playerId: string }) {
   return (
     <View className="gap-2">
       <Text className="font-nunito-black text-3xl leading-9">
-        {oneIn ? t.stats.oneIn(oneIn) : t.stats.hitsOf(hits, shots)}
+        {oneIn ? t.stats.oneIn(oneIn) : t.stats.outOf(hits, shots)}
       </Text>
       {oneIn && (
         <View className="flex-row gap-2">
@@ -83,7 +85,7 @@ export function FinishingRate({ playerId }: { playerId: string }) {
         </View>
       )}
       <Text className="text-sm">
-        {oneIn ? `${t.stats.hitsOf(hits, shots)} ` : ""}
+        {oneIn ? `${t.stats.outOf(hits, shots)} ` : ""}
         {t.stats.shots}
       </Text>
     </View>
@@ -191,28 +193,34 @@ export function PlayerEvenings({ playerId }: { playerId: string }) {
   const t = useT();
   const { evenings } = useStats();
   return (
-    <NumbersTable
-      rows={recentEvenings(evenings, playerId)
-        .reverse()
-        .map((evening) => ({
-          id: evening.id,
-          title: shortDate(t, evening.at),
-          won: legsWonBy(evening.legs, playerId),
-          turns: turnsOf([evening], playerId),
-          onPress: () => openEvening(evening.id),
-        }))}
-    />
+    <Panel title={t.stats.byEvening}>
+      <NumbersTable
+        rows={recentEvenings(evenings, playerId)
+          .reverse()
+          .map((evening) => ({
+            id: evening.id,
+            title: shortDate(t, evening.at),
+            won: legsWonBy(evening.legs, playerId),
+            turns: turnsOf([evening], playerId),
+            onPress: () => openEvening(evening.id),
+          }))}
+      />
+    </Panel>
   );
 }
 
 export function PlayerDetail({ player }: { player: Player }) {
   const t = useT();
-  const { evenings, wide, columns } = useStats();
+  const { evenings } = useStats();
+  const wide = useWide();
+  const columns = useColumns();
   const own = eveningsOf(evenings, player.id);
   const turns = useRecentTurns(player.id);
   const rivals = useRivals(player.id);
   const more = (page: "scoring" | "finishing") => (
-    <MoreButton onPress={() => router.push(`/stats/player/${player.id}/${page}`)}>{t.stats.more}</MoreButton>
+    <MoreButton of={t.stats[page]} onPress={() => router.push(`/stats/player/${player.id}/${page}`)}>
+      {t.stats.more}
+    </MoreButton>
   );
   const finishes = turns.some((turn) => turn.atDouble);
 
@@ -259,9 +267,7 @@ export function PlayerDetail({ player }: { player: Player }) {
           </Panel>
           <View className="flex-row items-start gap-4">
             <View className="flex-1 gap-4">
-              <Panel title={t.stats.turnBands} hint={t.stats.lastTen}>
-                <TurnBands turns={turns} color={player.color} />
-              </Panel>
+              <TurnBands turns={turns} color={player.color} />
               {bests}
             </View>
             <View className="flex-1 gap-4">
@@ -269,9 +275,7 @@ export function PlayerDetail({ player }: { player: Player }) {
               {rivalsPanel}
             </View>
           </View>
-          <Panel title={t.stats.byEvening}>
-            <PlayerEvenings playerId={player.id} />
-          </Panel>
+          <PlayerEvenings playerId={player.id} />
         </>
       ) : (
         <>

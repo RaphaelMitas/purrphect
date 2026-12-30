@@ -17,15 +17,15 @@ export function TonightSoFar({ matchId }: { matchId: string }) {
   );
   if (!data || !evening) return null;
 
-  const { tonight, match, before } = evening;
+  const { tonight, match, past, earlierTonight } = evening;
   const players = byId(data.players);
   const [moment] = moments(
     match,
-    before,
+    past,
     data.players.filter(isRegular).map((p) => p.id),
+    [earlierTonight],
   );
   const star = players.get(moment?.playerId ?? "");
-  const earlierTonight = tonight.legs.some((leg) => leg.matchId !== matchId);
 
   return (
     <>
@@ -34,7 +34,7 @@ export function TonightSoFar({ matchId }: { matchId: string }) {
           <MomentText moment={moment} player={star} />
         </View>
       )}
-      {earlierTonight && (
+      {earlierTonight.legs.length > 0 && (
         <View className="gap-2 rounded-2xl bg-background p-3">
           <View className="flex-row justify-between">
             <Text className="font-nunito-black text-sm">{t.stats.tonight}</Text>

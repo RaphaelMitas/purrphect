@@ -1,11 +1,12 @@
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
 import { useLocalSearchParams } from "expo-router";
-import { useLegSummary } from "@/components/stats/EveningDetail";
 import { LegRace } from "@/components/stats/LegRace";
 import { useStats } from "@/components/stats/StatsData";
 import { PageHero, StatsEmpty, StatsPage } from "@/components/stats/StatsPage";
+import { useLegSummary } from "@/components/stats/Tables";
 import { findLeg, type Leg, turnsIn } from "@/game/stats";
+import { useColumns } from "@/hooks/useColumns";
 import { useT } from "@/i18n/LanguageProvider";
 import { longDate } from "@/lib/format";
 
@@ -17,7 +18,8 @@ const leftAfter = (leg: Leg, playerId: string) => {
 export default function LegPage() {
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { evenings, player, columns } = useStats();
+  const { evenings, player } = useStats();
+  const columns = useColumns();
   const summary = useLegSummary();
   const found = findLeg(evenings, id);
   if (!found) {
