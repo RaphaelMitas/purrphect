@@ -299,5 +299,37 @@ export const de = {
     off: "Aus",
   },
 
+  cloud: {
+    title: "iCloud",
+    save: "In iCloud sichern",
+    off: "Deine Spiele sind nur auf diesem Gerät.",
+    checking: "iCloud wird geprüft…",
+    upToDate: (when: string, megabytes: string) => `Aktuell, ${when}. Belegt ${megabytes} MB.`,
+    waiting: "Noch nicht in iCloud gesichert.",
+    problems: {
+      unreachable:
+        "iCloud ist gerade nicht erreichbar. Deine Spiele sind auf diesem Gerät sicher, und die App versucht es von selbst wieder.",
+      signedOut: "Melde dich in den Einstellungen deines Geräts bei iCloud an, um deine Spiele auch dort zu sichern.",
+      full: "Dein iCloud-Speicher ist voll. Neue Matches sind nur auf diesem Gerät.",
+      updateFirst:
+        "Ein anderes Gerät nutzt eine neuere Version der App. Aktualisiere sie hier, um dessen Matches zu bekommen.",
+      removed: "Die Kopie in iCloud wurde gelöscht. Deine Spiele sind nur auf diesem Gerät.",
+      otherAccount:
+        "Dieses Gerät nutzt jetzt einen anderen Apple Account. Dort wird erst gesichert, wenn du es willst.",
+    },
+    saveAgain: "Wieder in iCloud sichern",
+    useAccount: "In diesem Account sichern",
+    delete: "Aus iCloud löschen",
+    deleteTitle: "Deine Spiele aus iCloud löschen?",
+    deleteBody:
+      "Das löscht die Kopien aller deiner Geräte, und hier wird nicht mehr gesichert. Deine Spiele bleiben auf diesem Gerät.",
+    deleteFailed: "Löschen aus iCloud hat nicht geklappt. Versuch es später noch mal.",
+    samePerson: (name: string) => `Ist das ${name} von deinem anderen Gerät?`,
+    samePersonBody: (name: string) =>
+      `${name} gibt es auch auf einem anderen deiner Geräte. Ist es dieselbe Person, zählen die Matches zusammen. Das lässt sich nicht rückgängig machen.`,
+    same: "Dieselbe Person",
+    different: "Zwei Personen",
+  },
+
   demo: "Demo wird eingerichtet…",
 } satisfies Messages;

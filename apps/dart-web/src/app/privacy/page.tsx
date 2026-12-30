@@ -6,15 +6,16 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "Dart Purrphect keeps all your data on your device. No accounts, no analytics.",
+  description: "Dart Purrphect keeps your data on your device and in your own iCloud. No accounts, no analytics.",
 };
 
 export default function Privacy() {
   return (
-    <Prose title="Privacy" updated="27 November 2026">
+    <Prose title="Privacy" updated="30 December 2026">
       <p>
-        Short version: the Dart Purrphect app keeps everything on your device. It has no accounts, no analytics, no ads
-        and no servers it sends your data to. This website counts visits without cookies, as described below.
+        Short version: the Dart Purrphect app keeps everything on your device and, on iPhone and iPad, in your own
+        iCloud. It has no accounts, no analytics, no ads and no servers of ours. This website counts visits without
+        cookies, as described below.
       </p>
 
       <h2>What the app stores</h2>
@@ -30,19 +31,26 @@ export default function Privacy() {
 
       <h2>What leaves your device</h2>
       <p>
-        Nothing, from our side. The app has no backend, no tracking and no third party SDKs that phone home. We never
-        see your players or your scores.
+        Nothing goes to us. The app has no backend, no tracking and no third party SDKs that phone home. We never see
+        your players or your scores.
       </p>
       <p>
-        Two things are up to you and your device settings. If you allow it, Apple or Google may share anonymous crash
-        reports with us. If you use iCloud or Google backups, your device may include the app's data in those backups.
-        Both are handled by Apple or Google under their own privacy policies.
+        On iPhone and iPad, versions with iCloud saving keep a copy of your players, finished matches and setups in the
+        private part of your own iCloud, so your other devices can show them too. We can't open it. It counts towards
+        your iCloud storage, and Apple handles it under its own privacy policy. You can switch it off in the app's
+        settings. On Android the app doesn't do this.
+      </p>
+      <p>
+        Two more things are up to you and your device settings. If you allow it, Apple or Google may share anonymous
+        crash reports with us. If you use iCloud or Google backups, your device may include the app's data in those
+        backups. Both are handled by Apple or Google under their own privacy policies.
       </p>
 
       <h2>Deleting your data</h2>
       <p>
-        Remove the app and its data goes with it, unless a device backup restores it. We hold no copy, so there is
-        nothing for us to delete on our end.
+        Remove the app and its data on the device goes with it, unless a device backup restores it. The copy in your
+        iCloud stays, so you can get your games back. To delete it, use "Delete from iCloud" in the app's settings
+        before you remove the app. We hold no copy, so there is nothing for us to delete on our end.
       </p>
 
       <WebsitePrivacy host="dart.purrphect.com" countedClick="whether you clicked the App Store badge">

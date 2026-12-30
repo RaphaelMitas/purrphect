@@ -10,4 +10,4 @@ Après le match, vois leg par leg qui a remporté la soirée. Les statistiques m
 
 Enregistre tes groupes habituels en favoris et lance la partie suivante en une touche.
 
-Pas de compte, pas de pub, pas de pistage. Tout reste sur ton appareil. Open source sous licence MIT.
+Pas de compte, pas de pub, pas de pistage. Nous ne voyons jamais tes parties. Open source sous licence MIT.

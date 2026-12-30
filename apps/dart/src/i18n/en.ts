@@ -1,4 +1,5 @@
 import type { Mood } from "@purrphect/ui/theme";
+import type { CloudProblem } from "@/cloud/cloudState";
 import type { GetInRule, RingRule } from "@/game/rules";
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -303,6 +304,34 @@ export const en = {
     caller: "Score caller",
     on: "On",
     off: "Off",
+  },
+
+  cloud: {
+    title: "iCloud",
+    save: "Save to iCloud",
+    off: "Your games are only on this device.",
+    checking: "Checking iCloud…",
+    upToDate: (when: string, megabytes: string) => `Up to date, ${when}. Uses ${megabytes} MB.`,
+    waiting: "Not saved to iCloud yet.",
+    problems: {
+      unreachable: "Can't reach iCloud right now. Your games are safe on this device, and it tries again by itself.",
+      signedOut: "Sign in to iCloud in your device's settings to save your games there too.",
+      full: "Your iCloud is full. New matches are only on this device.",
+      updateFirst: "Another device uses a newer version of the app. Update this one to get its matches.",
+      removed: "The copy in iCloud was deleted. Your games are only on this device.",
+      otherAccount: "This device now uses another Apple account. Nothing is saved there until you choose to.",
+    } satisfies Record<CloudProblem, string>,
+    saveAgain: "Save to iCloud again",
+    useAccount: "Save to this account",
+    delete: "Delete from iCloud",
+    deleteTitle: "Delete your games from iCloud?",
+    deleteBody: "This deletes the copies of all your devices and stops saving here. Your games stay on this device.",
+    deleteFailed: "Couldn't delete from iCloud. Try again later.",
+    samePerson: (name: string) => `Is this the same ${name}?`,
+    samePersonBody: (name: string) =>
+      `There's a ${name} on another of your devices too. If it's the same person, their matches count together. You can't undo that.`,
+    same: "Same person",
+    different: "Two people",
   },
 
   demo: "Setting up the demo…",

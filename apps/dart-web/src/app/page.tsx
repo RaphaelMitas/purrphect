@@ -114,8 +114,8 @@ export default async function Home() {
         <div className="flex flex-col gap-3 rounded-3xl bg-mint-soft p-8">
           <h2 className="font-extrabold text-2xl text-mint-ink">Your darts stay home</h2>
           <p>
-            No account, no cloud, no analytics. Players, matches and every single dart live in a database on your
-            device.
+            No account, no analytics, no servers of ours. Players, matches and every single dart live on your device
+            and, on iPhone and iPad, in your own iCloud.
           </p>
           <Link href="/privacy" className="self-start font-extrabold text-mint-ink underline underline-offset-4">
             Read the privacy policy

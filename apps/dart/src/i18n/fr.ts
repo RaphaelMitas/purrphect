@@ -301,5 +301,36 @@ export const fr = {
     off: "Non",
   },
 
+  cloud: {
+    title: "iCloud",
+    save: "Enregistrer sur iCloud",
+    off: "Tes parties sont seulement sur cet appareil.",
+    checking: "Vérification d'iCloud…",
+    upToDate: (when: string, megabytes: string) => `À jour, ${when}. Occupe ${megabytes} Mo.`,
+    waiting: "Pas encore enregistré sur iCloud.",
+    problems: {
+      unreachable:
+        "iCloud est injoignable pour l'instant. Tes parties sont en sécurité sur cet appareil, et l'app réessaie toute seule.",
+      signedOut: "Connecte-toi à iCloud dans les réglages de ton appareil pour y enregistrer aussi tes parties.",
+      full: "Ton iCloud est plein. Les nouveaux matchs sont seulement sur cet appareil.",
+      updateFirst:
+        "Un autre appareil utilise une version plus récente de l'app. Mets celle-ci à jour pour avoir ses matchs.",
+      removed: "La copie sur iCloud a été supprimée. Tes parties sont seulement sur cet appareil.",
+      otherAccount: "Cet appareil utilise maintenant un autre compte Apple. Rien n'y est enregistré sans ton accord.",
+    },
+    saveAgain: "Enregistrer à nouveau sur iCloud",
+    useAccount: "Enregistrer sur ce compte",
+    delete: "Supprimer d'iCloud",
+    deleteTitle: "Supprimer tes parties d'iCloud ?",
+    deleteBody:
+      "Les copies de tous tes appareils sont supprimées et plus rien n'est enregistré d'ici. Tes parties restent sur cet appareil.",
+    deleteFailed: "Impossible de supprimer d'iCloud. Réessaie plus tard.",
+    samePerson: (name: string) => `${name}, c'est la même personne ?`,
+    samePersonBody: (name: string) =>
+      `Il y a aussi ${name} sur un autre de tes appareils. Si c'est la même personne, ses matchs comptent ensemble. C'est définitif.`,
+    same: "Même personne",
+    different: "Deux personnes",
+  },
+
   demo: "Préparation de la démo…",
 } satisfies Messages;

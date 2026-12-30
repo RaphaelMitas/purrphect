@@ -143,7 +143,7 @@ function eveningOf(daysAgo: number): number {
 
 export async function seedDemo(db: SQLiteDatabase) {
   await db.execAsync(
-    "DELETE FROM darts; DELETE FROM matches; DELETE FROM setups; DELETE FROM players; DELETE FROM prefs;",
+    "DELETE FROM darts; DELETE FROM matches; DELETE FROM setups; DELETE FROM players; DELETE FROM same_people; DELETE FROM prefs;",
   );
   await setInputMode(db, "board");
 
