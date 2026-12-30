@@ -15,14 +15,19 @@ case "$device" in
       --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
     ;;
   android-*)
-    adb -s "$target" shell cmd uimode night no
-    demo() { adb -s "$target" shell am broadcast -a com.android.systemui.demo -e command "$@"; }
-    status_bar() { adb -s "$target" shell dumpsys activity service com.android.systemui/.SystemUIService DemoModeController; }
-    until grep "isInDemoMode=true" <<< "$(status_bar)"; do
-      adb -s "$target" shell settings put global sysui_demo_allowed 1
-      demo enter
-      sleep 1
-    done
+    on_device() { adb -s "$target" shell "$@"; }
+    first_boot_has_reset_demo_mode() { [ "$(on_device settings get global sysui_demo_allowed)" = 0 ]; }
+    demo_mode_is_allowed() {
+      on_device dumpsys activity service com.android.systemui/.SystemUIService DemoModeController |
+        grep "isDemoModeAllowed=true" > /dev/null
+    }
+    demo() { on_device am broadcast -a com.android.systemui.demo -e command "$@"; }
+
+    on_device cmd uimode night no
+    until first_boot_has_reset_demo_mode; do sleep 1; done
+    on_device settings put global sysui_demo_allowed 1
+    until demo_mode_is_allowed; do sleep 1; done
+    demo enter
     demo clock -e hhmm 0941
     demo battery -e level 100 -e plugged false
     demo network -e wifi show -e level 4 -e fully true -e mobile hide
