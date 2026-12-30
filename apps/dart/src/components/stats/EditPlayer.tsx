@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pencil } from "lucide-react-native";
 import { useState } from "react";
+import { hasCloudSaves, useCloudState } from "@/cloud/cloudSaves";
 import { ColorSwatches } from "@/components/ColorSwatches";
 import { colorUses, deletePlayer, isRegular, PLAYER_COLORS, type Player, setPlayerColor } from "@/db/repo";
 import { useT } from "@/i18n/LanguageProvider";
@@ -17,12 +18,13 @@ export function EditPlayer({ player }: { player: Player }) {
   const t = useT();
   const { players, reload } = useStats();
   const [open, setOpen] = useState(false);
+  const savesToCloud = useCloudState().enabled && hasCloudSaves;
   if (!isRegular(player)) return null;
 
   const remove = () =>
     confirmDestructive(t, {
       title: t.card.deleteTitle(player.name),
-      body: t.card.deleteBody,
+      body: savesToCloud ? `${t.card.deleteBody} ${t.cloud.deletePlayerEverywhere}` : t.card.deleteBody,
       action: t.card.delete,
       onConfirm: () => {
         setOpen(false);

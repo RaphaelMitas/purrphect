@@ -42,12 +42,16 @@ export function parseCloudState(raw: string | null, newDevice: () => string): Cl
 
 export const lostItsCopy = ({ problem }: CloudState) => problem === "removed" || problem === "otherAccount";
 
-export const startOver = (state: CloudState): CloudState => ({
+export const forgetCopies = (state: CloudState): CloudState => ({
   ...state,
-  account: state.problem === "otherAccount" ? state.newAccount : state.account,
   seenTags: {},
   savedDigest: null,
   savedAt: null,
   bytes: 0,
   problem: null,
+});
+
+export const saveAgain = (state: CloudState): CloudState => ({
+  ...forgetCopies(state),
+  account: state.problem === "otherAccount" ? state.newAccount : state.account,
 });

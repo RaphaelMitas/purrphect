@@ -8,7 +8,7 @@ import { serialQueue } from "@/lib/serialQueue";
 import { shuffled } from "@/lib/shuffle";
 import { parseDarts, parseIds, parseRules } from "./parse";
 import { asMains, loadMains, PLAYED_BY_ANY, selvesOf } from "./people";
-import { addSetups, dropSetupsOfGonePlayers, setupPlayers, signature } from "./setups";
+import { addSetups, dropSetupsOfGonePlayers, SETUP_COLUMNS, type StoredSetup, setupPlayers, signature } from "./setups";
 
 export const PLAYER_COLORS = [
   "#FF6FA3",
@@ -61,14 +61,6 @@ type PlayerRow = {
   deleted_at: number | null;
   joined: number;
 };
-type SetupRow = {
-  id: string;
-  name: string | null;
-  favorite: number;
-  rules: string;
-  player_ids: string;
-  last_used_at: number;
-};
 export type MatchRow = {
   id: string;
   rules: string;
@@ -85,7 +77,7 @@ const toPlayer = (r: PlayerRow): Player => ({
   guest: r.guest === 1,
   deleted: r.deleted_at !== null || r.joined === 1,
 });
-const toSetup = (r: SetupRow): Setup => ({
+const toSetup = (r: StoredSetup): Setup => ({
   id: r.id,
   name: r.name,
   favorite: r.favorite === 1,
@@ -161,8 +153,8 @@ export async function addGuest(db: SQLiteDatabase, name: (n: number) => string):
 }
 
 export async function listSetups(db: SQLiteDatabase): Promise<Setup[]> {
-  const rows = await db.getAllAsync<SetupRow>(
-    `SELECT id, name, favorite, rules, player_ids, last_used_at FROM setups
+  const rows = await db.getAllAsync<StoredSetup>(
+    `SELECT id, ${SETUP_COLUMNS} FROM setups
      WHERE favorite = 1 OR id IN (SELECT id FROM setups ORDER BY last_used_at DESC LIMIT 30)
      ORDER BY last_used_at DESC`,
   );
@@ -170,7 +162,7 @@ export async function listSetups(db: SQLiteDatabase): Promise<Setup[]> {
 }
 
 export async function recordSetupUse(db: SQLiteDatabase, rules: Rules, players: string[]): Promise<string> {
-  const playerIds = setupPlayers(rules, players);
+  const playerIds = setupPlayers(rules, asMains(await loadMains(db), players));
   const id = randomUUID();
   await addSetups(db, [
     {

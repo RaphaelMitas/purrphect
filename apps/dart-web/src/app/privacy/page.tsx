@@ -6,17 +6,16 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description:
-    "Dart Purrphect keeps your data on your device and, on iPhone and iPad, in your own iCloud. No analytics.",
+  description: "Dart Purrphect has no accounts, no analytics and no servers of ours. We never see your games.",
 };
 
 export default function Privacy() {
   return (
     <Prose title="Privacy" updated="30 December 2026">
       <p>
-        Short version: the Dart Purrphect app keeps everything on your device and, on iPhone and iPad, in your own
-        iCloud. It has no accounts, no analytics, no ads and no servers of ours. This website counts visits without
-        cookies, as described below.
+        Short version: the Dart Purrphect app keeps everything on your device. On iPhone and iPad, versions with iCloud
+        saving also keep a copy in your own iCloud. It has no accounts, no analytics, no ads and no servers of ours.
+        This website counts visits without cookies, as described below.
       </p>
 
       <h2>What the app stores</h2>

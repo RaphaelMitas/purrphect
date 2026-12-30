@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import { parseIds, parseRules } from "./parse";
-import { addSetups, dropSetupsOfGonePlayers, SETUP_COLUMNS, type SetupContent, setupPlayers } from "./setups";
+import { addSetups, dropSetupsOfGonePlayers, SETUP_COLUMNS, type StoredSetup, setupPlayers } from "./setups";
 
 type Mains = ReadonlyMap<string, string>;
 
@@ -45,7 +45,7 @@ export const PLAYED_BY_ANY =
 export async function joinPeople(db: SQLiteDatabase) {
   const mains = await loadMains(db);
   const joined = JSON.stringify([...mains].filter(([id, main]) => id !== main).map(([id]) => id));
-  const setups = await db.getAllAsync<SetupContent & { id: string }>(
+  const setups = await db.getAllAsync<StoredSetup>(
     `SELECT id, ${SETUP_COLUMNS} FROM setups WHERE ${PLAYED_BY_ANY}`,
     joined,
   );

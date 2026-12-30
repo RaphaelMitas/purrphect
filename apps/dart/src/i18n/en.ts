@@ -317,7 +317,7 @@ export const en = {
     problems: {
       unreachable: "Can't reach iCloud right now. Your games are safe on this device, and it tries again by itself.",
       signedOut: "Sign in to iCloud in your device's settings to save your games there too.",
-      full: "Your iCloud is full. New matches are only on this device.",
+      full: "Your iCloud is full. Matches that aren't saved there yet are only on this device.",
       updateFirst: "Another device uses a newer version of the app. Update this one to get its matches.",
       removed: "The copy in iCloud was deleted, so this device doesn't save there anymore.",
       otherAccount: "This device now uses another Apple account. Nothing is saved there until you choose to.",
@@ -330,6 +330,7 @@ export const en = {
     deleteFailed: "Couldn't delete from iCloud",
     deleteNeedsAccount: "Sign in with the Apple account your games were saved to.",
     deleteLater: "Try again later.",
+    deletePlayerEverywhere: "They also disappear from your other devices that save to iCloud.",
     samePerson: (name: string) => `Is this the same ${name}?`,
     samePersonBody: (name: string) =>
       `There's a ${name} on another of your devices too. If it's the same person, their matches count together. You can't undo that.`,

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { matchesOnScreen } from "@/db/copy";
 import { serialQueue } from "@/lib/serialQueue";
-import { parseCloudState, startOver } from "./cloudState";
+import { forgetCopies, parseCloudState, saveAgain } from "./cloudState";
 import { type CloudCopiesModule, cloudCopies } from "./copies";
 import { syncDevice } from "./syncDevice";
 
@@ -53,7 +53,7 @@ export function setCloudEnabled(db: SQLiteDatabase, enabled: boolean) {
 }
 
 export function saveToCloudAgain(db: SQLiteDatabase) {
-  jobs.run(async () => stored.update(startOver)).catch(console.error);
+  jobs.run(async () => stored.update(saveAgain)).catch(console.error);
   syncCloud(db);
 }
 
@@ -63,7 +63,7 @@ export async function deleteCloudCopies() {
   await inBackground(cloud, async () => {
     const { account } = stored.read();
     if (account !== null) await cloud.deleteAll(account);
-    stored.update((state) => ({ ...startOver(state), enabled: false }));
+    stored.update((state) => ({ ...forgetCopies(state), enabled: false }));
   });
 }
 

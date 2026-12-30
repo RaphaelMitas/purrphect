@@ -17,7 +17,7 @@ const repo = await import("@/db/repo");
 const { answerPersonQuestion, COPY_FORMAT, exportCopy, matchesOnScreen, nextPersonQuestion } = await import(
   "@/db/copy"
 );
-const { parseCloudState, startOver } = await import("./cloudState");
+const { forgetCopies, parseCloudState, saveAgain } = await import("./cloudState");
 const { syncDevice } = await import("./syncDevice");
 
 function openDatabase(): SQLiteDatabase {
@@ -123,6 +123,12 @@ class Device {
 
   matches = async () => (await repo.loadPlayersAndMatches(this.db)).matches;
   regulars = async () => (await repo.listPlayers(this.db)).filter(repo.isRegular);
+}
+
+async function questionOn(device: Device) {
+  const question = await nextPersonQuestion(device.db);
+  if (!question) throw new Error("Expected a question");
+  return question;
 }
 
 async function settle(...devices: Device[]) {
@@ -333,8 +339,7 @@ describe("players", () => {
     await iphone.play([there.id]);
     await settle(ipad, iphone);
     expect(await ipad.regulars()).toHaveLength(2);
-    const question = await nextPersonQuestion(ipad.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(ipad);
     expect(await nextPersonQuestion(iphone.db)).toEqual(question);
 
     await answerPersonQuestion(ipad.db, question, true);
@@ -352,8 +357,7 @@ describe("players", () => {
     await ipad.addPlayer("Tom");
     await iphone.addPlayer("Tom");
     await settle(ipad, iphone);
-    const question = await nextPersonQuestion(iphone.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(iphone);
     await answerPersonQuestion(iphone.db, question, false);
     await settle(ipad, iphone);
     expect(await ipad.regulars()).toHaveLength(2);
@@ -364,8 +368,7 @@ describe("players", () => {
     await ipad.play([(await ipad.addPlayer("Mia")).id]);
     await iphone.play([(await iphone.addPlayer("Mia")).id]);
     await settle(ipad, iphone);
-    const question = await nextPersonQuestion(ipad.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(ipad);
     await answerPersonQuestion(ipad.db, question, true);
     await answerPersonQuestion(iphone.db, question, false);
     await settle(ipad, iphone);
@@ -377,8 +380,7 @@ describe("players", () => {
     await ipad.play([(await ipad.addPlayer("Mia")).id]);
     await iphone.play([(await iphone.addPlayer("Mia")).id]);
     await settle(ipad, iphone);
-    const question = await nextPersonQuestion(ipad.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(ipad);
     await repo.deletePlayer(iphone.db, question.olderId);
     await answerPersonQuestion(ipad.db, question, true);
     await settle(ipad, iphone);
@@ -392,8 +394,7 @@ describe("players", () => {
     await ipad.addPlayer("Mia");
     await iphone.addPlayer("Mia");
     await settle(ipad, iphone);
-    const question = await nextPersonQuestion(ipad.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(ipad);
     await answerPersonQuestion(ipad.db, question, true);
     await settle(ipad, iphone);
     await repo.deletePlayer(iphone.db, question.olderId);
@@ -406,12 +407,12 @@ describe("players", () => {
     await ipad.addPlayer("Mia");
     await iphone.addPlayer("Mia");
     await settle(ipad, iphone);
-    const question = await nextPersonQuestion(ipad.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(ipad);
     await answerPersonQuestion(ipad.db, question, true);
     await ipad.play([question.newerId]);
     await ipad.sync();
     expect((await ipad.matches())[0]?.playerIds).toEqual([question.olderId]);
+    expect(await repo.listSetups(ipad.db)).toMatchObject([{ playerIds: [question.olderId] }]);
   });
 
   it("agrees on a match between two selves, whatever order they were joined in", async () => {
@@ -433,8 +434,7 @@ describe("players", () => {
     await iphone.play([(await iphone.addPlayer("Mia")).id]);
     await settle(ipad, iphone);
     const [before] = await repo.listSetups(iphone.db);
-    const question = await nextPersonQuestion(iphone.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(iphone);
     await answerPersonQuestion(iphone.db, question, true);
     await repo.renameSetup(iphone.db, before?.id ?? "", "Solo");
     expect(await repo.listSetups(iphone.db)).toMatchObject([{ name: "Solo", playerIds: [question.olderId] }]);
@@ -445,8 +445,7 @@ describe("players", () => {
     const there = await iphone.addPlayer("Mia");
     await settle(ipad, iphone);
     await ipad.play([here.id, there.id]);
-    const question = await nextPersonQuestion(ipad.db);
-    if (!question) throw new Error("Expected a question");
+    const question = await questionOn(ipad);
     await answerPersonQuestion(ipad.db, question, true);
     await settle(ipad, iphone);
     expect((await iphone.matches())[0]?.playerIds).toEqual([here.id, there.id]);
@@ -470,13 +469,10 @@ describe("when iCloud doesn't play along", () => {
     await ipad.sync();
   });
 
-  it.each([
-    ["full", "full"],
-    ["unreachable", "unreachable"],
-  ])("keeps scoring through %s and catches up later", async (failure, problem) => {
+  it.each(["full", "unreachable"])("keeps scoring while iCloud is %s and catches up later", async (failure) => {
     await ipad.play([(await ipad.addPlayer("Leo")).id]);
     cloud.failure = failure;
-    expect(await ipad.sync()).toBe(problem);
+    expect(await ipad.sync()).toBe(failure);
     cloud.failure = null;
     expect(await ipad.sync()).toBeNull();
     await iphone.sync();
@@ -498,7 +494,7 @@ describe("when iCloud doesn't play along", () => {
     expect(ipad.state.bytes).toBe(0);
     expect(await ipad.matches()).toHaveLength(1);
 
-    ipad.update(startOver);
+    ipad.update(saveAgain);
     expect(await ipad.sync()).toBeNull();
     expect(await iphone.sync()).toBe("removed");
   });
@@ -540,6 +536,15 @@ describe("when iCloud doesn't play along", () => {
     expect(cloud.writes).toBe(writes);
   });
 
+  it("still belongs to its own account after deleting there", async () => {
+    cloud.account = "someone else";
+    await ipad.sync();
+    cloud.account = "ruffy";
+    await cloud.api.deleteAll();
+    ipad.update(forgetCopies);
+    expect(await ipad.sync()).toBeNull();
+  });
+
   describe("and this device never got its own copy saved", () => {
     beforeEach(async () => {
       await iphone.play([(await iphone.addPlayer("Leo")).id]);
@@ -566,9 +571,9 @@ describe("when iCloud doesn't play along", () => {
     await cloud.api.deleteAll();
     await ipad.sync();
     cloud.account = "someone else";
-    ipad.update(startOver);
+    ipad.update(saveAgain);
     expect(await ipad.sync()).toBe("otherAccount");
-    ipad.update(startOver);
+    ipad.update(saveAgain);
     cloud.account = "a third person";
     expect(await ipad.sync()).toBe("otherAccount");
     cloud.account = "someone else";

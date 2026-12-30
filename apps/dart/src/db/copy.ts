@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import { jsonFields } from "./jsonFields";
 import { isRecord, parseDarts, parseIds, parseRules } from "./parse";
 import { joinPeople } from "./people";
-import { insertDarts, MATCH_COLUMNS, type MatchRow, queuedTransaction } from "./repo";
+import { insertDarts, MATCH_COLUMNS, type MatchRow, queued, queuedTransaction } from "./repo";
 import { addSetups, SETUP_COLUMNS } from "./setups";
 
 export const COPY_FORMAT = 1;
@@ -17,12 +17,10 @@ const announceImport = () => imports.write(imports.read() + 1);
 
 export const matchesOnScreen = new Set<string>();
 
-export async function exportCopy(db: SQLiteDatabase): Promise<string> {
+export function exportCopy(db: SQLiteDatabase): Promise<string> {
   const onScreen = JSON.stringify([...matchesOnScreen]);
-  let copy = "";
-  await queuedTransaction(db, async () => {
-    await joinPeople(db);
-    copy = JSON.stringify({
+  return queued(async () =>
+    JSON.stringify({
       players: await db.getAllAsync(`SELECT ${PLAYER_COLUMNS} FROM players ORDER BY id`),
       setups: await db.getAllAsync(`SELECT ${SETUP_COLUMNS} FROM setups ORDER BY signature`),
       matches: await db.getAllAsync(
@@ -31,9 +29,8 @@ export async function exportCopy(db: SQLiteDatabase): Promise<string> {
         onScreen,
       ),
       people: await db.getAllAsync(`SELECT ${PEOPLE_COLUMNS} FROM same_people ORDER BY older_id, newer_id`),
-    });
-  });
-  return copy;
+    }),
+  );
 }
 
 function text(value: unknown): string {

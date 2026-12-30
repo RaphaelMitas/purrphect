@@ -14,6 +14,10 @@ export interface SetupContent {
   starred_at: number;
 }
 
+export interface StoredSetup extends SetupContent {
+  id: string;
+}
+
 export const SETUP_COLUMNS = "name, favorite, rules, player_ids, last_used_at, named_at, starred_at";
 const STORED_COLUMNS = `id, signature, ${SETUP_COLUMNS}`;
 
@@ -31,10 +35,10 @@ export const signature = (r: Rules, playerIds: string[]) =>
     ...(r.maxRounds === null ? [] : [`${r.maxRounds} rounds`]),
   ]);
 
-export async function addSetups(db: SQLiteDatabase, setups: (SetupContent & { id?: string })[]) {
+export async function addSetups(db: SQLiteDatabase, setups: (SetupContent | StoredSetup)[]) {
   const stored = setups.map((setup) => ({
+    id: randomUUID(),
     ...setup,
-    id: setup.id ?? randomUUID(),
     signature: signature(parseRules(setup.rules), parseIds(setup.player_ids)),
   }));
   await db.runAsync(

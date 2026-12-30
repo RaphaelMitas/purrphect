@@ -311,7 +311,7 @@ export const de = {
       unreachable:
         "iCloud ist gerade nicht erreichbar. Deine Spiele sind auf diesem Gerät sicher, und die App versucht es von selbst wieder.",
       signedOut: "Melde dich in den Einstellungen deines Geräts bei iCloud an, um deine Spiele auch dort zu sichern.",
-      full: "Dein iCloud-Speicher ist voll. Neue Matches sind nur auf diesem Gerät.",
+      full: "Dein iCloud-Speicher ist voll. Matches, die dort noch nicht gesichert sind, liegen nur auf diesem Gerät.",
       updateFirst:
         "Ein anderes Gerät nutzt eine neuere Version der App. Aktualisiere sie hier, um dessen Matches zu bekommen.",
       removed: "Die Kopie in iCloud wurde gelöscht, deshalb sichert dieses Gerät dort nicht mehr.",
@@ -327,6 +327,7 @@ export const de = {
     deleteFailed: "Löschen aus iCloud hat nicht geklappt",
     deleteNeedsAccount: "Melde dich mit dem Apple Account an, in dem deine Spiele gesichert sind.",
     deleteLater: "Versuch es später noch mal.",
+    deletePlayerEverywhere: "Auch auf deinen anderen Geräten, die in iCloud sichern, wird der Spieler gelöscht.",
     samePerson: (name: string) => `Ist das ${name} von deinem anderen Gerät?`,
     samePersonBody: (name: string) =>
       `${name} gibt es auch auf einem anderen deiner Geräte. Ist es dieselbe Person, zählen die Matches zusammen. Das lässt sich nicht rückgängig machen.`,

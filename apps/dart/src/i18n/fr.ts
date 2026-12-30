@@ -313,7 +313,7 @@ export const fr = {
       unreachable:
         "iCloud est injoignable pour l'instant. Tes parties sont en sécurité sur cet appareil, et l'app réessaie toute seule.",
       signedOut: "Connecte-toi à iCloud dans les réglages de ton appareil pour y enregistrer aussi tes parties.",
-      full: "Ton iCloud est plein. Les nouveaux matchs sont seulement sur cet appareil.",
+      full: "Ton iCloud est plein. Les matchs qui n'y sont pas encore enregistrés sont seulement sur cet appareil.",
       updateFirst:
         "Un autre appareil utilise une version plus récente de l'app. Mets celle-ci à jour pour avoir ses matchs.",
       removed: "La copie sur iCloud a été supprimée, donc cet appareil n'y enregistre plus rien.",
@@ -328,6 +328,7 @@ export const fr = {
     deleteFailed: "Impossible de supprimer d'iCloud",
     deleteNeedsAccount: "Connecte-toi avec le compte Apple où tes parties sont enregistrées.",
     deleteLater: "Réessaie plus tard.",
+    deletePlayerEverywhere: "Ce joueur disparaît aussi de tes autres appareils qui enregistrent sur iCloud.",
     samePerson: (name: string) => `${name}, c'est la même personne ?`,
     samePersonBody: (name: string) =>
       `Il y a aussi ${name} sur un autre de tes appareils. Si c'est la même personne, ses matchs comptent ensemble. C'est définitif.`,
