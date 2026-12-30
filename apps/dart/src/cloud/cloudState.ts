@@ -1,6 +1,10 @@
 import { isRecord } from "@/db/parse";
 
 const CLOUD_PROBLEMS = ["unreachable", "signedOut", "full", "updateFirst", "removed", "otherAccount"] as const;
+const toCloudProblem = (value: unknown) => CLOUD_PROBLEMS.find((problem) => problem === value);
+
+export const problemOf = (error: unknown): CloudProblem =>
+  (isRecord(error) ? toCloudProblem(error.code) : undefined) ?? "unreachable";
 
 export type CloudProblem = (typeof CLOUD_PROBLEMS)[number];
 
@@ -10,7 +14,7 @@ export interface CloudState {
   account: string | null;
   seenTags: Record<string, string>;
   savedDigest: string | null;
-  checkedAt: number | null;
+  savedAt: number | null;
   bytes: number;
   problem: CloudProblem | null;
 }
@@ -28,19 +32,20 @@ export function parseCloudState(raw: string | null, newDevice: () => string): Cl
     account: textOrNull(saved.account),
     seenTags: Object.fromEntries(tags.filter((tag): tag is [string, string] => typeof tag[1] === "string")),
     savedDigest: textOrNull(saved.savedDigest),
-    checkedAt: numberOrNull(saved.checkedAt),
+    savedAt: numberOrNull(saved.savedAt),
     bytes: numberOrNull(saved.bytes) ?? 0,
-    problem: CLOUD_PROBLEMS.find((problem) => problem === saved.problem) ?? null,
+    problem: toCloudProblem(saved.problem) ?? null,
   };
 }
 
-export const forgetCloud = ({ enabled, device }: CloudState): CloudState => ({
-  enabled,
-  device,
-  account: null,
+export const lostItsCopy = ({ problem }: CloudState) => problem === "removed" || problem === "otherAccount";
+
+export const startOver = (state: CloudState): CloudState => ({
+  ...state,
+  account: state.problem === "otherAccount" ? null : state.account,
   seenTags: {},
   savedDigest: null,
-  checkedAt: null,
+  savedAt: null,
   bytes: 0,
   problem: null,
 });

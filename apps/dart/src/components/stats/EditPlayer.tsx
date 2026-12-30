@@ -6,18 +6,11 @@ import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { Pencil } from "lucide-react-native";
 import { useState } from "react";
-import { Alert } from "react-native";
 import { ColorSwatches } from "@/components/ColorSwatches";
-import {
-  colorUses,
-  deletePlayer,
-  isRegular,
-  PLAYER_COLORS,
-  type Player,
-  savesSettled,
-  setPlayerColor,
-} from "@/db/repo";
+import { deletePlayer } from "@/db/people";
+import { colorUses, isRegular, PLAYER_COLORS, type Player, setPlayerColor } from "@/db/repo";
 import { useT } from "@/i18n/LanguageProvider";
+import { confirmDestructive } from "@/lib/confirmDestructive";
 import { useStats } from "./StatsData";
 
 export function EditPlayer({ player }: { player: Player }) {
@@ -28,19 +21,15 @@ export function EditPlayer({ player }: { player: Player }) {
   if (!isRegular(player)) return null;
 
   const remove = () =>
-    Alert.alert(t.card.deleteTitle(player.name), t.card.deleteBody, [
-      { text: t.keep, style: "cancel" },
-      {
-        text: t.card.delete,
-        style: "destructive",
-        onPress: async () => {
-          setOpen(false);
-          await savesSettled();
-          await deletePlayer(db, player.id);
-          router.dismissTo("/");
-        },
+    confirmDestructive(t, {
+      title: t.card.deleteTitle(player.name),
+      body: t.card.deleteBody,
+      action: t.card.delete,
+      onConfirm: () => {
+        setOpen(false);
+        deletePlayer(db, player.id).then(() => router.dismissTo("/"), console.error);
       },
-    ]);
+    });
 
   return (
     <>

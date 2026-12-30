@@ -12,13 +12,14 @@ import { PortalHost } from "@rn-primitives/portal";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ChevronRight, Trash2 } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ColorDialog } from "@/components/theme/ColorDialog";
 import { ThemedStatusBar } from "@/components/theme/ThemedStatusBar";
 import { ThemePreview } from "@/components/theme/ThemePreview";
 import { updateThemes, useThemes } from "@/hooks/useThemes";
 import { useT } from "@/i18n/LanguageProvider";
+import { confirmDestructive } from "@/lib/confirmDestructive";
 import { isAuto, ROLES, type RoleInfo, roleColor, themeName, withoutTheme, withUpdatedTheme } from "@/lib/themes";
 
 const PORTAL = "theme-editor";
@@ -60,17 +61,15 @@ function Editor({ initial }: { initial: Theme }) {
   );
 
   const remove = () =>
-    Alert.alert(t.theme.deleteTitle(themeName(draft, t)), t.theme.deleteBody, [
-      { text: t.keep, style: "cancel" },
-      {
-        text: t.card.delete,
-        style: "destructive",
-        onPress: () => {
-          updateThemes((s) => withoutTheme(s, draft.id));
-          router.back();
-        },
+    confirmDestructive(t, {
+      title: t.theme.deleteTitle(themeName(draft, t)),
+      body: t.theme.deleteBody,
+      action: t.card.delete,
+      onConfirm: () => {
+        updateThemes((s) => withoutTheme(s, draft.id));
+        router.back();
       },
-    ]);
+    });
 
   const mood = MOODS.indexOf(draft.mood);
 

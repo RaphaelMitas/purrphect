@@ -4,6 +4,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RULES } from "@/game/rules";
 import type { Landing } from "@/game/segments";
+import type { CloudState } from "./cloudState";
 
 vi.mock("expo-crypto", () => ({
   randomUUID,
@@ -13,8 +14,11 @@ vi.mock("expo-crypto", () => ({
 
 const { migrate } = await import("@/db/schema");
 const repo = await import("@/db/repo");
-const { answerPersonQuestion, COPY_FORMAT, exportCopy, nextPersonQuestion } = await import("@/db/copy");
-const { forgetCloud, parseCloudState } = await import("./cloudState");
+const { answerPersonQuestion, COPY_FORMAT, exportCopy, matchesOnScreen, nextPersonQuestion } = await import(
+  "@/db/copy"
+);
+const { deletePlayer } = await import("@/db/people");
+const { parseCloudState, startOver } = await import("./cloudState");
 const { syncDevice } = await import("./syncDevice");
 
 function openDatabase(): SQLiteDatabase {
@@ -51,23 +55,27 @@ class FakeCloud {
     if (this.failure) throw Object.assign(new Error(this.failure), { code: this.failure });
   }
 
+  onList = async () => {};
+
   api = {
     account: async () => this.account,
     list: async () => {
-      if (this.failure !== "CLOUD_FULL") this.request();
+      await this.onList();
+      if (this.failure !== "full") this.request();
       return [...this.copies].map(([id, { tag, format, text }]) => ({ id, tag, format, bytes: text.length }));
     },
     read: async (id: string) => {
       const copy = this.copies.get(id);
-      if (!copy) throw Object.assign(new Error("gone"), { code: "CLOUD_GONE" });
+      if (!copy) throw Object.assign(new Error("gone"), { code: "removed" });
       return copy.text;
     },
     createZone: async () => {
       this.hasZone = true;
     },
-    write: async (id: string, format: number, text: string) => {
+    write: async (account: string, id: string, format: number, text: string) => {
       this.request();
-      if (!this.hasZone) throw Object.assign(new Error("gone"), { code: "CLOUD_GONE" });
+      if (account !== this.account) throw Object.assign(new Error("other"), { code: "otherAccount" });
+      if (!this.hasZone) throw Object.assign(new Error("gone"), { code: "removed" });
       this.writes++;
       const tag = `tag-${this.writes}`;
       this.copies.set(id, { tag, format, text });
@@ -90,6 +98,11 @@ class Device {
     readonly db: SQLiteDatabase,
   ) {}
 
+  read = () => this.state;
+  update = (change: (state: CloudState) => CloudState) => {
+    this.state = change(this.state);
+  };
+
   static async create(cloud: FakeCloud) {
     const db = openDatabase();
     await migrate(db);
@@ -97,7 +110,7 @@ class Device {
   }
 
   async sync() {
-    this.state = await syncDevice(this.db, this.cloud.api, this.state, () => true);
+    await syncDevice(this.db, this.cloud.api, this);
     return this.state.problem;
   }
 
@@ -221,12 +234,58 @@ it("uploads again when an older copy replaced its own", async () => {
   expect(await iphone.matches()).toHaveLength(1);
 });
 
+it("keeps the real result when a match ends, is undone and goes on during a sync", async () => {
+  const mia = await ipad.addPlayer("Mia");
+  await settle(ipad, iphone);
+  const id = await repo.createMatch(ipad.db, DEFAULT_RULES, [mia.id]);
+  cloud.onList = async () => {
+    matchesOnScreen.add(id);
+    await repo.saveDarts(ipad.db, id, [T20], true);
+  };
+  await ipad.sync();
+  cloud.onList = async () => {};
+  matchesOnScreen.delete(id);
+  await iphone.sync();
+  expect(await iphone.matches()).toEqual([]);
+  await repo.saveDarts(ipad.db, id, [T20, S5, T20], true);
+  await settle(ipad, iphone);
+  expect((await iphone.matches())[0]?.darts).toEqual([T20, S5, T20]);
+  await expectSameContent(ipad, iphone);
+});
+
+describe("setups", () => {
+  it("keeps a name when another device stars the setup later", async () => {
+    await ipad.play([(await ipad.addPlayer("Mia")).id]);
+    await settle(ipad, iphone);
+    const [here] = await repo.listSetups(ipad.db);
+    const [there] = await repo.listSetups(iphone.db);
+    await repo.renameSetup(ipad.db, here?.id ?? "", "Thursday crew");
+    await repo.setFavorite(iphone.db, there?.id ?? "", true);
+    await settle(ipad, iphone);
+    expect(await repo.listSetups(ipad.db)).toMatchObject([{ name: "Thursday crew", favorite: true }]);
+    await expectSameContent(ipad, iphone);
+  });
+
+  it("keeps a change made on a device whose clock is behind", async () => {
+    await ipad.play([(await ipad.addPlayer("Mia")).id]);
+    const [here] = await repo.listSetups(ipad.db);
+    await repo.setFavorite(ipad.db, here?.id ?? "", true);
+    await settle(ipad, iphone);
+    const [there] = await repo.listSetups(iphone.db);
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    await repo.setFavorite(iphone.db, there?.id ?? "", false);
+    vi.mocked(Date.now).mockRestore();
+    await settle(ipad, iphone);
+    expect(await repo.listSetups(ipad.db)).toMatchObject([{ favorite: false }]);
+  });
+});
+
 describe("players", () => {
   it("never brings a deleted player back, and keeps their matches", async () => {
     const mia = await ipad.addPlayer("Mia");
     await ipad.play([mia.id]);
     await settle(ipad, iphone);
-    await repo.deletePlayer(iphone.db, mia.id);
+    await deletePlayer(iphone.db, mia.id);
     await repo.setPlayerColor(ipad.db, mia.id, "#5DB7F0");
     await settle(ipad, iphone);
     expect(await ipad.regulars()).toEqual([]);
@@ -282,6 +341,47 @@ describe("players", () => {
     await expectSameContent(ipad, iphone);
   });
 
+  it("keeps the person when one device deletes the duplicate while the other joins them", async () => {
+    await ipad.play([(await ipad.addPlayer("Mia")).id]);
+    await iphone.play([(await iphone.addPlayer("Mia")).id]);
+    await settle(ipad, iphone);
+    const question = await nextPersonQuestion(ipad.db);
+    if (!question) throw new Error("Expected a question");
+    await deletePlayer(iphone.db, question.olderId);
+    await answerPersonQuestion(ipad.db, question, true);
+    await settle(ipad, iphone);
+    expect((await ipad.regulars()).map((p) => p.id)).toEqual([question.newerId]);
+    expect((await ipad.matches()).flatMap((m) => m.playerIds)).toEqual([question.newerId, question.newerId]);
+    expect(await repo.listSetups(ipad.db)).toHaveLength(1);
+    await expectSameContent(ipad, iphone);
+  });
+
+  it("deletes a joined person for good", async () => {
+    await ipad.addPlayer("Mia");
+    await iphone.addPlayer("Mia");
+    await settle(ipad, iphone);
+    const question = await nextPersonQuestion(ipad.db);
+    if (!question) throw new Error("Expected a question");
+    await answerPersonQuestion(ipad.db, question, true);
+    await settle(ipad, iphone);
+    await deletePlayer(iphone.db, question.olderId);
+    await settle(ipad, iphone);
+    expect(await ipad.regulars()).toEqual([]);
+    expect(await iphone.regulars()).toEqual([]);
+  });
+
+  it("counts a match started with a player who was just joined for the right person", async () => {
+    await ipad.addPlayer("Mia");
+    await iphone.addPlayer("Mia");
+    await settle(ipad, iphone);
+    const question = await nextPersonQuestion(ipad.db);
+    if (!question) throw new Error("Expected a question");
+    await answerPersonQuestion(ipad.db, question, true);
+    await ipad.play([question.newerId]);
+    await ipad.sync();
+    expect((await ipad.matches())[0]?.playerIds).toEqual([question.olderId]);
+  });
+
   it("leaves a match both namesakes played in alone", async () => {
     const here = await ipad.addPlayer("Mia");
     const there = await iphone.addPlayer("Mia");
@@ -313,8 +413,8 @@ describe("when iCloud doesn't play along", () => {
   });
 
   it.each([
-    ["CLOUD_FULL", "full"],
-    ["CLOUD_UNREACHABLE", "unreachable"],
+    ["full", "full"],
+    ["unreachable", "unreachable"],
   ])("keeps scoring through %s and catches up later", async (failure, problem) => {
     await ipad.play([(await ipad.addPlayer("Leo")).id]);
     cloud.failure = failure;
@@ -327,7 +427,7 @@ describe("when iCloud doesn't play along", () => {
 
   it("still gets matches from other devices while iCloud is full", async () => {
     await iphone.play([(await iphone.addPlayer("Leo")).id]);
-    cloud.failure = "CLOUD_FULL";
+    cloud.failure = "full";
     expect(await iphone.sync()).toBe("full");
     expect(await iphone.matches()).toHaveLength(2);
   });
@@ -339,7 +439,7 @@ describe("when iCloud doesn't play along", () => {
     expect(cloud.copies.size).toBe(0);
     expect(await ipad.matches()).toHaveLength(1);
 
-    ipad.state = forgetCloud(ipad.state);
+    ipad.update(startOver);
     expect(await ipad.sync()).toBeNull();
     expect(await iphone.sync()).toBe("removed");
   });
@@ -376,8 +476,41 @@ describe("when iCloud doesn't play along", () => {
   it("doesn't upload when saving was switched off meanwhile", async () => {
     const { writes } = cloud;
     await ipad.play([(await ipad.addPlayer("Leo")).id]);
-    await syncDevice(ipad.db, cloud.api, ipad.state, () => false);
+    ipad.update((state) => ({ ...state, enabled: false }));
+    await ipad.sync();
     expect(cloud.writes).toBe(writes);
+  });
+
+  describe("and this device never got its own copy saved", () => {
+    beforeEach(async () => {
+      await iphone.play([(await iphone.addPlayer("Leo")).id]);
+      cloud.failure = "full";
+      await iphone.sync();
+      cloud.failure = null;
+    });
+
+    it("asks before saving to another Apple account", async () => {
+      cloud.account = "someone else";
+      cloud.copies.clear();
+      expect(await iphone.sync()).toBe("otherAccount");
+      expect(cloud.copies.size).toBe(0);
+    });
+
+    it("asks before saving again after everything was deleted", async () => {
+      await cloud.api.deleteAll();
+      expect(await iphone.sync()).toBe("removed");
+      expect(cloud.copies.size).toBe(0);
+    });
+  });
+
+  it("asks about the new account even when the copy is saved again", async () => {
+    await cloud.api.deleteAll();
+    await ipad.sync();
+    cloud.account = "someone else";
+    ipad.update(startOver);
+    expect(await ipad.sync()).toBe("otherAccount");
+    ipad.update(startOver);
+    expect(await ipad.sync()).toBeNull();
   });
 });
 

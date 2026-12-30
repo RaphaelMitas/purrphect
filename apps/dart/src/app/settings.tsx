@@ -8,7 +8,7 @@ import { Link } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { hasCloudSaves } from "@/cloud/cloudSaves";
+import { hasCloudSaves, useCloudSync } from "@/cloud/cloudSaves";
 import { CloudPanel } from "@/components/cloud/CloudPanel";
 import { OnOffRow } from "@/components/OnOffRow";
 import { type SoundKind, setSoundEnabled, useSoundEnabled } from "@/hooks/useSoundSettings";
@@ -23,6 +23,7 @@ function SoundToggle({ kind, label }: { kind: SoundKind; label: string }) {
 
 export default function Settings() {
   const { t, preference, setPreference } = useLanguage();
+  useCloudSync();
   const themes = useThemes();
   const light = themeName(slotTheme(themes, "light"), t);
   const dark = themeName(slotTheme(themes, "dark"), t);

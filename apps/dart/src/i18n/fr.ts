@@ -304,9 +304,10 @@ export const fr = {
   cloud: {
     title: "iCloud",
     save: "Enregistrer sur iCloud",
-    off: "Tes parties sont seulement sur cet appareil.",
+    off: "Les nouvelles parties sont enregistrées seulement sur cet appareil.",
+    offButKept: "Ce qui est déjà sur iCloud y reste jusqu'à ce que tu le supprimes.",
     checking: "Vérification d'iCloud…",
-    upToDate: (when: string, megabytes: string) => `À jour, ${when}. Occupe ${megabytes} Mo.`,
+    saved: (when: string, megabytes: string) => `Dernier enregistrement · ${when} · ${megabytes} Mo`,
     waiting: "Pas encore enregistré sur iCloud.",
     problems: {
       unreachable:

@@ -12,7 +12,7 @@ import { Link, router } from "expo-router";
 import { type SQLiteDatabase, useSQLiteContext } from "expo-sqlite";
 import { BarChart3, ChevronRight, Settings, Star } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCloudSync } from "@/cloud/cloudSaves";
 import { CloudNotice } from "@/components/cloud/CloudNotice";
@@ -28,12 +28,12 @@ import {
   type Player,
   renameSetup,
   type Setup,
-  savesSettled,
   setFavorite,
 } from "@/db/repo";
 import { replayMatch } from "@/game/x01";
 import { useFocusData } from "@/hooks/useFocusData";
 import { useT } from "@/i18n/LanguageProvider";
+import { confirmDestructive } from "@/lib/confirmDestructive";
 import { relativeDay, rulesSummary, setupName } from "@/lib/format";
 
 async function loadHome(db: SQLiteDatabase) {
@@ -99,18 +99,12 @@ export default function Home() {
   const openState = open ? replayMatch(open) : null;
   const openPlayer = open && openState ? players.get(open.playerIds[openState.current] ?? "") : undefined;
   const discard = (matchId: string) =>
-    Alert.alert(t.home.discardTitle, t.home.discardBody, [
-      { text: t.keep, style: "cancel" },
-      {
-        text: t.home.discard,
-        style: "destructive",
-        onPress: async () => {
-          await savesSettled();
-          await deleteMatch(db, matchId);
-          reload();
-        },
-      },
-    ]);
+    confirmDestructive(t, {
+      title: t.home.discardTitle,
+      body: t.home.discardBody,
+      action: t.home.discard,
+      onConfirm: () => void deleteMatch(db, matchId).then(reload, console.error),
+    });
 
   const play = (
     <View className="gap-3">

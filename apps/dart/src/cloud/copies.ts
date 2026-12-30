@@ -12,11 +12,11 @@ export interface CloudCopies {
   list: () => Promise<ListedCopy[]>;
   read: (id: string) => Promise<string>;
   createZone: () => Promise<void>;
-  write: (id: string, format: number, text: string) => Promise<ListedCopy>;
-  deleteAll: () => Promise<void>;
+  write: (account: string, id: string, format: number, text: string) => Promise<ListedCopy>;
+  deleteAll: (account: string) => Promise<void>;
 }
 
-interface CloudCopiesModule extends CloudCopies {
+export interface CloudCopiesModule extends CloudCopies {
   beginBackgroundWork: () => Promise<number>;
   endBackgroundWork: (id: number) => Promise<void>;
 }

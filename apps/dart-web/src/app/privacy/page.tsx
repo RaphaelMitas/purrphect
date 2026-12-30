@@ -6,7 +6,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "Dart Purrphect keeps your data on your device and in your own iCloud. No accounts, no analytics.",
+  description:
+    "Dart Purrphect keeps your data on your device and, on iPhone and iPad, in your own iCloud. No analytics.",
 };
 
 export default function Privacy() {
@@ -38,7 +39,7 @@ export default function Privacy() {
         On iPhone and iPad, versions with iCloud saving keep a copy of your players, finished matches and setups in the
         private part of your own iCloud, so your other devices can show them too. We can't open it. It counts towards
         your iCloud storage, and Apple handles it under its own privacy policy. You can switch it off in the app's
-        settings. On Android the app doesn't do this.
+        settings, and what's already in iCloud stays there until you delete it. On Android the app doesn't do this.
       </p>
       <p>
         Two more things are up to you and your device settings. If you allow it, Apple or Google may share anonymous

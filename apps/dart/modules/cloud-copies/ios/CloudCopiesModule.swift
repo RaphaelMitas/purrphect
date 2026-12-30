@@ -51,21 +51,18 @@ public final class CloudCopiesModule: Module {
       try await withJSErrors {
         let record = try await inPrivateDatabase { try await $0.record(for: recordID(id)) }
         guard let file = (record["data"] as? CKAsset)?.fileURL else { throw CKError(.assetNotAvailable) }
-        let packed = try NSData(contentsOf: file)
+        let packed = try NSData(contentsOf: file, options: [])
         return String(decoding: try packed.decompressed(using: .zlib) as Data, as: UTF8.self)
       }
     }
 
     AsyncFunction("createZone") { () async throws in
       try await withJSErrors {
-        let results = try await inPrivateDatabase {
-          try await $0.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
-        }
-        for result in results.saveResults.values { _ = try result.get() }
+        _ = try await inPrivateDatabase { try await $0.save(CKRecordZone(zoneID: zoneID)) }
       }
     }
 
-    AsyncFunction("write") { (id: String, format: Int, text: String) async throws -> ListedCopy in
+    AsyncFunction("write") { (account: String, id: String, format: Int, text: String) async throws -> ListedCopy in
       try await withJSErrors {
         let packed = try NSData(data: Data(text.utf8)).compressed(using: .zlib)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -76,6 +73,7 @@ public final class CloudCopiesModule: Module {
         record["data"] = CKAsset(fileURL: file)
         record["format"] = format
         record["bytes"] = packed.length
+        try await requireAccount(account)
         let results = try await inPrivateDatabase {
           try await $0.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
         }
@@ -84,8 +82,9 @@ public final class CloudCopiesModule: Module {
       }
     }
 
-    AsyncFunction("deleteAll") { () async throws in
+    AsyncFunction("deleteAll") { (account: String) async throws in
       try await withJSErrors {
+        try await requireAccount(account)
         do {
           _ = try await inPrivateDatabase { try await $0.deleteRecordZone(withID: zoneID) }
         } catch let error as CKError where error.meansCopyIsGone {
@@ -101,6 +100,12 @@ public final class CloudCopiesModule: Module {
     AsyncFunction("endBackgroundWork") { (id: Int) async in
       await UIApplication.shared.endBackgroundTask(UIBackgroundTaskIdentifier(rawValue: id))
     }
+  }
+}
+
+private func requireAccount(_ account: String) async throws {
+  if try await CKContainer.default().userRecordID().recordName != account {
+    throw Exception(name: "CloudError", description: "Another Apple account is signed in", code: "otherAccount")
   }
 }
 
@@ -130,12 +135,16 @@ private func inPrivateDatabase<T>(_ work: @Sendable (CKDatabase) async throws ->
   return copies
 }
 
+@MainActor private final class BackgroundWork {
+  var id = UIBackgroundTaskIdentifier.invalid
+}
+
 @MainActor private func beginBackgroundWork() -> Int {
-  var task = UIBackgroundTaskIdentifier.invalid
-  task = UIApplication.shared.beginBackgroundTask {
-    UIApplication.shared.endBackgroundTask(task)
+  let work = BackgroundWork()
+  work.id = UIApplication.shared.beginBackgroundTask {
+    UIApplication.shared.endBackgroundTask(work.id)
   }
-  return task.rawValue
+  return work.id.rawValue
 }
 
 private func withJSErrors<T>(_ work: () async throws -> T) async throws -> T {
@@ -148,24 +157,19 @@ private func withJSErrors<T>(_ work: () async throws -> T) async throws -> T {
 
 extension CKError {
   fileprivate var meansCopyIsGone: Bool {
-    switch code {
-    case .zoneNotFound, .userDeletedZone: return true
-    case .partialFailure: return firstPartialError?.meansCopyIsGone ?? false
-    default: return false
-    }
+    [.zoneNotFound, .userDeletedZone].contains(cause.code)
   }
 
   fileprivate var jsCode: String {
-    if meansCopyIsGone { return "CLOUD_GONE" }
-    switch code {
-    case .quotaExceeded: return "CLOUD_FULL"
-    case .notAuthenticated: return "CLOUD_SIGNED_OUT"
-    case .partialFailure: return firstPartialError?.jsCode ?? "CLOUD_UNREACHABLE"
-    default: return "CLOUD_UNREACHABLE"
+    switch cause.code {
+    case .zoneNotFound, .userDeletedZone: return "removed"
+    case .quotaExceeded: return "full"
+    case .notAuthenticated: return "signedOut"
+    default: return "unreachable"
     }
   }
 
-  private var firstPartialError: CKError? {
-    partialErrorsByItemID?.values.lazy.compactMap { $0 as? CKError }.first { $0.code != .batchRequestFailed }
+  private var cause: CKError {
+    partialErrorsByItemID?.values.lazy.compactMap { $0 as? CKError }.first { $0.code != .batchRequestFailed } ?? self
   }
 }

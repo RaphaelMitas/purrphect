@@ -302,9 +302,10 @@ export const de = {
   cloud: {
     title: "iCloud",
     save: "In iCloud sichern",
-    off: "Deine Spiele sind nur auf diesem Gerät.",
+    off: "Neue Spiele werden nur auf diesem Gerät gespeichert.",
+    offButKept: "Was schon in iCloud liegt, bleibt dort, bis du es löschst.",
     checking: "iCloud wird geprüft…",
-    upToDate: (when: string, megabytes: string) => `Aktuell, ${when}. Belegt ${megabytes} MB.`,
+    saved: (when: string, megabytes: string) => `Zuletzt gesichert · ${when} · ${megabytes} MB`,
     waiting: "Noch nicht in iCloud gesichert.",
     problems: {
       unreachable:

@@ -1,19 +1,17 @@
 import { CryptoDigestAlgorithm, digestStringAsync } from "expo-crypto";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { COPY_FORMAT, type Copy, exportCopy, importCopy, parseCopy } from "@/db/copy";
-import { isRecord } from "@/db/parse";
-import type { CloudProblem, CloudState } from "./cloudState";
+import { type CloudProblem, type CloudState, problemOf } from "./cloudState";
 import type { CloudCopies, ListedCopy } from "./copies";
+
+export interface CloudStore {
+  read: () => CloudState;
+  update: (change: (state: CloudState) => CloudState) => void;
+}
 
 const digestOf = (text: string) => digestStringAsync(CryptoDigestAlgorithm.SHA256, text);
 
-function problemOf(error: unknown): CloudProblem {
-  const code = isRecord(error) ? error.code : undefined;
-  if (code === "CLOUD_FULL") return "full";
-  if (code === "CLOUD_GONE") return "removed";
-  if (code === "CLOUD_SIGNED_OUT") return "signedOut";
-  return "unreachable";
-}
+const totalBytes = (copies: readonly ListedCopy[]) => copies.reduce((sum, copy) => sum + copy.bytes, 0);
 
 async function readCopy(cloud: CloudCopies, { id, format }: ListedCopy): Promise<{ text: string; copy: Copy } | null> {
   if (format > COPY_FORMAT) return null;
@@ -26,56 +24,56 @@ async function readCopy(cloud: CloudCopies, { id, format }: ListedCopy): Promise
   }
 }
 
-export async function syncDevice(
-  db: SQLiteDatabase,
-  cloud: CloudCopies,
-  before: CloudState,
-  isStillOn: () => boolean,
-): Promise<CloudState> {
-  const state = { ...before };
+async function exchangeCopies(db: SQLiteDatabase, cloud: CloudCopies, store: CloudStore): Promise<CloudProblem | null> {
+  const patch = (changes: Partial<CloudState>) => store.update((state) => ({ ...state, ...changes }));
+  const markSeen = ({ id, tag }: ListedCopy) => patch({ seenTags: { ...store.read().seenTags, [id]: tag } });
+
+  const { device, account: knownAccount } = store.read();
+  const account = await cloud.account();
+  if (account === null) return "signedOut";
+  if (knownAccount !== null && knownAccount !== account) return "otherAccount";
+  patch({ account });
+
+  const listed = await cloud.list();
+  const isListed = (id: string) => listed.some((entry) => entry.id === id);
+  if (!Object.keys(store.read().seenTags).every(isListed)) return "removed";
+  patch({ bytes: totalBytes(listed) });
+
+  let problem: CloudProblem | null = null;
+  for (const entry of listed) {
+    if (store.read().seenTags[entry.id] === entry.tag) continue;
+    const content = await readCopy(cloud, entry);
+    if (!content) {
+      problem = "updateFirst";
+      continue;
+    }
+    await importCopy(db, content.copy);
+    if (entry.id === device) patch({ savedDigest: await digestOf(content.text) });
+    markSeen(entry);
+  }
+
+  const own = listed.find((entry) => entry.id === device);
+  if (own && own.format > COPY_FORMAT) return problem;
+
+  const text = await exportCopy(db);
+  const digest = await digestOf(text);
+  if (digest !== store.read().savedDigest) {
+    if (listed.length === 0) await cloud.createZone();
+    if (!store.read().enabled) return problem;
+    const saved = await cloud.write(account, device, COPY_FORMAT, text);
+    patch({ savedDigest: digest, bytes: totalBytes([...listed.filter((entry) => entry !== own), saved]) });
+    markSeen(saved);
+  }
+  patch({ savedAt: Date.now() });
+  return problem;
+}
+
+export async function syncDevice(db: SQLiteDatabase, cloud: CloudCopies, store: CloudStore) {
+  const finish = (problem: CloudProblem | null) => store.update((state) => ({ ...state, problem }));
   try {
-    const account = await cloud.account();
-    if (account === null) return { ...state, problem: "signedOut" };
-    if (state.account !== null && state.account !== account) return { ...state, problem: "otherAccount" };
-
-    const listed = await cloud.list();
-    const own = listed.find((copy) => copy.id === state.device);
-    if (state.savedDigest !== null && !own) return { ...state, problem: "removed" };
-
-    let needsUpdate = false;
-    for (const entry of listed) {
-      if (state.seenTags[entry.id] === entry.tag) continue;
-      const content = await readCopy(cloud, entry);
-      if (!content) {
-        needsUpdate = true;
-        continue;
-      }
-      await importCopy(db, content.copy);
-      state.seenTags = { ...state.seenTags, [entry.id]: entry.tag };
-      if (entry === own) state.savedDigest = await digestOf(content.text);
-    }
-
-    const text = await exportCopy(db);
-    const digest = await digestOf(text);
-    let ownBytes = own?.bytes ?? 0;
-    const isOwnFromNewerApp = own !== undefined && own.format > COPY_FORMAT;
-    if (digest !== state.savedDigest && !isOwnFromNewerApp) {
-      if (!isStillOn()) return state;
-      if (state.savedDigest === null) await cloud.createZone();
-      const saved = await cloud.write(state.device, COPY_FORMAT, text);
-      state.seenTags = { ...state.seenTags, [saved.id]: saved.tag };
-      state.savedDigest = digest;
-      ownBytes = saved.bytes;
-    }
-    return {
-      ...state,
-      account,
-      checkedAt: Date.now(),
-      bytes: listed.reduce((sum, copy) => (copy === own ? sum : sum + copy.bytes), ownBytes),
-      problem: needsUpdate ? "updateFirst" : null,
-    };
+    finish(await exchangeCopies(db, cloud, store));
   } catch (error) {
     console.warn(error);
-    return { ...state, problem: problemOf(error) };
+    finish(problemOf(error));
   }
 }

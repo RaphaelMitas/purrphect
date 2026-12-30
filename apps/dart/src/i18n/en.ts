@@ -309,9 +309,10 @@ export const en = {
   cloud: {
     title: "iCloud",
     save: "Save to iCloud",
-    off: "Your games are only on this device.",
+    off: "New games are only saved on this device.",
+    offButKept: "What's already in iCloud stays there until you delete it.",
     checking: "Checking iCloud…",
-    upToDate: (when: string, megabytes: string) => `Up to date, ${when}. Uses ${megabytes} MB.`,
+    saved: (when: string, megabytes: string) => `Last saved · ${when} · ${megabytes} MB`,
     waiting: "Not saved to iCloud yet.",
     problems: {
       unreachable: "Can't reach iCloud right now. Your games are safe on this device, and it tries again by itself.",
