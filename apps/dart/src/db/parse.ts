@@ -1,5 +1,5 @@
 import type { FinishMode, RingRule, Rules } from "@/game/rules";
-import { isSegment, type Segment } from "@/game/segments";
+import { HALVES, isSegment, type Landing } from "@/game/segments";
 
 const RING_RULES: readonly RingRule[] = ["double", "master", "straight"];
 const FINISH_MODES: readonly FinishMode[] = ["leg", "places"];
@@ -35,7 +35,10 @@ export function parseIds(json: string): string[] {
   return v;
 }
 
-export function parseSegment(value: string): Segment {
-  if (!isSegment(value)) throw new Error(`Invalid segment ${value}`);
-  return value;
+function parseDart(value: string): Landing {
+  const [segment = "", half] = value.split(":");
+  if (!isSegment(segment)) throw new Error(`Invalid segment ${segment}`);
+  return { segment, half: HALVES.find((h) => h === half) ?? null };
 }
+
+export const parseDarts = (darts: string | null): Landing[] => darts?.split(" ").map(parseDart) ?? [];

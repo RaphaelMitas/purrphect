@@ -2,10 +2,10 @@ import { isLanguagePreference, type LanguagePreference } from "@purrphect/ui/lib
 import { randomUUID } from "expo-crypto";
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { Rules } from "@/game/rules";
-import type { Segment } from "@/game/segments";
+import type { Landing } from "@/game/segments";
 import type { PlayedMatch } from "@/game/stats";
 import { shuffled } from "@/lib/shuffle";
-import { parseIds, parseRules, parseSegment } from "./parse";
+import { parseDarts, parseIds, parseRules } from "./parse";
 
 export const PLAYER_COLORS = [
   "#FF6FA3",
@@ -47,7 +47,7 @@ export interface Match {
   playerIds: string[];
   startedAt: number;
   finishedAt: number | null;
-  segments: Segment[];
+  darts: Landing[];
 }
 
 type PlayerRow = { id: string; name: string; color: string; guest: number; deleted_at: number | null };
@@ -59,7 +59,14 @@ type SetupRow = {
   player_ids: string;
   last_used_at: number;
 };
-type MatchRow = { id: string; rules: string; player_ids: string; started_at: number; finished_at: number | null };
+type MatchRow = {
+  id: string;
+  rules: string;
+  player_ids: string;
+  started_at: number;
+  finished_at: number | null;
+  darts: string | null;
+};
 
 const toPlayer = (r: PlayerRow): Player => ({
   id: r.id,
@@ -197,35 +204,29 @@ export async function createMatch(db: SQLiteDatabase, rules: Rules, players: str
   return id;
 }
 
-async function loadSegments(db: SQLiteDatabase, matchId: string): Promise<Segment[]> {
-  const rows = await db.getAllAsync<{ segment: string }>(
-    "SELECT segment FROM darts WHERE match_id = ? ORDER BY seq",
-    matchId,
-  );
-  return rows.map((r) => parseSegment(r.segment));
-}
-
-const toMatch = (r: MatchRow, segments: Segment[]): Match => ({
+const toMatch = (r: MatchRow): Match => ({
   id: r.id,
   rules: parseRules(r.rules),
   playerIds: parseIds(r.player_ids),
   startedAt: r.started_at,
   finishedAt: r.finished_at,
-  segments,
+  darts: parseDarts(r.darts),
 });
 
-const MATCH_COLUMNS = "id, rules, player_ids, started_at, finished_at";
+const MATCH_COLUMNS = `id, rules, player_ids, started_at, finished_at,
+  (SELECT group_concat(segment || coalesce(':' || half, ''), ' ' ORDER BY seq)
+   FROM darts WHERE match_id = matches.id) AS darts`;
 
 export async function getMatch(db: SQLiteDatabase, id: string): Promise<Match | null> {
   const row = await db.getFirstAsync<MatchRow>(`SELECT ${MATCH_COLUMNS} FROM matches WHERE id = ?`, id);
-  return row ? toMatch(row, await loadSegments(db, row.id)) : null;
+  return row ? toMatch(row) : null;
 }
 
 export async function latestOpenMatch(db: SQLiteDatabase): Promise<Match | null> {
   const row = await db.getFirstAsync<MatchRow>(
     `SELECT ${MATCH_COLUMNS} FROM matches WHERE finished_at IS NULL ORDER BY started_at DESC LIMIT 1`,
   );
-  return row ? toMatch(row, await loadSegments(db, row.id)) : null;
+  return row ? toMatch(row) : null;
 }
 
 let pendingSaves: Promise<void> = Promise.resolve();
@@ -243,14 +244,14 @@ async function markFinished(db: SQLiteDatabase, matchId: string, finished: boole
   await db.runAsync("UPDATE matches SET finished_at = ? WHERE id = ?", finished ? Date.now() : null, matchId);
 }
 
-export function saveDarts(db: SQLiteDatabase, matchId: string, segments: readonly Segment[], finished: boolean) {
+export function saveDarts(db: SQLiteDatabase, matchId: string, darts: readonly Landing[], finished: boolean) {
   return queueSave(() =>
     db.withTransactionAsync(async () => {
       await db.runAsync("DELETE FROM darts WHERE match_id = ?", matchId);
       await db.runAsync(
-        "INSERT INTO darts (match_id, seq, segment) SELECT ?, key, value FROM json_each(?)",
+        "INSERT INTO darts (match_id, seq, segment, half) SELECT ?, key, value ->> 'segment', value ->> 'half' FROM json_each(?)",
         matchId,
-        JSON.stringify(segments),
+        JSON.stringify(darts),
       );
       await markFinished(db, matchId, finished);
     }),
@@ -275,15 +276,10 @@ export function byId(players: readonly Player[]): Map<string, Player> {
 }
 
 async function finishedMatches(db: SQLiteDatabase): Promise<PlayedMatch[]> {
-  const rows = await db.getAllAsync<MatchRow & { darts: string | null }>(
-    `SELECT ${MATCH_COLUMNS},
-       (SELECT group_concat(segment, ' ' ORDER BY seq) FROM darts WHERE match_id = matches.id) AS darts
-     FROM matches WHERE finished_at IS NOT NULL ORDER BY finished_at`,
+  const rows = await db.getAllAsync<MatchRow>(
+    `SELECT ${MATCH_COLUMNS} FROM matches WHERE finished_at IS NOT NULL ORDER BY finished_at`,
   );
-  return rows.map((r) => ({
-    ...toMatch(r, r.darts?.split(" ").map(parseSegment) ?? []),
-    finishedAt: r.finished_at ?? r.started_at,
-  }));
+  return rows.map((r) => ({ ...toMatch(r), finishedAt: r.finished_at ?? r.started_at }));
 }
 
 async function getPref(db: SQLiteDatabase, key: string): Promise<string | undefined> {

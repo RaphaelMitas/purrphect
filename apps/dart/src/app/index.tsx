@@ -27,7 +27,7 @@ import {
   savesSettled,
   setFavorite,
 } from "@/db/repo";
-import { replay } from "@/game/x01";
+import { replayMatch } from "@/game/x01";
 import { useFocusData } from "@/hooks/useFocusData";
 import { useT } from "@/i18n/LanguageProvider";
 import { relativeDay, rulesSummary, setupName } from "@/lib/format";
@@ -86,7 +86,7 @@ export default function Home() {
   const favourites = data?.setups.filter((s) => s.favorite) ?? [];
   const recents = data?.setups.slice(0, 8) ?? [];
   const open = data?.open;
-  const openState = open ? replay(open.rules, open.playerIds.length, open.segments) : null;
+  const openState = open ? replayMatch(open) : null;
   const openPlayer = open && openState ? players.get(open.playerIds[openState.current] ?? "") : undefined;
   const discard = (matchId: string) =>
     Alert.alert(t.home.discardTitle, t.home.discardBody, [

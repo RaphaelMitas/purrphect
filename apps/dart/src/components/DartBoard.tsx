@@ -3,7 +3,7 @@ import { memo } from "react";
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from "react-native-svg";
 import { BOARD_RADIUS, polar, RINGS, ringBands, SEGMENT_DEGREES, segmentCenter } from "@/game/board";
 import { planOrder } from "@/game/predict";
-import { BOARD_ORDER, info, type Segment, segmentFor } from "@/game/segments";
+import { BOARD_ORDER, HALVES, info, type Landing, type Segment, segmentFor } from "@/game/segments";
 
 function arc(r1: number, r2: number, a1: number, a2: number) {
   const [x1, y1] = polar(r2, a1);
@@ -13,13 +13,17 @@ function arc(r1: number, r2: number, a1: number, a2: number) {
   return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
 }
 
-function SegmentShape({
-  segment,
+const circle = (r: number) => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
+const BULL = circle(RINGS.bull);
+const AROUND_BULL = circle(RINGS.outerBull) + BULL;
+
+function FieldShape({
+  field: { segment, half },
   fill,
   stroke,
   strokeWidth,
 }: {
-  segment: Segment;
+  field: Landing;
   fill: string;
   stroke: string;
   strokeWidth: number;
@@ -28,8 +32,9 @@ function SegmentShape({
   if (number === 0 || multiplier === 0) return null;
   if (number === 25) {
     return (
-      <Circle
-        r={multiplier === 2 ? RINGS.bull : RINGS.outerBull}
+      <Path
+        d={multiplier === 2 ? BULL : AROUND_BULL}
+        fillRule="evenodd"
         fill={fill}
         stroke={stroke}
         strokeWidth={strokeWidth}
@@ -39,9 +44,9 @@ function SegmentShape({
   const i = BOARD_ORDER.indexOf(number);
   const a1 = i * SEGMENT_DEGREES - SEGMENT_DEGREES / 2;
   const a2 = a1 + SEGMENT_DEGREES;
-  return ringBands(multiplier).map(([r1, r2]) => (
-    <Path key={r1} d={arc(r1, r2, a1, a2)} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
-  ));
+  return ringBands(multiplier)
+    .filter((_, band) => half === null || HALVES[band] === half)
+    .map(([r1, r2]) => <Path key={r1} d={arc(r1, r2, a1, a2)} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />);
 }
 
 const NO_PLAN: readonly Segment[] = [];
@@ -54,7 +59,7 @@ const Face = memo(function Face({
 }: {
   palette: Palette;
   plan: readonly Segment[];
-  fill?: (segment: Segment) => string;
+  fill?: (field: Landing) => string;
   labels: boolean;
 }) {
   const stroke = (segment: Segment) => (plan.includes(segment) ? palette.foreground : palette.boardFace);
@@ -67,21 +72,22 @@ const Face = memo(function Face({
         const odd = i % 2 === 1;
         const single = odd ? palette.boardSingleAlt : palette.boardSingle;
         const ring = odd ? palette.mint : palette.pink;
-        const parts: [Segment, string][] = [
-          [segmentFor(n, 1), single],
-          [segmentFor(n, 3), ring],
-          [segmentFor(n, 2), ring],
+        const parts: [Landing, string][] = [
+          [{ segment: segmentFor(n, 1), half: "inner" }, single],
+          [{ segment: segmentFor(n, 1), half: "outer" }, single],
+          [{ segment: segmentFor(n, 3), half: null }, ring],
+          [{ segment: segmentFor(n, 2), half: null }, ring],
         ];
         const [tx, ty] = polar(RINGS.numbers + 1, i * SEGMENT_DEGREES);
         return (
           <G key={n}>
-            {parts.map(([segment, color]) => (
-              <SegmentShape
-                key={segment}
-                segment={segment}
-                fill={fill?.(segment) ?? color}
-                stroke={stroke(segment)}
-                strokeWidth={width(segment)}
+            {parts.map(([field, color]) => (
+              <FieldShape
+                key={`${field.segment} ${field.half}`}
+                field={field}
+                fill={fill?.(field) ?? color}
+                stroke={stroke(field.segment)}
+                strokeWidth={width(field.segment)}
               />
             ))}
             {labels && (
@@ -100,10 +106,10 @@ const Face = memo(function Face({
         );
       })}
       {(["25", "Bull"] as const).map((segment) => (
-        <SegmentShape
+        <FieldShape
           key={segment}
-          segment={segment}
-          fill={fill?.(segment) ?? (segment === "Bull" ? palette.pink : palette.mint)}
+          field={{ segment, half: null }}
+          fill={fill?.({ segment, half: null }) ?? (segment === "Bull" ? palette.pink : palette.mint)}
           stroke={stroke(segment)}
           strokeWidth={width(segment)}
         />
@@ -134,9 +140,9 @@ export function DartBoard({
 }: {
   size: number;
   plan?: readonly Segment[];
-  fill?: (segment: Segment) => string;
+  fill?: (field: Landing) => string;
   labels?: boolean;
-  highlight?: Segment;
+  highlight?: Landing | null;
 }) {
   const palette = usePalette();
   return (
@@ -146,9 +152,7 @@ export function DartBoard({
       viewBox={`${-BOARD_RADIUS} ${-BOARD_RADIUS} ${BOARD_RADIUS * 2} ${BOARD_RADIUS * 2}`}
     >
       <Face palette={palette} plan={plan} fill={fill} labels={labels} />
-      {highlight && (
-        <SegmentShape segment={highlight} fill={palette.butter} stroke={palette.foreground} strokeWidth={3} />
-      )}
+      {highlight && <FieldShape field={highlight} fill={palette.butter} stroke={palette.foreground} strokeWidth={3} />}
     </Svg>
   );
 }

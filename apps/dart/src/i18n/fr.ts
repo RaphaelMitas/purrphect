@@ -193,6 +193,11 @@ export const fr = {
     bandsNote: (n: number) => `${plural(n, "volée", "volées")} à plus de 170`,
     dartsLand: "Où tombent les fléchettes",
     darts: (n: number) => plural(n, "fléchette", "fléchettes"),
+    inHalf: {
+      inner: (darts: string) => `Moitié intérieure : ${darts}`,
+      outer: (darts: string) => `Moitié extérieure : ${darts}`,
+    },
+    allSingles: (number: string, darts: string) => `Tous les ${number} simples : ${darts}`,
     boardHint: (n: number) =>
       `${plural(n, "fléchette", "fléchettes")}. Touche la cible pour voir combien de fois une zone a été touchée.`,
     byEvening: "Soirée par soirée",

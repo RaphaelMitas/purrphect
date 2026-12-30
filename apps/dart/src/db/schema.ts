@@ -38,6 +38,7 @@ const MIGRATIONS = [
     value TEXT NOT NULL
   );
   `,
+  "ALTER TABLE darts ADD COLUMN half TEXT;",
 ];
 
 export async function migrate(db: SQLiteDatabase) {

@@ -13,7 +13,7 @@ import {
 import { bestRoute } from "@/game/checkout";
 import { suggest } from "@/game/predict";
 import { DEFAULT_RULES, type Rules } from "@/game/rules";
-import { BOARD_ORDER, info, type Segment, segmentFor } from "@/game/segments";
+import { BOARD_ORDER, info, type Landing, type Segment, segmentFor } from "@/game/segments";
 import { type MatchState, replay, upNext } from "@/game/x01";
 import { DAY } from "@/lib/format";
 
@@ -67,6 +67,12 @@ function mulberry32(seed: number): Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+const withHalves = (segments: Segment[], rng: Rng): Landing[] =>
+  segments.map((segment) => ({
+    segment,
+    half: segment.startsWith("S") ? (rng() < 0.65 ? "outer" : "inner") : null,
+  }));
 
 const pickNumber = (rng: Rng) => BOARD_ORDER[Math.floor(rng() * BOARD_ORDER.length)] ?? 20;
 
@@ -155,11 +161,12 @@ export async function seedDemo(db: SQLiteDatabase) {
   };
 
   const rng = mulberry32(42);
+  const halfRng = mulberry32(7);
   for (const [n, m] of HISTORY.entries()) {
     const rules: Rules = { ...DEFAULT_RULES, start: m.start, firstTo: m.players.length === 2 ? 3 : 2 };
     const skills = m.players.map((i) => skillAt(i, n / HISTORY.length));
     const id = await createMatch(db, rules, ids(m.players));
-    await saveDarts(db, id, play(rules, skills, rng), true);
+    await saveDarts(db, id, withHalves(play(rules, skills, rng), halfRng), true);
     const startedAt = eveningOf(m.daysAgo) + n * 10 * 60 * 1000;
     await db.runAsync(
       "UPDATE matches SET started_at = ?, finished_at = ? WHERE id = ?",
@@ -180,9 +187,12 @@ export async function seedDemo(db: SQLiteDatabase) {
   await saveDarts(
     db,
     open,
-    openMatchDarts(
-      crew,
-      CREW.map((i) => skillAt(i, 1)),
+    withHalves(
+      openMatchDarts(
+        crew,
+        CREW.map((i) => skillAt(i, 1)),
+      ),
+      halfRng,
     ),
     false,
   );
