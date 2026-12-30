@@ -5,10 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: "Only capture and compose screenshots; tag, build, upload and open nothing"
-        type: boolean
-        default: true
       publish:
         description: "Stores whose listing to update and submit; re-publishing one leaves the other's review alone"
         type: choice
@@ -19,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ inputs.dry_run && format('release-dry-{0}', github.ref) || 'release' }}
+  group: release
   cancel-in-progress: false
 
 env:
@@ -38,15 +34,11 @@ jobs:
 
       - name: Decide whether this is a release
         id: decide
-        env:
-          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           TAG="v$(jq -r .expo.version apps/dart/app.json)"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "release=true" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Releases run from main; use dry_run on other branches."
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Releases run from main."
             exit 1
           else
             git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null && found=0 || found=$?
@@ -65,7 +57,7 @@ jobs:
 
   android:
     needs: check
-    if: needs.check.outputs.release == 'true' && !inputs.dry_run
+    if: needs.check.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     outputs:
@@ -114,8 +106,6 @@ jobs:
     if: needs.check.outputs.release == 'true'
     runs-on: xcode-27
     timeout-minutes: 150
-    outputs:
-      shipped: ${{ steps.earlier.outputs.shipped || steps.ship.outputs.shipped }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,7 +116,6 @@ jobs:
 
       - name: Check for an earlier ship
         id: earlier
-        if: "!inputs.dry_run"
         env:
           TAG: ${{ needs.check.outputs.tag }}
         run: |
@@ -134,70 +123,16 @@ jobs:
           [ -z "$tags" ] || echo "shipped=true" >> "$GITHUB_OUTPUT"
 
       - name: Build and submit
-        id: ship
-        if: "!inputs.dry_run && !steps.earlier.outputs.shipped"
+        if: "!steps.earlier.outputs.shipped"
         working-directory: apps/dart
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           pnpm dlx "$EAS_CLI" build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/dart.ipa"
           pnpm dlx "$EAS_CLI" submit --platform ios --profile production --non-interactive --path "$RUNNER_TEMP/dart.ipa"
-          echo "shipped=true" >> "$GITHUB_OUTPUT"
-
-      - name: Build simulator app
-        if: inputs.publish != 'android'
-        id: app
-        uses: ./tooling/github/build-ios-sim
-        with:
-          app: dart
-        env:
-          EXPO_PUBLIC_DEMO: "1"
-
-      - name: Install Maestro
-        if: inputs.publish != 'android'
-        uses: ./tooling/github/maestro
-
-      - name: Create iPhone
-        if: inputs.publish != 'android'
-        id: iphone
-        uses: ./tooling/github/ios-simulator
-        with:
-          device: "^iPhone [0-9]+ Pro Max$"
-
-      - name: Capture iPhone
-        if: inputs.publish != 'android'
-        env:
-          UDID: ${{ steps.iphone.outputs.udid }}
-          APP: ${{ steps.app.outputs.app-path }}
-        run: |
-          bash apps/dart/screenshots/capture.sh iphone "$RUNNER_TEMP/captures" "$UDID" "$APP"
-          xcrun simctl shutdown "$UDID"
-
-      - name: Create iPad
-        if: inputs.publish != 'android'
-        id: ipad
-        uses: ./tooling/github/ios-simulator
-        with:
-          device: "^iPad Pro 13-inch"
-
-      - name: Capture iPad
-        if: inputs.publish != 'android'
-        env:
-          UDID: ${{ steps.ipad.outputs.udid }}
-          APP: ${{ steps.app.outputs.app-path }}
-        run: bash apps/dart/screenshots/capture.sh ipad "$RUNNER_TEMP/captures" "$UDID" "$APP"
-
-      - name: Upload captures
-        if: always() && inputs.publish != 'android'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: captures-ios
-          path: ${{ runner.temp }}/captures/
-          retention-days: 30
 
   tag:
     needs: [check, android, ios]
-    if: "!cancelled() && needs.android.result == 'success' && needs.ios.outputs.shipped == 'true'"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -211,145 +146,9 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
 
-  screenshots-android:
-    needs: check
-    if: needs.check.outputs.release == 'true' && inputs.publish != 'ios'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup
-        uses: ./tooling/github/setup
-
-      - name: Build APK
-        id: apk
-        uses: ./tooling/github/build-android-apk
-        with:
-          app: dart
-        env:
-          EXPO_PUBLIC_DEMO: "1"
-
-      - name: Install Maestro
-        uses: ./tooling/github/maestro
-
-      - name: Capture Android phone
-        uses: ./tooling/github/android-emulator
-        with:
-          profile: pixel_7_pro
-          script: bash apps/dart/screenshots/capture.sh android-phone "$RUNNER_TEMP/captures" emulator-5554 "${{ steps.apk.outputs.apk-path }}"
-
-      - name: Capture Android tablet
-        uses: ./tooling/github/android-emulator
-        with:
-          profile: pixel_tablet
-          script: bash apps/dart/screenshots/capture.sh android-tablet "$RUNNER_TEMP/captures" emulator-5554 "${{ steps.apk.outputs.apk-path }}"
-
-      - name: Upload captures
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: captures-android
-          path: ${{ runner.temp }}/captures/
-          retention-days: 30
-
-  compose:
-    needs: [check, ios, screenshots-android]
-    if: >-
-      !cancelled() && needs.check.outputs.release == 'true' &&
-      (needs.ios.result == 'success' || needs.screenshots-android.result == 'success')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup
-        uses: ./tooling/github/setup
-
-      - name: Install Chromium
-        run: pnpm --filter @purrphect/store-assets exec playwright install --with-deps chromium
-
-      - name: Download captures
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: captures-*
-          path: captures
-          merge-multiple: true
-
-      - name: Compose rigs
-        run: |
-          pnpm --filter @purrphect/store-assets compose "$GITHUB_WORKSPACE/captures"
-          pnpm --filter @purrphect/store-assets feature "$RUNNER_TEMP/play"
-
-      - name: Upload screenshots
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: store-screenshots
-          path: apps/dart-web/public/screenshots/
-          retention-days: 30
-
-      - name: Upload Play feature graphics
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: play-graphics
-          path: ${{ runner.temp }}/play/
-          retention-days: 30
-
-  website:
-    needs: [check, tag, compose]
-    if: "!cancelled() && needs.tag.result == 'success' && needs.compose.result == 'success'"
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Download screenshots
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: store-screenshots
-          path: store-screenshots
-
-      - name: Attach screenshots to the GitHub release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.check.outputs.tag }}
-        run: |
-          (cd store-screenshots && zip -qr "$RUNNER_TEMP/dart-purrphect-$TAG-screenshots.zip" .)
-          gh release upload "$TAG" "$RUNNER_TEMP/dart-purrphect-$TAG-screenshots.zip" --clobber
-
-      - name: Open a PR with the website screenshots
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.check.outputs.tag }}
-        run: |
-          rm -rf apps/dart-web/public/screenshots
-          mv store-screenshots apps/dart-web/public/screenshots
-          git add -A apps/dart-web/public/screenshots
-          if git diff --cached --quiet; then
-            echo "Screenshots unchanged."
-            exit 0
-          fi
-          BRANCH="screenshots/$TAG"
-          git switch -c "$BRANCH"
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Update screenshots for $TAG"
-          git push --force origin "$BRANCH"
-          gh pr view "$BRANCH" > /dev/null 2>&1 || gh pr create --base main --head "$BRANCH" \
-            --title "Update screenshots for $TAG" \
-            --body "Store screenshots composed by the $TAG release run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-
   publish-ios:
-    needs: [check, tag, ios, compose]
-    if: >-
-      !cancelled() && needs.tag.result == 'success' && inputs.publish != 'android' &&
-      needs.ios.result == 'success' && needs.compose.result == 'success'
+    needs: [check, tag]
+    if: inputs.publish != 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -358,12 +157,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Download screenshots
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: store-screenshots
-          path: store-screenshots
 
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
@@ -378,7 +171,7 @@ jobs:
         run: |
           mkdir -p screenshots/en-US fastlane && touch fastlane/Deliverfile
           for device in iphone iphone-duo ipad; do
-            for f in store-screenshots/$device/*.png; do cp "$f" "screenshots/en-US/$device-$(basename "$f")"; done
+            for f in apps/dart-web/public/screenshots/$device/*.png; do cp "$f" "screenshots/en-US/$device-$(basename "$f")"; done
           done
           jq -n --arg kid "$ASC_API_KEY_ID" --arg iss "$ASC_API_ISSUER_ID" --arg key "$ASC_API_KEY_P8" \
             '{key_id: $kid, issuer_id: $iss, key: $key}' > "$RUNNER_TEMP/asc.json"
@@ -420,10 +213,8 @@ jobs:
           exit 1
 
   publish-android:
-    needs: [check, tag, android, screenshots-android, compose]
-    if: >-
-      !cancelled() && needs.tag.result == 'success' && inputs.publish != 'ios' &&
-      needs.screenshots-android.result == 'success' && needs.compose.result == 'success'
+    needs: [tag, android]
+    if: inputs.publish != 'ios'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -432,18 +223,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Download screenshots
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: store-screenshots
-          path: store-screenshots
-
-      - name: Download feature graphics
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: play-graphics
-          path: play-graphics
 
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
@@ -463,13 +242,13 @@ jobs:
             printf '%s' "$(cat "${dir}play/short_description.txt")" > "$out/short_description.txt"
             printf '%s' "$(cat "${dir}description.txt")" > "$out/full_description.txt"
             printf '%s' "$(cat "${dir}release_notes.txt")" > "$out/changelogs/default.txt"
-            cp "play-graphics/$locale/featureGraphic.png" "$out/images/featureGraphic.png"
+            cp "${dir}play/featureGraphic.png" "$out/images/featureGraphic.png"
           done
           images=play/en-US/images
           mkdir -p "$images/phoneScreenshots" "$images/sevenInchScreenshots" "$images/tenInchScreenshots"
-          cp store-screenshots/android-phone/*.png "$images/phoneScreenshots/"
-          cp store-screenshots/android-tablet/*.png "$images/sevenInchScreenshots/"
-          cp store-screenshots/android-tablet/*.png "$images/tenInchScreenshots/"
+          cp apps/dart-web/public/screenshots/android-phone/*.png "$images/phoneScreenshots/"
+          cp apps/dart-web/public/screenshots/android-tablet/*.png "$images/sevenInchScreenshots/"
+          cp apps/dart-web/public/screenshots/android-tablet/*.png "$images/tenInchScreenshots/"
           printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play.json"
           bundle exec fastlane supply --package_name com.purrphect.dart --json_key "$RUNNER_TEMP/play.json" \
             --metadata_path play --track internal --track_promote_to alpha --version_code "$VERSION_CODE" \

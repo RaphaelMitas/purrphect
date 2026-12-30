@@ -29,16 +29,19 @@ name: Store screenshots
 - extendedWaitUntil:
     visible: "Tiles"
     timeout: 20000
-- waitForAnimationToEnd
+- runFlow:
+    file: settle.yaml
 - takeScreenshot: board
 
 - tapOn: "Tiles"
 - tapOn: "25"
-- waitForAnimationToEnd
+- runFlow:
+    file: settle.yaml
 - takeScreenshot: tiles
 
 - tapOn: "Board"
-- waitForAnimationToEnd
+- runFlow:
+    file: settle.yaml
 - takeScreenshot: checkout
 
 - runFlow:
@@ -47,7 +50,8 @@ name: Store screenshots
 - extendedWaitUntil:
     visible: "Who's playing\\?"
     timeout: 20000
-- waitForAnimationToEnd
+- runFlow:
+    file: settle.yaml
 - takeScreenshot: lobby
 
 - runFlow:
@@ -56,7 +60,8 @@ name: Store screenshots
 - extendedWaitUntil:
     visible: ".* took the night"
     timeout: 20000
-- waitForAnimationToEnd
+- runFlow:
+    file: settle.yaml
 - takeScreenshot: stats
 
 - runFlow:
@@ -68,5 +73,6 @@ name: Store screenshots
 - extendedWaitUntil:
     visible: ".* evenings since .*"
     timeout: 20000
-- waitForAnimationToEnd
+- runFlow:
+    file: settle.yaml
 - takeScreenshot: player

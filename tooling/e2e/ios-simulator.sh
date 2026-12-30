@@ -18,6 +18,10 @@ if [ -z "${type:-}" ]; then
 fi
 
 udid=$(xcrun simctl create e2e "$type" "$runtime")
+preferences="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences"
+mkdir -p "$preferences"
+defaults write "$preferences/.GlobalPreferences" AppleLanguages -array en-US
+defaults write "$preferences/.GlobalPreferences" AppleLocale en_US
 if ! xcrun simctl boot "$udid"; then
   xcrun simctl delete "$udid"
   exit 1
