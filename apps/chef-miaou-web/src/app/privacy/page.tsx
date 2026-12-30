@@ -118,7 +118,9 @@ export default function Privacy() {
       </p>
 
       <h2>What the game notes about your answer</h2>
-      <p>These notes stay on your device. We never get them.</p>
+      <p>
+        These notes stay on your device. Only how many days ago you said yes is part of the messages described above.
+      </p>
       <ul>
         <li>If you say no, the game notes only the no, not your age.</li>
         <li>
