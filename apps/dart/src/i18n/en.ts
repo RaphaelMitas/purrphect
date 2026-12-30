@@ -330,7 +330,7 @@ export const en = {
     deleteFailed: "Couldn't delete from iCloud",
     deleteNeedsAccount: "Sign in with the Apple account your games were saved to.",
     deleteLater: "Try again later.",
-    deletePlayerEverywhere: "They also disappear from your other devices that save to iCloud.",
+    deletePlayerEverywhere: "The player is also deleted on your other devices that save to iCloud.",
     samePerson: (name: string) => `Is this the same ${name}?`,
     samePersonBody: (name: string) =>
       `There's a ${name} on another of your devices too. If it's the same person, their matches count together. You can't undo that.`,
