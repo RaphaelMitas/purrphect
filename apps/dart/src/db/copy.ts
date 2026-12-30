@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import { jsonFields } from "./jsonFields";
 import { isRecord, parseDarts, parseIds, parseRules } from "./parse";
 import { joinPeople } from "./people";
-import { insertDarts, MATCH_COLUMNS, queuedTransaction } from "./repo";
+import { insertDarts, MATCH_COLUMNS, type MatchRow, queuedTransaction } from "./repo";
 import { addSetups, SETUP_COLUMNS } from "./setups";
 
 export const COPY_FORMAT = 1;
@@ -161,23 +161,23 @@ async function addPlayers(db: SQLiteDatabase, players: CopiedPlayer[]) {
 }
 
 async function addMatches(db: SQLiteDatabase, copied: CopiedMatch[]) {
-  const matches = copied.filter((m) => !matchesOnScreen.has(m.id));
+  const local = await db.getAllAsync<Pick<MatchRow, "id" | "finished_at">>("SELECT id, finished_at FROM matches");
+  const finishedHere = new Map(local.map((m) => [m.id, m.finished_at ?? Number.POSITIVE_INFINITY]));
+  const news = copied.filter((m) => {
+    const here = finishedHere.get(m.id);
+    return !matchesOnScreen.has(m.id) && (here === undefined || m.finished_at < here);
+  });
   await db.runAsync(
-    `DELETE FROM matches WHERE EXISTS (
-       SELECT 1 FROM json_each(?) WHERE value ->> 'id' = matches.id
-         AND (matches.finished_at IS NULL OR value ->> 'finished_at' < matches.finished_at))`,
-    JSON.stringify(matches.map(({ id, finished_at }) => ({ id, finished_at }))),
+    "DELETE FROM matches WHERE id IN (SELECT value FROM json_each(?))",
+    JSON.stringify(news.map((m) => m.id)),
   );
-  const known = await db.getAllAsync<{ id: string }>("SELECT id FROM matches");
-  const knownIds = new Set(known.map((m) => m.id));
-  const missing = matches.filter((m) => !knownIds.has(m.id));
   await db.runAsync(
     `INSERT INTO matches (${PLAYED_COLUMNS}) SELECT ${jsonFields(PLAYED_COLUMNS)} FROM json_each(?)`,
-    JSON.stringify(missing.map(({ darts, ...match }) => match)),
+    JSON.stringify(news.map(({ darts, ...match }) => match)),
   );
   await insertDarts(
     db,
-    missing.map((m) => ({ id: m.id, darts: parseDarts(m.darts) })),
+    news.map((m) => ({ id: m.id, darts: parseDarts(m.darts) })),
   );
 }
 
