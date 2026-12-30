@@ -33,7 +33,7 @@ import {
 import { visitCall } from "@/game/call";
 import { finishRoute } from "@/game/checkout";
 import { suggest } from "@/game/predict";
-import type { Segment } from "@/game/segments";
+import type { Landing } from "@/game/segments";
 import { legAverage, type MatchEvent, matchAverage, replay, standings, upNext } from "@/game/x01";
 import { useMatchSounds } from "@/hooks/useMatchSounds";
 import type { Messages } from "@/i18n/en";
@@ -51,6 +51,13 @@ function eventMessage(t: Messages, e: MatchEvent | null, players: Player[]): str
   return null;
 }
 
+const replayDarts = (match: Match, darts: readonly Landing[]) =>
+  replay(
+    match.rules,
+    match.playerIds.length,
+    darts.map((dart) => dart.segment),
+  );
+
 const DOUBLE_TAP_MS = 400;
 
 export default function MatchScreen() {
@@ -64,7 +71,7 @@ export default function MatchScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [match, setMatch] = useState<Match | null>(null);
   const [known, setKnown] = useState<Map<string, Player>>(new Map());
-  const [segments, setSegments] = useState<Segment[]>([]);
+  const [darts, setDarts] = useState<Landing[]>([]);
   const [mode, setMode] = useState<InputMode>("board");
   const [toast, setToast] = useState<{ message: string | null; stamp: number }>({ message: null, stamp: 0 });
   const [busy, setBusy] = useState(false);
@@ -84,7 +91,7 @@ export default function MatchScreen() {
         }
         setKnown(byId(all));
         setMatch(m);
-        setSegments(m.segments);
+        setDarts(m.darts);
         setEnded(m.finishedAt !== null);
         setMode(inputMode);
       })
@@ -97,10 +104,7 @@ export default function MatchScreen() {
     };
   }, [db, id]);
 
-  const state = useMemo(
-    () => (match ? replay(match.rules, match.playerIds.length, segments) : null),
-    [match, segments],
-  );
+  const state = useMemo(() => (match ? replayDarts(match, darts) : null), [match, darts]);
   const suggestion = useMemo(() => (state ? suggest(state) : null), [state]);
   const players = useMemo(
     () =>
@@ -116,23 +120,23 @@ export default function MatchScreen() {
   const won = state.winner !== null;
   const over = won || ended;
 
-  const persist = (next: Segment[]) => {
-    setSegments(next);
+  const persist = (next: Landing[]) => {
+    setDarts(next);
     setEnded(false);
-    const after = replay(match.rules, match.playerIds.length, next);
+    const after = replayDarts(match, next);
     void saveDarts(db, match.id, next, after.winner !== null);
     return after;
   };
   const justSwitched = () => performance.now() - switchedAt.current < DOUBLE_TAP_MS;
-  const throwDart = (segment: Segment) => {
+  const throwDart = (dart: Landing) => {
     if (over || busy || justSwitched()) return;
-    const after = persist([...segments, segment]);
+    const after = persist([...darts, dart]);
     sounds.dart(visitCall(state, after));
     setToast((cur) => ({ message: eventMessage(t, after.lastEvent, players), stamp: cur.stamp + 1 }));
   };
   const undo = () => {
-    if (!segments.length || busy || justSwitched()) return;
-    const after = persist(segments.slice(0, -1));
+    if (!darts.length || busy || justSwitched()) return;
+    const after = persist(darts.slice(0, -1));
     if (after.visits.length < state.visits.length) sounds.cancelCall();
   };
   const switchPad = () => {
@@ -209,7 +213,7 @@ export default function MatchScreen() {
   const bubble = <CatBubble suggestion={suggestion} onFinish={onFinish} compact={compact} brief={!wide} />;
   const Pad = mode === "board" ? BoardPad : TilesPad;
   const input = (
-    <Pad plan={suggestion.plan} last={segments.at(-1)} onDart={throwDart} onUndo={undo} onSwitch={switchPad} />
+    <Pad plan={suggestion.plan} last={darts.at(-1)?.segment} onDart={throwDart} onUndo={undo} onSwitch={switchPad} />
   );
 
   const leg = t.match.leg(state.leg + 1);
@@ -227,7 +231,7 @@ export default function MatchScreen() {
         right={
           <>
             {tablet && <Text className="text-xs text-muted-foreground">{rulesSummary(t, match.rules)}</Text>}
-            {segments.length > 0 && !over && (
+            {darts.length > 0 && !over && (
               <Button
                 variant="secondary"
                 size="sm"

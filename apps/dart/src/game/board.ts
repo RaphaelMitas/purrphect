@@ -1,4 +1,4 @@
-import { BOARD_ORDER, info, type Segment, segmentFor } from "./segments";
+import { BOARD_ORDER, HALVES, info, type Landing, type Segment, segmentFor } from "./segments";
 
 export const RINGS = {
   bull: 14,
@@ -17,19 +17,19 @@ export function polar(radius: number, degrees: number): [number, number] {
   return [radius * Math.sin(t), -radius * Math.cos(t)];
 }
 
-export function hitTest(x: number, y: number): Segment {
+export function hitTest(x: number, y: number): Landing {
   const r = Math.hypot(x, y);
-  if (r <= RINGS.bull) return "Bull";
-  if (r <= RINGS.outerBull) return "25";
-  if (r > RINGS.doubleOut) return "Miss";
+  if (r <= RINGS.bull) return { segment: "Bull", half: null };
+  if (r <= RINGS.outerBull) return { segment: "25", half: null };
+  if (r > RINGS.doubleOut) return { segment: "Miss", half: null };
   const angle = ((Math.atan2(x, -y) * 180) / Math.PI + 360 + SEGMENT_DEGREES / 2) % 360;
   const number = BOARD_ORDER[Math.floor(angle / SEGMENT_DEGREES)] ?? 20;
-  if (r > RINGS.doubleIn) return segmentFor(number, 2);
-  if (r > RINGS.trebleIn && r <= RINGS.trebleOut) return segmentFor(number, 3);
-  return segmentFor(number, 1);
+  if (r > RINGS.doubleIn) return { segment: segmentFor(number, 2), half: null };
+  if (r > RINGS.trebleIn && r <= RINGS.trebleOut) return { segment: segmentFor(number, 3), half: null };
+  return { segment: segmentFor(number, 1), half: r > RINGS.trebleOut ? "outer" : "inner" };
 }
 
-export function segmentAt(x: number, y: number, width: number, height: number): Segment {
+export function landingAt(x: number, y: number, width: number, height: number): Landing {
   const scale = (2 * BOARD_RADIUS) / Math.min(width, height);
   return hitTest((x - width / 2) * scale, (y - height / 2) * scale);
 }
@@ -42,6 +42,16 @@ export function ringBands(multiplier: 1 | 2 | 3): [number, number][] {
     [RINGS.trebleOut, RINGS.doubleIn],
   ];
 }
+
+export const FIELDS: readonly Landing[] = [
+  ...BOARD_ORDER.flatMap((n): Landing[] => [
+    ...HALVES.map((half) => ({ segment: segmentFor(n, 1), half })),
+    { segment: segmentFor(n, 3), half: null },
+    { segment: segmentFor(n, 2), half: null },
+  ]),
+  { segment: "25", half: null },
+  { segment: "Bull", half: null },
+];
 
 export function segmentCenter(segment: Segment): [number, number] {
   const { number, multiplier } = info(segment);

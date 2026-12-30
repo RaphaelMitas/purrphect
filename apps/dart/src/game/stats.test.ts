@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RULES, type Rules } from "./rules";
-import type { Segment } from "./segments";
+import type { Half, Segment } from "./segments";
 import {
   allLegs,
   average,
@@ -9,6 +9,7 @@ import {
   finishing,
   form,
   groupEvenings,
+  heatOf,
   legsWith,
   moments,
   mostLegs,
@@ -36,7 +37,7 @@ const match = (segments: Segment[], rules: Partial<Rules> = {}, finishedAt = 0, 
     id: `m${made++}`,
     rules: { ...DEFAULT_RULES, firstTo: 1, ...rules },
     playerIds,
-    segments,
+    darts: segments.map((segment) => ({ segment, half: null })),
     finishedAt,
   }) satisfies PlayedMatch;
 
@@ -83,7 +84,12 @@ describe("numbers", () => {
   it("averages like the match screen and charges a bust as three darts", () => {
     const busted = match([...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20", ...miss3, "T20"]);
     expect(turns([busted]).at(-1)).toMatchObject({ bust: true, scored: 0, charged: 3 });
-    expect(average(turns([busted]))).toBeCloseTo(matchAverage(replay(busted.rules, 2, busted.segments), 0));
+    expect(average(turns([busted]))).toBeCloseTo(
+      matchAverage(
+        replay(busted.rules, 2, [...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20", ...miss3, "T20"]),
+        0,
+      ),
+    );
   });
 
   it("scores only turns that start above 170, and only with a straight in", () => {
@@ -105,12 +111,26 @@ describe("numbers", () => {
 
   it("counts every dart where it landed, busts and misses included", () => {
     const busted = match([...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20"]);
-    expect([...dartsLanded(turns([busted]))]).toEqual([
+    const counts = (id: string) =>
+      [...dartsLanded(turns([busted], id))].map(([segment, { total }]) => [segment, total]);
+    expect(counts("ruffy")).toEqual([
       ["T20", 7],
       ["T19", 1],
       ["S20", 1],
     ]);
-    expect([...dartsLanded(turns([busted], "lou"))]).toEqual([["Miss", 6]]);
+    expect(counts("lou")).toEqual([["Miss", 6]]);
+  });
+
+  it("tells the halves of a single apart, and shares out the darts without one", () => {
+    const lands = (half: Half | null) => ({ segment: "S20" as const, half });
+    const played = {
+      ...match([]),
+      darts: [...miss3.map((segment) => ({ segment, half: null })), lands("outer"), lands("outer"), lands("inner")],
+    };
+    const old = match([...miss3, "S20", "S20", "Miss"]);
+    const landed = dartsLanded(turns([played, old], "lou"));
+    expect(landed.get("S20")).toEqual({ total: 5, inner: 1, outer: 2 });
+    expect([heatOf(landed, lands("inner")), heatOf(landed, lands("outer"))]).toEqual([2, 3]);
   });
 
   it("puts every turn in one band", () => {

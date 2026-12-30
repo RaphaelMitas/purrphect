@@ -1,12 +1,12 @@
 import type { RingRule, Rules } from "./rules";
-import { BOARD_NUMBERS, info, type Segment, segmentFor } from "./segments";
+import { BOARD_NUMBERS, type Half, info, type Landing, type Segment, segmentFor } from "./segments";
 import { dartsCharged, replay, threeDartAverage } from "./x01";
 
 export interface PlayedMatch {
   id: string;
   rules: Rules;
   playerIds: string[];
-  segments: Segment[];
+  darts: Landing[];
   finishedAt: number;
 }
 
@@ -15,6 +15,7 @@ export interface Turn {
   at: number;
   playerId: string;
   darts: Segment[];
+  halves: (Half | null)[];
   before: number;
   scored: number;
   charged: number;
@@ -54,7 +55,11 @@ export const ENOUGH_SHARED_LEGS = 10;
 
 function legsOf(match: PlayedMatch): { legs: Leg[]; openLegs: Leg[] } {
   const { rules, playerIds } = match;
-  const state = replay(rules, playerIds.length, match.segments);
+  const state = replay(
+    rules,
+    playerIds.length,
+    match.darts.map((dart) => dart.segment),
+  );
   const legs: Leg[] = [];
   let thrown = 0;
   for (const visit of state.visits) {
@@ -69,13 +74,16 @@ function legsOf(match: PlayedMatch): { legs: Leg[]; openLegs: Leg[] } {
       winnerId: playerIds[state.legs[visit.leg]?.winner ?? -1] ?? null,
       turns: [],
     };
-    const darts = state.darts.slice(thrown, thrown + visit.darts.length);
-    thrown += visit.darts.length;
+    const end = thrown + visit.darts.length;
+    const darts = state.darts.slice(thrown, end);
+    const halves = match.darts.slice(thrown, end).map((dart) => dart.half);
+    thrown = end;
     legs[visit.leg]?.turns.push({
       legId: id,
       at: match.finishedAt,
       playerId: playerIds[visit.player] ?? "",
       darts: visit.darts,
+      halves,
       before: visit.scoreBefore,
       scored: visit.scored,
       charged: dartsCharged(visit),
@@ -169,10 +177,28 @@ export const turnBands = (turns: readonly Turn[]): number[] =>
 export const bestTurn = (turns: readonly Turn[]): Turn | undefined =>
   turns.reduce<Turn | undefined>((best, turn) => (turn.scored > (best?.scored ?? 0) ? turn : best), undefined);
 
-export function dartsLanded(turns: readonly Turn[]): Map<Segment, number> {
-  const landed = new Map<Segment, number>();
-  for (const dart of turns.flatMap((turn) => turn.darts)) landed.set(dart, (landed.get(dart) ?? 0) + 1);
+export interface Landed {
+  total: number;
+  inner: number;
+  outer: number;
+}
+
+export function dartsLanded(turns: readonly Turn[]): Map<Segment, Landed> {
+  const landed = new Map<Segment, Landed>();
+  for (const { darts, halves } of turns) {
+    for (const [i, segment] of darts.entries()) {
+      const field = landed.get(segment) ?? { total: 0, inner: 0, outer: 0 };
+      const half = halves[i];
+      landed.set(segment, { ...field, total: field.total + 1, ...(half && { [half]: field[half] + 1 }) });
+    }
+  }
   return landed;
+}
+
+export function heatOf(landed: Map<Segment, Landed>, { segment, half }: Landing): number {
+  const field = landed.get(segment);
+  if (!field) return 0;
+  return half ? field[half] + (field.total - field.inner - field.outer) / 2 : field.total;
 }
 
 export const DOUBLES: readonly Segment[] = [...BOARD_NUMBERS.map((n) => segmentFor(n, 2)), "Bull"];

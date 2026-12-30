@@ -1,14 +1,14 @@
 import { useLayoutSize } from "@purrphect/ui/hooks/use-layout-size";
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { DartBoard } from "@/components/DartBoard";
 import { SegmentChip, segmentName } from "@/components/SegmentChip";
-import { segmentAt } from "@/game/board";
-import type { Segment } from "@/game/segments";
-import { dartsLanded, type Turn } from "@/game/stats";
+import { FIELDS, landingAt } from "@/game/board";
+import { HALVES, type Landing, label, type Segment } from "@/game/segments";
+import { dartsLanded, heatOf, type Turn } from "@/game/stats";
 import type { Point } from "@/hooks/useHover";
 import { usePointing } from "@/hooks/usePointing";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
@@ -22,38 +22,54 @@ export function HeatBoard({ turns, color }: { turns: Turn[]; color: string }) {
   const t = useT();
   const tint = useSeriesColor()(color);
   const [{ width }, onLayout] = useLayoutSize();
-  const [pointed, setPointed] = useState<Segment | null>(null);
-  const [picked, setPicked] = useState<Segment | null>(null);
+  const [pointed, setPointed] = useState<Landing | null>(null);
+  const [picked, setPicked] = useState<Landing | null>(null);
   const active = pointed ?? picked;
   const size = Math.min(width, LARGEST);
 
   const landed = useMemo(() => dartsLanded(turns), [turns]);
-  const ranked = [...landed].sort(([, a], [, b]) => b - a).map(([segment]) => segment);
-  const total = [...landed.values()].reduce((sum, n) => sum + n, 0);
-  const fill = useCallback(
-    (segment: Segment) => {
-      const most = Math.max(1, ...[...landed].map(([s, n]) => (s === "Miss" ? 0 : n)));
-      const strength = FAINTEST + Math.sqrt((landed.get(segment) ?? 0) / most) * (1 - FAINTEST);
+  const total = [...landed.values()].reduce((sum, field) => sum + field.total, 0);
+  const fill = useMemo(() => {
+    const most = Math.max(1, ...FIELDS.map((field) => heatOf(landed, field)));
+    return (field: Landing) => {
+      const strength = FAINTEST + Math.sqrt(heatOf(landed, field) / most) * (1 - FAINTEST);
       return `${tint}${Math.round(strength * 255)
         .toString(16)
         .padStart(2, "0")}`;
-    },
-    [landed, tint],
-  );
+    };
+  }, [landed, tint]);
 
-  const at = ({ x, y }: Point) => segmentAt(x, y, size, size);
+  const halvesKnown = (segment: Segment) => {
+    const field = landed.get(segment);
+    return field !== undefined && field.inner + field.outer > 0;
+  };
+  const at = ({ x, y }: Point): Landing => {
+    const { segment, half } = landingAt(x, y, size, size);
+    return { segment, half: halvesKnown(segment) ? half : null };
+  };
   const gesture = usePointing(
     (point) => setPointed(point && at(point)),
     (point) => setPicked(at(point)),
   );
+
+  const stops = [...landed.keys()]
+    .flatMap((segment): Landing[] =>
+      halvesKnown(segment) ? HALVES.map((half) => ({ segment, half })) : [{ segment, half: null }],
+    )
+    .sort((a, b) => heatOf(landed, b) - heatOf(landed, a));
   const step = (by: number) => {
-    const next = active ? ranked.indexOf(active) + by : 0;
-    setPicked(ranked[Math.max(0, Math.min(ranked.length - 1, next))] ?? null);
+    const now = stops.findIndex((stop) => stop.segment === active?.segment && stop.half === active.half);
+    setPicked(stops[Math.max(0, Math.min(stops.length - 1, now + by))] ?? null);
   };
-  const share = (segment: Segment) => {
-    const count = landed.get(segment) ?? 0;
-    return `${t.stats.darts(count)}, ${percent(t, count / total)}`;
+
+  const describe = ({ segment, half }: Landing) => {
+    const field = landed.get(segment) ?? { total: 0, inner: 0, outer: 0 };
+    const all = `${t.stats.darts(field.total)}, ${percent(t, field.total / total)}`;
+    return half
+      ? [`${t.stats.half[half]}: ${t.stats.darts(field[half])}`, t.stats.allSingles(label(segment), all)]
+      : [all];
   };
+  const [headline, rest] = active ? describe(active) : [];
 
   if (total === 0) return null;
   return (
@@ -66,19 +82,26 @@ export function HeatBoard({ turns, color }: { turns: Turn[]; color: string }) {
             accessible
             accessibilityRole="adjustable"
             accessibilityLabel={t.stats.dartsLand}
-            accessibilityValue={{ text: active ? `${segmentName(t, active)}, ${share(active)}` : t.stats.darts(total) }}
+            accessibilityValue={{
+              text: active
+                ? [segmentName(t, active.segment), headline, rest].filter(Boolean).join(", ")
+                : t.stats.darts(total),
+            }}
             accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
             onAccessibilityAction={(e) => step(e.nativeEvent.actionName === "increment" ? 1 : -1)}
           >
-            {size > 0 && <DartBoard size={size} fill={fill} highlight={active ?? undefined} />}
+            {size > 0 && <DartBoard size={size} fill={fill} highlight={active} />}
           </View>
         </GestureDetector>
       </View>
-      <View className="min-h-7 flex-row items-center justify-center gap-2">
+      <View className="min-h-12 items-center justify-center gap-1">
         {active ? (
           <>
-            <SegmentChip segment={active} size="sm" />
-            <Text className="text-sm">{share(active)}</Text>
+            <View className="flex-row items-center gap-2">
+              <SegmentChip segment={active.segment} size="sm" />
+              <Text className="text-sm">{headline}</Text>
+            </View>
+            {rest && <Text className="text-xs text-muted-foreground">{rest}</Text>}
           </>
         ) : (
           <Text className="text-xs text-muted-foreground">{t.stats.boardHint(total)}</Text>

@@ -5,7 +5,15 @@ import { TilesPad } from "./TilesPad";
 
 async function renderPad(plan: readonly Segment[] = []) {
   const onDart = jest.fn<(segment: Segment) => void>();
-  await render(<TilesPad plan={plan} last={undefined} onDart={onDart} onUndo={() => {}} onSwitch={() => {}} />);
+  await render(
+    <TilesPad
+      plan={plan}
+      last={undefined}
+      onDart={(dart) => onDart(dart.segment)}
+      onUndo={() => {}}
+      onSwitch={() => {}}
+    />,
+  );
   return onDart;
 }
 

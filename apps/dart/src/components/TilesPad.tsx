@@ -68,7 +68,7 @@ export function TilesPad({ plan, last, onDart, onUndo, onSwitch }: PadProps) {
   const hit = (segment: Segment) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setMultiplier(1);
-    onDart(segment);
+    onDart({ segment, half: null });
   };
   const toggle = (m: Multiplier) => setMultiplier((cur) => (cur === m ? 1 : m));
   const orderOf = (segment: Segment) => planOrder(plan, (s) => s === segment);

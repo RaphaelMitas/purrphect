@@ -8,6 +8,14 @@ export const BOARD_ORDER: readonly BoardNumber[] = [
 export type Multiplier = 1 | 2 | 3;
 export type Segment = `S${BoardNumber}` | `D${BoardNumber}` | `T${BoardNumber}` | "25" | "Bull" | "Miss";
 
+export const HALVES = ["inner", "outer"] as const;
+export type Half = (typeof HALVES)[number];
+
+export interface Landing {
+  segment: Segment;
+  half: Half | null;
+}
+
 export interface SegmentInfo {
   segment: Segment;
   value: number;
