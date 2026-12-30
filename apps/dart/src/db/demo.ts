@@ -11,11 +11,11 @@ import {
   setInputMode,
 } from "@/db/repo";
 import { bestRoute } from "@/game/checkout";
-import { DAY } from "@/game/levels";
 import { suggest } from "@/game/predict";
 import { DEFAULT_RULES, type Rules } from "@/game/rules";
 import { BOARD_ORDER, info, type Segment, segmentFor } from "@/game/segments";
 import { type MatchState, replay, upNext } from "@/game/x01";
+import { DAY } from "@/lib/format";
 
 interface Skill {
   treble: number;

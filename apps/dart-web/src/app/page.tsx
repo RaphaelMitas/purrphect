@@ -24,14 +24,14 @@ const FEATURES: { title: string; body: string; badge: ReactNode }[] = [
     badge: <Cat size={40} />,
   },
   {
-    title: "Stats with heatmaps",
-    body: "Averages, checkout rates, doubles and a heatmap of where your darts really land.",
+    title: "Who took the night?",
+    body: "Every evening leg by leg, how everyone scores and finishes, and who is ahead head to head.",
     badge: <Chip tone="bull">180</Chip>,
   },
   {
-    title: "Kitten to Purrphect",
-    body: "Legs, tons and 180s earn XP. Ten levels to climb, and yes, one of them is Whisker Wizard.",
-    badge: <Chip tone="treble">Lv 10</Chip>,
+    title: "Dig as deep as you like",
+    body: "Tap a number to see where it came from, down to the darts of a single leg. Then go and collect all 21 doubles.",
+    badge: <Chip tone="double">D16</Chip>,
   },
   {
     title: "Light and dark",

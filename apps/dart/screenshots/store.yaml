@@ -54,17 +54,19 @@ name: Store screenshots
     file: home.yaml
 - tapOn: "Statistics"
 - extendedWaitUntil:
-    visible: "Average per match"
+    visible: ".* took the night"
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: stats
 
+- runFlow:
+    file: home.yaml
 - scrollUntilVisible:
-    element: "Open Mia's player card"
+    element: "Mia"
     direction: DOWN
-- tapOn: "Open Mia's player card"
+- tapOn: "Mia"
 - extendedWaitUntil:
-    visible: "Lv\\. .*"
+    visible: ".* evenings since .*"
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: player

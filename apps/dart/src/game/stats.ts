@@ -1,6 +1,5 @@
-import { bestRoute, finishRoute } from "./checkout";
-import type { Rules } from "./rules";
-import type { Segment } from "./segments";
+import type { RingRule, Rules } from "./rules";
+import { BOARD_NUMBERS, info, type Segment, segmentFor } from "./segments";
 import { dartsCharged, replay, threeDartAverage } from "./x01";
 
 export interface PlayedMatch {
@@ -11,187 +10,297 @@ export interface PlayedMatch {
   finishedAt: number;
 }
 
-export interface Bands {
-  "60+": number;
-  "80+": number;
-  "100+": number;
-  "140+": number;
-  "180": number;
-}
-
-export interface RangeRate {
-  label: string;
-  chances: number;
-  hits: number;
-}
-
-export interface TrendPoint {
+export interface Turn {
+  legId: string;
   at: number;
-  average: number;
-  first9Average: number;
+  playerId: string;
+  darts: Segment[];
+  before: number;
+  scored: number;
+  charged: number;
+  bust: boolean;
+  checkout: boolean;
+  scoring: boolean;
+  atDouble: boolean;
 }
 
-export interface PlayerStats {
-  matches: number;
-  playedAt: number[];
-  trend: TrendPoint[];
-  darts: number;
-  points: number;
-  average: number;
-  first9Average: number;
-  finishAttempts: number;
-  checkouts: number;
-  checkoutRate: number;
-  highestFinish: number;
-  bigFinishes: number;
-  bullFinishes: number;
-  highestVisit: number;
-  bestLegDarts: number | null;
-  legsPlayed: number;
-  legsWon: number;
-  bands: Bands;
-  doubles: Record<string, { attempts: number; hits: number }>;
-  heat: Partial<Record<Segment, number>>;
-  byRange: RangeRate[];
+export interface Leg {
+  id: string;
+  matchId: string;
+  at: number;
+  start: number;
+  out: RingRule;
+  playerIds: string[];
+  winnerId: string | null;
+  turns: Turn[];
 }
 
-const RANGES: [string, number, number][] = [
-  ["2-40", 2, 40],
-  ["41-80", 41, 80],
-  ["81-120", 81, 120],
-  ["121-170", 121, 170],
-];
-
-function emptyStats(): PlayerStats {
-  return {
-    matches: 0,
-    playedAt: [],
-    trend: [],
-    darts: 0,
-    points: 0,
-    average: 0,
-    first9Average: 0,
-    finishAttempts: 0,
-    checkouts: 0,
-    checkoutRate: 0,
-    highestFinish: 0,
-    bigFinishes: 0,
-    bullFinishes: 0,
-    highestVisit: 0,
-    bestLegDarts: null,
-    legsPlayed: 0,
-    legsWon: 0,
-    bands: { "60+": 0, "80+": 0, "100+": 0, "140+": 0, "180": 0 },
-    doubles: {},
-    heat: {},
-    byRange: RANGES.map(([label]) => ({ label, chances: 0, hits: 0 })),
-  };
+export interface Evening {
+  id: string;
+  at: number;
+  legs: Leg[];
+  openLegs: Leg[];
 }
 
-export function playerStats(matches: readonly PlayedMatch[], playerId: string): PlayerStats {
-  const st = emptyStats();
-  let darts = 0;
-  let first9Points = 0;
-  let first9Darts = 0;
+const HOUR = 60 * 60 * 1000;
+const EVENING_GAP = 5 * HOUR;
+const RECENT_EVENINGS = 10;
+const SCORING_ABOVE = 170;
+const ENOUGH_FOR_SCORING = 100;
+export const ENOUGH_FOR_A_DOT = 30;
+const ENOUGH_FOR_A_LINE = 5;
+export const ENOUGH_SHOTS = 50;
+export const ENOUGH_SHARED_LEGS = 10;
 
-  for (const m of [...matches].sort((a, b) => a.finishedAt - b.finishedAt)) {
-    const p = m.playerIds.indexOf(playerId);
-    if (p < 0) continue;
-    st.matches++;
-    st.playedAt.push(m.finishedAt);
-    const state = replay(m.rules, m.playerIds.length, m.segments);
-    const match = { points: 0, darts: 0, first9Points: 0, first9Darts: 0 };
-    const visitsPerLeg = new Map<number, number>();
-    const dartsPerLeg = new Map<number, number>();
-
-    for (const v of state.visits) {
-      if (v.player !== p) continue;
-      const n = visitsPerLeg.get(v.leg) ?? 0;
-      const charged = dartsCharged(v);
-      visitsPerLeg.set(v.leg, n + 1);
-      dartsPerLeg.set(v.leg, (dartsPerLeg.get(v.leg) ?? 0) + charged);
-      match.darts += charged;
-      match.points += v.scored;
-      if (n < 3) {
-        match.first9Points += v.scored;
-        match.first9Darts += charged;
-      }
-      if (v.scored >= 180) st.bands["180"]++;
-      else if (v.scored >= 140) st.bands["140+"]++;
-      else if (v.scored >= 100) st.bands["100+"]++;
-      else if (v.scored >= 80) st.bands["80+"]++;
-      else if (v.scored >= 60) st.bands["60+"]++;
-      st.highestVisit = Math.max(st.highestVisit, v.scored);
-      if (v.checkout) {
-        st.checkouts++;
-        st.highestFinish = Math.max(st.highestFinish, v.scored);
-        if (v.scored >= 100) st.bigFinishes++;
-        if (v.darts.at(-1) === "Bull") st.bullFinishes++;
-      }
-      const range = RANGES.findIndex(([, lo, hi]) => v.scoreBefore >= lo && v.scoreBefore <= hi);
-      const bucket = st.byRange[range];
-      if (bucket && finishRoute(m.rules, v.scoreBefore, 3)) {
-        bucket.chances++;
-        if (v.checkout) bucket.hits++;
-      }
-    }
-
-    for (const d of state.darts) {
-      if (d.player !== p) continue;
-      st.darts++;
-      st.heat[d.segment] = (st.heat[d.segment] ?? 0) + 1;
-      if (!d.atFinish) continue;
-      st.finishAttempts++;
-      const target = m.rules.out === "double" ? bestRoute(d.scoreBefore, 1, "double")?.darts[0] : undefined;
-      if (target) {
-        const entry = st.doubles[target] ?? { attempts: 0, hits: 0 };
-        entry.attempts++;
-        if (d.segment === target) entry.hits++;
-        st.doubles[target] = entry;
-      }
-    }
-
-    darts += match.darts;
-    st.points += match.points;
-    first9Points += match.first9Points;
-    first9Darts += match.first9Darts;
-    if (match.darts > 0) {
-      st.trend.push({
-        at: m.finishedAt,
-        average: threeDartAverage(match.points, match.darts),
-        first9Average: threeDartAverage(match.first9Points, match.first9Darts),
-      });
-    }
-
-    st.legsPlayed += state.legs.length;
-    for (const [i, leg] of state.legs.entries()) {
-      if (leg.winner !== p) continue;
-      st.legsWon++;
-      const legDarts = dartsPerLeg.get(i) ?? 0;
-      if (m.rules.start < 501) continue;
-      if (st.bestLegDarts === null || legDarts < st.bestLegDarts) st.bestLegDarts = legDarts;
-    }
+function legsOf(match: PlayedMatch): { legs: Leg[]; openLegs: Leg[] } {
+  const { rules, playerIds } = match;
+  const state = replay(rules, playerIds.length, match.segments);
+  const legs: Leg[] = [];
+  let thrown = 0;
+  for (const visit of state.visits) {
+    const id = `${match.id}_${visit.leg}`;
+    legs[visit.leg] ??= {
+      id,
+      matchId: match.id,
+      at: match.finishedAt,
+      start: rules.start,
+      out: rules.out,
+      playerIds,
+      winnerId: playerIds[state.legs[visit.leg]?.winner ?? -1] ?? null,
+      turns: [],
+    };
+    const darts = state.darts.slice(thrown, thrown + visit.darts.length);
+    thrown += visit.darts.length;
+    legs[visit.leg]?.turns.push({
+      legId: id,
+      at: match.finishedAt,
+      playerId: playerIds[visit.player] ?? "",
+      darts: visit.darts,
+      before: visit.scoreBefore,
+      scored: visit.scored,
+      charged: dartsCharged(visit),
+      bust: visit.bust,
+      checkout: visit.checkout,
+      scoring: rules.in === "straight" && visit.scoreBefore > SCORING_ABOVE,
+      atDouble:
+        rules.out === "double" &&
+        (visit.checkout || darts.some((d, i) => d.atFinish && (d.scoreBefore !== 50 || i === 2))),
+    });
   }
-
-  st.average = threeDartAverage(st.points, darts);
-  st.first9Average = threeDartAverage(first9Points, first9Darts);
-  st.checkoutRate = st.finishAttempts ? st.checkouts / st.finishAttempts : 0;
-  return st;
+  return { legs: legs.slice(0, state.legs.length), openLegs: legs.slice(state.legs.length) };
 }
 
-const rateRow = (label: string, hits: number, attempts: number) => ({
-  label,
-  rate: attempts ? hits / attempts : 0,
-  detail: `${hits}/${attempts}`,
-});
-
-export function doubleRates(stats: PlayerStats, limit = 6) {
-  return Object.entries(stats.doubles)
-    .sort(([, a], [, b]) => b.attempts - a.attempts)
-    .slice(0, limit)
-    .map(([label, d]) => rateRow(label, d.hits, d.attempts));
+export function groupEvenings(matches: readonly PlayedMatch[]): Evening[] {
+  const evenings: Evening[] = [];
+  let last = Number.NEGATIVE_INFINITY;
+  for (const match of [...matches].sort((a, b) => a.finishedAt - b.finishedAt)) {
+    const { legs, openLegs } = legsOf(match);
+    if (legs.length + openLegs.length === 0) continue;
+    const tonight = evenings.at(-1);
+    if (tonight && match.finishedAt - last <= EVENING_GAP) {
+      tonight.legs.push(...legs);
+      tonight.openLegs.push(...openLegs);
+    } else {
+      evenings.push({ id: match.id, at: match.finishedAt, legs, openLegs });
+    }
+    last = match.finishedAt;
+  }
+  return evenings;
 }
 
-export function rangeRates(stats: PlayerStats) {
-  return stats.byRange.map((r) => rateRow(r.label, r.hits, r.chances));
+const allLegs = (evening: Evening) => [...evening.legs, ...evening.openLegs];
+
+export const playersIn = (evening: Evening): string[] => [...new Set(allLegs(evening).flatMap((l) => l.playerIds))];
+
+export function findLeg(evenings: readonly Evening[], legId: string) {
+  for (const evening of evenings) {
+    const leg = allLegs(evening).find((l) => l.id === legId);
+    if (leg) return { evening, leg };
+  }
+  return undefined;
+}
+
+export function eveningsOf(evenings: readonly Evening[], ...playerIds: string[]): Evening[] {
+  return evenings.filter((e) => allLegs(e).some((l) => playerIds.every((id) => l.playerIds.includes(id))));
+}
+
+export const recentEvenings = (evenings: readonly Evening[], ...playerIds: string[]): Evening[] =>
+  eveningsOf(evenings, ...playerIds).slice(-RECENT_EVENINGS);
+
+export const legsWith = (evenings: readonly Evening[], ...playerIds: string[]): Leg[] =>
+  evenings.flatMap((e) => e.legs.filter((l) => playerIds.every((id) => l.playerIds.includes(id))));
+
+export const legsWonBy = (legs: readonly Leg[], playerId: string): number =>
+  legs.filter((l) => l.winnerId === playerId).length;
+
+export const turnsIn = (legs: readonly Leg[], playerId: string): Turn[] =>
+  legs.flatMap((l) => l.turns.filter((turn) => turn.playerId === playerId));
+
+export const turnsOf = (evenings: readonly Evening[], playerId: string): Turn[] =>
+  turnsIn(evenings.flatMap(allLegs), playerId);
+
+const sum = (values: number[]) => values.reduce((total, v) => total + v, 0);
+const chargedIn = (turns: readonly Turn[]) => sum(turns.map((turn) => turn.charged));
+
+export function average(turns: readonly Turn[]): number | null {
+  const darts = chargedIn(turns);
+  return darts ? threeDartAverage(sum(turns.map((turn) => turn.scored)), darts) : null;
+}
+
+export const scoringTurns = (turns: readonly Turn[]) => turns.filter((turn) => turn.scoring);
+
+export function scoring(turns: readonly Turn[], enough = ENOUGH_FOR_SCORING): number | null {
+  const scoringOnly = scoringTurns(turns);
+  return chargedIn(scoringOnly) >= enough ? average(scoringOnly) : null;
+}
+
+export function finishing(turns: readonly Turn[]) {
+  const shots = turns.filter((turn) => turn.atDouble);
+  return { shots: shots.length, hits: shots.filter((turn) => turn.checkout).length };
+}
+
+export const TURN_BANDS = ["0–19", "20–39", "40–59", "60–79", "80–99", "100+"] as const;
+
+export const turnBands = (turns: readonly Turn[]): number[] =>
+  TURN_BANDS.map((_, band) => turns.filter((turn) => Math.min(5, Math.floor(turn.scored / 20)) === band).length);
+
+export const bestTurn = (turns: readonly Turn[]): Turn | undefined =>
+  turns.reduce<Turn | undefined>((best, turn) => (turn.scored > (best?.scored ?? 0) ? turn : best), undefined);
+
+export const DOUBLES: readonly Segment[] = [...BOARD_NUMBERS.map((n) => segmentFor(n, 2)), "Bull"];
+
+const lastDart = (turn: Turn): Segment => turn.darts.at(-1) ?? "Miss";
+
+export const doubleFinishes = (turns: readonly Turn[]): Turn[] =>
+  turns.filter((turn) => turn.checkout && info(lastDart(turn)).multiplier === 2);
+
+export function collectedDoubles(turns: readonly Turn[]): Map<Segment, Turn[]> {
+  const collected = new Map<Segment, Turn[]>();
+  for (const turn of doubleFinishes(turns)) {
+    const double = lastDart(turn);
+    collected.set(double, [...(collected.get(double) ?? []), turn]);
+  }
+  return collected;
+}
+
+interface ShortestLeg {
+  start: number;
+  out: RingRule;
+  darts: number;
+  leg: Leg;
+}
+
+export function shortestLegs(legs: readonly Leg[], playerId: string): ShortestLeg[] {
+  const best = new Map<string, ShortestLeg & { finished: number }>();
+  for (const leg of legs) {
+    const turns = turnsIn([leg], playerId);
+    if (!turns.at(-1)?.checkout) continue;
+    const key = `${leg.start} ${leg.out}`;
+    const darts = chargedIn(turns);
+    const known = best.get(key);
+    const finished = (known?.finished ?? 0) + 1;
+    best.set(
+      key,
+      known && known.darts <= darts ? { ...known, finished } : { start: leg.start, out: leg.out, darts, leg, finished },
+    );
+  }
+  return [...best.values()].sort((a, b) => b.finished - a.finished);
+}
+
+export interface FormPoint {
+  evening: Evening;
+  value: number;
+  rolling: number | null;
+  over: number;
+}
+
+export function form(evenings: readonly Evening[], playerId: string): FormPoint[] {
+  const own = eveningsOf(evenings, playerId);
+  return own.flatMap((evening, i) => {
+    const value = scoring(turnsOf([evening], playerId), ENOUGH_FOR_A_DOT);
+    if (value === null) return [];
+    const window = own.slice(Math.max(0, i + 1 - RECENT_EVENINGS), i + 1);
+    const rolling = window.length < ENOUGH_FOR_A_LINE ? null : scoring(turnsOf(window, playerId));
+    return [{ evening, value, rolling, over: window.length }];
+  });
+}
+
+export function mostLegs(legs: readonly Leg[]): { playerIds: string[]; won: number } {
+  const wins = new Map<string, number>();
+  for (const { winnerId } of legs) if (winnerId) wins.set(winnerId, (wins.get(winnerId) ?? 0) + 1);
+  const won = Math.max(0, ...wins.values());
+  return { won, playerIds: [...wins].filter(([, n]) => n === won).map(([id]) => id) };
+}
+
+export const byLegsWon = (legs: readonly Leg[], playerIds: readonly string[]): string[] =>
+  [...playerIds].sort((a, b) => legsWonBy(legs, b) - legsWonBy(legs, a));
+
+export type Moment = { playerId: string; legId: string } & (
+  | { kind: "firstLeg"; darts: Segment[] }
+  | { kind: "finish"; points: number; darts: Segment[] }
+  | { kind: "shortest"; start: number; count: number }
+  | { kind: "turn"; points: number; darts: Segment[] }
+);
+
+const MOMENT_ORDER: readonly Moment["kind"][] = ["firstLeg", "finish", "shortest", "turn"];
+const ENOUGH_FOR_A_RECORD = 3;
+
+function momentFor(now: readonly Leg[], before: readonly Evening[], playerId: string): Moment | undefined {
+  const turns = turnsIn(now, playerId);
+  const earlier = eveningsOf(before, playerId);
+  const earlierLegs = legsWith(earlier, playerId);
+  const earlierTurns = turnsOf(earlier, playerId);
+
+  const won = now.find((l) => l.winnerId === playerId);
+  if (won && before.length > 0 && legsWonBy(earlierLegs, playerId) === 0) {
+    const darts = turnsIn([won], playerId).at(-1)?.darts ?? [];
+    return { kind: "firstLeg", playerId, legId: won.id, darts };
+  }
+  if (earlier.length < ENOUGH_FOR_A_RECORD) return undefined;
+
+  const finish = bestTurn(doubleFinishes(turns));
+  const oldFinish = bestTurn(doubleFinishes(earlierTurns));
+  if (finish && oldFinish && finish.scored > oldFinish.scored) {
+    return { kind: "finish", playerId, legId: finish.legId, points: finish.scored, darts: finish.darts };
+  }
+  const oldShortest = shortestLegs(earlierLegs, playerId);
+  const shortest = shortestLegs(now, playerId).find((s) =>
+    oldShortest.some((old) => old.start === s.start && old.out === s.out && s.darts < old.darts),
+  );
+  if (shortest) {
+    return {
+      kind: "shortest",
+      playerId,
+      legId: shortest.leg.id,
+      start: shortest.start,
+      count: shortest.darts,
+    };
+  }
+  const turn = bestTurn(turns);
+  const oldTurn = bestTurn(earlierTurns);
+  if (turn && oldTurn && turn.scored > oldTurn.scored) {
+    return { kind: "turn", playerId, legId: turn.legId, points: turn.scored, darts: turn.darts };
+  }
+  return undefined;
+}
+
+export function moments(now: readonly Leg[], before: readonly Evening[], playerIds: readonly string[]): Moment[] {
+  return playerIds
+    .flatMap((id) => momentFor(now, before, id) ?? [])
+    .sort((a, b) => MOMENT_ORDER.indexOf(a.kind) - MOMENT_ORDER.indexOf(b.kind))
+    .slice(0, 3);
+}
+
+export function splitAtMatch(evenings: readonly Evening[], matchId: string) {
+  const tonight = evenings.find((e) => allLegs(e).some((l) => l.matchId === matchId));
+  if (!tonight) return undefined;
+  const others = (legs: Leg[]) => legs.filter((l) => l.matchId !== matchId);
+  return {
+    tonight,
+    match: allLegs(tonight).filter((l) => l.matchId === matchId),
+    before: [
+      ...evenings.slice(0, evenings.indexOf(tonight)),
+      { ...tonight, legs: others(tonight.legs), openLegs: others(tonight.openLegs) },
+    ],
+  };
 }

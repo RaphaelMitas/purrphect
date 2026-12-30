@@ -10,7 +10,7 @@ import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
 import { Link, router } from "expo-router";
 import { type SQLiteDatabase, useSQLiteContext } from "expo-sqlite";
-import { BarChart3, Settings, Star } from "lucide-react-native";
+import { BarChart3, ChevronRight, Settings, Star } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,28 +19,22 @@ import {
   deleteMatch,
   isRegular,
   latestOpenMatch,
+  listPlayers,
   listSetups,
-  loadPlayersAndMatches,
   type Player,
   renameSetup,
   type Setup,
   savesSettled,
   setFavorite,
 } from "@/db/repo";
-import { progressFor } from "@/game/levels";
-import { playerStats } from "@/game/stats";
 import { replay } from "@/game/x01";
 import { useFocusData } from "@/hooks/useFocusData";
 import { useT } from "@/i18n/LanguageProvider";
 import { relativeDay, rulesSummary, setupName } from "@/lib/format";
 
 async function loadHome(db: SQLiteDatabase) {
-  const [{ players, matches }, setups, open] = await Promise.all([
-    loadPlayersAndMatches(db),
-    listSetups(db),
-    latestOpenMatch(db),
-  ]);
-  return { players, setups, open, matches };
+  const [players, setups, open] = await Promise.all([listPlayers(db), listSetups(db), latestOpenMatch(db)]);
+  return { players, setups, open };
 }
 
 function Avatars({ ids, players }: { ids: string[]; players: Map<string, Player> }) {
@@ -81,13 +75,7 @@ export default function Home() {
   const [data, reload] = useFocusData(loadHome);
   const [renaming, setRenaming] = useState<Setup | null>(null);
   const players = useMemo(() => byId(data?.players ?? []), [data?.players]);
-  const regulars = useMemo(
-    () =>
-      (data?.players ?? [])
-        .filter(isRegular)
-        .map((p) => ({ player: p, progress: progressFor(playerStats(data?.matches ?? [], p.id)) })),
-    [data],
-  );
+  const regulars = data?.players.filter(isRegular) ?? [];
 
   const toggleFavorite = async (s: Setup) => {
     await setFavorite(db, s.id, !s.favorite);
@@ -193,17 +181,12 @@ export default function Home() {
   const people = (
     <Panel title={t.players} className="gap-1">
       {regulars.length === 0 && <Text className="text-sm text-muted-foreground">{t.home.playersEmpty}</Text>}
-      {regulars.map(({ player: p, progress }) => (
-        <Link key={p.id} href={`/player/${p.id}`} asChild>
+      {regulars.map((p) => (
+        <Link key={p.id} href={`/stats/player/${p.id}`} asChild>
           <Pressable className="flex-row items-center gap-3 border-t border-border py-2 active:opacity-70">
             <Cat size={30} color={p.color} />
-            <View className="flex-1">
-              <Text className="font-nunito-bold text-base">{p.name}</Text>
-              <Text className="text-xs text-muted-foreground">
-                {t.level(progress.level)} · {t.levels[progress.current.key]}
-              </Text>
-            </View>
-            <Text className="text-xs text-muted-foreground">{progress.xp} XP</Text>
+            <Text className="flex-1 font-nunito-bold text-base">{p.name}</Text>
+            <Icon as={ChevronRight} className="size-4 text-muted-foreground" />
           </Pressable>
         </Link>
       ))}

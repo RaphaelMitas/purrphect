@@ -1,85 +1,161 @@
 import { describe, expect, it } from "vitest";
-import { progressFor } from "./levels";
-import { DEFAULT_RULES } from "./rules";
+import { DEFAULT_RULES, type Rules } from "./rules";
 import type { Segment } from "./segments";
-import { type PlayedMatch, playerStats } from "./stats";
+import {
+  average,
+  collectedDoubles,
+  finishing,
+  form,
+  groupEvenings,
+  legsWith,
+  moments,
+  mostLegs,
+  type PlayedMatch,
+  recentEvenings,
+  scoring,
+  scoringTurns,
+  shortestLegs,
+  splitAtMatch,
+  turnBands,
+  turnsOf,
+} from "./stats";
 import { matchAverage, replay } from "./x01";
 
-const visit = (...darts: Segment[]) => darts;
-const segments: Segment[] = [
-  ...visit("T20", "T20", "T20"),
-  ...visit("S1", "S1", "S1"),
-  ...visit("T20", "T20", "T20"),
-  ...visit("S1", "S1", "S1"),
-  ...visit("T20", "T19", "D12"),
-];
-const match: PlayedMatch = {
-  id: "m1",
-  rules: { ...DEFAULT_RULES, firstTo: 1 },
-  playerIds: ["ruffy", "lou"],
-  segments,
-  finishedAt: Date.UTC(2026, 10, 7, 20),
-};
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+const miss3: Segment[] = ["Miss", "Miss", "Miss"];
+const max: Segment[] = ["T20", "T20", "T20"];
+const nineDarter: Segment[] = [...max, ...miss3, ...max, ...miss3, "T20", "T19", "D12"];
 
-describe("player stats", () => {
-  it("computes averages, bands and finishes from darts", () => {
-    const s = playerStats([match], "ruffy");
-    expect(s.darts).toBe(9);
-    expect(s.average).toBeCloseTo(167);
-    expect(s.bands["180"]).toBe(2);
-    expect(s.highestFinish).toBe(141);
-    expect(s.legsWon).toBe(1);
-    expect(s.bestLegDarts).toBe(9);
+let made = 0;
+const match = (segments: Segment[], rules: Partial<Rules> = {}, finishedAt = 0, playerIds = ["ruffy", "lou"]) =>
+  ({
+    id: `m${made++}`,
+    rules: { ...DEFAULT_RULES, firstTo: 1, ...rules },
+    playerIds,
+    segments,
+    finishedAt,
+  }) satisfies PlayedMatch;
+
+const turns = (matches: PlayedMatch[], id = "ruffy") => turnsOf(groupEvenings(matches), id);
+
+describe("evenings", () => {
+  it("keeps matches together until five hours pass without one", () => {
+    const evenings = groupEvenings([9, 0, 4].map((h) => match(nineDarter, {}, h * HOUR)));
+    expect(evenings.map((e) => [e.at / HOUR, e.legs.length])).toEqual([[0, 3]]);
+    expect(groupEvenings([match(nineDarter), match(nineDarter, {}, 6 * HOUR)])).toHaveLength(2);
   });
 
-  it("counts darts at a finish and per-double hits", () => {
-    const s = playerStats([match], "ruffy");
-    expect(s.finishAttempts).toBe(1);
-    expect(s.checkouts).toBe(1);
-    expect(s.doubles.D12).toEqual({ attempts: 1, hits: 1 });
-    expect(s.byRange.find((r) => r.label === "121-170")).toEqual({ label: "121-170", chances: 1, hits: 1 });
+  it("counts the turns of a game ended early, but not its open leg", () => {
+    const [evening] = groupEvenings([match([...max, ...miss3, "T20"])]);
+    expect(evening?.legs).toEqual([]);
+    expect(evening?.openLegs).toHaveLength(1);
+    expect(turns([match([...max, ...miss3, "T20"])])).toHaveLength(1);
   });
 
-  it("counts a game ended early without its open leg", () => {
-    const s = playerStats([{ ...match, segments: segments.slice(0, 6) }], "ruffy");
-    expect(s).toMatchObject({ matches: 1, darts: 3, legsPlayed: 0, legsWon: 0 });
+  it("gives a leg cut off by the round limit to nobody", () => {
+    const [evening] = groupEvenings([match([...max, ...miss3], { maxRounds: 1 })]);
+    expect(evening?.legs.map((l) => l.winnerId)).toEqual([null]);
+    expect(mostLegs(evening?.legs ?? [])).toEqual({ won: 0, playerIds: [] });
   });
 
-  it("counts a leg cut off by the round limit as played but won by nobody", () => {
-    const capped = { ...match, rules: { ...match.rules, maxRounds: 1 }, segments: segments.slice(0, 6) };
-    expect(playerStats([capped], "ruffy")).toMatchObject({ legsPlayed: 1, legsWon: 0, bestLegDarts: null });
-  });
-
-  it("charges a bust as a full visit of three darts", () => {
-    const busted = {
-      ...match,
-      segments: [
-        ...segments.slice(0, 12),
-        ...visit("T20", "T19", "S20"),
-        ...visit("S1", "S1", "S1"),
-        ...visit("T20"),
-        ...visit("S1", "S1", "S1"),
-        ...visit("D2"),
-      ],
-    };
-    const s = playerStats([busted], "ruffy");
-    expect(s.average).toBeCloseTo((501 / 13) * 3);
-    expect(matchAverage(replay(busted.rules, 2, busted.segments), 0)).toBeCloseTo(s.average);
-    expect(s.bestLegDarts).toBe(13);
-    expect(s.darts).toBe(11);
-  });
-
-  it("ignores players who did not play", () => {
-    expect(playerStats([match], "mia").matches).toBe(0);
+  it("looks at each player's own last ten", () => {
+    const matches = Array.from({ length: 12 }, (_, i) =>
+      match(nineDarter, {}, i * DAY, i < 11 ? ["ruffy", "lou"] : ["lou", "mia"]),
+    );
+    const evenings = groupEvenings(matches);
+    expect(recentEvenings(evenings, "ruffy").map((e) => e.at / DAY)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(legsWith(evenings, "ruffy", "lou")).toHaveLength(11);
   });
 });
 
-describe("levels", () => {
-  it("awards xp and badges", () => {
-    const p = progressFor(playerStats([match], "ruffy"));
-    expect(p.counts).toMatchObject({ legPlayed: 1, legWon: 1, oneEighty: 2, bigFinish: 1 });
-    expect(p.xp).toBe(20 + 50 + 200 + 80 + 10);
-    expect(p.badges).toEqual(expect.arrayContaining(["first180", "bigFinish", "fifteenDarter"]));
-    expect(p.current.key).toBe("yarnChaser");
+describe("numbers", () => {
+  it("averages like the match screen and charges a bust as three darts", () => {
+    const busted = match([...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20", ...miss3, "T20"]);
+    expect(turns([busted]).at(-1)).toMatchObject({ bust: true, scored: 0, charged: 3 });
+    expect(average(turns([busted]))).toBeCloseTo(matchAverage(replay(busted.rules, 2, busted.segments), 0));
+  });
+
+  it("scores only turns that start above 170, and only with a straight in", () => {
+    expect(scoringTurns(turns([match(nineDarter)])).map((turn) => turn.before)).toEqual([501, 321]);
+    expect(scoringTurns(turns([match(nineDarter, { in: "double" })]))).toEqual([]);
+    expect(scoring(turns([match(nineDarter)]))).toBeNull();
+    expect(scoring(turns([match(nineDarter)]), 6)).toBe(180);
+  });
+
+  it("counts a turn as a shot at the double once, and only when it was one", () => {
+    const shots = (start: number, darts: Segment[]) => finishing(turns([match(darts, { start })]));
+    expect(shots(40, ["Miss", "Miss", "D20"])).toEqual({ shots: 1, hits: 1 });
+    expect(shots(40, miss3)).toEqual({ shots: 1, hits: 0 });
+    expect(shots(50, ["S10", "Miss", "Miss"])).toEqual({ shots: 1, hits: 0 });
+    expect(shots(50, ["S1", "Miss", "Miss"])).toEqual({ shots: 0, hits: 0 });
+    expect(shots(50, ["Bull"])).toEqual({ shots: 1, hits: 1 });
+    expect(finishing(turns([match(["D20"], { start: 40, out: "straight" })]))).toEqual({ shots: 0, hits: 0 });
+  });
+
+  it("puts every turn in one band", () => {
+    expect(turnBands(turns([match(nineDarter)]))).toEqual([0, 0, 0, 0, 0, 3]);
+  });
+
+  it("collects the doubles that ended a leg, for everyone who got out", () => {
+    const places = match([...miss3, "D20", "S2", "D19"], { start: 40, finish: "places" }, 0, ["ruffy", "lou", "mia"]);
+    const bull = match(["Bull"], { start: 50 });
+    const straight = match(["S20"], { start: 20, out: "straight" });
+    expect([...collectedDoubles(turns([places, bull, straight])).keys()]).toEqual(["Bull"]);
+    expect([...collectedDoubles(turns([places], "lou")).keys()]).toEqual(["D20"]);
+    expect([...collectedDoubles(turns([places], "mia")).keys()]).toEqual(["D19"]);
+  });
+
+  it("keeps the shortest leg per start and way out", () => {
+    const legs = legsWith(
+      groupEvenings([
+        match(["Miss", "D20"], { start: 40 }),
+        match(["D20"], { start: 40 }),
+        match(["S20", "S20"], { start: 40, out: "straight" }),
+      ]),
+      "ruffy",
+    );
+    expect(shortestLegs(legs, "ruffy").map((s) => [s.start, s.out, s.darts])).toEqual([
+      [40, "double", 1],
+      [40, "straight", 2],
+    ]);
+  });
+
+  it("draws an evening's dot from 30 darts and the line from five evenings", () => {
+    const ones: Segment[] = ["S1", "S1", "S1"];
+    const long = Array.from({ length: 12 }, () => [...ones, ...miss3]).flat();
+    const matches = Array.from({ length: 5 }, (_, i) => match(long, {}, i * DAY));
+    const points = form(groupEvenings([...matches, match(nineDarter, {}, 5 * DAY)]), "ruffy");
+    expect(points.map((p) => p.value)).toEqual([3, 3, 3, 3, 3]);
+    expect(points.map((p) => p.rolling)).toEqual([null, null, null, null, 3]);
+  });
+});
+
+describe("moments", () => {
+  const slow = (i: number) => match(["Miss", "D20"], { start: 40 }, i * DAY);
+
+  it("names a first leg ever, but not on the first evening", () => {
+    const first = match([...miss3, "D20"], { start: 40 }, DAY);
+    const evenings = groupEvenings([slow(0), first]);
+    expect(moments(evenings[0]?.legs ?? [], [], ["ruffy"])).toEqual([]);
+    expect(moments(evenings[1]?.legs ?? [], evenings.slice(0, 1), ["lou"])).toMatchObject([
+      { kind: "firstLeg", playerId: "lou", darts: ["D20"] },
+    ]);
+  });
+
+  it("calls a record only after three evenings", () => {
+    const fast = match(["D20"], { start: 40 }, 3 * DAY);
+    const evenings = groupEvenings([slow(0), slow(1), slow(2), fast]);
+    const now = evenings[3]?.legs ?? [];
+    expect(moments(now, evenings.slice(0, 3), ["ruffy"])).toMatchObject([{ kind: "shortest", start: 40, count: 1 }]);
+    expect(moments(now, evenings.slice(1, 3), ["ruffy"])).toEqual([]);
+  });
+
+  it("compares a match with everything before it, earlier tonight included", () => {
+    const [a, b] = [slow(0), match(["D20"], { start: 40 }, HOUR)];
+    const split = splitAtMatch(groupEvenings([a, b]), b.id);
+    expect(split?.tonight.legs).toHaveLength(2);
+    expect(split?.match.map((l) => l.matchId)).toEqual([b.id]);
+    expect(split?.before.flatMap((e) => e.legs.map((l) => l.matchId))).toEqual([a.id]);
   });
 });

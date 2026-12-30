@@ -151,6 +151,8 @@ function readable(rgb, surfaces, lighten, min) {
   return out;
 }
 
+const readableOn = (hex, surface, lighten) => rgbToHex(readable(hexToRgb(hex), [hexToRgb(surface)], lighten, 3));
+
 function pageColor(theme) {
   const mood = PAGE[theme.mood];
   const hue = 220 + (180 * theme.warmth) / 100;
@@ -236,5 +238,6 @@ module.exports = {
   hexToHsl,
   hslToHex,
   hexToRgb,
+  readableOn,
   contrast,
 };

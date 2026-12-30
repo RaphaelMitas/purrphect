@@ -34,6 +34,6 @@ appId: com.purrphect.dart
     timeout: 10000
 - tapOn: "Statistics"
 - extendedWaitUntil:
-    visible: "3-dart avg"
+    visible: "3-dart average"
     timeout: 10000
-- assertVisible: "57.0"
+- assertVisible: "57"
