@@ -78,7 +78,7 @@ export function FormChart({
       }
       callout={(i) => {
         const p = points[i];
-        if (!p) return { value: "", detail: "" };
+        if (!p) return undefined;
         const date = shortDate(t, p.evening.at);
         return {
           value: whole(p.value),

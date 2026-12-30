@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import { byId, isRegular, type loadPlayersAndMatches, type Player, playerColor } from "@/db/repo";
 import { type Evening, eveningsOf, groupEvenings, playersIn } from "@/game/stats";
 import { useT } from "@/i18n/LanguageProvider";
@@ -14,7 +22,7 @@ interface StatsData {
 
 interface Highlight {
   highlighted: string | null;
-  setHighlighted: (playerId: string | null) => void;
+  setHighlighted: Dispatch<SetStateAction<string | null>>;
 }
 
 const StatsContext = createContext<StatsData | null>(null);

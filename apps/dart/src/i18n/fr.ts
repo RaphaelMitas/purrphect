@@ -151,8 +151,8 @@ export const fr = {
     worthRemembering: "À retenir",
     firstLeg: (name: string) => `${name} : premier leg gagné`,
     bestFinish: (name: string, points: number) => `${name} : meilleur finish, ${points}`,
-    bestShortest: (name: string, start: number, darts: number) =>
-      `${name} : meilleur ${start}, ${plural(darts, "fléchette", "fléchettes")}`,
+    bestShortest: (name: string, leg: string, darts: number) =>
+      `${name} : meilleur ${leg}, ${plural(darts, "fléchette", "fléchettes")}`,
     bestTurnYet: (name: string, points: number) => `${name} : meilleure volée, ${points}`,
     lastTen: "Dix dernières soirées",
     lastTenLegs: "legs, dix dernières soirées communes",
@@ -186,7 +186,7 @@ export const fr = {
     bests: "Records",
     highestFinish: "Plus gros finish",
     bestTurn: "Meilleure volée",
-    fewestDarts: (start: number) => `Leg le plus court, ${start}`,
+    fewestDarts: (leg: string) => `Leg le plus court, ${leg}`,
     turnBands: "Points par volée",
     bandTurns: (n: number) => plural(n, "volée", "volées"),
     bandShare: (band: string, oneIn: number) => `${band} points, 1 sur ${oneIn}`,

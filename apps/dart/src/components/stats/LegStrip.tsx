@@ -3,7 +3,6 @@ import { usePalette } from "@purrphect/ui/lib/theme";
 import { Text } from "@purrphect/ui/text";
 import { View } from "react-native";
 import { Circle, G, Rect } from "react-native-svg";
-import { SegmentChips } from "@/components/SegmentChip";
 import { byLegsWon, type Evening, legsWonBy, playersIn, winningDarts } from "@/game/stats";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
@@ -49,7 +48,7 @@ export function LegStrip({
         onPick={onSelect}
         callout={(i) => {
           const leg = legs[i];
-          return leg ? { value: summary(leg), detail: t.stats.legTitle(i + 1, leg.start) } : { value: "", detail: "" };
+          return leg && { value: summary(leg), detail: t.stats.legTitle(i + 1, leg.start) };
         }}
         below={
           onSelect
@@ -58,8 +57,10 @@ export function LegStrip({
                 const leg = active === null ? undefined : legs[active];
                 return (
                   <PickedRow hint={t.stats.pickLeg} onPress={leg && (() => openLeg(leg.id))}>
-                    <RowText title={t.stats.legTitle((active ?? 0) + 1, leg?.start ?? 0)} />
-                    <SegmentChips darts={leg ? winningDarts(leg) : []} />
+                    <RowText
+                      title={t.stats.legTitle((active ?? 0) + 1, leg?.start ?? 0)}
+                      darts={leg && winningDarts(leg)}
+                    />
                   </PickedRow>
                 );
               }

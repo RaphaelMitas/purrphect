@@ -10,11 +10,13 @@ const SHOWN = 8;
 export function Sidebar({
   selected,
   onPlayer,
+  onFinishing,
   onEvening,
   onAllEvenings,
 }: {
   selected: string | undefined;
   onPlayer: (id: string) => void;
+  onFinishing: (id: string) => void;
   onEvening: (id: string) => void;
   onAllEvenings: () => void;
 }) {
@@ -36,7 +38,7 @@ export function Sidebar({
         onOpen={onEvening}
         onAll={evenings.length > SHOWN ? onAllEvenings : undefined}
       />
-      <DoublesCollected />
+      <DoublesCollected onOpen={onFinishing} />
     </ScrollView>
   );
 }

@@ -3,7 +3,6 @@ import { Text } from "@purrphect/ui/text";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import { SegmentChips } from "@/components/SegmentChip";
 import { label, type Segment } from "@/game/segments";
 import { DOUBLES, type Turn } from "@/game/stats";
 import { useHover } from "@/hooks/useHover";
@@ -75,8 +74,9 @@ export function DoubleDots({ collected, color }: { collected: Map<Segment, Turn[
           </View>
         ))}
       <PickedRow hint={t.stats.tapDouble} onPress={active ? () => openLeg(active.legId) : undefined}>
-        <RowText title={String(active?.scored)}>{shortDate(t, active?.at ?? 0)}</RowText>
-        <SegmentChips darts={active?.darts ?? []} />
+        <RowText title={String(active?.scored)} darts={active?.darts}>
+          {shortDate(t, active?.at ?? 0)}
+        </RowText>
       </PickedRow>
       {missing.length > 0 && (
         <Text className="text-xs text-muted-foreground">

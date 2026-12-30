@@ -2,11 +2,9 @@ import { Cat } from "@purrphect/ui/cat";
 import { useWide } from "@purrphect/ui/hooks/use-wide";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Panel } from "@purrphect/ui/panel";
-import { Text } from "@purrphect/ui/text";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
-import { SegmentChips } from "@/components/SegmentChip";
-import { byLegsWon, type Evening, legsWonBy, moments, mostLegs, playersIn, turnsOf, winningDarts } from "@/game/stats";
+import { allLegs, byLegsWon, type Evening, legsWonBy, moments, playersIn, turnsOf, winningDarts } from "@/game/stats";
 import { useColumns } from "@/hooks/useColumns";
 import { useT } from "@/i18n/LanguageProvider";
 import { longDate } from "@/lib/format";
@@ -16,7 +14,7 @@ import { MomentText } from "./MomentText";
 import { Row, RowText } from "./Row";
 import { useStats } from "./StatsData";
 import { PageHero } from "./StatsPage";
-import { NumbersTable, openLeg, openPlayer, useLegSummary } from "./Tables";
+import { NumbersTable, openLeg, openPlayer, useLegSummary, useWinners } from "./Tables";
 
 export function Moments({ evening }: { evening: Evening }) {
   const t = useT();
@@ -24,7 +22,7 @@ export function Moments({ evening }: { evening: Evening }) {
   const found = useMemo(
     () =>
       moments(
-        evening.legs,
+        allLegs(evening),
         evenings.slice(0, evenings.indexOf(evening)),
         crew.map((p) => p.id),
       ),
@@ -52,16 +50,16 @@ export function EveningDetail({ evening }: { evening: Evening }) {
   const [selected, setSelected] = useState(evening.legs.length - 1);
   const summary = useLegSummary();
   const { legs, openLegs } = evening;
-  const best = mostLegs(legs);
+  const { won, names, color } = useWinners(evening);
   const ids = byLegsWon(legs, playersIn(evening));
   const shown = legs[selected];
 
   return (
     <>
       <PageHero
-        color={player(best.playerIds[0] ?? ids[0] ?? "").color}
-        title={t.stats.night(best.playerIds.map((id) => player(id).name))}
-        subtitle={`${longDate(t, evening.at)}, ${t.stats.legsOf(best.won, legs.length)}`}
+        color={color}
+        title={t.stats.night(names)}
+        subtitle={[longDate(t, evening.at), ...(won ? [t.stats.legsOf(won, legs.length)] : [])].join(", ")}
       />
       {legs.length > 0 && (
         <Panel title={t.stats.whoWonEachLeg}>
@@ -106,12 +104,10 @@ export function EveningDetail({ evening }: { evening: Evening }) {
                       ? t.stats.unfinishedLeg(leg.start)
                       : t.stats.legTitle(legs.indexOf(leg) + 1, leg.start)
                   }
+                  darts={winningDarts(leg)}
                 >
-                  {openLegs.includes(leg) ? undefined : (
-                    <Text className="text-xs text-muted-foreground">{summary(leg)}</Text>
-                  )}
+                  {openLegs.includes(leg) ? undefined : summary(leg)}
                 </RowText>
-                {leg.winnerId && <SegmentChips darts={winningDarts(leg)} />}
               </Row>
             ))}
           </View>

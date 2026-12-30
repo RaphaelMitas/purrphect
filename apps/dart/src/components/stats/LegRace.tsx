@@ -6,7 +6,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Circle, G, Line, Path, Text as SvgText } from "react-native-svg";
 import { SegmentChips } from "@/components/SegmentChip";
-import { type Leg, turnsIn } from "@/game/stats";
+import { bestTurn, type Leg, turnsIn } from "@/game/stats";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
 import { AxisEnds, LegendItem, linePath, Plot } from "./Plot";
@@ -15,6 +15,7 @@ import { useHighlight, useStats } from "./StatsData";
 
 const LABELS = 68;
 const LABEL_GAP = 15;
+const LABEL_TOP = 8;
 const FADED = 0.18;
 
 export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: number; beside?: boolean }) {
@@ -40,6 +41,7 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
     const [below, label] = [labels[i - 1], labels[i]];
     if (below && label) label.y = Math.min(label.y, below.y - LABEL_GAP);
   }
+  const cutOff = Math.max(0, LABEL_TOP - (labels.at(-1)?.y ?? LABEL_TOP));
 
   return (
     <Plot
@@ -49,12 +51,7 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
       positions={(width) => Array.from({ length: last + 1 }, (_, i) => 4 + (i * (width - LABELS - 4)) / last)}
       legend={<LegendItem>{t.stats.pointsLeft(leg.start)}</LegendItem>}
       callout={(i) => {
-        const best = lines
-          .flatMap((l) => l.turns[i - 1] ?? [])
-          .reduce<{ playerId: string; scored: number } | undefined>(
-            (top, turn) => (turn.scored > (top?.scored ?? 0) ? turn : top),
-            undefined,
-          );
+        const best = bestTurn(lines.flatMap((l) => l.turns[i - 1] ?? []));
         return i === 0
           ? { value: t.stats.start, detail: t.stats.toGo(leg.start) }
           : { value: t.stats.turn(i), detail: best ? t.stats.mostPoints(player(best.playerId).name, best.scored) : "" };
@@ -80,13 +77,15 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
                   chevron={false}
                   selected={followed === id}
                   onPress={() => setFollowed(followed === id ? null : id)}
-                  className="min-h-11 gap-2"
+                  className="min-h-16 gap-2"
                 >
                   <Cat size={24} color={player(id).color} />
-                  <Text className="flex-1 font-nunito-bold text-sm" numberOfLines={1}>
-                    {player(id).name}
-                  </Text>
-                  {turn && <SegmentChips darts={turn.darts} />}
+                  <View className="flex-1 gap-0.5">
+                    <Text className="font-nunito-bold text-sm" numberOfLines={1}>
+                      {player(id).name}
+                    </Text>
+                    {turn && <SegmentChips darts={turn.darts} />}
+                  </View>
                   <Text className={cn("w-11 text-right text-sm", turn?.bust && "text-destructive-ink")}>
                     {turn ? (turn.bust ? t.stats.bust : turn.scored) : "–"}
                   </Text>
@@ -139,10 +138,15 @@ export function LegRace({ leg, height = 210, beside }: { leg: Leg; height?: numb
           ))}
           {labels.map((label) => (
             <G key={label.id} opacity={opacity(label.id)}>
-              <Circle cx={width - LABELS + 8} cy={label.y} r={3.5} fill={seriesColor(player(label.id).color)} />
+              <Circle
+                cx={width - LABELS + 8}
+                cy={label.y + cutOff}
+                r={3.5}
+                fill={seriesColor(player(label.id).color)}
+              />
               <SvgText
                 x={width - LABELS + 16}
-                y={label.y + 4}
+                y={label.y + cutOff + 4}
                 fontSize={12}
                 fontFamily={label.id === leg.winnerId ? "Nunito_800ExtraBold" : "Nunito_600SemiBold"}
                 fill={palette.foreground}

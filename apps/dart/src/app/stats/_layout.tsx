@@ -41,6 +41,7 @@ export default function StatsLayout() {
                     <Sidebar
                       selected={selected}
                       onPlayer={(id) => show("player/[id]/index", id)}
+                      onFinishing={(id) => show("player/[id]/finishing", id)}
                       onEvening={(id) => show("evening/[id]", id)}
                       onAllEvenings={() => show("evenings")}
                     />

@@ -155,7 +155,9 @@ describe("moments", () => {
     const fast = match(["D20"], { start: 40 }, 3 * DAY);
     const evenings = groupEvenings([slow(0), slow(1), slow(2), fast]);
     const now = evenings[3]?.legs ?? [];
-    expect(moments(now, evenings.slice(0, 3), ["ruffy"])).toMatchObject([{ kind: "shortest", start: 40, count: 1 }]);
+    expect(moments(now, evenings.slice(0, 3), ["ruffy"])).toMatchObject([
+      { kind: "shortest", start: 40, out: "double", count: 1 },
+    ]);
     expect(moments(now, evenings.slice(1, 3), ["ruffy"])).toEqual([]);
   });
 

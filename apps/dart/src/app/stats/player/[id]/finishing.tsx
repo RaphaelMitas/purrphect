@@ -1,6 +1,5 @@
 import { Panel } from "@purrphect/ui/panel";
 import { View } from "react-native";
-import { SegmentChips } from "@/components/SegmentChip";
 import { DoubleDots } from "@/components/stats/DoubleDots";
 import { FinishingRate } from "@/components/stats/PlayerDetail";
 import { PlayerPage } from "@/components/stats/PlayerPage";
@@ -35,8 +34,9 @@ function Finishing({ player }: { player: Player }) {
           <View>
             {highest.map((finish) => (
               <Row key={finish.legId} onPress={() => openLeg(finish.legId)}>
-                <RowText title={String(finish.scored)}>{shortDate(t, finish.at)}</RowText>
-                <SegmentChips darts={finish.darts} />
+                <RowText title={String(finish.scored)} darts={finish.darts}>
+                  {shortDate(t, finish.at)}
+                </RowText>
               </Row>
             ))}
           </View>

@@ -38,7 +38,7 @@ export function DuelChart({ evenings, players: [a, b] }: { evenings: Evening[]; 
       }
       callout={(i) => {
         const s = shared[i];
-        return s ? { value: `${s.a} : ${s.b}`, detail: shortDate(t, s.evening.at) } : { value: "", detail: "" };
+        return s && { value: `${s.a} : ${s.b}`, detail: shortDate(t, s.evening.at) };
       }}
       below={(active) => {
         const evening = active === null ? undefined : shared[active]?.evening;

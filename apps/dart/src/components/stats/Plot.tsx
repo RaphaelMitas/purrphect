@@ -71,7 +71,7 @@ export function Plot({
   height: number;
   positions: (width: number) => number[];
   legend: ReactNode;
-  callout: (index: number) => Callout;
+  callout: (index: number) => Callout | undefined;
   selected?: number | null;
   onPick?: (index: number) => void;
   below?: (active: number | null) => ReactNode;

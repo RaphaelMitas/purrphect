@@ -1,5 +1,5 @@
 import type { Player, Setup } from "@/db/repo";
-import type { Rules } from "@/game/rules";
+import type { RingRule, Rules } from "@/game/rules";
 import type { Messages } from "@/i18n/en";
 
 export const DAY = 24 * 60 * 60 * 1000;
@@ -14,6 +14,9 @@ export function rulesSummary(t: Messages, rules: Rules): string {
   if (rules.maxRounds !== null) parts.push(t.rules.maxRounds(rules.maxRounds));
   return parts.join(" · ");
 }
+
+export const legName = (t: Messages, start: number, out: RingRule) =>
+  out === "double" ? String(start) : `${start}, ${t.rules.out[out]}`;
 
 export function setupName(setup: Setup, players: Map<string, Player>): string {
   if (setup.name) return setup.name;

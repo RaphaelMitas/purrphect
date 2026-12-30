@@ -14,6 +14,7 @@ import {
   legsWith,
   legsWonBy,
   mostLegs,
+  playersIn,
   recentEvenings,
   scoring,
   type Turn,
@@ -35,6 +36,16 @@ export function useLegSummary() {
     leg.winnerId
       ? t.stats.inDarts(player(leg.winnerId).name, chargedIn(turnsIn([leg], leg.winnerId)))
       : t.stats.nobodyWon;
+}
+
+export function useWinners(evening: Evening) {
+  const { player } = useStats();
+  const { playerIds, won } = mostLegs(evening.legs);
+  return {
+    won,
+    names: playerIds.map((id) => player(id).name),
+    color: player(playerIds[0] ?? playersIn(evening)[0] ?? "").color,
+  };
 }
 
 export function CrewTable({ selected, onOpen }: { selected?: string; onOpen: (playerId: string) => void }) {
@@ -94,14 +105,12 @@ function EveningRow({
   onOpen: (eveningId: string) => void;
 }) {
   const t = useT();
-  const { player } = useStats();
-  const best = mostLegs(evening.legs);
-  const names = best.playerIds.map((id) => player(id).name);
+  const { won, names, color } = useWinners(evening);
   return (
     <Row selected={selected} onPress={() => onOpen(evening.id)}>
-      <Cat size={28} color={player(best.playerIds[0] ?? "").color} />
+      <Cat size={28} color={color} />
       <RowText title={shortDate(t, evening.at)}>
-        {names.length ? `${t.and(names)}, ${t.stats.legsOf(best.won, evening.legs.length)}` : t.stats.night(names)}
+        {names.length ? `${t.and(names)}, ${t.stats.legsOf(won, evening.legs.length)}` : t.stats.night(names)}
       </RowText>
     </Row>
   );
@@ -144,6 +153,8 @@ export function EveningsPanel({
 
 export const openEvening = (id: string) => router.push(`/stats/evening/${id}`);
 export const openPlayer = (id: string) => router.push(`/stats/player/${id}`);
+export const openFinishing = (id: string) => router.push(`/stats/player/${id}/finishing`);
+export const openScoring = (id: string) => router.push(`/stats/player/${id}/scoring`);
 export const openLeg = (id: string) => router.push(`/stats/leg/${id}`);
 export const openEvenings = () => router.push("/stats/evenings");
 

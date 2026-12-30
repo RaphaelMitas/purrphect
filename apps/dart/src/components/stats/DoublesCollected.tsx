@@ -1,7 +1,6 @@
 import { Cat } from "@purrphect/ui/cat";
 import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
-import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { label } from "@/game/segments";
 import { collectedDoubles, DOUBLES, turnsOf } from "@/game/stats";
@@ -9,12 +8,13 @@ import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
 import { Row } from "./Row";
 import { useStats } from "./StatsData";
+import { openFinishing } from "./Tables";
 
 const ROW = 48;
 const CELL = 40;
-const FONT_SCALE = 1.4;
+const FONT_SCALE = 1.25;
 
-export function DoublesCollected() {
+export function DoublesCollected({ onOpen = openFinishing }: { onOpen?: (playerId: string) => void }) {
   const t = useT();
   const seriesColor = useSeriesColor();
   const { crew, evenings } = useStats();
@@ -32,7 +32,7 @@ export function DoublesCollected() {
               key={player.id}
               playerId={player.id}
               chevron={false}
-              onPress={() => router.push(`/stats/player/${player.id}/finishing`)}
+              onPress={() => onOpen(player.id)}
               className="mr-1 gap-2"
             >
               <Cat size={28} color={player.color} />

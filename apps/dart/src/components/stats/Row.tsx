@@ -2,9 +2,11 @@ import { Icon } from "@purrphect/ui/icon";
 import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import { ChevronRight } from "lucide-react-native";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
+import { SegmentChips } from "@/components/SegmentChip";
+import type { Segment } from "@/game/segments";
 import { useHover } from "@/hooks/useHover";
 import { useHighlight } from "./StatsData";
 
@@ -31,6 +33,7 @@ export function Row({
     setHovered(x !== null);
     if (playerId) setHighlighted(x === null ? null : playerId);
   });
+  useEffect(() => () => setHighlighted((now) => (now === playerId ? null : now)), [playerId, setHighlighted]);
   return (
     <GestureDetector gesture={hover}>
       <Pressable
@@ -74,11 +77,14 @@ export function PickedRow({
   );
 }
 
-export function RowText({ title, children }: { title: string; children?: ReactNode }) {
+export function RowText({ title, darts, children }: { title: string; darts?: Segment[]; children?: string }) {
   return (
-    <View className="flex-1">
-      <Text className="font-nunito-black text-base leading-5">{title}</Text>
-      {typeof children === "string" ? <Text className="text-xs text-muted-foreground">{children}</Text> : children}
+    <View className="flex-1 flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
+      <View className="max-w-full grow">
+        <Text className="font-nunito-black text-base leading-5">{title}</Text>
+        {children && <Text className="text-xs text-muted-foreground">{children}</Text>}
+      </View>
+      {darts && <SegmentChips darts={darts} />}
     </View>
   );
 }

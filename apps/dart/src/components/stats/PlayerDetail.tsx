@@ -5,7 +5,6 @@ import { Panel } from "@purrphect/ui/panel";
 import { Text } from "@purrphect/ui/text";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { SegmentChips } from "@/components/SegmentChip";
 import type { Player } from "@/db/repo";
 import {
   average,
@@ -26,13 +25,13 @@ import {
 import { useColumns } from "@/hooks/useColumns";
 import { useSeriesColor } from "@/hooks/useSeriesColor";
 import { useT } from "@/i18n/LanguageProvider";
-import { month, shortDate, whole } from "@/lib/format";
+import { legName, month, shortDate, whole } from "@/lib/format";
 import { EditPlayer } from "./EditPlayer";
 import { FormChart } from "./FormChart";
 import { Row, RowText } from "./Row";
 import { useStats } from "./StatsData";
 import { MoreButton, PageHero } from "./StatsPage";
-import { NumbersTable, openEvening, openLeg } from "./Tables";
+import { NumbersTable, openEvening, openFinishing, openLeg, openScoring } from "./Tables";
 import { TurnBands } from "./TurnBands";
 
 const RIVALS = 3;
@@ -137,8 +136,9 @@ function BestRow({ value, title, turn, onPress, at }: BestRowProps) {
   return (
     <Row onPress={onPress}>
       <Text className="w-14 font-nunito-black text-2xl">{value}</Text>
-      <RowText title={title}>{shortDate(t, at)}</RowText>
-      {turn && <SegmentChips darts={turn.darts} />}
+      <RowText title={title} darts={turn?.darts}>
+        {shortDate(t, at)}
+      </RowText>
     </Row>
   );
 }
@@ -180,7 +180,7 @@ function Bests({ playerId }: { playerId: string }) {
           <BestRow
             key={leg.id}
             value={darts}
-            title={out === "double" ? t.stats.fewestDarts(start) : `${t.stats.fewestDarts(start)}, ${t.rules.out[out]}`}
+            title={t.stats.fewestDarts(legName(t, start, out))}
             at={leg.at}
             onPress={() => openLeg(leg.id)}
           />
@@ -217,8 +217,8 @@ export function PlayerDetail({ player }: { player: Player }) {
   const own = eveningsOf(evenings, player.id);
   const turns = useRecentTurns(player.id);
   const rivals = useRivals(player.id);
-  const more = (page: "scoring" | "finishing") => (
-    <MoreButton of={t.stats[page]} onPress={() => router.push(`/stats/player/${player.id}/${page}`)}>
+  const more = (of: string, open: (playerId: string) => void) => (
+    <MoreButton of={of} onPress={() => open(player.id)}>
       {t.stats.more}
     </MoreButton>
   );
@@ -235,7 +235,7 @@ export function PlayerDetail({ player }: { player: Player }) {
   if (!own.length) return hero;
 
   const finishingPanel = finishes && (
-    <Panel title={t.stats.finishing} right={more("finishing")}>
+    <Panel title={t.stats.finishing} right={more(t.stats.finishing, openFinishing)}>
       <FinishingRate playerId={player.id} />
     </Panel>
   );
@@ -255,7 +255,7 @@ export function PlayerDetail({ player }: { player: Player }) {
       {hero}
       {columns ? (
         <>
-          <Panel title={t.stats.scoring} hint={t.stats.lastTen} right={more("scoring")}>
+          <Panel title={t.stats.scoring} hint={t.stats.lastTen} right={more(t.stats.scoring, openScoring)}>
             <View className="flex-row gap-6">
               <View className="w-36">
                 <ScoringNumbers playerId={player.id} stacked />
@@ -279,7 +279,7 @@ export function PlayerDetail({ player }: { player: Player }) {
         </>
       ) : (
         <>
-          <Panel title={t.stats.scoring} hint={t.stats.lastTen} right={more("scoring")}>
+          <Panel title={t.stats.scoring} hint={t.stats.lastTen} right={more(t.stats.scoring, openScoring)}>
             <ScoringNumbers playerId={player.id} />
             <FormChart playerId={player.id} />
           </Panel>

@@ -108,7 +108,7 @@ export function groupEvenings(matches: readonly PlayedMatch[]): Evening[] {
   return evenings;
 }
 
-const allLegs = (evening: Evening) => [...evening.legs, ...evening.openLegs];
+export const allLegs = (evening: Evening) => [...evening.legs, ...evening.openLegs];
 
 export const playersIn = (evening: Evening): string[] => [...new Set(allLegs(evening).flatMap((l) => l.playerIds))];
 
@@ -240,7 +240,7 @@ export const byLegsWon = (legs: readonly Leg[], playerIds: readonly string[]): s
 export type Moment = { playerId: string; legId: string } & (
   | { kind: "firstLeg"; darts: Segment[] }
   | { kind: "finish"; points: number; darts: Segment[] }
-  | { kind: "shortest"; start: number; count: number }
+  | { kind: "shortest"; start: number; out: RingRule; count: number }
   | { kind: "turn"; points: number; darts: Segment[] }
 );
 
@@ -279,6 +279,7 @@ function momentFor(
       playerId,
       legId: shortest.leg.id,
       start: shortest.start,
+      out: shortest.out,
       count: shortest.darts,
     };
   }
