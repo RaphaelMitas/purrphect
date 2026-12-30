@@ -2,6 +2,7 @@ import { RightsAndContact, WritingToUs } from "@purrphect/web/contact-privacy";
 import { Prose } from "@purrphect/web/prose";
 import { WebsitePrivacy } from "@purrphect/web/website-privacy";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <Prose title="Privacy" updated="28 December 2026">
+    <Prose title="Privacy" updated="30 December 2026">
       <p>
         Short version: Chef Miaou keeps your game on your device. It has no accounts, no analytics, no ads and no server
         of ours that your data goes to. It only asks the store whether there is a newer version. This website counts
@@ -25,9 +26,10 @@ export default function Privacy() {
 
       <h2>What leaves your device</h2>
       <p>
-        Nothing goes to us. The game has no backend, no tracking and no advertising. When it starts, it asks the store
-        whether there is a newer version, because everyone should play one that works. Without a connection you can play
-        on for 30 days after the last check.
+        The game itself sends us nothing. It has no backend, no tracking and no advertising. When it starts, or when you
+        come back to it after a while, it asks the store whether there is a newer version, because everyone should play
+        one that works. Without a connection you can play on for 30 days after the last check. Once the game has seen a
+        newer version, you have seven days to install it.
       </p>
       <ul>
         <li>
@@ -36,15 +38,18 @@ export default function Privacy() {
           your IP address.
         </li>
         <li>
-          On Android the game asks the Play Store app on your device. Google{" "}
-          <a href="https://developer.android.com/guide/playcore/in-app-updates#data-safety">says</a> that it collects
-          information about the device, the version of the game and which parts of it are installed, uses them only for
-          this and deletes them after a fixed period.
+          On Android the game asks the Play Store app on your device. Google lists{" "}
+          <a href="https://developer.android.com/guide/playcore/in-app-updates#data-safety">
+            what it collects for an update check
+          </a>
+          : information about the device, the version of the game and which parts of it are installed. It uses them to
+          find out whether there is an update and how large it is, and deletes them after a fixed period.
         </li>
       </ul>
       <p>
-        We get none of this. The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in keeping every game up to
-        date and working.
+        We get none of this. Raphael Mitas is responsible for the game, you find the address in the{" "}
+        <Link href="/imprint">imprint</Link>. The legal basis for the check is Art. 6(1)(f) GDPR, our legitimate
+        interest in keeping every game up to date and working.
       </p>
       <p>Three more things are up to you and your device settings:</p>
       <ul>
@@ -55,7 +60,11 @@ export default function Privacy() {
         <li>If you allow it, Apple or Google may share anonymous crash and usage reports with us.</li>
         <li>If your phone makes backups with iCloud or Google, the game's files can be part of them.</li>
       </ul>
-      <p>Apple and Google handle these requests, reports and backups under their own privacy policies.</p>
+      <p>
+        <a href="https://www.apple.com/legal/privacy/">Apple</a> and{" "}
+        <a href="https://policies.google.com/privacy">Google</a> handle these requests, reports and backups under their
+        own privacy policies, also outside the EU.
+      </p>
 
       <h2>Deleting your data</h2>
       <p>
