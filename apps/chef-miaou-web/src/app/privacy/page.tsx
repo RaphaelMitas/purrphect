@@ -68,9 +68,10 @@ export default function Privacy() {
 
       <h2 id="statistics">If you let us see how you play</h2>
       <p>
-        The game asks you once. If you say no, the game remembers only that, sends us nothing and stays the same. If you
-        say yes, it sends short messages when you finish a step of the first region, when a visit ends and when you
-        finish a region. We use them to find spots where players get stuck and to decide what to make next.
+        The game asks you once. It asks again only if what is collected, what for or who gets it changes. If you say no,
+        the game remembers only that, sends us nothing and stays the same. If you say yes, it sends short messages when
+        you finish a step of the first region, when a visit ends and when you finish a region. We use them to find spots
+        where players get stuck and to decide what to make next.
       </p>
       <p>Every message contains:</p>
       <ul>
