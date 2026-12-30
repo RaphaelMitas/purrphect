@@ -33,17 +33,21 @@ export default function StatsLayout() {
             layout={({ state, navigation, children }) => {
               const params = state.routes[state.index]?.params;
               const selected = params && "id" in params ? String(params.id) : undefined;
-              const show = (name: string, id?: string) =>
-                navigation.reset({ ...state, index: 0, routes: [{ key: `${name} ${id}`, name, params: { id } }] });
+              const show = (id: string | undefined, ...pages: string[]) =>
+                navigation.reset({
+                  ...state,
+                  index: pages.length - 1,
+                  routes: pages.map((name) => ({ key: `${name} ${id}`, name, params: { id } })),
+                });
               return (
                 <View className="flex-1 flex-row">
                   {wide && data.matches.length > 0 && (
                     <Sidebar
                       selected={selected}
-                      onPlayer={(id) => show("player/[id]/index", id)}
-                      onFinishing={(id) => show("player/[id]/finishing", id)}
-                      onEvening={(id) => show("evening/[id]", id)}
-                      onAllEvenings={() => show("evenings")}
+                      onPlayer={(id) => show(id, "player/[id]/index")}
+                      onFinishing={(id) => show(id, "player/[id]/index", "player/[id]/finishing")}
+                      onEvening={(id) => show(id, "evening/[id]")}
+                      onAllEvenings={() => show(undefined, "evenings")}
                     />
                   )}
                   <View className="flex-1">{children}</View>

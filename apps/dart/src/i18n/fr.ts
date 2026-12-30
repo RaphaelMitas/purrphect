@@ -152,7 +152,7 @@ export const fr = {
     firstLeg: (name: string) => `${name} : premier leg gagné`,
     bestFinish: (name: string, points: number) => `${name} : meilleur finish, ${points}`,
     bestShortest: (name: string, leg: string, darts: number) =>
-      `${name} : meilleur ${leg}, ${plural(darts, "fléchette", "fléchettes")}`,
+      `${name} : leg le plus court, ${leg}, ${plural(darts, "fléchette", "fléchettes")}`,
     bestTurnYet: (name: string, points: number) => `${name} : meilleure volée, ${points}`,
     lastTen: "Dix dernières soirées",
     lastTenLegs: "legs, dix dernières soirées communes",

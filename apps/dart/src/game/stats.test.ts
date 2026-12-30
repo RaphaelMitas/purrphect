@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_RULES, type Rules } from "./rules";
 import type { Segment } from "./segments";
 import {
+  allLegs,
   average,
   collectedDoubles,
   finishing,
@@ -159,6 +160,14 @@ describe("moments", () => {
       { kind: "shortest", start: 40, out: "double", count: 1 },
     ]);
     expect(moments(now, evenings.slice(1, 3), ["ruffy"])).toEqual([]);
+  });
+
+  it("remembers a record from a places game that ended early", () => {
+    const early = match(["D20"], { start: 40, finish: "places" }, 3 * DAY, ["ruffy", "lou", "mia"]);
+    const evenings = groupEvenings([slow(0), slow(1), slow(2), early, match(["D20"], { start: 40 }, 4 * DAY)]);
+    const [third, fourth] = evenings.slice(3).map((e, i) => moments(allLegs(e), evenings.slice(0, 3 + i), ["ruffy"]));
+    expect(third).toMatchObject([{ kind: "shortest", count: 1 }]);
+    expect(fourth).toEqual([]);
   });
 
   it("compares a match with everything before it, earlier tonight included", () => {

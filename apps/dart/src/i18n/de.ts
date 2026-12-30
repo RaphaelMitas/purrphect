@@ -150,7 +150,8 @@ export const de = {
     worthRemembering: "Zum Merken",
     firstLeg: (name: string) => `${name}: erstes gewonnenes Leg`,
     bestFinish: (name: string, points: number) => `${name}: bestes Finish bisher, ${points}`,
-    bestShortest: (name: string, leg: string, darts: number) => `${name}: bestes ${leg} bisher, ${darts} Darts`,
+    bestShortest: (name: string, leg: string, darts: number) =>
+      `${name}: kürzestes Leg bisher, ${leg}, ${plural(darts, "Dart", "Darts")}`,
     bestTurnYet: (name: string, points: number) => `${name}: beste Aufnahme bisher, ${points}`,
     lastTen: "Letzte zehn Abende",
     lastTenLegs: "Legs, letzte zehn gemeinsame Abende",

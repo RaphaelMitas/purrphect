@@ -255,7 +255,7 @@ function momentFor(
 ): Moment | undefined {
   const turns = turnsIn(now, playerId);
   const earlier = [...past, ...earlierTonight];
-  const earlierLegs = legsWith(earlier, playerId);
+  const earlierLegs = earlier.flatMap(allLegs);
   const earlierTurns = turnsOf(earlier, playerId);
 
   const won = now.find((l) => l.winnerId === playerId);

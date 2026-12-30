@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import type { Player } from "@/db/repo";
 import {
+  allLegs,
   average,
   bestTurn,
   doubleFinishes,
@@ -174,7 +175,7 @@ function Bests({ playerId }: { playerId: string }) {
             />
           ),
       )}
-      {shortestLegs(legsWith(evenings, playerId), playerId)
+      {shortestLegs(evenings.flatMap(allLegs), playerId)
         .slice(0, 3)
         .map(({ start, out, darts, leg }) => (
           <BestRow

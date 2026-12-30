@@ -157,7 +157,8 @@ export const en = {
     worthRemembering: "Worth remembering",
     firstLeg: (name: string) => `${name}: first leg ever`,
     bestFinish: (name: string, points: number) => `${name}: best finish yet, ${points}`,
-    bestShortest: (name: string, leg: string, darts: number) => `${name}: best ${leg} yet, ${darts} darts`,
+    bestShortest: (name: string, leg: string, darts: number) =>
+      `${name}: shortest leg yet, ${leg}, ${plural(darts, "dart", "darts")}`,
     bestTurnYet: (name: string, points: number) => `${name}: best turn yet, ${points}`,
     lastTen: "Last ten evenings",
     lastTenLegs: "legs, last ten evenings together",
