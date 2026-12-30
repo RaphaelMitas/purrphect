@@ -23,7 +23,7 @@ import {
   turnsOf,
   winningDarts,
 } from "./stats";
-import { matchAverage, replay } from "./x01";
+import { matchAverage, replayMatch } from "./x01";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -84,12 +84,7 @@ describe("numbers", () => {
   it("averages like the match screen and charges a bust as three darts", () => {
     const busted = match([...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20", ...miss3, "T20"]);
     expect(turns([busted]).at(-1)).toMatchObject({ bust: true, scored: 0, charged: 3 });
-    expect(average(turns([busted]))).toBeCloseTo(
-      matchAverage(
-        replay(busted.rules, 2, [...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20", ...miss3, "T20"]),
-        0,
-      ),
-    );
+    expect(average(turns([busted]))).toBeCloseTo(matchAverage(replayMatch(busted), 0));
   });
 
   it("scores only turns that start above 170, and only with a straight in", () => {

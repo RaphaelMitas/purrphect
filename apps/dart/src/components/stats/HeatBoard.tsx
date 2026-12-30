@@ -99,7 +99,7 @@ export function HeatBoard({ turns, color }: { turns: Turn[]; color: string }) {
               <SegmentChip segment={active.segment} size="sm" />
               <Text className="shrink text-sm">{headline}</Text>
             </View>
-            {rest && <Text className="text-xs text-muted-foreground">{rest}</Text>}
+            {rest && <Text className="text-center text-xs text-muted-foreground">{rest}</Text>}
           </>
         ) : (
           <Text className="text-xs text-muted-foreground">{t.stats.boardHint(total)}</Text>
