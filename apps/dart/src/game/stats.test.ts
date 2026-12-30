@@ -5,6 +5,7 @@ import {
   allLegs,
   average,
   collectedDoubles,
+  dartsLanded,
   finishing,
   form,
   groupEvenings,
@@ -100,6 +101,16 @@ describe("numbers", () => {
     expect(shots(50, ["S1", "Miss", "Miss"])).toEqual({ shots: 0, hits: 0 });
     expect(shots(50, ["Bull"])).toEqual({ shots: 1, hits: 1 });
     expect(finishing(turns([match(["D20"], { start: 40, out: "straight" })]))).toEqual({ shots: 0, hits: 0 });
+  });
+
+  it("counts every dart where it landed, busts and misses included", () => {
+    const busted = match([...max, ...miss3, ...max, ...miss3, "T20", "T19", "S20"]);
+    expect([...dartsLanded(turns([busted]))]).toEqual([
+      ["T20", 7],
+      ["T19", 1],
+      ["S20", 1],
+    ]);
+    expect([...dartsLanded(turns([busted], "lou"))]).toEqual([["Miss", 6]]);
   });
 
   it("puts every turn in one band", () => {

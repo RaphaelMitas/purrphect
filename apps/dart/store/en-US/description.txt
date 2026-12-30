@@ -6,7 +6,7 @@ On a finish, the cat shows the checkout route, your chance to hit it, and what t
 
 Play 301, 501, 701 or any custom start, with double, master or straight out, first to any number of legs. Keep playing for places once the winner is out, or end the leg on the first checkout.
 
-After the match, see who took the night, leg by leg. Statistics show how everyone scores and finishes over the last ten evenings, who is ahead head to head, personal bests, and which doubles each player has collected. Tap a number to dig deeper, down to the darts of a single leg.
+After the match, see who took the night, leg by leg. Statistics show how everyone scores and finishes over the last ten evenings, who is ahead head to head, personal bests, a heatmap of where the darts land, and which doubles each player has collected. Tap a number to dig deeper, down to the darts of a single leg.
 
 Save your regular crews as favourites and start the next game in one tap.
 

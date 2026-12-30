@@ -25,7 +25,7 @@ function Dot({
   onPoint: (over: boolean) => void;
   onPick: () => void;
 }) {
-  const hover = useHover((x) => onPoint(x !== null));
+  const hover = useHover((at) => onPoint(at !== null));
   return (
     <GestureDetector gesture={hover}>
       <Pressable

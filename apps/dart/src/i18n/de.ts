@@ -189,6 +189,10 @@ export const de = {
     bandTurns: (n: number) => plural(n, "Aufnahme", "Aufnahmen"),
     bandShare: (band: string, oneIn: number) => `${band} Punkte, 1 von ${oneIn}`,
     bandsNote: (n: number) => `${plural(n, "Aufnahme", "Aufnahmen")} bei mehr als 170 Rest`,
+    dartsLand: "Wo die Darts landen",
+    darts: (n: number) => plural(n, "Dart", "Darts"),
+    boardHint: (n: number) =>
+      `${plural(n, "Dart", "Darts")}. Tippe aufs Board, um zu sehen, wie oft ein Feld getroffen wurde.`,
     byEvening: "Abend für Abend",
     averageNote:
       "Der Average steigt, wenn jemand anderes das Leg beendet, bevor du aufs Double wirfst. Scoring nicht, darum eignet es sich zum Vergleichen.",

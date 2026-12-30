@@ -169,6 +169,12 @@ export const turnBands = (turns: readonly Turn[]): number[] =>
 export const bestTurn = (turns: readonly Turn[]): Turn | undefined =>
   turns.reduce<Turn | undefined>((best, turn) => (turn.scored > (best?.scored ?? 0) ? turn : best), undefined);
 
+export function dartsLanded(turns: readonly Turn[]): Map<Segment, number> {
+  const landed = new Map<Segment, number>();
+  for (const dart of turns.flatMap((turn) => turn.darts)) landed.set(dart, (landed.get(dart) ?? 0) + 1);
+  return landed;
+}
+
 export const DOUBLES: readonly Segment[] = [...BOARD_NUMBERS.map((n) => segmentFor(n, 2)), "Bull"];
 
 const lastDart = (turn: Turn): Segment => turn.darts.at(-1) ?? "Miss";

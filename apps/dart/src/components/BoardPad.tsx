@@ -8,7 +8,7 @@ import { DartBoard } from "@/components/DartBoard";
 import { PadSwitch } from "@/components/PadSwitch";
 import { SegmentChip } from "@/components/SegmentChip";
 import { UndoKey } from "@/components/UndoKey";
-import { BOARD_RADIUS, hitTest } from "@/game/board";
+import { segmentAt } from "@/game/board";
 import { info, type Segment } from "@/game/segments";
 import { useT } from "@/i18n/LanguageProvider";
 
@@ -32,8 +32,7 @@ const pressAt = (e: GestureResponderEvent, { pageX, pageY }: NativeTouchEvent): 
   const x = pageX - pad.left;
   const y = pageY - pad.top;
   if (x < 0 || y < 0 || x > pad.width || y > pad.height) return null;
-  const scale = (2 * BOARD_RADIUS) / Math.min(pad.width, pad.height);
-  return { segment: hitTest((x - pad.width / 2) * scale, (y - pad.height / 2) * scale), x, y };
+  return { segment: segmentAt(x, y, pad.width, pad.height), x, y };
 };
 
 const scores = (segment: Segment | undefined) => segment !== undefined && segment !== "Miss";

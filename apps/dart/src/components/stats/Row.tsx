@@ -29,9 +29,9 @@ export function Row({
 }) {
   const [hovered, setHovered] = useState(false);
   const { setHighlighted } = useHighlight();
-  const hover = useHover((x) => {
-    setHovered(x !== null);
-    if (playerId) setHighlighted(x === null ? null : playerId);
+  const hover = useHover((at) => {
+    setHovered(at !== null);
+    if (playerId) setHighlighted(at && playerId);
   });
   useEffect(() => () => setHighlighted((now) => (now === playerId ? null : now)), [playerId, setHighlighted]);
   return (

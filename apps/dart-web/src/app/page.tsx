@@ -25,7 +25,7 @@ const FEATURES: { title: string; body: string; badge: ReactNode }[] = [
   },
   {
     title: "Who took the night?",
-    body: "Every evening leg by leg, how everyone scores and finishes, and who is ahead head to head.",
+    body: "Every evening leg by leg, how everyone scores and finishes, a heatmap of where their darts land, and who is ahead head to head.",
     badge: <Chip tone="bull">180</Chip>,
   },
   {

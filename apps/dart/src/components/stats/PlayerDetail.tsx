@@ -29,6 +29,7 @@ import { useT } from "@/i18n/LanguageProvider";
 import { legName, month, shortDate, whole } from "@/lib/format";
 import { EditPlayer } from "./EditPlayer";
 import { FormChart } from "./FormChart";
+import { HeatBoard } from "./HeatBoard";
 import { Row, RowText } from "./Row";
 import { useStats } from "./StatsData";
 import { MoreButton, PageHero } from "./StatsPage";
@@ -245,6 +246,7 @@ export function PlayerDetail({ player }: { player: Player }) {
       <Rivals player={player} rivals={rivals} />
     </Panel>
   );
+  const board = <HeatBoard turns={turns} color={player.color} />;
   const bests = (
     <Panel title={t.stats.bests}>
       <Bests playerId={player.id} />
@@ -269,11 +271,12 @@ export function PlayerDetail({ player }: { player: Player }) {
           <View className="flex-row items-start gap-4">
             <View className="flex-1 gap-4">
               <TurnBands turns={turns} color={player.color} />
-              {bests}
+              {board}
             </View>
             <View className="flex-1 gap-4">
               {finishingPanel}
               {rivalsPanel}
+              {bests}
             </View>
           </View>
           <PlayerEvenings playerId={player.id} />
@@ -286,6 +289,7 @@ export function PlayerDetail({ player }: { player: Player }) {
           </Panel>
           {finishingPanel}
           {rivalsPanel}
+          {board}
           {bests}
         </>
       )}

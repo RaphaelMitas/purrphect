@@ -4,15 +4,9 @@ import { cn } from "@purrphect/ui/lib/utils";
 import { Text } from "@purrphect/ui/text";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { View } from "react-native";
-import {
-  GestureDetector,
-  useExclusiveGestures,
-  usePanGesture,
-  useSimultaneousGestures,
-  useTapGesture,
-} from "react-native-gesture-handler";
+import { GestureDetector } from "react-native-gesture-handler";
 import Svg, { Text as SvgText } from "react-native-svg";
-import { useHover } from "@/hooks/useHover";
+import { usePointing } from "@/hooks/usePointing";
 
 interface PlotFrame {
   width: number;
@@ -86,19 +80,10 @@ export function Plot({
   const active = chosen !== null && chosen < xs.length ? chosen : null;
   const pick = onPick ?? setPicked;
 
-  const hover = useHover((x) => setPointed(x === null ? null : nearest(xs, x)), "plot-hover");
-  const pan = usePanGesture({
-    testID: "plot-pan",
-    runOnJS: true,
-    activeOffsetX: [-6, 6],
-    failOffsetY: [-12, 12],
-    onActivate: (e) => setPointed(nearest(xs, e.x)),
-    onUpdate: (e) => setPointed(nearest(xs, e.x)),
-    onDeactivate: (e) => pick(nearest(xs, e.x)),
-    onFinalize: () => setPointed(null),
-  });
-  const tap = useTapGesture({ testID: "plot-tap", runOnJS: true, onActivate: (e) => pick(nearest(xs, e.x)) });
-  const gesture = useSimultaneousGestures(hover, useExclusiveGestures(pan, tap));
+  const gesture = usePointing(
+    (at) => setPointed(at && nearest(xs, at.x)),
+    (at) => pick(nearest(xs, at.x)),
+  );
 
   const shown = active === null ? undefined : callout(active);
   const focus = active ?? selected;

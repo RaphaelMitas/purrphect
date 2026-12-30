@@ -49,10 +49,12 @@ const NO_PLAN: readonly Segment[] = [];
 const Face = memo(function Face({
   palette,
   plan,
+  fill,
   labels,
 }: {
   palette: Palette;
   plan: readonly Segment[];
+  fill?: (segment: Segment) => string;
   labels: boolean;
 }) {
   const stroke = (segment: Segment) => (plan.includes(segment) ? palette.foreground : palette.boardFace);
@@ -77,7 +79,7 @@ const Face = memo(function Face({
               <SegmentShape
                 key={segment}
                 segment={segment}
-                fill={color}
+                fill={fill?.(segment) ?? color}
                 stroke={stroke(segment)}
                 strokeWidth={width(segment)}
               />
@@ -101,7 +103,7 @@ const Face = memo(function Face({
         <SegmentShape
           key={segment}
           segment={segment}
-          fill={segment === "Bull" ? palette.pink : palette.mint}
+          fill={fill?.(segment) ?? (segment === "Bull" ? palette.pink : palette.mint)}
           stroke={stroke(segment)}
           strokeWidth={width(segment)}
         />
@@ -126,11 +128,13 @@ const Face = memo(function Face({
 export function DartBoard({
   size,
   plan = NO_PLAN,
+  fill,
   labels = true,
   highlight,
 }: {
   size: number;
   plan?: readonly Segment[];
+  fill?: (segment: Segment) => string;
   labels?: boolean;
   highlight?: Segment;
 }) {
@@ -141,7 +145,7 @@ export function DartBoard({
       height={size}
       viewBox={`${-BOARD_RADIUS} ${-BOARD_RADIUS} ${BOARD_RADIUS * 2} ${BOARD_RADIUS * 2}`}
     >
-      <Face palette={palette} plan={plan} labels={labels} />
+      <Face palette={palette} plan={plan} fill={fill} labels={labels} />
       {highlight && (
         <SegmentShape segment={highlight} fill={palette.butter} stroke={palette.foreground} strokeWidth={3} />
       )}

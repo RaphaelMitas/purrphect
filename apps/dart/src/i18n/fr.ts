@@ -191,6 +191,10 @@ export const fr = {
     bandTurns: (n: number) => plural(n, "volée", "volées"),
     bandShare: (band: string, oneIn: number) => `${band} points, 1 sur ${oneIn}`,
     bandsNote: (n: number) => `${plural(n, "volée", "volées")} à plus de 170`,
+    dartsLand: "Où tombent les fléchettes",
+    darts: (n: number) => plural(n, "fléchette", "fléchettes"),
+    boardHint: (n: number) =>
+      `${plural(n, "fléchette", "fléchettes")}. Touche la cible pour voir combien de fois une zone a été touchée.`,
     byEvening: "Soirée par soirée",
     averageNote:
       "La moyenne monte quand quelqu'un d'autre finit le leg avant que tu arrives au double. Pas le scoring, c'est donc lui qu'il faut comparer.",
