@@ -114,8 +114,22 @@ export default function Privacy() {
         <strong>You can change your mind at any time</strong> with the switch in the settings. The game then stops
         sending and deletes your number, the day of your yes and everything that was still waiting. What was sent before
         that stays lawful. If you want us to delete that too, copy your number from the settings first and mail it to
-        us, because without it we can't tell which messages are yours. If you are under 16, please say no.
+        us, because without it we can't tell which messages are yours.
       </p>
+
+      <h2>What the game notes about your answer</h2>
+      <p>These notes stay on your device. We never get them.</p>
+      <ul>
+        <li>If you say no, the game notes only the no, not your age.</li>
+        <li>
+          If you say yes, it notes the yes with the date, the time and which wording you saw, so that the yes can be
+          shown. It doesn't note your age. If you change your mind later, a no takes its place.
+        </li>
+        <li>
+          If you are under 16, choose that, and the game sends us nothing. It notes only that you chose it, so that it
+          doesn't ask again. The note stays until you remove the game.
+        </li>
+      </ul>
 
       <h2>Deleting your data</h2>
       <p>
