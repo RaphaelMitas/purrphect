@@ -69,7 +69,7 @@ export default function Privacy() {
       <h2 id="statistics">If you let us see how you play</h2>
       <p>
         The game asks you once. If you say no, the game remembers only that, sends us nothing and stays the same. If you
-        say yes, it sends short messages when you finish a step of the first minutes, when a visit ends and when you
+        say yes, it sends short messages when you finish a step of the first region, when a visit ends and when you
         finish a region. We use them to find spots where players get stuck and to decide what to make next.
       </p>
       <p>Every message contains:</p>
@@ -79,13 +79,13 @@ export default function Privacy() {
         </li>
         <li>the version of the game and of the message, iPhone or Android, and the language you chose in the game</li>
         <li>
-          which life you are in, how many minutes you have played, how many days ago you said yes, and whether you
-          already played an older version that didn't ask this
+          which life you are in, how many minutes you have played, how many days ago you said yes, and whether you had
+          already played before the question
         </li>
       </ul>
       <p>Depending on what happened, it also contains:</p>
       <ul>
-        <li>which step of the first minutes you finished</li>
+        <li>which step of the first region you finished</li>
         <li>
           for a visit: how long it was and how long you had been away, your region and guest, the paws you won, the
           packs you opened or left closed and how many cards were new, which parts of the game you used, such as the
