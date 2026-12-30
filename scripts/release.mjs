@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const appJson = fileURLToPath(new URL("../apps/dart/app.json", import.meta.url));
+const generated = ["apps/dart-web/public/screenshots", "apps/dart/store/*/play/featureGraphic.png"];
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, encoding: "utf8" }).trim();
 const fail = (message) => {
   console.error(message);
@@ -16,7 +17,9 @@ const dryRun = args.includes("--dry-run");
 const bump = args.find((a) => !a.startsWith("--")) ?? "patch";
 
 run("git", ["fetch", "origin", "main"]);
-if (run("git", ["status", "--porcelain"]) !== "") fail("Working tree is not clean.");
+if (run("git", ["status", "--porcelain", "--", ".", ":!apps/dart/store/*/release_notes.txt"]) !== "") {
+  fail("Commit or drop your changes first; only release notes may be uncommitted.");
+}
 if (run("git", ["rev-parse", "HEAD"]) !== run("git", ["rev-parse", "origin/main"])) {
   fail("Releases start from an up-to-date main.");
 }
@@ -40,10 +43,17 @@ const branch = `release/v${next}`;
 if (run("git", ["branch", "--list", branch]) !== "" || run("git", ["ls-remote", "--heads", "origin", branch]) !== "") {
   fail(`Delete ${branch} locally and on origin; it is left over from a failed run.`);
 }
+try {
+  execFileSync("bash", ["apps/dart/screenshots/update.sh"], { cwd: root, stdio: "inherit" });
+} catch {
+  run("git", ["checkout", "--", ...generated]);
+  fail("Capturing the screenshots failed, so nothing was released.");
+}
 run("git", ["switch", "-c", branch]);
 try {
   writeFileSync(appJson, source.replace(`"version": "${current}"`, `"version": "${next}"`));
-  run("git", ["commit", "-am", `Release v${next}`]);
+  run("git", ["add", "apps/dart/app.json", "apps/dart/store", "apps/dart-web/public/screenshots"]);
+  run("git", ["commit", "-m", `Release v${next}`]);
   run("git", ["push", "-u", "origin", branch]);
   console.log(
     run("gh", [
@@ -52,11 +62,10 @@ try {
       "--title",
       `Release v${next}`,
       "--body",
-      `Bumps Dart Purrphect to v${next}. On merge, the Release workflow builds and submits through EAS, tags it, and publishes both store listings, with the release notes in apps/dart/store/<locale>/release_notes.txt, for review.`,
+      `Bumps Dart Purrphect to v${next}, with its release notes and store screenshots. Merging this is the release: the Release workflow builds and submits through EAS, tags it, and publishes both store listings for review.`,
     ]),
   );
-  run("gh", ["pr", "merge", "--auto", "--squash"]);
 } finally {
-  run("git", ["checkout", "--", appJson]);
-  run("git", ["switch", "main"]);
+  run("git", ["checkout", "HEAD", "--", appJson]);
+  run("git", ["checkout", "-"]);
 }

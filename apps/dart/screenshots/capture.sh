@@ -3,16 +3,15 @@ set -euo pipefail
 
 device="${1:?device: iphone, ipad, android-phone or android-tablet}"
 captures="${2:?captures dir required}"
-target="${3:?simulator udid or emulator serial required}"
-app="${4:?app or apk path required}"
+app="${3:?app or apk path required}"
+target="${4:?simulator udid or emulator serial required}"
 flow="$(cd "$(dirname "$0")" && pwd)/store.yaml"
 results="$captures/maestro-$device"
 
 case "$device" in
   iphone | ipad)
-    xcrun simctl bootstatus "$target"
     xcrun simctl ui "$target" appearance light
-    xcrun simctl status_bar "$target" override --time "9:41" --dataNetwork wifi --wifiMode active \
+    xcrun simctl status_bar "$target" override --time "2027-01-09T09:41:00.000$(date +%z)" --dataNetwork wifi --wifiMode active \
       --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
     xcrun simctl install "$target" "$app"
     ;;

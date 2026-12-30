@@ -1,18 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { catSvg } from "@purrphect/ui/cat-svg";
 import { chromium } from "playwright";
 import { decor, escapeHtml, FONT, fill, here, THEME } from "./rig.ts";
+import { saveIfChanged } from "./save-if-changed.ts";
 
 const SIZE = { width: 1024, height: 500 };
 
-const [outArg] = process.argv.slice(2);
-if (!outArg) {
-  console.error("Usage: node feature.ts <out-dir>");
-  process.exit(1);
-}
-const outDir = resolve(outArg);
 const storeDir = here("../../apps/dart/store");
 const template = readFileSync(here("feature.html"), "utf8");
 const text = (locale: string, file: string) => readFileSync(join(storeDir, locale, file), "utf8").trim();
@@ -45,10 +39,7 @@ try {
       });
     });
     if (overflows) throw new Error(`The ${locale} feature graphic text does not fit`);
-    const file = join(outDir, locale, "featureGraphic.png");
-    await mkdir(join(outDir, locale), { recursive: true });
-    await page.screenshot({ path: file });
-    console.log(file);
+    await saveIfChanged(join(storeDir, locale, "play", "featureGraphic.png"), await page.screenshot());
   }
 } finally {
   await browser.close();
