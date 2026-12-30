@@ -19,8 +19,8 @@ export function Panel({
   return (
     <View className={cn("gap-3 rounded-3xl bg-card p-4", className)}>
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="font-nunito-black text-base">{title}</Text>
-        {hint && <Text className="text-xs text-muted-foreground">{hint}</Text>}
+        <Text className="shrink font-nunito-black text-base">{title}</Text>
+        {hint && <Text className="shrink text-right text-xs text-muted-foreground">{hint}</Text>}
         {right}
       </View>
       {children}

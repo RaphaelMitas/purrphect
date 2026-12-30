@@ -6,7 +6,7 @@ Bei einem Finish zeigt die Katze den Checkout-Weg, deine Chance, ihn zu treffen,
 
 Spiele 301, 501, 701 oder jeden eigenen Startwert, mit Double, Master oder Straight Out, First to beliebig vielen Legs. Spielt nach dem Sieg weiter um die Plätze oder beendet das Leg beim ersten Checkout.
 
-Nach dem Match zeigt die Statistik deinen 3-Dart- und First-9-Average, deine Checkout-Quote nach Rest, deine Trefferquote auf Doubles, 180er und eine Heatmap, wo deine Darts landen. Sammle XP für Legs, Tons, große Finishes und Tagesserien und steig vom Kätzchen bis zu Purrphect auf.
+Nach dem Match siehst du Leg für Leg, wer den Abend gewonnen hat. Die Statistik zeigt Scoring und Checkouts aller Spieler über die letzten zehn Abende, den direkten Vergleich, persönliche Bestwerte, eine Heatmap, wo die Darts landen, und welche Doubles jeder gesammelt hat. Tippe auf eine Zahl und geh tiefer, bis zu den Darts eines einzelnen Legs.
 
 Speichere deine Stammrunden als Favoriten und starte das nächste Spiel mit einem Tipp.
 

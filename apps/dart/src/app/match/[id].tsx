@@ -180,8 +180,18 @@ export default function MatchScreen() {
   const onFinish = queue.filter((q) => q.out);
   const finalStandings = standings(state).flatMap((i) => {
     const player = players[i];
-    return player ? [{ player, legsWon: state.legsWon[i] ?? 0, average: matchAverage(state, i) }] : [];
+    return player
+      ? [
+          {
+            player,
+            legsWon: state.legsWon[i] ?? 0,
+            left: (i === state.current && state.visit.length ? state.visitStart : state.remaining[i]) ?? 0,
+            average: matchAverage(state, i),
+          },
+        ]
+      : [];
   });
+  const winningVisit = won ? state.visits.findLast((v) => v.checkout && v.player === state.winner) : undefined;
 
   const throwerCard = thrower && (
     <ThrowerCard
@@ -254,7 +264,9 @@ export default function MatchScreen() {
       <EventToast message={toast.message} stamp={toast.stamp} />
       {over && (
         <MatchOver
+          matchId={match.id}
           standings={finalStandings}
+          winningVisit={winningVisit}
           ended={!won}
           busy={busy}
           onUndo={won ? undo : () => setFinished(false)}

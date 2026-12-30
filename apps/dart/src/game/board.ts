@@ -29,6 +29,11 @@ export function hitTest(x: number, y: number): Segment {
   return segmentFor(number, 1);
 }
 
+export function segmentAt(x: number, y: number, width: number, height: number): Segment {
+  const scale = (2 * BOARD_RADIUS) / Math.min(width, height);
+  return hitTest((x - width / 2) * scale, (y - height / 2) * scale);
+}
+
 export function ringBands(multiplier: 1 | 2 | 3): [number, number][] {
   if (multiplier === 3) return [[RINGS.trebleIn, RINGS.trebleOut]];
   if (multiplier === 2) return [[RINGS.doubleIn, RINGS.doubleOut]];

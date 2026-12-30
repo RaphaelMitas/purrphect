@@ -24,8 +24,8 @@ export default function Privacy() {
         <li>Saved setups and favourites</li>
       </ul>
       <p>
-        All of it lives in a SQLite database inside the app on your device. Your stats and levels are calculated from
-        that data on the device too.
+        All of it lives in a SQLite database inside the app on your device. Your stats are calculated from that data on
+        the device too.
       </p>
 
       <h2>What leaves your device</h2>

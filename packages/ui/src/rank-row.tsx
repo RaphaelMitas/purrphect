@@ -9,14 +9,12 @@ export function RankRow({
   color,
   name,
   highlight,
-  muted,
   children,
 }: {
   rank: string | number;
   color: string;
   name: string;
   highlight?: boolean;
-  muted?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -28,7 +26,7 @@ export function RankRow({
     >
       <Text className="w-5 text-center font-nunito-black text-[11px] text-muted-foreground">{rank}</Text>
       <Cat size={20} color={color} blush={false} />
-      <Text className={cn("flex-1 font-nunito-bold text-sm", muted && "text-muted-foreground")} numberOfLines={1}>
+      <Text className="flex-1 font-nunito-bold text-sm" numberOfLines={1}>
         {name}
       </Text>
       {children}

@@ -9,6 +9,7 @@ import { ThemeProvider } from "expo-router/react-navigation";
 import { SQLiteProvider } from "expo-sqlite";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useMemo } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { migrate } from "@/db/schema";
 import { useSystemSlot, useThemes } from "@/hooks/useThemes";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
@@ -28,7 +29,9 @@ function Navigation() {
           contentStyle: { backgroundColor: palette.background },
           statusBarStyle: palette.dark ? "light" : "dark",
         }}
-      />
+      >
+        <Stack.Screen name="stats" options={{ fullScreenGestureEnabled: false }} />
+      </Stack>
       <PortalHost />
     </ThemeProvider>
   );
@@ -42,11 +45,13 @@ export default function RootLayout() {
 
   return (
     <ThemeView theme={slotTheme(themes, scheme)} className="flex-1">
-      <SQLiteProvider databaseName="dart-purrphect.db" onInit={migrate}>
-        <LanguageProvider>
-          <Navigation />
-        </LanguageProvider>
-      </SQLiteProvider>
+      <GestureHandlerRootView>
+        <SQLiteProvider databaseName="dart-purrphect.db" onInit={migrate}>
+          <LanguageProvider>
+            <Navigation />
+          </LanguageProvider>
+        </SQLiteProvider>
+      </GestureHandlerRootView>
     </ThemeView>
   );
 }

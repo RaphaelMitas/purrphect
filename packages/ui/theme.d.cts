@@ -53,4 +53,5 @@ export declare function tripletToHex(value: string): string;
 export declare function hexToHsl(hex: string): [number, number, number];
 export declare function hslToHex(h: number, s: number, l: number): string;
 export declare function hexToRgb(hex: string): [number, number, number];
+export declare function readableOn(hex: string, surface: string, lighten: boolean): string;
 export declare function contrast(a: readonly number[], b: readonly number[]): number;

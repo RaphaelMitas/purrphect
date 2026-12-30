@@ -22,6 +22,7 @@ export interface VisitRecord {
 
 export interface LegResult {
   winner: number | null;
+  finished: number[];
 }
 
 export type MatchEvent =
@@ -101,7 +102,7 @@ function closeVisit(s: MatchState, scored: number, bust: boolean, checkout: bool
 
 function endLeg(s: MatchState) {
   const winner = s.finishedThisLeg[0] ?? null;
-  s.legs.push({ winner });
+  s.legs.push({ winner, finished: s.finishedThisLeg });
   if (winner === null) {
     s.lastEvent = { kind: "roundLimit" };
   } else {
@@ -218,8 +219,20 @@ export function legAverage(s: MatchState, player: number): number {
   return averageOver(s.visits.filter((v) => v.player === player && v.leg === s.leg));
 }
 
+function placesLost(s: MatchState, player: number): number {
+  const legs = s.legs.map((leg) => leg.finished);
+  if (s.winner === null) legs.push(s.finishedThisLeg);
+  return legs.reduce((sum, finished) => {
+    const place = finished.indexOf(player);
+    return sum + (place < 0 ? finished.length : place);
+  }, 0);
+}
+
 export function standings(s: MatchState): number[] {
   return Array.from({ length: s.playerCount }, (_, p) => p).sort(
-    (a, b) => (s.legsWon[b] ?? 0) - (s.legsWon[a] ?? 0) || matchAverage(s, b) - matchAverage(s, a),
+    (a, b) =>
+      (s.legsWon[b] ?? 0) - (s.legsWon[a] ?? 0) ||
+      placesLost(s, a) - placesLost(s, b) ||
+      matchAverage(s, b) - matchAverage(s, a),
   );
 }

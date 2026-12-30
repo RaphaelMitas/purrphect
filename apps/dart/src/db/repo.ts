@@ -275,19 +275,15 @@ export function byId(players: readonly Player[]): Map<string, Player> {
 }
 
 async function finishedMatches(db: SQLiteDatabase): Promise<PlayedMatch[]> {
-  const rows = await db.getAllAsync<MatchRow>(
-    `SELECT ${MATCH_COLUMNS} FROM matches WHERE finished_at IS NOT NULL ORDER BY finished_at`,
+  const rows = await db.getAllAsync<MatchRow & { darts: string | null }>(
+    `SELECT ${MATCH_COLUMNS},
+       (SELECT group_concat(segment, ' ' ORDER BY seq) FROM darts WHERE match_id = matches.id) AS darts
+     FROM matches WHERE finished_at IS NOT NULL ORDER BY finished_at`,
   );
-  const darts = await db.getAllAsync<{ match_id: string; segment: string }>(
-    "SELECT d.match_id, d.segment FROM darts d JOIN matches m ON m.id = d.match_id WHERE m.finished_at IS NOT NULL ORDER BY d.match_id, d.seq",
-  );
-  const byMatch = new Map<string, Segment[]>();
-  for (const d of darts) {
-    const list = byMatch.get(d.match_id) ?? [];
-    list.push(parseSegment(d.segment));
-    byMatch.set(d.match_id, list);
-  }
-  return rows.map((r) => ({ ...toMatch(r, byMatch.get(r.id) ?? []), finishedAt: r.finished_at ?? r.started_at }));
+  return rows.map((r) => ({
+    ...toMatch(r, r.darts?.split(" ").map(parseSegment) ?? []),
+    finishedAt: r.finished_at ?? r.started_at,
+  }));
 }
 
 async function getPref(db: SQLiteDatabase, key: string): Promise<string | undefined> {

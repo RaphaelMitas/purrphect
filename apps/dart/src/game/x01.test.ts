@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RULES, type Rules } from "./rules";
 import type { Segment } from "./segments";
-import { legAverage, matchAverage, replay, upNext } from "./x01";
+import { legAverage, matchAverage, replay, standings, upNext } from "./x01";
 
 const rules = (r: Partial<Rules> = {}): Rules => ({ ...DEFAULT_RULES, firstTo: 1, ...r });
 const miss3: Segment[] = ["Miss", "Miss", "Miss"];
@@ -47,7 +47,7 @@ describe("x01 engine", () => {
   it("wins the leg and the match on a double", () => {
     const s = replay(rules(), 2, nineDarter);
     expect(s.winner).toBe(0);
-    expect(s.legs).toEqual([{ winner: 0 }]);
+    expect(s.legs).toEqual([{ winner: 0, finished: [0] }]);
     expect(s.visits.at(-1)).toMatchObject({ checkout: true, scored: 141 });
   });
 
@@ -77,12 +77,29 @@ describe("x01 engine", () => {
     expect(s2.winner).toBe(0);
   });
 
+  it("ranks a places leg by who got out first, not by average", () => {
+    const r = rules({ start: 40, finish: "places" });
+    const open: Segment[] = ["D20", ...miss3, "S20", "S10", "Miss", ...miss3, "S8", "Miss", "Miss"];
+    const s = replay(r, 3, [...open, "D20"]);
+    expect(matchAverage(s, 1)).toBeLessThan(matchAverage(s, 2));
+    expect(standings(s)).toEqual([0, 1, 2]);
+    expect(standings(replay(r, 3, open))).toEqual([0, 2, 1]);
+  });
+
+  it("adds up the places of every leg when legs won are level", () => {
+    const r = rules({ start: 40, finish: "places", firstTo: 2 });
+    const s = replay(r, 3, ["D20", "D20", ...miss3, "D20", ...miss3, ...miss3, "D20"]);
+    expect(s.legsWon).toEqual([1, 0, 1]);
+    expect(matchAverage(s, 0)).toBeLessThan(matchAverage(s, 2));
+    expect(standings(s)).toEqual([0, 2, 1]);
+  });
+
   it("gives nobody the leg when the round limit hits before anyone checks out", () => {
     const r = rules({ firstTo: 1, maxRounds: 1 });
     expect(replay(r, 2, ["S20", "Miss", "Miss"]).legs).toHaveLength(0);
     const s = replay(r, 2, ["S20", "Miss", "Miss", "S20", "S20", "S20"]);
     expect(s.lastEvent).toEqual({ kind: "roundLimit" });
-    expect(s.legs).toEqual([{ winner: null }]);
+    expect(s.legs).toEqual([{ winner: null, finished: [] }]);
     expect(s.legsWon).toEqual([0, 0]);
     expect(s.winner).toBeNull();
     expect(s.remaining).toEqual([501, 501]);
@@ -92,7 +109,7 @@ describe("x01 engine", () => {
   it("gives a places leg cut off by the round limit to the first player out", () => {
     const r = rules({ start: 40, finish: "places", maxRounds: 1 });
     const s = replay(r, 3, ["D20", ...miss3, "S20", "Miss", "Miss"]);
-    expect(s.legs).toEqual([{ winner: 0 }]);
+    expect(s.legs).toEqual([{ winner: 0, finished: [0] }]);
     expect(s.lastEvent).toEqual({ kind: "match", player: 0 });
   });
 
