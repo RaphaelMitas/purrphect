@@ -31,6 +31,13 @@ export default function Support() {
         have checked.
       </p>
 
+      <h2>How do I start again?</h2>
+      <p>
+        On Android, clear the game's storage in the settings of your phone. If you only remove the game and install it
+        again, Google's backup can bring your old restaurant back. On iPhone and iPad, remove the game and install it
+        again. Either way your restaurant is gone, and we can't bring it back.
+      </p>
+
       <h2>Does the restaurant work while the game is closed?</h2>
       <p>Yes. At full pace for 12 hours, then slower for up to a week.</p>
 
