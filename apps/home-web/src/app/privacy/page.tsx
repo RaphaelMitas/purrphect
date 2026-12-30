@@ -13,7 +13,7 @@ export default function Privacy() {
     <Prose title="Privacy" updated="28 December 2026">
       <p>Short version: this website sets no cookies and counts visits without them, as described below.</p>
 
-      <WebsitePrivacy host="purrphect.com" hasApp={false}>
+      <WebsitePrivacy host="purrphect.com" appCountsNothing={false}>
         <p>
           The project links lead to other websites, and each has its own privacy policy. The GitHub link leads to
           GitHub, where GitHub's privacy statement applies.
