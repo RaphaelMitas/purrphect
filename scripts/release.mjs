@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const appJson = fileURLToPath(new URL("../apps/dart/app.json", import.meta.url));
-const generated = ["apps/dart-web/public/screenshots", "apps/dart/store/*/play/featureGraphic.png"];
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, encoding: "utf8" }).trim();
 const fail = (message) => {
   console.error(message);
@@ -16,13 +15,18 @@ const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const bump = args.find((a) => !a.startsWith("--")) ?? "patch";
 
+const releasable = [
+  "apps/dart/store/*/release_notes.txt",
+  "apps/dart/store/*/play/featureGraphic.png",
+  "apps/dart-web/public/screenshots",
+];
+const otherChanges = () => run("git", ["status", "--porcelain", "--", ".", ...releasable.map((path) => `:!${path}`)]);
+const head = () => run("git", ["rev-parse", "HEAD"]);
+
 run("git", ["fetch", "origin", "main"]);
-if (run("git", ["status", "--porcelain", "--", ".", ":!apps/dart/store/*/release_notes.txt"]) !== "") {
-  fail("Commit or drop your changes first; only release notes may be uncommitted.");
-}
-if (run("git", ["rev-parse", "HEAD"]) !== run("git", ["rev-parse", "origin/main"])) {
-  fail("Releases start from an up-to-date main.");
-}
+const start = run("git", ["rev-parse", "origin/main"]);
+if (otherChanges() !== "") fail("Commit or drop your changes first; only release notes may be uncommitted.");
+if (head() !== start) fail("Releases start from an up-to-date main.");
 
 const source = readFileSync(appJson, "utf8");
 const current = JSON.parse(source).expo.version;
@@ -41,31 +45,28 @@ if (dryRun) process.exit(0);
 
 const branch = `release/v${next}`;
 if (run("git", ["branch", "--list", branch]) !== "" || run("git", ["ls-remote", "--heads", "origin", branch]) !== "") {
-  fail(`Delete ${branch} locally and on origin; it is left over from a failed run.`);
+  fail(`${branch} is left over from an earlier run and may hold its release notes. Finish it, or delete it.`);
 }
-try {
-  execFileSync("bash", ["apps/dart/screenshots/update.sh"], { cwd: root, stdio: "inherit" });
-} catch {
-  run("git", ["checkout", "--", ...generated]);
-  fail("Capturing the screenshots failed, so nothing was released.");
+const step = (cmd, args, problem) => {
+  try {
+    execFileSync(cmd, args, { cwd: root, stdio: "inherit" });
+  } catch {
+    fail(problem);
+  }
+};
+step("node", ["scripts/check-store-text.mjs"], "Fix the store texts first.");
+step("bash", ["apps/dart/screenshots/update.sh"], "The screenshots failed, so nothing was released.");
+if (otherChanges() !== "" || head() !== start) {
+  fail("The checkout changed while the screenshots were taken, so nothing was released.");
 }
+
 run("git", ["switch", "-c", branch]);
-try {
-  writeFileSync(appJson, source.replace(`"version": "${current}"`, `"version": "${next}"`));
-  run("git", ["add", "apps/dart/app.json", "apps/dart/store", "apps/dart-web/public/screenshots"]);
-  run("git", ["commit", "-m", `Release v${next}`]);
-  run("git", ["push", "-u", "origin", branch]);
-  console.log(
-    run("gh", [
-      "pr",
-      "create",
-      "--title",
-      `Release v${next}`,
-      "--body",
-      `Bumps Dart Purrphect to v${next}, with its release notes and store screenshots. Merging this is the release: the Release workflow builds and submits through EAS, tags it, and publishes both store listings for review.`,
-    ]),
-  );
-} finally {
-  run("git", ["checkout", "HEAD", "--", appJson]);
-  run("git", ["checkout", "-"]);
-}
+writeFileSync(appJson, source.replace(`"version": "${current}"`, `"version": "${next}"`));
+run("git", ["add", "apps/dart/app.json", "apps/dart/store", "apps/dart-web/public/screenshots"]);
+run("git", ["commit", "-m", `Release v${next}`]);
+run("git", ["checkout", "-"]);
+
+const body = `Bumps Dart Purrphect to v${next}, with its release notes and store screenshots. Merging this is the release: the Release workflow builds and submits through EAS, tags it, and publishes both store listings for review.`;
+const unfinished = `${branch} is committed here but has no PR yet. Push it and open the PR by hand.`;
+step("git", ["push", "-u", "origin", branch], unfinished);
+step("gh", ["pr", "create", "--head", branch, "--title", `Release v${next}`, "--body", body], unfinished);

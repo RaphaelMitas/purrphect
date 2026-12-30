@@ -2,9 +2,9 @@
 set -euo pipefail
 
 device="${1:?device type regex required, e.g. ^iPad Air 13-inch}"
-max_runtime="${2:-27.0}"
+maestro_max_runtime="27.0"
 
-read -r type runtime < <(xcrun simctl list runtimes available --json | jq -r --arg re "$device" --arg max "$max_runtime" '
+read -r type runtime < <(xcrun simctl list runtimes available --json | jq -r --arg re "$device" --arg max "$maestro_max_runtime" '
   def version: split(".") | map(tonumber);
   [.runtimes[] | select(.platform == "iOS") | . as $runtime
     | ($runtime.version | version) as $v | select($v[:2] <= ($max | version))
@@ -12,7 +12,7 @@ read -r type runtime < <(xcrun simctl list runtimes available --json | jq -r --a
     | {runtime: $runtime.identifier, type: .identifier, name, v: $v}]
   | sort_by(.v, .name) | last // empty | "\(.type) \(.runtime)"') || true
 if [ -z "${type:-}" ]; then
-  echo "No simulator on iOS $max_runtime or older matching $device" >&2
+  echo "No simulator on iOS $maestro_max_runtime or older matching $device" >&2
   xcrun simctl list runtimes available >&2
   exit 1
 fi

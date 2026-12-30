@@ -51,9 +51,6 @@ jobs:
       - name: Setup
         uses: ./tooling/github/setup
 
-      - name: Install Maestro
-        uses: ./tooling/github/maestro
-
       - name: Build app and run Maestro flows
         run: bash tooling/e2e/run.sh "${{ matrix.app }}" ios
 
@@ -95,7 +92,6 @@ jobs:
       - name: Run Maestro flows
         uses: ./tooling/github/android-emulator
         with:
-          target: aosp_atd
           script: |
             adb install "${{ steps.build.outputs.apk-path }}"
             cd "apps/${{ matrix.app }}" && pnpm e2e

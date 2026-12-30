@@ -24,10 +24,10 @@ lock_devices() {
 }
 
 on_simulator() (
-  device="$1" max_runtime="$2"
+  device="$1" app="$2"
   shift 2
 
-  udid=$(bash "$e2e/ios-simulator.sh" "$device" "$max_runtime")
+  udid=$(bash "$e2e/ios-simulator.sh" "$device")
   cleanup() {
     trap '' INT TERM HUP
     xcrun simctl shutdown "$udid" 2> /dev/null || true
@@ -37,12 +37,13 @@ on_simulator() (
   trap 'exit 130' INT TERM HUP
 
   xcrun simctl bootstatus "$udid"
+  xcrun simctl install "$udid" "$app"
   "$@" "$udid"
 )
 
 on_emulator() (
-  variant="$1" profile="$2"
-  shift 2
+  variant="$1" profile="$2" apk="$3"
+  shift 3
 
   image="system-images;android-35;$variant;$emulator_abi"
   avd=purrphect-e2e
@@ -73,8 +74,8 @@ on_emulator() (
   [ -d "$ANDROID_HOME/system-images/android-35/$variant/$emulator_abi" ] || sdkmanager --install "$image"
   echo no | avdmanager create avd --force --name "$avd" --package "$image" --device "$profile" > /dev/null
 
-  emulator -avd "$avd" -port "$port" -no-window -no-snapshot -noaudio -no-boot-anim -camera-back none \
-    > /dev/null 2>&1 &
+  emulator -avd "$avd" -port "$port" -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim \
+    -camera-back none > /dev/null 2>&1 &
   emulator_pid=$!
 
   tries=150
@@ -88,5 +89,6 @@ on_emulator() (
     adb -s "$serial" shell settings put global "$scale" 0
   done
 
+  adb -s "$serial" install "$apk"
   "$@" "$serial"
 )

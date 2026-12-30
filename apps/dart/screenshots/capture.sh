@@ -3,24 +3,26 @@ set -euo pipefail
 
 device="${1:?device: iphone, ipad, android-phone or android-tablet}"
 captures="${2:?captures dir required}"
-app="${3:?app or apk path required}"
-target="${4:?simulator udid or emulator serial required}"
+target="${3:?simulator udid or emulator serial required}"
 flow="$(cd "$(dirname "$0")" && pwd)/store.yaml"
 results="$captures/maestro-$device"
+trap 'exit 130' INT TERM HUP
 
 case "$device" in
   iphone | ipad)
     xcrun simctl ui "$target" appearance light
-    xcrun simctl status_bar "$target" override --time "2027-01-09T09:41:00.000$(date +%z)" --dataNetwork wifi --wifiMode active \
-      --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
-    xcrun simctl install "$target" "$app"
+    xcrun simctl status_bar "$target" override --time "$(date -j -f "%F %T" "2026-12-30 09:41:00" "+%FT%T.000%z")" \
+      --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
     ;;
   android-*)
-    adb -s "$target" install "$app"
     adb -s "$target" shell cmd uimode night no
-    adb -s "$target" shell settings put global sysui_demo_allowed 1
     demo() { adb -s "$target" shell am broadcast -a com.android.systemui.demo -e command "$@"; }
-    demo enter
+    status_bar() { adb -s "$target" shell dumpsys activity service com.android.systemui/.SystemUIService DemoModeController; }
+    until grep "isInDemoMode=true" <<< "$(status_bar)"; do
+      adb -s "$target" shell settings put global sysui_demo_allowed 1
+      demo enter
+      sleep 1
+    done
     demo clock -e hhmm 0941
     demo battery -e level 100 -e plugged false
     demo network -e wifi show -e level 4 -e fully true -e mobile hide

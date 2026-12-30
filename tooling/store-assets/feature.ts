@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { catSvg } from "@purrphect/ui/cat-svg";
 import { chromium } from "playwright";
 import { decor, escapeHtml, FONT, fill, here, THEME } from "./rig.ts";
-import { saveIfChanged } from "./save-if-changed.ts";
 
 const SIZE = { width: 1024, height: 500 };
 
@@ -39,7 +38,7 @@ try {
       });
     });
     if (overflows) throw new Error(`The ${locale} feature graphic text does not fit`);
-    await saveIfChanged(join(storeDir, locale, "play", "featureGraphic.png"), await page.screenshot());
+    await page.screenshot({ path: join(storeDir, locale, "play", "featureGraphic.png") });
   }
 } finally {
   await browser.close();

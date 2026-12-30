@@ -1,0 +1,6 @@
+appId: com.purrphect.dart
+---
+- waitForAnimationToEnd
+- evalScript:
+    label: "Let the scroll bars fade"
+    script: ${const end = Date.now() + 2000; while (Date.now() < end);}
