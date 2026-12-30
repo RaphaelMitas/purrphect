@@ -34,7 +34,7 @@ import { visitCall } from "@/game/call";
 import { finishRoute } from "@/game/checkout";
 import { suggest } from "@/game/predict";
 import type { Landing } from "@/game/segments";
-import { legAverage, type MatchEvent, matchAverage, replay, standings, upNext } from "@/game/x01";
+import { legAverage, type MatchEvent, matchAverage, replayMatch, standings, upNext } from "@/game/x01";
 import { useMatchSounds } from "@/hooks/useMatchSounds";
 import type { Messages } from "@/i18n/en";
 import { useT } from "@/i18n/LanguageProvider";
@@ -50,13 +50,6 @@ function eventMessage(t: Messages, e: MatchEvent | null, players: Player[]): str
   if (e.kind === "leg") return t.match.gameShot(name);
   return null;
 }
-
-const replayDarts = (match: Match, darts: readonly Landing[]) =>
-  replay(
-    match.rules,
-    match.playerIds.length,
-    darts.map((dart) => dart.segment),
-  );
 
 const DOUBLE_TAP_MS = 400;
 
@@ -104,7 +97,7 @@ export default function MatchScreen() {
     };
   }, [db, id]);
 
-  const state = useMemo(() => (match ? replayDarts(match, darts) : null), [match, darts]);
+  const state = useMemo(() => (match ? replayMatch({ ...match, darts }) : null), [match, darts]);
   const suggestion = useMemo(() => (state ? suggest(state) : null), [state]);
   const players = useMemo(
     () =>
@@ -123,7 +116,7 @@ export default function MatchScreen() {
   const persist = (next: Landing[]) => {
     setDarts(next);
     setEnded(false);
-    const after = replayDarts(match, next);
+    const after = replayMatch({ ...match, darts: next });
     void saveDarts(db, match.id, next, after.winner !== null);
     return after;
   };

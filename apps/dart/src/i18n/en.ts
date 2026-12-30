@@ -198,7 +198,10 @@ export const en = {
     bandsNote: (n: number) => `${plural(n, "turn", "turns")} with more than 170 left`,
     dartsLand: "Where the darts land",
     darts: (n: number) => plural(n, "dart", "darts"),
-    half: { inner: "Inner half", outer: "Outer half" },
+    inHalf: {
+      inner: (darts: string) => `Inner half: ${darts}`,
+      outer: (darts: string) => `Outer half: ${darts}`,
+    },
     allSingles: (number: string, darts: string) => `All single ${number}s: ${darts}`,
     boardHint: (n: number) => `${plural(n, "dart", "darts")}. Tap the board to see how often a field was hit.`,
     byEvening: "Evening by evening",

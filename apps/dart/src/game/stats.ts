@@ -1,6 +1,6 @@
 import type { RingRule, Rules } from "./rules";
 import { BOARD_NUMBERS, type Half, info, type Landing, type Segment, segmentFor } from "./segments";
-import { dartsCharged, replay, threeDartAverage } from "./x01";
+import { dartsCharged, replayMatch, threeDartAverage } from "./x01";
 
 export interface PlayedMatch {
   id: string;
@@ -55,11 +55,7 @@ export const ENOUGH_SHARED_LEGS = 10;
 
 function legsOf(match: PlayedMatch): { legs: Leg[]; openLegs: Leg[] } {
   const { rules, playerIds } = match;
-  const state = replay(
-    rules,
-    playerIds.length,
-    match.darts.map((dart) => dart.segment),
-  );
+  const state = replayMatch(match);
   const legs: Leg[] = [];
   let thrown = 0;
   for (const visit of state.visits) {

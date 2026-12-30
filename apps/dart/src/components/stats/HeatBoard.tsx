@@ -65,9 +65,7 @@ export function HeatBoard({ turns, color }: { turns: Turn[]; color: string }) {
   const describe = ({ segment, half }: Landing) => {
     const field = landed.get(segment) ?? { total: 0, inner: 0, outer: 0 };
     const all = `${t.stats.darts(field.total)}, ${percent(t, field.total / total)}`;
-    return half
-      ? [`${t.stats.half[half]}: ${t.stats.darts(field[half])}`, t.stats.allSingles(label(segment), all)]
-      : [all];
+    return half ? [t.stats.inHalf[half](t.stats.darts(field[half])), t.stats.allSingles(label(segment), all)] : [all];
   };
   const [headline, rest] = active ? describe(active) : [];
 
@@ -99,7 +97,7 @@ export function HeatBoard({ turns, color }: { turns: Turn[]; color: string }) {
           <>
             <View className="flex-row items-center gap-2">
               <SegmentChip segment={active.segment} size="sm" />
-              <Text className="text-sm">{headline}</Text>
+              <Text className="shrink text-sm">{headline}</Text>
             </View>
             {rest && <Text className="text-xs text-muted-foreground">{rest}</Text>}
           </>

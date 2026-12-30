@@ -1,6 +1,6 @@
 import { finishRoute } from "./checkout";
 import { isBust, isIn, meetsRule, type Rules } from "./rules";
-import { info, type Segment } from "./segments";
+import { info, type Landing, type Segment } from "./segments";
 
 export interface DartRecord {
   player: number;
@@ -180,6 +180,18 @@ export function replay(rules: Rules, playerCount: number, segments: readonly Seg
   const s = initialState(rules, playerCount);
   for (const segment of segments) step(s, segment);
   return s;
+}
+
+export function replayMatch(match: {
+  rules: Rules;
+  playerIds: readonly string[];
+  darts: readonly Landing[];
+}): MatchState {
+  return replay(
+    match.rules,
+    match.playerIds.length,
+    match.darts.map((dart) => dart.segment),
+  );
 }
 
 export function upNext(s: MatchState): number[] {

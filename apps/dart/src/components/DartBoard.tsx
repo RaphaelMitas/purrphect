@@ -13,6 +13,10 @@ function arc(r1: number, r2: number, a1: number, a2: number) {
   return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
 }
 
+const circle = (r: number) => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
+const BULL = circle(RINGS.bull);
+const AROUND_BULL = circle(RINGS.outerBull) + BULL;
+
 function FieldShape({
   field: { segment, half },
   fill,
@@ -28,8 +32,9 @@ function FieldShape({
   if (number === 0 || multiplier === 0) return null;
   if (number === 25) {
     return (
-      <Circle
-        r={multiplier === 2 ? RINGS.bull : RINGS.outerBull}
+      <Path
+        d={multiplier === 2 ? BULL : AROUND_BULL}
+        fillRule="evenodd"
         fill={fill}
         stroke={stroke}
         strokeWidth={strokeWidth}

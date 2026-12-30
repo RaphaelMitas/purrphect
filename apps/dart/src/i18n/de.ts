@@ -191,7 +191,10 @@ export const de = {
     bandsNote: (n: number) => `${plural(n, "Aufnahme", "Aufnahmen")} bei mehr als 170 Rest`,
     dartsLand: "Wo die Darts landen",
     darts: (n: number) => plural(n, "Dart", "Darts"),
-    half: { inner: "Innere Hälfte", outer: "Äußere Hälfte" },
+    inHalf: {
+      inner: (darts: string) => `Innere Hälfte: ${darts}`,
+      outer: (darts: string) => `Äußere Hälfte: ${darts}`,
+    },
     allSingles: (number: string, darts: string) => `Alle einfachen ${number}er: ${darts}`,
     boardHint: (n: number) =>
       `${plural(n, "Dart", "Darts")}. Tippe aufs Board, um zu sehen, wie oft ein Feld getroffen wurde.`,
