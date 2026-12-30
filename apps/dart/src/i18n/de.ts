@@ -314,7 +314,7 @@ export const de = {
       full: "Dein iCloud-Speicher ist voll. Neue Matches sind nur auf diesem Gerät.",
       updateFirst:
         "Ein anderes Gerät nutzt eine neuere Version der App. Aktualisiere sie hier, um dessen Matches zu bekommen.",
-      removed: "Die Kopie in iCloud wurde gelöscht. Deine Spiele sind nur auf diesem Gerät.",
+      removed: "Die Kopie in iCloud wurde gelöscht, deshalb sichert dieses Gerät dort nicht mehr.",
       otherAccount:
         "Dieses Gerät nutzt jetzt einen anderen Apple Account. Dort wird erst gesichert, wenn du es willst.",
     },
@@ -324,7 +324,9 @@ export const de = {
     deleteTitle: "Deine Spiele aus iCloud löschen?",
     deleteBody:
       "Das löscht die Kopien aller deiner Geräte, und hier wird nicht mehr gesichert. Deine Spiele bleiben auf diesem Gerät.",
-    deleteFailed: "Löschen aus iCloud hat nicht geklappt. Versuch es später noch mal.",
+    deleteFailed: "Löschen aus iCloud hat nicht geklappt",
+    deleteNeedsAccount: "Melde dich mit dem Apple Account an, in dem deine Spiele gesichert sind.",
+    deleteLater: "Versuch es später noch mal.",
     samePerson: (name: string) => `Ist das ${name} von deinem anderen Gerät?`,
     samePersonBody: (name: string) =>
       `${name} gibt es auch auf einem anderen deiner Geräte. Ist es dieselbe Person, zählen die Matches zusammen. Das lässt sich nicht rückgängig machen.`,

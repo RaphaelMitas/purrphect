@@ -316,7 +316,7 @@ export const fr = {
       full: "Ton iCloud est plein. Les nouveaux matchs sont seulement sur cet appareil.",
       updateFirst:
         "Un autre appareil utilise une version plus récente de l'app. Mets celle-ci à jour pour avoir ses matchs.",
-      removed: "La copie sur iCloud a été supprimée. Tes parties sont seulement sur cet appareil.",
+      removed: "La copie sur iCloud a été supprimée, donc cet appareil n'y enregistre plus rien.",
       otherAccount: "Cet appareil utilise maintenant un autre compte Apple. Rien n'y est enregistré sans ton accord.",
     },
     saveAgain: "Enregistrer à nouveau sur iCloud",
@@ -325,7 +325,9 @@ export const fr = {
     deleteTitle: "Supprimer tes parties d'iCloud ?",
     deleteBody:
       "Les copies de tous tes appareils sont supprimées et plus rien n'est enregistré d'ici. Tes parties restent sur cet appareil.",
-    deleteFailed: "Impossible de supprimer d'iCloud. Réessaie plus tard.",
+    deleteFailed: "Impossible de supprimer d'iCloud",
+    deleteNeedsAccount: "Connecte-toi avec le compte Apple où tes parties sont enregistrées.",
+    deleteLater: "Réessaie plus tard.",
     samePerson: (name: string) => `${name}, c'est la même personne ?`,
     samePersonBody: (name: string) =>
       `Il y a aussi ${name} sur un autre de tes appareils. Si c'est la même personne, ses matchs comptent ensemble. C'est définitif.`,

@@ -10,7 +10,7 @@ import {
   useCloudChecking,
   useCloudState,
 } from "@/cloud/cloudSaves";
-import { type CloudState, lostItsCopy } from "@/cloud/cloudState";
+import { type CloudState, lostItsCopy, problemOf } from "@/cloud/cloudState";
 import { OnOffRow } from "@/components/OnOffRow";
 import type { Messages } from "@/i18n/en";
 import { useT } from "@/i18n/LanguageProvider";
@@ -40,7 +40,11 @@ export function CloudPanel() {
       title: t.cloud.deleteTitle,
       body: t.cloud.deleteBody,
       action: t.card.delete,
-      onConfirm: () => void deleteCloudCopies().catch(() => Alert.alert(t.cloud.deleteFailed)),
+      onConfirm: () =>
+        void deleteCloudCopies().catch((error: unknown) => {
+          const needsAccount = ["signedOut", "otherAccount"].includes(problemOf(error));
+          Alert.alert(t.cloud.deleteFailed, needsAccount ? t.cloud.deleteNeedsAccount : t.cloud.deleteLater);
+        }),
     });
 
   return (
@@ -56,7 +60,7 @@ export function CloudPanel() {
           <Text>{state.problem === "removed" ? t.cloud.saveAgain : t.cloud.useAccount}</Text>
         </Button>
       )}
-      {state.bytes > 0 && !lostCopy && (
+      {state.bytes > 0 && !(state.enabled && lostCopy) && (
         <Button variant="ghost" size="sm" disabled={checking} onPress={confirmDelete}>
           <Text className="text-destructive-ink">{t.cloud.delete}</Text>
         </Button>

@@ -9,7 +9,7 @@ import { addSetups, SETUP_COLUMNS } from "./setups";
 export const COPY_FORMAT = 1;
 
 const PLAYER_COLUMNS = "id, name, color, guest, created_at, deleted_at, colored_at";
-const PEOPLE_COLUMNS = "older_id, newer_id, same, decided_at";
+const PEOPLE_COLUMNS = "older_id, newer_id, same";
 const PLAYED_COLUMNS = "id, rules, player_ids, started_at, finished_at";
 
 export const imports = observable(0);
@@ -18,6 +18,7 @@ const announceImport = () => imports.write(imports.read() + 1);
 export const matchesOnScreen = new Set<string>();
 
 export async function exportCopy(db: SQLiteDatabase): Promise<string> {
+  const onScreen = JSON.stringify([...matchesOnScreen]);
   let copy = "";
   await queuedTransaction(db, async () => {
     await joinPeople(db);
@@ -27,7 +28,7 @@ export async function exportCopy(db: SQLiteDatabase): Promise<string> {
       matches: await db.getAllAsync(
         `SELECT ${MATCH_COLUMNS} FROM matches
          WHERE finished_at IS NOT NULL AND id NOT IN (SELECT value FROM json_each(?)) ORDER BY id`,
-        JSON.stringify([...matchesOnScreen]),
+        onScreen,
       ),
       people: await db.getAllAsync(`SELECT ${PEOPLE_COLUMNS} FROM same_people ORDER BY older_id, newer_id`),
     });
@@ -95,7 +96,6 @@ export function parseCopy(json: string) {
       older_id: text(r.older_id),
       newer_id: text(r.newer_id),
       same: optional(r.same, number),
-      decided_at: number(r.decided_at),
     })),
   };
 }
@@ -105,15 +105,19 @@ type CopiedPlayer = Copy["players"][number];
 type CopiedMatch = Copy["matches"][number];
 type CopiedPair = Copy["people"][number];
 
-export async function importCopy(db: SQLiteDatabase, copy: Copy) {
+export async function importCopy(db: SQLiteDatabase, copy: Copy): Promise<boolean> {
+  let imported = false;
   await queuedTransaction(db, async () => {
+    if (copy.matches.some((m) => matchesOnScreen.has(m.id))) return;
     await addPeople(db, [...(await namesakes(db, copy.players)), ...copy.people]);
     await addPlayers(db, copy.players);
     await addMatches(db, copy.matches);
     await addSetups(db, copy.setups);
     await joinPeople(db);
+    imported = true;
   });
-  announceImport();
+  if (imported) announceImport();
+  return imported;
 }
 
 const isRegularRow = (p: CopiedPlayer) => p.guest === 0 && p.deleted_at === null;
@@ -132,7 +136,7 @@ async function namesakes(db: SQLiteDatabase, copied: CopiedPlayer[]): Promise<Co
       .filter((here) => nameKey(here) === nameKey(there))
       .map((here) => {
         const [older, newer] = isOlder(here, there) ? [here, there] : [there, here];
-        return { older_id: older.id, newer_id: newer.id, same: null, decided_at: 0 };
+        return { older_id: older.id, newer_id: newer.id, same: null };
       }),
   );
 }
@@ -141,9 +145,8 @@ async function addPeople(db: SQLiteDatabase, pairs: CopiedPair[]) {
   await db.runAsync(
     `INSERT INTO same_people (${PEOPLE_COLUMNS})
      SELECT ${jsonFields(PEOPLE_COLUMNS)} FROM json_each(?) WHERE true
-     ON CONFLICT(older_id, newer_id) DO UPDATE SET same = excluded.same, decided_at = excluded.decided_at
-     WHERE coalesce(excluded.same, -1) > coalesce(same, -1)
-        OR (excluded.same = same AND excluded.decided_at < decided_at)`,
+     ON CONFLICT(older_id, newer_id) DO UPDATE SET same = excluded.same
+     WHERE coalesce(excluded.same, -1) > coalesce(same, -1)`,
     JSON.stringify(pairs),
   );
 }
@@ -165,7 +168,7 @@ async function addMatches(db: SQLiteDatabase, copied: CopiedMatch[]) {
   const finishedHere = new Map(local.map((m) => [m.id, m.finished_at ?? Number.POSITIVE_INFINITY]));
   const news = copied.filter((m) => {
     const here = finishedHere.get(m.id);
-    return !matchesOnScreen.has(m.id) && (here === undefined || m.finished_at < here);
+    return here === undefined || m.finished_at < here;
   });
   await db.runAsync(
     "DELETE FROM matches WHERE id IN (SELECT value FROM json_each(?))",
@@ -200,9 +203,7 @@ export async function nextPersonQuestion(db: SQLiteDatabase): Promise<PersonQues
 
 export async function answerPersonQuestion(db: SQLiteDatabase, question: PersonQuestion, same: boolean) {
   await queuedTransaction(db, async () => {
-    await addPeople(db, [
-      { older_id: question.olderId, newer_id: question.newerId, same: same ? 1 : 0, decided_at: Date.now() },
-    ]);
+    await addPeople(db, [{ older_id: question.olderId, newer_id: question.newerId, same: same ? 1 : 0 }]);
     await joinPeople(db);
   });
   announceImport();

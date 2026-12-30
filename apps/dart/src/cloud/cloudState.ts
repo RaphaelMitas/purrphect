@@ -12,6 +12,7 @@ export interface CloudState {
   enabled: boolean;
   device: string;
   account: string | null;
+  newAccount: string | null;
   seenTags: Record<string, string>;
   savedDigest: string | null;
   savedAt: number | null;
@@ -30,6 +31,7 @@ export function parseCloudState(raw: string | null, newDevice: () => string): Cl
     enabled: saved.enabled !== false,
     device: textOrNull(saved.device) ?? newDevice(),
     account: textOrNull(saved.account),
+    newAccount: textOrNull(saved.newAccount),
     seenTags: Object.fromEntries(tags.filter((tag): tag is [string, string] => typeof tag[1] === "string")),
     savedDigest: textOrNull(saved.savedDigest),
     savedAt: numberOrNull(saved.savedAt),
@@ -42,7 +44,7 @@ export const lostItsCopy = ({ problem }: CloudState) => problem === "removed" ||
 
 export const startOver = (state: CloudState): CloudState => ({
   ...state,
-  account: state.problem === "otherAccount" ? null : state.account,
+  account: state.problem === "otherAccount" ? state.newAccount : state.account,
   seenTags: {},
   savedDigest: null,
   savedAt: null,

@@ -33,8 +33,6 @@ function inBackground(cloud: CloudCopiesModule, job: () => Promise<void>): Promi
   });
 }
 
-const rememberThisDevice = () => stored.update((state) => state);
-
 export function syncCloud(db: SQLiteDatabase) {
   const cloud = cloudCopies;
   if (!cloud || !stored.read().enabled || isSyncQueued) return;
@@ -42,7 +40,6 @@ export function syncCloud(db: SQLiteDatabase) {
   inBackground(cloud, async () => {
     isSyncQueued = false;
     if (!stored.read().enabled) return;
-    rememberThisDevice();
     await syncDevice(db, cloud, stored);
   }).catch((error: unknown) => {
     isSyncQueued = false;

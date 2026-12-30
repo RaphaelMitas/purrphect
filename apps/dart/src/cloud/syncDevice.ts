@@ -31,12 +31,18 @@ async function exchangeCopies(db: SQLiteDatabase, cloud: CloudCopies, store: Clo
   const { device, account: knownAccount } = store.read();
   const account = await cloud.account();
   if (account === null) return "signedOut";
-  if (knownAccount !== null && knownAccount !== account) return "otherAccount";
+  if (knownAccount !== null && knownAccount !== account) {
+    patch({ newAccount: account });
+    return "otherAccount";
+  }
   patch({ account });
 
   const listed = await cloud.list();
   const isListed = (id: string) => listed.some((entry) => entry.id === id);
-  if (!Object.keys(store.read().seenTags).every(isListed)) return "removed";
+  if (!Object.keys(store.read().seenTags).every(isListed)) {
+    patch({ bytes: 0 });
+    return "removed";
+  }
   patch({ bytes: totalBytes(listed) });
 
   let problem: CloudProblem | null = null;
@@ -47,7 +53,7 @@ async function exchangeCopies(db: SQLiteDatabase, cloud: CloudCopies, store: Clo
       problem = "updateFirst";
       continue;
     }
-    await importCopy(db, content.copy);
+    if (!(await importCopy(db, content.copy))) return problem;
     if (entry.id === device) patch({ savedDigest: await digestOf(content.text) });
     markSeen(entry);
   }

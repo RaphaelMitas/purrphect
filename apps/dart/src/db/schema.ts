@@ -48,7 +48,6 @@ const MIGRATIONS = [
     older_id TEXT NOT NULL,
     newer_id TEXT NOT NULL,
     same INTEGER,
-    decided_at INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (older_id, newer_id)
   );
   `,
