@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { CAT_ASPECT, catSvg } from "@purrphect/ui/cat-svg";
 import { chromium } from "playwright";
 import { DEVICE_NAMES, type Device, type Entry, isRecord, parseManifest } from "./manifest.ts";
 import { decor, escapeHtml, FONT, fill, here, px, THEME } from "./rig.ts";
+import { saveIfChanged } from "./save-if-changed.ts";
 
 const DEVICES = {
   iphone: { width: 1320, height: 2868, frame: "iphone", bezel: 0.035, radius: 0.13 },
@@ -144,7 +145,6 @@ try {
     const spec = DEVICES[device];
     const missing = captions.filter((c) => !existsSync(join(dir, `${c.capture}.png`))).map((c) => c.capture);
     if (missing.length) throw new Error(`${device} is missing captures: ${missing.join(", ")}`);
-    await rm(join(outDir, device), { recursive: true, force: true });
     await mkdir(join(outDir, device), { recursive: true });
     const page = await browser.newPage({ viewport: { width: spec.width, height: spec.height } });
     const entries: Entry[] = [];
@@ -159,9 +159,11 @@ try {
       });
       if (overflows) throw new Error(`"${caption.caption}" does not fit the ${device} caption area`);
       const file = `${device}/${String(i + 1).padStart(2, "0")}-${caption.capture}.png`;
-      await page.screenshot({ path: join(outDir, file) });
+      await saveIfChanged(join(outDir, file), await page.screenshot());
       entries.push({ file, caption: caption.caption, width: spec.width, height: spec.height });
-      console.log(file);
+    }
+    for (const name of await readdir(join(outDir, device))) {
+      if (!entries.some(({ file }) => file === `${device}/${name}`)) await rm(join(outDir, device, name));
     }
     await page.close();
     manifest.devices[device] = entries;
