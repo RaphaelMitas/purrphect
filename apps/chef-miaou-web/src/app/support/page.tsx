@@ -35,7 +35,10 @@ export default function Support() {
       <p>Yes. At full pace for 12 hours, then slower for up to a week.</p>
 
       <h2>Do I need the internet?</h2>
-      <p>No, the game works offline.</p>
+      <p>
+        Only once every 30 days. Then the game asks the store whether there is a newer version. If it asks you to
+        connect, nothing is lost: go online, open it again and you play on where you stopped.
+      </p>
 
       <h2>What are the odds in the packs?</h2>
       <p>They are in the game under More, on the page "Pack odds".</p>

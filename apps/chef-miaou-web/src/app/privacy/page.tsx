@@ -5,15 +5,16 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "Chef Miaou keeps everything on your device. No accounts, no analytics, no ads.",
+  description: "Chef Miaou keeps your game on your device. No accounts, no analytics, no ads.",
 };
 
 export default function Privacy() {
   return (
     <Prose title="Privacy" updated="28 December 2026">
       <p>
-        Short version: Chef Miaou keeps everything on your device. The game has no accounts, no analytics, no ads and no
-        server that your data goes to. This website counts visits without cookies, as described below.
+        Short version: Chef Miaou keeps your game on your device. It has no accounts, no analytics, no ads and no server
+        of ours that your data goes to. It only asks the store whether there is a newer version. This website counts
+        visits without cookies, as described below.
       </p>
 
       <h2>What the game stores</h2>
@@ -23,8 +24,29 @@ export default function Privacy() {
       </p>
 
       <h2>What leaves your device</h2>
-      <p>Nothing, from our side. The game has no backend, no tracking and no advertising.</p>
-      <p>Three things are up to you and your device settings:</p>
+      <p>
+        Nothing goes to us. The game has no backend, no tracking and no advertising. When it starts, it asks the store
+        whether there is a newer version, because everyone should play one that works. Without a connection you can play
+        on for 30 days after the last check.
+      </p>
+      <ul>
+        <li>
+          On iPhone and iPad the game asks Apple's public App Store directory. The request contains the number of the
+          game in the store and a country code, both the same for every player. Like with any connection, Apple sees
+          your IP address.
+        </li>
+        <li>
+          On Android the game asks the Play Store app on your device. Google{" "}
+          <a href="https://developer.android.com/guide/playcore/in-app-updates#data-safety">says</a> that it collects
+          information about the device, the version of the game and which parts of it are installed, uses them only for
+          this and deletes them after a fixed period.
+        </li>
+      </ul>
+      <p>
+        We get none of this. The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in keeping every game up to
+        date and working.
+      </p>
+      <p>Three more things are up to you and your device settings:</p>
       <ul>
         <li>
           If you share a menu card, a poster or your answer to the daily puzzle, your phone passes it to the app you
@@ -33,7 +55,7 @@ export default function Privacy() {
         <li>If you allow it, Apple or Google may share anonymous crash and usage reports with us.</li>
         <li>If your phone makes backups with iCloud or Google, the game's files can be part of them.</li>
       </ul>
-      <p>Apple and Google handle these reports and backups under their own privacy policies.</p>
+      <p>Apple and Google handle these requests, reports and backups under their own privacy policies.</p>
 
       <h2>Deleting your data</h2>
       <p>
