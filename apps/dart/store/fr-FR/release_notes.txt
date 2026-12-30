@@ -1,3 +1,5 @@
-L'annonceur annonce désormais calmement les scores sous 100 et garde sa grosse voix pour 100 et plus. Les scores de 1 à 9 sont annoncés « One score » à « Nine score ».
+Statistiques refaites : vois leg par leg qui a remporté la soirée, jusqu'au détail d'un seul leg. Scoring, finishes, face-à-face et doubles collectionnés pour chacun. La carte de chaleur montre quelle moitié d'une zone simple tu touches. Plus d'XP ni de niveaux.
 
-Un leg qui atteint le nombre maximal de tours avant que quelqu'un ne finisse n'est désormais gagné par personne, au lieu de revenir au joueur à qui il reste le moins.
+La cible est environ deux fois plus grande sur téléphone, et raté et annuler ne se confondent plus guère.
+
+Corrigé : les busts précoces gonflaient la moyenne, et le classement par places pouvait être faux.

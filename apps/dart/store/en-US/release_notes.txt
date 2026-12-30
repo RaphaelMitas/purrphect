@@ -1,3 +1,5 @@
-The score caller now calls scores under 100 calmly and saves the big voice for 100 and up. Scores from 1 to 9 are called "One score" to "Nine score".
+All new statistics: see who took the night, leg by leg, and tap your way down to a single leg. Everyone gets their scoring, finishing, head to head and collected doubles. The heatmap now shows which half of a single you hit. XP and levels are gone.
 
-A leg that hits the max rounds before anyone checks out now ends with nobody winning it, instead of going to whoever had the least left.
+The board is about twice as big on phones, and miss and undo are hard to mix up now.
+
+Fixed: early busts made averages too high, and playing for places could rank players in the wrong order.
