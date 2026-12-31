@@ -69,16 +69,17 @@ export default function Privacy() {
       <h2 id="statistics">If you let us see how you play</h2>
       <p>
         The game asks you once. It asks again only if what is collected, what for or who gets it changes. If you say no,
-        the game remembers only that, sends us nothing and stays the same. If you say yes, it sends short messages when
-        you finish a step of the first region, when a visit ends and when you finish a region. We use them to find spots
-        where players get stuck and to decide what to make next.
+        the game remembers only that, sends us nothing and stays the same. If you say yes, it sends us short messages
+        about the steps you finish in the first region, about your visits and about every region you finish. We use them
+        to find spots where players get stuck and to decide what to make next.
       </p>
       <p>Every message contains:</p>
       <ul>
         <li>
-          a random number that stands for you as a player, a number for the message, and when the visit or step began
+          a random number that stands for you as a player, a number for the message, and when the visit began or the
+          step or region was finished
         </li>
-        <li>the version of the game and of the message, iPhone or Android, and the language you chose in the game</li>
+        <li>the version of the game and of the message, iPhone or Android, and the language of the game</li>
         <li>
           which life you are in, how many minutes you have played, how many days ago you said yes, and whether you had
           already played before the question
@@ -89,9 +90,10 @@ export default function Privacy() {
         <li>which step of the first region you finished</li>
         <li>
           for a visit: how long it was and how long you had been away, your region and guest, the paws you won, the
-          packs you opened or left closed and how many cards were new, which parts of the game you used, such as the
-          cellar, the daily puzzle or the rat chase, how often you started the 2x and whether it was resting at the end,
-          what your next paw was waiting for, the cat you petted most and how far you are in an event
+          packs you opened or left closed and how many cards were new, whether you used the best menu, a chef's pick, a
+          trick, a seal, a dish of your own, an invitation, the cellar, the rat chase, a cooking game or the daily
+          puzzle, how often you started the 2x and whether it was resting at the end, what your next paw was waiting for
+          and the cat you petted most
         </li>
         <li>for a region: which one, how long it took, and how many cats and dishes you own</li>
       </ul>
@@ -122,7 +124,7 @@ export default function Privacy() {
         These notes stay on your device. Only how many days ago you said yes is part of the messages described above.
       </p>
       <ul>
-        <li>If you say no, the game notes only the no, not your age.</li>
+        <li>If you say no, the game notes only the no and which wording you saw, not your age.</li>
         <li>
           If you say yes, it notes the yes with the date, the time and which wording you saw, so that the yes can be
           shown. With the yes you say that you are 16 or over, and it notes nothing else about your age. If you change
@@ -130,7 +132,8 @@ export default function Privacy() {
         </li>
         <li>
           If you are under 16, choose that, and the game sends us nothing. It notes only that you chose it, so that it
-          doesn't ask again. The note stays until you remove the game.
+          doesn't ask again. The note takes the place of any earlier answer, the switch in the settings disappears, and
+          the note stays until you remove the game.
         </li>
       </ul>
 
