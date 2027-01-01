@@ -8,6 +8,7 @@ import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useKeepMatchOffCloud } from "@/cloud/cloudSaves";
 import { BoardPad } from "@/components/BoardPad";
 import { CatBubble } from "@/components/match/CatBubble";
 import { EventToast } from "@/components/match/EventToast";
@@ -62,6 +63,7 @@ export default function MatchScreen() {
   const compact = !(tablet && wide);
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
+  useKeepMatchOffCloud(id);
   const [match, setMatch] = useState<Match | null>(null);
   const [known, setKnown] = useState<Map<string, Player>>(new Map());
   const [darts, setDarts] = useState<Landing[]>([]);

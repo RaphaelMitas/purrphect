@@ -32,6 +32,11 @@ export function relativeDay(t: Messages, at: number, now = Date.now()): string {
   return shortDate(t, at);
 }
 
+export function dayAndTime(t: Messages, at: number): string {
+  const time = new Date(at).toLocaleTimeString(t.locale, { hour: "numeric", minute: "2-digit" });
+  return `${relativeDay(t, at)} ${time}`;
+}
+
 export const shortDate = (t: Messages, at: number) =>
   new Date(at).toLocaleDateString(t.locale, { day: "numeric", month: "short" });
 

@@ -81,7 +81,7 @@ export default function Lobby() {
   const t = useT();
   const { setup: setupId } = useLocalSearchParams<{ setup?: string }>();
   const [data, reload] = useFocusData(loadLobby);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
   const [start, setStart] = useState<StartOption>("501");
   const [startCustom, setStartCustom] = useState("");
   const [inRule, setInRule] = useState<RingRule>(DEFAULT_RULES.in);
@@ -99,6 +99,9 @@ export default function Lobby() {
   const [addingGuest, setAddingGuest] = useState(false);
 
   const players = useMemo(() => byId(data?.players ?? []), [data?.players]);
+  const withoutGone = (ids: string[]) => ids.filter((id) => !players.get(id)?.deleted);
+  const selected = withoutGone(picked);
+  const changeSelected = (change: (ids: string[]) => string[]) => setPicked((cur) => change(withoutGone(cur)));
 
   useEffect(() => {
     if (preloaded || !data) return;
@@ -108,7 +111,7 @@ export default function Lobby() {
     const [s, sc] = pick(START_OPTIONS, setup.rules.start, "custom");
     const [l, lc] = pick(LEG_OPTIONS, setup.rules.firstTo, "custom");
     const [r, rc] = pick(ROUND_OPTIONS, setup.rules.maxRounds ?? NO_LIMIT, "custom");
-    setSelected(setup.playerIds.filter((id) => players.has(id)));
+    setPicked(setup.playerIds.filter((id) => players.has(id)));
     setStart(s);
     setStartCustom(sc);
     setInRule(setup.rules.in);
@@ -131,17 +134,17 @@ export default function Lobby() {
   const canStart = selected.length > 0 && startValid && legsValid && roundsValid;
 
   const toggle = (id: string) =>
-    setSelected((cur) =>
+    changeSelected((cur) =>
       cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < MAX_PLAYERS ? [...cur, id] : cur,
     );
   const move = (index: number, by: -1 | 1) =>
-    setSelected((cur) => {
+    changeSelected((cur) => {
       const next = [...cur];
       const [item] = next.splice(index, 1);
       if (item) next.splice(index + by, 0, item);
       return next;
     });
-  const shuffle = () => setSelected((cur) => shuffled(cur));
+  const shuffle = () => changeSelected((cur) => shuffled(cur));
 
   const openAdd = () => {
     setNewColor(leastUsedColor(data?.players ?? []));

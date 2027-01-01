@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { type SQLiteDatabase, useSQLiteContext } from "expo-sqlite";
 import { useCallback, useRef, useState } from "react";
+import { imports } from "@/db/copy";
 import { savesSettled } from "@/db/repo";
 
 export function useFocusData<T>(load: (db: SQLiteDatabase) => Promise<T>): [T | undefined, () => void] {
@@ -22,6 +23,15 @@ export function useFocusData<T>(load: (db: SQLiteDatabase) => Promise<T>): [T | 
     };
   }, [db]);
 
-  useFocusEffect(reload);
+  useFocusEffect(
+    useCallback(() => {
+      const ignoreResult = reload();
+      const unsubscribe = imports.subscribe(reload);
+      return () => {
+        ignoreResult();
+        unsubscribe();
+      };
+    }, [reload]),
+  );
   return [data, reload];
 }
