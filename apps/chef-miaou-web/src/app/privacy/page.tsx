@@ -144,8 +144,8 @@ export default function Privacy() {
       <h2>Deleting your data</h2>
       <p>
         Remove the app and its data goes with it, unless a backup of your device restores it. We hold no copy of your
-        game. If you let us see how you play, the messages stay with us for a year, or until you ask us to delete them
-        as described above.
+        game. If you let us see how you play, the messages stay as long as described above, or until you ask us to
+        delete them.
       </p>
 
       <WritingToUs />
