@@ -14,8 +14,8 @@ export default function Privacy() {
     <Prose title="Privacy" updated="30 December 2026">
       <p>
         Short version: Chef Miaou keeps your game on your device. It has no accounts, no analytics, no ads and no server
-        of ours that your data goes to. From version 0.3.0 on, it only asks the store whether there is a newer version.
-        This website counts visits without cookies, as described below.
+        of ours that your data goes to. It only asks the store whether there is a newer version. This website counts
+        visits without cookies, as described below.
       </p>
 
       <h2>What the game stores</h2>
@@ -26,10 +26,10 @@ export default function Privacy() {
 
       <h2>What leaves your device</h2>
       <p>
-        The game itself sends us nothing. It has no backend, no tracking and no advertising. From version 0.3.0 on, it
-        asks the store whether there is a newer version when it starts, or when you come back to it after a while,
-        because everyone should play one that works. Without a connection you can play on for 30 days after the last
-        check. Once the game has seen a newer version, you have seven days to install it.
+        The game itself sends us nothing. It has no backend, no tracking and no advertising. The game asks the store
+        whether there is a newer version when it starts, or when you come back to it after a while, because everyone
+        should play one that works. Without a connection you can play on for 30 days after the last check. Once the game
+        has seen a newer version, you have seven days to install it.
       </p>
       <ul>
         <li>
