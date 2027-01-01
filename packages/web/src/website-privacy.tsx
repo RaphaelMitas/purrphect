@@ -5,12 +5,12 @@ import { OWNER } from "./owner";
 export function WebsitePrivacy({
   host,
   countedClick,
-  hasApp = true,
+  appCountsNothing = true,
   children,
 }: {
   host: string;
   countedClick?: string;
-  hasApp?: boolean;
+  appCountsNothing?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -47,7 +47,7 @@ export function WebsitePrivacy({
       <p>
         The data is deleted after 25 months. The legal basis is Art. 6(1)(f) GDPR, our legitimate interest in knowing
         how people find the site{countedClick && " and whether they get the app"}.
-        {hasApp && " This is about the website only: the app itself still counts nothing."}
+        {appCountsNothing && " This is about the website only: the app itself still counts nothing."}
       </p>
       <p>
         You can object to this at any time, without giving a reason: turn on Global Privacy Control or Do Not Track in
