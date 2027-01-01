@@ -11,11 +11,10 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <Prose title="Privacy" updated="30 December 2026">
+    <Prose title="Privacy" updated="1 January 2027">
       <p>
-        Short version: Chef Miaou keeps your game on your device. It has no accounts, no analytics, no ads and no server
-        of ours that your data goes to. It only asks the store whether there is a newer version. This website counts
-        visits without cookies, as described below.
+        Short version: Chef Miaou keeps your game on your device. It has no accounts, no analytics and no ads. It only
+        asks the store whether there is a newer version. This website counts visits without cookies, as described below.
       </p>
 
       <h2>What the game stores</h2>
@@ -26,32 +25,28 @@ export default function Privacy() {
 
       <h2>What leaves your device</h2>
       <p>
-        The game itself sends us nothing. It has no backend, no tracking and no advertising. The game asks the store
-        whether there is a newer version when it starts, or when you come back to it after a while, because everyone
-        should play one that works. Without a connection you can play on for 30 days after the last check. Once the game
-        has seen a newer version, you have seven days to install it.
+        The game itself sends us nothing. When it starts, or when you come back after a while, it asks the store whether
+        there is a newer version, so that everyone plays one that works.
       </p>
       <ul>
         <li>
-          On iPhone and iPad the game asks Apple's public App Store directory. The request contains the number of the
-          game in the store and a country code, both the same for every player. Like with any connection, Apple sees
-          your IP address.
+          On iPhone and iPad it asks Apple's public App Store directory. The request is the same for every player. As
+          with any connection, Apple sees your IP address.
         </li>
         <li>
-          On Android the game asks the Play Store app on your device. Google lists{" "}
+          On Android it asks the Play Store app on your device. Google lists{" "}
           <a href="https://developer.android.com/guide/playcore/in-app-updates#data-safety">
             what it collects for an update check
           </a>
-          : information about the device, the version of the game and which parts of it are installed. It uses them to
-          find out whether there is an update and how large it is, and deletes them after a fixed period.
+          : information about the device, the version of the game and which parts of it are installed.
         </li>
       </ul>
       <p>
         We get none of this. Raphael Mitas is responsible for the game, you find the address in the{" "}
         <Link href="/imprint">imprint</Link>. The legal basis for the check is Art. 6(1)(f) GDPR, our legitimate
-        interest in keeping every game up to date and working.
+        interest in keeping every game working.
       </p>
-      <p>Three more things are up to you and your device settings:</p>
+      <p>Three more things are up to you:</p>
       <ul>
         <li>
           If you share a menu card, a poster or your answer to the daily puzzle, your phone passes it to the app you
@@ -67,10 +62,7 @@ export default function Privacy() {
       </p>
 
       <h2>Deleting your data</h2>
-      <p>
-        Remove the app and its data goes with it, unless a backup of your device restores it. We hold no copy, so there
-        is nothing for us to delete on our end.
-      </p>
+      <p>Remove the app and its data goes with it, unless a backup of your device restores it. We hold no copy.</p>
 
       <WritingToUs />
       <WebsitePrivacy host="chef-miaou.purrphect.com" />
