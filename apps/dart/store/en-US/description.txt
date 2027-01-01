@@ -10,4 +10,4 @@ After the match, see who took the night, leg by leg. Statistics show how everyon
 
 Save your regular crews as favourites and start the next game in one tap.
 
-No account, no ads, no tracking. Everything stays on your device. Open source under MIT.
+No account, no ads, no tracking. We never see your games. Open source under MIT.

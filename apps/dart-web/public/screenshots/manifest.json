@@ -27,13 +27,13 @@
       },
       {
         "file": "iphone/05-stats.png",
-        "caption": "Watch your average climb",
+        "caption": "See who took the night",
         "width": 1320,
         "height": 2868
       },
       {
         "file": "iphone/06-player.png",
-        "caption": "Level up from Kitten to Purrphect",
+        "caption": "Watch your scoring climb",
         "width": 1320,
         "height": 2868
       }
@@ -65,13 +65,13 @@
       },
       {
         "file": "iphone-duo/05-stats.png",
-        "caption": "Watch your average climb",
+        "caption": "See who took the night",
         "width": 2853,
         "height": 2007
       },
       {
         "file": "iphone-duo/06-player.png",
-        "caption": "Level up from Kitten to Purrphect",
+        "caption": "Watch your scoring climb",
         "width": 2853,
         "height": 2007
       }
@@ -103,13 +103,13 @@
       },
       {
         "file": "ipad/05-stats.png",
-        "caption": "Watch your average climb",
+        "caption": "See who took the night",
         "width": 2752,
         "height": 2064
       },
       {
         "file": "ipad/06-player.png",
-        "caption": "Level up from Kitten to Purrphect",
+        "caption": "Watch your scoring climb",
         "width": 2752,
         "height": 2064
       }
@@ -141,13 +141,13 @@
       },
       {
         "file": "android-phone/05-stats.png",
-        "caption": "Watch your average climb",
+        "caption": "See who took the night",
         "width": 1440,
         "height": 2560
       },
       {
         "file": "android-phone/06-player.png",
-        "caption": "Level up from Kitten to Purrphect",
+        "caption": "Watch your scoring climb",
         "width": 1440,
         "height": 2560
       }
@@ -179,13 +179,13 @@
       },
       {
         "file": "android-tablet/05-stats.png",
-        "caption": "Watch your average climb",
+        "caption": "See who took the night",
         "width": 2560,
         "height": 1440
       },
       {
         "file": "android-tablet/06-player.png",
-        "caption": "Level up from Kitten to Purrphect",
+        "caption": "Watch your scoring climb",
         "width": 2560,
         "height": 1440
       }

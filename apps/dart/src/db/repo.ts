@@ -4,8 +4,11 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import type { Rules } from "@/game/rules";
 import type { Landing } from "@/game/segments";
 import type { PlayedMatch } from "@/game/stats";
+import { serialQueue } from "@/lib/serialQueue";
 import { shuffled } from "@/lib/shuffle";
 import { parseDarts, parseIds, parseRules } from "./parse";
+import { asMains, loadMains, PLAYED_BY_ANY, selvesOf } from "./people";
+import { addSetups, dropSetupsOfGonePlayers, SETUP_COLUMNS, type StoredSetup, setupPlayers, signature } from "./setups";
 
 export const PLAYER_COLORS = [
   "#FF6FA3",
@@ -50,16 +53,15 @@ export interface Match {
   darts: Landing[];
 }
 
-type PlayerRow = { id: string; name: string; color: string; guest: number; deleted_at: number | null };
-type SetupRow = {
+type PlayerRow = {
   id: string;
-  name: string | null;
-  favorite: number;
-  rules: string;
-  player_ids: string;
-  last_used_at: number;
+  name: string;
+  color: string;
+  guest: number;
+  deleted_at: number | null;
+  joined: number;
 };
-type MatchRow = {
+export type MatchRow = {
   id: string;
   rules: string;
   player_ids: string;
@@ -73,9 +75,9 @@ const toPlayer = (r: PlayerRow): Player => ({
   name: r.name,
   color: r.color,
   guest: r.guest === 1,
-  deleted: r.deleted_at !== null,
+  deleted: r.deleted_at !== null || r.joined === 1,
 });
-const toSetup = (r: SetupRow): Setup => ({
+const toSetup = (r: StoredSetup): Setup => ({
   id: r.id,
   name: r.name,
   favorite: r.favorite === 1,
@@ -86,7 +88,7 @@ const toSetup = (r: SetupRow): Setup => ({
 
 export async function listPlayers(db: SQLiteDatabase): Promise<Player[]> {
   const rows = await db.getAllAsync<PlayerRow>(
-    "SELECT id, name, color, guest, deleted_at FROM players ORDER BY created_at",
+    "SELECT id, name, color, guest, deleted_at, joined FROM players ORDER BY created_at",
   );
   return rows.map(toPlayer);
 }
@@ -124,15 +126,24 @@ export function addPlayer(db: SQLiteDatabase, name: string, color: string): Prom
 }
 
 export async function setPlayerColor(db: SQLiteDatabase, id: string, color: string) {
-  await db.runAsync("UPDATE players SET color = ? WHERE id = ?", color, id);
+  await db.runAsync(
+    "UPDATE players SET color = ?, colored_at = max(?, colored_at + 1) WHERE id = ?",
+    color,
+    Date.now(),
+    id,
+  );
 }
 
-export async function deletePlayer(db: SQLiteDatabase, id: string) {
-  const playedBy = "EXISTS (SELECT 1 FROM json_each(player_ids) WHERE value = ?)";
-  await db.withTransactionAsync(async () => {
-    await db.runAsync("UPDATE players SET deleted_at = ? WHERE id = ?", Date.now(), id);
-    await db.runAsync(`DELETE FROM setups WHERE ${playedBy}`, id);
-    await db.runAsync(`DELETE FROM matches WHERE finished_at IS NULL AND ${playedBy}`, id);
+export function deletePlayer(db: SQLiteDatabase, id: string) {
+  return queuedTransaction(db, async () => {
+    const selves = JSON.stringify(selvesOf(await loadMains(db), id));
+    await db.runAsync(
+      "UPDATE players SET deleted_at = coalesce(deleted_at, ?) WHERE id IN (SELECT value FROM json_each(?))",
+      Date.now(),
+      selves,
+    );
+    await db.runAsync(`DELETE FROM matches WHERE finished_at IS NULL AND ${PLAYED_BY_ANY}`, selves);
+    await dropSetupsOfGonePlayers(db);
   });
 }
 
@@ -142,38 +153,29 @@ export async function addGuest(db: SQLiteDatabase, name: (n: number) => string):
 }
 
 export async function listSetups(db: SQLiteDatabase): Promise<Setup[]> {
-  const rows = await db.getAllAsync<SetupRow>(
-    `SELECT id, name, favorite, rules, player_ids, last_used_at FROM setups
+  const rows = await db.getAllAsync<StoredSetup>(
+    `SELECT id, ${SETUP_COLUMNS} FROM setups
      WHERE favorite = 1 OR id IN (SELECT id FROM setups ORDER BY last_used_at DESC LIMIT 30)
      ORDER BY last_used_at DESC`,
   );
   return rows.map(toSetup);
 }
 
-const signature = (r: Rules, playerIds: string[]) =>
-  JSON.stringify([
-    r.start,
-    r.out,
-    r.firstTo,
-    r.finish,
-    playerIds,
-    ...(r.randomOrder ? ["random"] : []),
-    ...(r.in === "straight" ? [] : [`${r.in} in`]),
-    ...(r.maxRounds === null ? [] : [`${r.maxRounds} rounds`]),
-  ]);
-
 export async function recordSetupUse(db: SQLiteDatabase, rules: Rules, players: string[]): Promise<string> {
-  const playerIds = rules.randomOrder ? [...players].sort() : players;
+  const playerIds = setupPlayers(rules, asMains(await loadMains(db), players));
   const id = randomUUID();
-  await db.runAsync(
-    `INSERT INTO setups (id, rules, player_ids, signature, last_used_at) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(signature) DO UPDATE SET last_used_at = excluded.last_used_at`,
-    id,
-    JSON.stringify(rules),
-    JSON.stringify(playerIds),
-    signature(rules, playerIds),
-    Date.now(),
-  );
+  await addSetups(db, [
+    {
+      id,
+      name: null,
+      favorite: 0,
+      rules: JSON.stringify(rules),
+      player_ids: JSON.stringify(playerIds),
+      last_used_at: Date.now(),
+      named_at: 0,
+      starred_at: 0,
+    },
+  ]);
   const row = await db.getFirstAsync<{ id: string }>(
     "SELECT id FROM setups WHERE signature = ?",
     signature(rules, playerIds),
@@ -182,62 +184,80 @@ export async function recordSetupUse(db: SQLiteDatabase, rules: Rules, players: 
 }
 
 export async function setFavorite(db: SQLiteDatabase, setupId: string, favorite: boolean) {
-  await db.runAsync("UPDATE setups SET favorite = ? WHERE id = ?", favorite ? 1 : 0, setupId);
+  await db.runAsync(
+    "UPDATE setups SET favorite = ?, starred_at = max(?, starred_at + 1) WHERE id = ?",
+    favorite ? 1 : 0,
+    Date.now(),
+    setupId,
+  );
 }
 
 export async function renameSetup(db: SQLiteDatabase, setupId: string, name: string) {
-  await db.runAsync("UPDATE setups SET name = ? WHERE id = ?", name.trim() || null, setupId);
+  await db.runAsync(
+    "UPDATE setups SET name = ?, named_at = max(?, named_at + 1) WHERE id = ?",
+    name.trim() || null,
+    Date.now(),
+    setupId,
+  );
 }
 
 export async function createMatch(db: SQLiteDatabase, rules: Rules, players: string[]): Promise<string> {
-  const setupId = await recordSetupUse(db, rules, players);
   const playerIds = rules.randomOrder ? shuffled(players) : players;
   const id = randomUUID();
-  await db.runAsync(
-    "INSERT INTO matches (id, setup_id, rules, player_ids, started_at) VALUES (?, ?, ?, ?, ?)",
-    id,
-    setupId,
-    JSON.stringify(rules),
-    JSON.stringify(playerIds),
-    Date.now(),
-  );
+  await queuedTransaction(db, async () => {
+    await db.runAsync(
+      "INSERT INTO matches (id, setup_id, rules, player_ids, started_at) VALUES (?, ?, ?, ?, ?)",
+      id,
+      await recordSetupUse(db, rules, players),
+      JSON.stringify(rules),
+      JSON.stringify(playerIds),
+      Date.now(),
+    );
+  });
   return id;
 }
 
-const toMatch = (r: MatchRow): Match => ({
+const toMatch = (r: MatchRow, mains: ReadonlyMap<string, string>): Match => ({
   id: r.id,
   rules: parseRules(r.rules),
-  playerIds: parseIds(r.player_ids),
+  playerIds: asMains(mains, parseIds(r.player_ids)),
   startedAt: r.started_at,
   finishedAt: r.finished_at,
   darts: parseDarts(r.darts),
 });
 
-const MATCH_COLUMNS = `id, rules, player_ids, started_at, finished_at,
+export const MATCH_COLUMNS = `id, rules, player_ids, started_at, finished_at,
   (SELECT group_concat(segment || coalesce(':' || half, ''), ' ' ORDER BY seq)
    FROM darts WHERE match_id = matches.id) AS darts`;
 
 export async function getMatch(db: SQLiteDatabase, id: string): Promise<Match | null> {
   const row = await db.getFirstAsync<MatchRow>(`SELECT ${MATCH_COLUMNS} FROM matches WHERE id = ?`, id);
-  return row ? toMatch(row) : null;
+  return row ? toMatch(row, await loadMains(db)) : null;
 }
 
 export async function latestOpenMatch(db: SQLiteDatabase): Promise<Match | null> {
   const row = await db.getFirstAsync<MatchRow>(
     `SELECT ${MATCH_COLUMNS} FROM matches WHERE finished_at IS NULL ORDER BY started_at DESC LIMIT 1`,
   );
-  return row ? toMatch(row) : null;
+  return row ? toMatch(row, await loadMains(db)) : null;
 }
 
-let pendingSaves: Promise<void> = Promise.resolve();
+const writes = serialQueue();
 
-export function savesSettled(): Promise<void> {
-  return pendingSaves;
+export const savesSettled = writes.settled;
+export const queued = writes.run;
+
+export function queuedTransaction(db: SQLiteDatabase, work: () => Promise<void>): Promise<void> {
+  return queued(() => db.withTransactionAsync(work));
 }
 
-function queueSave(save: () => Promise<void>): Promise<void> {
-  pendingSaves = pendingSaves.then(save).catch(console.error);
-  return pendingSaves;
+export async function insertDarts(db: SQLiteDatabase, matches: readonly { id: string; darts: readonly Landing[] }[]) {
+  await db.runAsync(
+    `INSERT INTO darts (match_id, seq, segment, half)
+     SELECT played.value ->> 'id', dart.key, dart.value ->> 'segment', dart.value ->> 'half'
+     FROM json_each(?) AS played, json_each(played.value, '$.darts') AS dart`,
+    JSON.stringify(matches),
+  );
 }
 
 async function markFinished(db: SQLiteDatabase, matchId: string, finished: boolean) {
@@ -245,25 +265,19 @@ async function markFinished(db: SQLiteDatabase, matchId: string, finished: boole
 }
 
 export function saveDarts(db: SQLiteDatabase, matchId: string, darts: readonly Landing[], finished: boolean) {
-  return queueSave(() =>
-    db.withTransactionAsync(async () => {
-      await db.runAsync("DELETE FROM darts WHERE match_id = ?", matchId);
-      await db.runAsync(
-        "INSERT INTO darts (match_id, seq, segment, half) SELECT ?, key, value ->> 'segment', value ->> 'half' FROM json_each(?)",
-        matchId,
-        JSON.stringify(darts),
-      );
-      await markFinished(db, matchId, finished);
-    }),
-  );
+  return queuedTransaction(db, async () => {
+    await db.runAsync("DELETE FROM darts WHERE match_id = ?", matchId);
+    await insertDarts(db, [{ id: matchId, darts }]);
+    await markFinished(db, matchId, finished);
+  }).catch(console.error);
 }
 
 export function setMatchFinished(db: SQLiteDatabase, matchId: string, finished: boolean) {
-  return queueSave(() => markFinished(db, matchId, finished));
+  return queued(() => markFinished(db, matchId, finished)).catch(console.error);
 }
 
-export async function deleteMatch(db: SQLiteDatabase, matchId: string) {
-  await db.runAsync("DELETE FROM matches WHERE id = ?", matchId);
+export function deleteMatch(db: SQLiteDatabase, matchId: string) {
+  return queued(() => db.runAsync("DELETE FROM matches WHERE id = ?", matchId));
 }
 
 export async function loadPlayersAndMatches(db: SQLiteDatabase) {
@@ -279,7 +293,8 @@ async function finishedMatches(db: SQLiteDatabase): Promise<PlayedMatch[]> {
   const rows = await db.getAllAsync<MatchRow>(
     `SELECT ${MATCH_COLUMNS} FROM matches WHERE finished_at IS NOT NULL ORDER BY finished_at`,
   );
-  return rows.map((r) => ({ ...toMatch(r), finishedAt: r.finished_at ?? r.started_at }));
+  const mains = await loadMains(db);
+  return rows.map((r) => ({ ...toMatch(r, mains), finishedAt: r.finished_at ?? r.started_at }));
 }
 
 async function getPref(db: SQLiteDatabase, key: string): Promise<string | undefined> {

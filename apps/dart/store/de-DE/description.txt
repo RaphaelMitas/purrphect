@@ -10,4 +10,4 @@ Nach dem Match siehst du Leg für Leg, wer den Abend gewonnen hat. Die Statistik
 
 Speichere deine Stammrunden als Favoriten und starte das nächste Spiel mit einem Tipp.
 
-Kein Konto, keine Werbung, kein Tracking. Alles bleibt auf deinem Gerät. Open Source unter MIT-Lizenz.
+Kein Konto, keine Werbung, kein Tracking. Wir sehen deine Spiele nie. Open Source unter MIT-Lizenz.

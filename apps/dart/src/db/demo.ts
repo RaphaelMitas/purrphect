@@ -135,15 +135,15 @@ function openMatchDarts(rules: Rules, skills: Skill[]): Segment[] {
   throw new Error("No showcase moment found");
 }
 
+const SCREENSHOT_DAY = new Date(2026, 11, 30, 19, 30).getTime();
+
 function eveningOf(daysAgo: number): number {
-  const day = new Date();
-  day.setHours(19, 30, 0, 0);
-  return day.getTime() - daysAgo * DAY;
+  return SCREENSHOT_DAY - daysAgo * DAY;
 }
 
 export async function seedDemo(db: SQLiteDatabase) {
   await db.execAsync(
-    "DELETE FROM darts; DELETE FROM matches; DELETE FROM setups; DELETE FROM players; DELETE FROM prefs;",
+    "DELETE FROM darts; DELETE FROM matches; DELETE FROM setups; DELETE FROM players; DELETE FROM same_people; DELETE FROM prefs;",
   );
   await setInputMode(db, "board");
 

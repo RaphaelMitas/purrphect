@@ -28,6 +28,7 @@ yarn-error.*
 
 ios/
 android/
+!apps/*/modules/*/ios/
 
 .env
 credentials.json

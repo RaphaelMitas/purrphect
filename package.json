@@ -16,12 +16,13 @@
     "verify:e2e": "pnpm verify && bash tooling/e2e/run.sh",
     "op": "op run --no-masking --environment wqa7rtun5ra2rlna54gukuwguu --",
     "op-prod": "op run --no-masking --environment 5ewszd5julkpo5yqszdobp27i4 --",
+    "screenshots": "bash apps/dart/screenshots/update.sh",
     "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "sherif": "1.13.0",
-    "turbo": "2.11.17",
+    "turbo": "2.11.18",
     "typescript": "catalog:"
   }
 }

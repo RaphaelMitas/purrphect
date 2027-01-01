@@ -39,6 +39,18 @@ const MIGRATIONS = [
   );
   `,
   "ALTER TABLE darts ADD COLUMN half TEXT;",
+  `
+  ALTER TABLE players ADD COLUMN colored_at INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE players ADD COLUMN joined INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE setups ADD COLUMN named_at INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE setups ADD COLUMN starred_at INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE same_people (
+    older_id TEXT NOT NULL,
+    newer_id TEXT NOT NULL,
+    same INTEGER,
+    PRIMARY KEY (older_id, newer_id)
+  );
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase) {

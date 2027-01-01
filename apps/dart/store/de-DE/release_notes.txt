@@ -1,3 +1,5 @@
-Der Ansager sagt Scores unter 100 jetzt ruhig an und hebt sich die große Stimme für 100 und mehr auf. Scores von 1 bis 9 sagt er als „One score“ bis „Nine score“ an.
+Ganz neue Statistiken: Sieh Leg für Leg, wer den Abend gewonnen hat, und tippe dich bis zum einzelnen Leg durch. Für alle gibt es Scoring, Checkouts, direkten Vergleich und gesammelte Doubles. Die Heatmap zeigt, welche Hälfte eines Feldes du triffst. XP und Level sind weg.
 
-Erreicht ein Leg die maximale Rundenzahl, bevor jemand auscheckt, gewinnt es jetzt niemand, statt dass es an den Spieler mit dem wenigsten Rest geht.
+Das Board ist auf Handys etwa doppelt so groß, Miss und Rückgängig verwechselt man kaum noch.
+
+Behoben: Frühe Busts trieben den Average hoch, und beim Spiel um Plätze stimmte die Reihenfolge nicht immer.

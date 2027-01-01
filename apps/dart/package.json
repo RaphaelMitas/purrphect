@@ -36,7 +36,7 @@
     "nativewind": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
-    "react-native-gesture-handler": "3.3.0",
+    "react-native-gesture-handler": "3.5.2",
     "react-native-reanimated": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "react-native-screens": "catalog:",
@@ -46,7 +46,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@jest/globals": "30.5.2",
-    "@testing-library/react-native": "14.1.1",
+    "@testing-library/react-native": "14.2.0",
     "@types/react": "catalog:",
     "jest": "30.5.2",
     "jest-expo": "58.0.16",
