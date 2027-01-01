@@ -111,9 +111,9 @@ export default function Privacy() {
         a message arrives, as with every connection, but doesn't store it with the message.
       </p>
       <p>
-        We keep the messages for a year. After that they are deleted in batches, so it can take a little longer. The
-        legal basis is your consent, Art. 6(1)(a) GDPR, and for the number and what waits on your device to be sent §
-        25(1) TDDDG.
+        We keep the messages for a year. After that they are deleted in batches, which can take up to about two months
+        longer. The legal basis is your consent, Art. 6(1)(a) GDPR, and for the number and what waits on your device to
+        be sent § 25(1) TDDDG.
       </p>
       <p>
         <strong>You can change your mind at any time</strong> with the switch in the settings. The game then stops
