@@ -14,8 +14,8 @@ export default function Privacy() {
     <Prose title="Privacy" updated="30 December 2026">
       <p>
         Short version: Chef Miaou keeps your game on your device. It has no accounts and no ads. From version 0.3.0 on,
-        it asks the store whether there is a newer version. Only if you say yes, it also sends us how you play, without
-        your name. This website counts visits without cookies, as described below.
+        it asks the store whether there is a newer version. From version 0.4.0 on, it also sends us how you play,
+        without your name, but only if you say yes. This website counts visits without cookies, as described below.
       </p>
 
       <h2>What the game stores</h2>
@@ -68,10 +68,11 @@ export default function Privacy() {
 
       <h2 id="statistics">If you let us see how you play</h2>
       <p>
-        The game asks you once. It asks again only if what is collected, what for or who gets it changes. If you say no,
-        the game remembers only that, sends us nothing and stays the same. If you say yes, it sends us short messages
-        about the steps you finish in the first region, about your visits and about every region you finish. They show
-        us what to fix and make next.
+        Versions 0.2.0 and 0.3.0 don't ask for this and send us no statistics. From version 0.4.0 on, the game asks you
+        once. It asks again only if what is collected, what for or who gets it changes. If you say no, the game
+        remembers only that, sends us nothing and stays the same. If you say yes, it sends us short messages about the
+        steps you finish in the first region, about your visits and about every region you finish. They show us what to
+        fix and make next.
       </p>
       <p>Every message contains:</p>
       <ul>
@@ -79,7 +80,7 @@ export default function Privacy() {
           a random number that stands for you as a player, a number for the message, and when the visit began or the
           step or region was finished
         </li>
-        <li>the version of the game and of the message, iPhone or Android, and the language of the game</li>
+        <li>the version of the game and of the message, iOS or Android, and the language of the game</li>
         <li>
           which life you are in, how many minutes you have played, how many days ago you said yes, and whether you had
           already played before the question
