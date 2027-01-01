@@ -23,8 +23,9 @@ export function RightsAndContact() {
     <>
       <h2>Your rights</h2>
       <p>
-        You can ask what we hold about you, get a copy, and have it corrected, deleted or restricted. You can object to
-        its use. You can also complain to a data protection authority.
+        You can ask what we hold about you, get a copy, also in a common file format to take elsewhere, and have it
+        corrected, deleted or restricted. You can object to its use. You can also complain to a data protection
+        authority.
       </p>
 
       <h2>Contact</h2>

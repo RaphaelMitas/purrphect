@@ -64,9 +64,9 @@ export default function Privacy() {
 
       <h2 id="statistics">If you let us see how you play</h2>
       <p>
-        The game may ask you once whether we can see how you play. Until it has asked you and you have said yes, it
-        sends us no statistics. It asks again only if what is collected, what for or who gets it changes. The statistics
-        show us what to fix and make next.
+        The game may ask you once on each device whether we can see how you play. Until it has asked you and you have
+        said yes, it sends us no statistics. If you say no, the game is the same. It asks again only if what is
+        collected, what for or who gets it changes. The statistics show us what to fix and make next.
       </p>
       <p>
         Every message contains a random number that stands for you, a number of its own, the time, and the game's
