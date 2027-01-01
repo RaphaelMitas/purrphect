@@ -13,10 +13,9 @@ export default function Privacy() {
   return (
     <Prose title="Privacy" updated="30 December 2026">
       <p>
-        Short version: Chef Miaou keeps your game on your device. It has no accounts and no ads. From version 0.3.0 on,
-        it asks the store whether there is a newer version. Some versions also ask whether we may see how you play. Only
-        if you say yes, they send us that, without your name. This website counts visits without cookies, as described
-        below.
+        Short version: Chef Miaou keeps your game on your device. It has no accounts and no ads. It asks the store
+        whether there is a newer version. It may also ask you whether we can see how you play. Only if you say yes, it
+        sends us that, without your name. This website counts visits without cookies, as described below.
       </p>
 
       <h2>What the game stores</h2>
@@ -27,10 +26,10 @@ export default function Privacy() {
 
       <h2>What leaves your device</h2>
       <p>
-        Without your yes, the game itself sends us nothing. From version 0.3.0 on, it asks the store whether there is a
-        newer version when it starts, or when you come back to it after a while, because everyone should play one that
-        works. Without a connection you can play on for 30 days after the last check. Once the game has seen a newer
-        version, you have seven days to install it.
+        Without your yes, the game itself sends us nothing. The game asks the store whether there is a newer version
+        when it starts, or when you come back to it after a while, because everyone should play one that works. Without
+        a connection you can play on for 30 days after the last check. Once the game has seen a newer version, you have
+        seven days to install it.
       </p>
       <ul>
         <li>
@@ -69,11 +68,11 @@ export default function Privacy() {
 
       <h2 id="statistics">If you let us see how you play</h2>
       <p>
-        Some versions of the game ask you once whether we may see how you play. If yours hasn't asked, it sends us no
-        statistics. The game asks again only if what is collected, what for or who gets it changes. If you say no, the
-        game remembers only that, sends us nothing and stays the same. If you say yes, it sends us short messages about
-        the steps you finish in the first region, about your visits and about every region you finish. They show us what
-        to fix and make next.
+        The game may ask you once whether we can see how you play. Until it has asked you and you have said yes, it
+        sends us no statistics. It asks again only if what is collected, what for or who gets it changes. If you say no,
+        the game remembers only that, sends us nothing and stays the same. If you say yes, it sends us short messages
+        about the steps you finish in the first region, about your visits and about every region you finish. They show
+        us what to fix and make next.
       </p>
       <p>Every message contains:</p>
       <ul>
