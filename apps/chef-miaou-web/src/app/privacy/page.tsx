@@ -106,12 +106,14 @@ export default function Privacy() {
         PostHog, Inc., 2261 Market St., #4008, San Francisco, CA 94114, USA, processes the messages on our behalf under
         Art. 28 GDPR and stores them on servers in the EU. The messages can also be processed outside the EU, in the USA
         and in the other countries on <a href="https://posthog.com/subprocessors">PostHog's list of subprocessors</a>.
-        That is covered by the EU-US Data Privacy Framework and the EU's standard contractual clauses. Its server sees
-        your IP address when a message arrives, as with every connection, and doesn't keep it.
+        That is covered by the EU-US Data Privacy Framework and the EU's standard contractual clauses. You find both in{" "}
+        <a href="https://posthog.com/dpa">PostHog's data processing agreement</a>. Its server sees your IP address when
+        a message arrives, as with every connection, but doesn't store it with the message.
       </p>
       <p>
         We keep the messages for a year. After that they are deleted in batches, so it can take a little longer. The
-        legal basis is your consent, Art. 6(1)(a) GDPR, and for the number on your device § 25(1) TDDDG.
+        legal basis is your consent, Art. 6(1)(a) GDPR, and for the number and what waits on your device to be sent §
+        25(1) TDDDG.
       </p>
       <p>
         <strong>You can change your mind at any time</strong> with the switch in the settings. The game then stops
