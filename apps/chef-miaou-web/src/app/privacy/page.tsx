@@ -69,8 +69,8 @@ export default function Privacy() {
         show us what to fix and make next.
       </p>
       <p>
-        Every message contains a random number that stands for you, the time, and the game's version, system and
-        language. It also says:
+        Every message contains a random number that stands for you, a number of its own, the time, and the game's
+        version, system and language. It also says:
       </p>
       <ul>
         <li>
@@ -82,7 +82,7 @@ export default function Privacy() {
         </li>
         <li>
           what you did during a visit: which parts of the game you used, how you used the 2x, the paws you won, the
-          packs and cards you got, and the cat you petted most
+          packs you opened or left closed, your new cards, and the cat you petted most
         </li>
       </ul>
       <p>
