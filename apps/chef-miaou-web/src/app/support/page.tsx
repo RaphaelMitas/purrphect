@@ -43,9 +43,9 @@ export default function Support() {
 
       <h2>Do I need the internet?</h2>
       <p>
-        Only now and then. The game asks the store for a newer version when it starts, and it can go 30 days without a
-        connection. Once it has seen a newer version, you have seven days to install it. Whether it asks you to connect
-        or to update, nothing is lost: you play on where you stopped.
+        Only now and then. From version 0.3.0 on, the game asks the store for a newer version when it starts, and it can
+        go 30 days without a connection. Version 0.2.0 needs none. Once it has seen a newer version, you have seven days
+        to install it. Whether it asks you to connect or to update, nothing is lost: you play on where you stopped.
       </p>
 
       <h2>What are the odds in the packs?</h2>
