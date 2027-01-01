@@ -119,7 +119,8 @@ export default function Privacy() {
         <strong>You can change your mind at any time</strong> with the switch in the settings. The game then stops
         sending and deletes your number, the day of your yes and everything that was still waiting. What was sent before
         that stays lawful. If you want us to delete that too, copy your number from the settings first and mail it to
-        us, because without it we can't tell which messages are yours.
+        us, because without it we can't tell which messages are yours. Deleting them can take about two weeks. In
+        PostHog's backups the messages stay for about two weeks more, and the bare number for up to a year.
       </p>
 
       <h2>What the game notes about your answer</h2>
