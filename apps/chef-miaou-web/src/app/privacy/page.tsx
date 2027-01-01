@@ -126,9 +126,9 @@ export default function Privacy() {
       <ul>
         <li>If you say no, the game notes only the no and which wording you saw, not your age.</li>
         <li>
-          If you say yes, it notes the yes with the date, the time and which wording you saw, so that the yes can be
-          shown. With the yes you say that you are 16 or over, and it notes nothing else about your age. If you change
-          your mind later, a no takes its place.
+          If you say yes, it notes the yes with the date, the time, which wording you saw and in which language, so that
+          the yes can be shown. With the yes you say that you are 16 or over, and it notes nothing else about your age.
+          If you change your mind later, a no takes its place.
         </li>
         <li>
           If you are under 16, choose that, and the game sends us nothing. It notes only that you chose it, so that it
