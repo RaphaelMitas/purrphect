@@ -71,7 +71,7 @@ export default function Privacy() {
         The game asks you once. It asks again only if what is collected, what for or who gets it changes. If you say no,
         the game remembers only that, sends us nothing and stays the same. If you say yes, it sends us short messages
         about the steps you finish in the first region, about your visits and about every region you finish. They show
-        us what to fix and what to make next.
+        us what to fix and make next.
       </p>
       <p>Every message contains:</p>
       <ul>
